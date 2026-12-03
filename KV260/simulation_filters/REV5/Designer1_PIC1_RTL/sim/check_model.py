@@ -60,6 +60,13 @@ def olive_surface(rgb, surface, surround, olive):
 
 def finish_axis(rgb, axis, spacing, maximum_cutoff, evidence, olive, source_side=None):
     left, right = taps(rgb, axis, spacing)
+    if spacing > 1 and source_side is not None:
+        tags = np.where(source_side >= 2, 1, np.where(source_side <= -2, -1, 0))
+        tag_left, tag_right = taps(tags, axis, spacing)
+        same_left, same_right = tag_left == tags, tag_right == tags
+        protected = (evidence >= 12) & (tags != 0) & ~(same_left & same_right)
+        left = np.where((protected & ~same_left)[...,None], rgb, left)
+        right = np.where((protected & ~same_right)[...,None], rgb, right)
     yl, yc, yr = luma(left), luma(rgb), luma(right)
     # A like-colored pair on either side of an olive pixel can bridge a
     # small interruption without admitting a distinct color from either side.
@@ -86,7 +93,7 @@ def finish_axis(rgb, axis, spacing, maximum_cutoff, evidence, olive, source_side
     between = ((yl < yc) & (yc < yr)) | ((yr < yc) & (yc < yl))
     restore = (between & (contrast >= 10) & (contrast <= 52) & (np.abs(dl-dr) >= 3)
                & (np.minimum(dl, dr) >= 2) & ((yc <= 140) | (rgb[...,0]-rgb[...,1] >= 20)))
-    restore &= (olive<8) | (contrast>=32)
+    restore &= (evidence>=6) & ((olive<8) | (contrast>=32))
     nearer = np.where((dl < dr)[...,None], left, right)
     ordinary = np.where(restore[..., None], (rgb + 3*nearer + 2)//4, smooth)
     ordinary = np.where(bridge[...,None], merged, ordinary)
@@ -94,10 +101,7 @@ def finish_axis(rgb, axis, spacing, maximum_cutoff, evidence, olive, source_side
         return ordinary
     # The two-bit source labels distinguish input planes that can have
     # nearly equal rendered colors after tone compression.
-    tags = np.where(source_side >= 2, 1, np.where(source_side <= -2, -1, 0))
-    tag_left, tag_right = taps(tags, axis, spacing)
     raw_left, raw_right = taps(rgb, axis, spacing)
-    same_left, same_right = tag_left == tags, tag_right == tags
     olive_surface = ((olive>=8) & (rgb[...,1]>=rgb[...,2]+8) &
                      (rgb[...,0]<=rgb[...,1]+16) & (yc<=144))
     agree = (olive_surface & same_left & same_right &
@@ -111,7 +115,8 @@ def finish_axis(rgb, axis, spacing, maximum_cutoff, evidence, olive, source_side
     joined = np.where(agree[...,None],(ordinary+3*flank_mean+2)//4,
                       np.where(separated[...,None],split,ordinary))
     gain = np.clip(rgb[...,1]-rgb[...,2]-12,0,16)[...,None]
-    return (ordinary*(16-gain)+joined*gain+8)//16
+    blended = (ordinary*(16-gain)+joined*gain+8)//16
+    return np.where(protected[...,None], ordinary, blended)
 
 
 def clear_impulses(rgb):

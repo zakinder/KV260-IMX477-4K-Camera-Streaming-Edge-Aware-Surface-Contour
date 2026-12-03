@@ -187,7 +187,7 @@ architecture rtl of portrait_smooth_axis is
     contrast:=distance(yl,yr); dl:=distance(yc,yl); dr:=distance(yc,yr);
     -- Steepen the dark or bright side of a moderate transition. Select a
     -- measured neighbor only if the center is between the two tap luminances.
-    if G_RECONSTRUCT and (olive<8 or contrast>=32) and ((yl<yc and yc<yr) or (yr<yc and yc<yl)) and
+    if G_RECONSTRUCT and guide/2**20>=6 and (olive<8 or contrast>=32) and ((yl<yc and yc<yr) or (yr<yc and yc<yl)) and
        contrast>=10 and contrast<=52 and distance(dl,dr)>=3 and minimum(dl,dr)>=2 and
        (yc<=140 or center(0)>=center(1)+20) then
       if dl<dr then target:=left; else target:=right; end if;
@@ -217,13 +217,20 @@ architecture rtl of portrait_smooth_axis is
     variable olive : natural range 0 to 31;
     variable gain : natural range 0 to 16;
   begin
+    -- A strong transition may have similar rendered colors on opposite sides.
+    -- Drop the crossing tap before either the averaging or sharpening decision.
+    tag_mid:=source_region(guide);
+    if G_RECONSTRUCT and guide/2**20>=12 and tag_mid/=middle_level and
+       ((allow_far and far_region/=tag_mid) or (allow_near and near_region/=tag_mid)) then
+      return smooth_base(far_word,center_word,near_word,
+                         allow_far and far_region=tag_mid,allow_near and near_region=tag_mid,guide);
+    end if;
     ordinary:=smooth_base(far_word,center_word,near_word,allow_far,allow_near,guide);
     if not G_RECONSTRUCT then return ordinary; end if;
     center:=rgb(center_word);
     olive:=guide/32 mod 32;
     if olive<8 or center(1)<center(2)+8 or center(0)>center(1)+16 or
        rounded_luma(center_word)>144 then return ordinary; end if;
-    tag_mid:=source_region(guide);
     left:=center; right:=center; tag_left:=tag_mid; tag_right:=tag_mid;
     if allow_far then left:=rgb(far_word); tag_left:=far_region; end if;
     if allow_near then right:=rgb(near_word); tag_right:=near_region; end if;

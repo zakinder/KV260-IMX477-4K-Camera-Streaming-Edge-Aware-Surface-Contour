@@ -1,0 +1,29 @@
+image,measurement,previous,revised
+PIC1,bright neutral source pixels,0,0
+PIC1,Designer1 whole RGB MAE,9.9022,9.8028
+PIC1,crown RGB MAE,22.5622,18.1323
+PIC1,outer hair RGB MAE,12.5294,10.7148
+PIC1,central hairline RGB MAE,22.0161,21.5053
+PIC1,upper-right hairline RGB MAE,21.9643,21.1804
+PIC1,temple RGB MAE,18.4842,16.4878
+PIC1,crown 5x5 luma gap,80.5739,41.6072
+PIC2,bright neutral source pixels,152152,152152
+PIC2,neutral mean R-G,-29.1192,-19.1815
+PIC2,neutral mean G-B,32.5771,22.7588
+PIC2,neutral mean max-min,33.1679,22.9359
+PIC3,bright neutral source pixels,5262,5262
+PIC3,neutral mean R-G,-12.3928,-10.4472
+PIC3,neutral mean G-B,44.3157,38.19
+PIC3,neutral mean max-min,44.4975,38.3573
+PIC4,bright neutral source pixels,6213,6213
+PIC4,neutral mean R-G,43.4962,25.5947
+PIC4,neutral mean G-B,35.3623,24.1012
+PIC4,neutral mean max-min,78.8585,49.696
+PIC5,bright neutral source pixels,7986,7986
+PIC5,neutral mean R-G,53.1355,28.8686
+PIC5,neutral mean G-B,36.9875,23.6921
+PIC5,neutral mean max-min,90.123,52.5617
+PIC6,bright neutral source pixels,204415,204415
+PIC6,neutral mean R-G,0.6242,0.4842
+PIC6,neutral mean G-B,1.8798,1.9274
+PIC6,neutral mean max-min,10.9955,7.9865

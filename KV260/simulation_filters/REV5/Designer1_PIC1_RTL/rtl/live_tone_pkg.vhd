@@ -159,6 +159,9 @@ package body live_tone_pkg is
     variable green_weight : natural range 0 to 256;
     variable region_y,tier,cool_zone,local_gate,bias,rg_magnitude : integer;
     variable sub,half_band,patch : integer;
+    variable shoulder_weight, neutral_weight : natural range 0 to 16;
+    variable warm_shoulder : natural range 0 to 8;
+    variable spread : natural range 0 to 255;
     variable neutral, shadow_mix : natural range 0 to 16;
     variable broad_y : natural range 0 to 255;
     variable rounded : integer range -2 to 262;
@@ -210,6 +213,8 @@ package body live_tone_pkg is
     sub := maximum(sub, f.structure);
     half_band:=8*shr(lum+offset+4,3);
     plane:=plane+shr((half_band-plane)*sub+8,4);
+    -- Reduce rounding steps where sector and broad luminance agree.
+    amount:=minimum(amount,4+delta_magnitude);
     lum:=lum+shr((plane-lum)*amount+8,4);
 
     -- The fine path anchors narrow dark strokes and small highlights. Reuse the
@@ -240,8 +245,14 @@ package body live_tone_pkg is
     patch:=clamp((-f.delta+1)/2,0,7)*6;
     patch:=(patch*clamp(52-f.center_y,0,16)+8)/16;
     patch:=(patch*(16-f.warm/2)+8)/16;
-    q.luminance:=q.luminance+patch;
+    -- A bright center needs a sufficiently lit surround to receive extra shadow lift.
+    broad_y:=f.center_y+f.delta;
+    patch:=(patch*clamp(2*(integer(broad_y)-36),0,16)+8)/16;
+    shoulder_weight:=minimum(clamp(f.center_y-24,0,16),clamp(60-f.center_y,0,16));
+    warm_shoulder:=(shoulder_weight*clamp(f.rg-2,0,8)+8)/16;
+    q.luminance:=q.luminance+patch+warm_shoulder;
     q.red_green:=q.red_green-3*patch/4+(clamp(2*(f.rg-f.gb),0,12)*f.warm+8)/16;
+    q.red_green:=q.red_green+(warm_shoulder*clamp(f.delta+4,0,8)+2)/4;
     q.green_blue:=q.green_blue-patch/3;
     region_y:=f.center_y+shr(3*f.delta+2,2);
     tier:=4*clamp((region_y-19)/2,0,4)-6;
@@ -260,20 +271,13 @@ package body live_tone_pkg is
     q.red_green := q.red_green + shr(f.red_residual*f.structure+8,4);
     -- Quantize the broad context. Only its signed rounding residual enters
     -- the warm surface, retaining small islands without raising contour gain.
-    broad_y := f.center_y+f.delta;
     rounded := 8*((broad_y+6)/8)-2;
     lit_weight := (f.warm*clamp(2*(integer(broad_y)-55),0,16)+8)/16;
     q.luminance := q.luminance + shr((rounded-integer(broad_y))*lit_weight+8,4);
     -- Red-minus-blue distinguishes broad warm planes at a similar brightness.
     -- Weight their small luminance offsets with the existing warm light mask.
     warm_exposure := broad_y + f.surround_rg + f.surround_gb;
-    if warm_exposure < 93 then
-      plane_offset := -5;
-    elsif warm_exposure >= 99 then
-      plane_offset := 4;
-    else
-      plane_offset := 0;
-    end if;
+    plane_offset := clamp(warm_exposure-95,-5,4);
     q.luminance := q.luminance + shr(plane_offset*lit_weight+8,4);
     -- A broad red-blue excess qualifies the warm highlight shoulder.
     shoulder := clamp(2*(f.surround_rg+f.surround_gb-34),0,14);
@@ -300,6 +304,12 @@ package body live_tone_pkg is
     q.green_blue := q.green_blue-shr(f.shadow_band,1);
     shade_room:=clamp((34-f.center_y)*2,0,16);
     q.dark_crest:=(shade_room*clamp(f.dir_light-f.dir_dark-3,0,44)+8)/16;
+    -- Restore the measured opponent color on bright, low-chroma surfaces.
+    spread:=maximum(maximum(f.rg,-f.rg),maximum(f.gb,-f.gb));
+    spread:=maximum(spread,maximum(maximum(f.surround_rg,-f.surround_rg),maximum(f.surround_gb,-f.surround_gb)));
+    neutral_weight:=minimum(clamp(integer(broad_y)-144,0,16),clamp(20-integer(spread),0,16));
+    q.red_green:=q.red_green+shr((f.rg-q.red_green)*neutral_weight+8,4);
+    q.green_blue:=q.green_blue+shr((f.gb-q.green_blue)*neutral_weight+8,4);
     return q;
   end function;
 

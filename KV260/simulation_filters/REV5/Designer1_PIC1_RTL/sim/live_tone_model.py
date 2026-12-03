@@ -68,6 +68,7 @@ def tone_with_structure(surface, surround, fine_dark, fine_light, dark_q2, light
     half_band = 8*((lum+phase+4)//8)
     sub=np.maximum(sub,structure)
     band += ((half_band-band)*sub+8)//16
+    amount = np.minimum(amount, 4 + np.abs(delta))
     lum += ((band-lum)*amount+8)//16
 
     guard = (warm*np.clip((y-32)//4, 0, 8)+8)//16
@@ -95,7 +96,14 @@ def tone_with_structure(surface, surround, fine_dark, fine_light, dark_q2, light
     patch = np.clip((-delta+1)//2,0,7)*6
     patch = (patch*np.clip(52-center_y,0,16)+8)//16
     patch = (patch*(16-warm//2)+8)//16
-    lum += patch
+    # A bright center needs a sufficiently lit surround to receive extra shadow lift.
+    support = np.clip((center_y+delta-36)*2,0,16)
+    patch = (patch*support+8)//16
+    # Retain a gradual warm shadow shoulder without lifting deep neutral hair.
+    shoulder_weight = np.minimum(np.clip(center_y-24, 0, 16), np.clip(60-center_y, 0, 16))
+    warm_shoulder = (shoulder_weight*np.clip(rg-2, 0, 8)+8)//16
+    lum += patch + warm_shoulder
+    red_green += (warm_shoulder*np.clip(delta+4, 0, 8)+2)//4
     red_green -= patch*3//4
     green_blue -= patch//3
     red_green += (np.clip(2*(rg-gb),0,12)*warm+8)//16
@@ -123,7 +131,7 @@ def tone_with_structure(surface, surround, fine_dark, fine_light, dark_q2, light
     lit_weight = (warm*np.clip(2*(broad_y-55),0,16)+8)//16
     lum += ((rounded-broad_y)*lit_weight+8)//16
     warm_exposure = broad_y + wr - wb
-    plane_offset = np.where(warm_exposure < 93, -5, np.where(warm_exposure >= 99, 4, 0))
+    plane_offset = np.clip(warm_exposure-95,-5,4)
     lum += (plane_offset*lit_weight+8)//16
     # Broad warm highlights share a local chroma ceiling across adjacent pixels.
     warmth = np.clip(2*(wr - wb - 34), 0, 14)
@@ -162,6 +170,12 @@ def tone_with_structure(surface, surround, fine_dark, fine_light, dark_q2, light
     shadow_band = (pigment_step*band_weight+8)//16
     lum += (shadow_band+1)//2
     green_blue -= shadow_band//2
+    # Pull bright near-neutrals toward their measured opponent color.
+    # Both the sector and its surround must support a low-chroma surface.
+    spread = np.maximum.reduce((abs(rg), abs(gb), abs(wr-wg), abs(wg-wb)))
+    neutral_weight = np.minimum(np.clip(broad_y-144, 0, 16), np.clip(20-spread, 0, 16))
+    red_green += ((rg-red_green)*neutral_weight+8)//16
+    green_blue += ((gb-green_blue)*neutral_weight+8)//16
     green = lum + (green_blue-red_green+2)//4
     color = np.clip(np.stack((green+red_green, green, green-green_blue), axis=-1), 0, 255)
 
