@@ -1,9 +1,6 @@
 @echo off
-setlocal
-cd /d "%~dp0"
-if "%~1"=="" (
-    vsim -c -do sim/questa.do
-) else (
-    vsim -c -do "do sim/questa.do {%~1}"
-)
+setlocal DisableDelayedExpansion
+cd /d "%~dp0" || exit /b 1
+set "FILTER8_INPUT=%~1"
+vsim -c -do sim/questa.do
 exit /b %errorlevel%

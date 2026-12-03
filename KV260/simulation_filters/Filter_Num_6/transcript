@@ -3,14 +3,14 @@
 # PIC3
 # results/PIC3_filtered.bmp
 # build/PIC3_decoded.bmp
-# K:/KV260/simulation_results/Filter_Num_6/build/questa_filter5_aligned
+# R:/KV260/simulation_filters/Filter_Num_6/build/questa_filter5_aligned
 # QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
-# vmap work K:/KV260/simulation_results/Filter_Num_6/build/questa_filter5_aligned 
+# vmap work R:/KV260/simulation_filters/Filter_Num_6/build/questa_filter5_aligned 
 # Modifying modelsim.ini
-# filee1cb4d0
+# filedb9fa40
 # rtl/pic2_types.vhd rtl/axis_window5.vhd rtl/axis_surface_pass.vhd rtl/axis_tone_contour.vhd rtl/axis_contour_finish.vhd rtl/pic2_filter_axis.vhd rtl/axis_designer_view.vhd rtl/axis_designer_grade.vhd rtl/axis_designer1_grade.vhd rtl/axis_designer1_finish.vhd rtl/designer_filter_axis.vhd rtl/surface_contour_select.vhd tb/jpeg_reader_pkg.vhd tb/bmp_writer_pkg.vhd tb/tb_pic2.vhd
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:20 on Nov 21,2026
+# Start time: 13:09:32 on Nov 25,2026
 # vcom -2008 -work work rtl/pic2_types.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -19,10 +19,10 @@
 # -- Compiling package pic2_types
 # -- Compiling package body pic2_types
 # -- Loading package pic2_types
-# End time: 21:41:20 on Nov 21,2026, Elapsed time: 0:00:00
+# End time: 13:09:32 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:20 on Nov 21,2026
+# Start time: 13:09:32 on Nov 25,2026
 # vcom -2008 -work work rtl/axis_window5.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -31,10 +31,10 @@
 # -- Loading package pic2_types
 # -- Compiling entity axis_window5
 # -- Compiling architecture rtl of axis_window5
-# End time: 21:41:20 on Nov 21,2026, Elapsed time: 0:00:00
+# End time: 13:09:33 on Nov 25,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:20 on Nov 21,2026
+# Start time: 13:09:33 on Nov 25,2026
 # vcom -2008 -work work rtl/axis_surface_pass.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -44,10 +44,10 @@
 # -- Compiling architecture rtl of axis_surface_pass
 # -- Loading package pic2_types
 # -- Loading entity axis_window5
-# End time: 21:41:20 on Nov 21,2026, Elapsed time: 0:00:00
+# End time: 13:09:33 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:20 on Nov 21,2026
+# Start time: 13:09:33 on Nov 25,2026
 # vcom -2008 -work work rtl/axis_tone_contour.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -57,10 +57,10 @@
 # -- Compiling architecture rtl of axis_tone_contour
 # -- Loading package pic2_types
 # -- Loading entity axis_window5
-# End time: 21:41:21 on Nov 21,2026, Elapsed time: 0:00:01
+# End time: 13:09:33 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:21 on Nov 21,2026
+# Start time: 13:09:33 on Nov 25,2026
 # vcom -2008 -work work rtl/axis_contour_finish.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -70,10 +70,10 @@
 # -- Compiling architecture rtl of axis_contour_finish
 # -- Loading package pic2_types
 # -- Loading entity axis_window5
-# End time: 21:41:21 on Nov 21,2026, Elapsed time: 0:00:00
+# End time: 13:09:33 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:21 on Nov 21,2026
+# Start time: 13:09:33 on Nov 25,2026
 # vcom -2008 -work work rtl/pic2_filter_axis.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -84,10 +84,10 @@
 # -- Loading entity axis_surface_pass
 # -- Loading entity axis_tone_contour
 # -- Loading entity axis_contour_finish
-# End time: 21:41:21 on Nov 21,2026, Elapsed time: 0:00:00
+# End time: 13:09:33 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:21 on Nov 21,2026
+# Start time: 13:09:33 on Nov 25,2026
 # vcom -2008 -work work rtl/axis_designer_view.vhd 
 # -- Loading package STANDARD
 # -- Compiling package designer_geometry
@@ -98,10 +98,10 @@
 # -- Loading package designer_geometry
 # -- Compiling entity axis_designer_view
 # -- Compiling architecture rtl of axis_designer_view
-# End time: 21:41:21 on Nov 21,2026, Elapsed time: 0:00:00
+# End time: 13:09:34 on Nov 25,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:21 on Nov 21,2026
+# Start time: 13:09:34 on Nov 25,2026
 # vcom -2008 -work work rtl/axis_designer_grade.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -110,10 +110,10 @@
 # -- Loading package pic2_types
 # -- Compiling entity axis_designer_grade
 # -- Compiling architecture rtl of axis_designer_grade
-# End time: 21:41:21 on Nov 21,2026, Elapsed time: 0:00:00
+# End time: 13:09:34 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:21 on Nov 21,2026
+# Start time: 13:09:34 on Nov 25,2026
 # vcom -2008 -work work rtl/axis_designer1_grade.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -122,10 +122,10 @@
 # -- Loading package pic2_types
 # -- Compiling entity axis_designer1_grade
 # -- Compiling architecture rtl of axis_designer1_grade
-# End time: 21:41:22 on Nov 21,2026, Elapsed time: 0:00:01
+# End time: 13:09:34 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:22 on Nov 21,2026
+# Start time: 13:09:34 on Nov 25,2026
 # vcom -2008 -work work rtl/axis_designer1_finish.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -135,10 +135,10 @@
 # -- Compiling entity axis_designer1_finish
 # -- Compiling architecture rtl of axis_designer1_finish
 # -- Loading entity axis_window5
-# End time: 21:41:22 on Nov 21,2026, Elapsed time: 0:00:00
+# End time: 13:09:34 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:22 on Nov 21,2026
+# Start time: 13:09:34 on Nov 25,2026
 # vcom -2008 -work work rtl/designer_filter_axis.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -157,10 +157,10 @@
 #   Drivers:
 #     rtl/designer_filter_axis.vhd(93):Conditional signal assignment line__93__2
 #     rtl/designer_filter_axis.vhd(56):Conditional signal assignment line__56
-# End time: 21:41:22 on Nov 21,2026, Elapsed time: 0:00:00
+# End time: 13:09:34 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 1
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:22 on Nov 21,2026
+# Start time: 13:09:35 on Nov 25,2026
 # vcom -2008 -work work rtl/surface_contour_select.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -169,10 +169,10 @@
 # -- Compiling entity surface_contour_select
 # -- Compiling architecture rtl of surface_contour_select
 # -- Loading entity pic2_filter_axis
-# End time: 21:41:22 on Nov 21,2026, Elapsed time: 0:00:00
+# End time: 13:09:35 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:22 on Nov 21,2026
+# Start time: 13:09:35 on Nov 25,2026
 # vcom -2008 -work work tb/jpeg_reader_pkg.vhd 
 # -- Loading package STANDARD
 # -- Loading package MATH_REAL
@@ -183,10 +183,10 @@
 # -- Compiling package jpeg_reader_pkg
 # -- Compiling package body jpeg_reader_pkg
 # -- Loading package jpeg_reader_pkg
-# End time: 21:41:22 on Nov 21,2026, Elapsed time: 0:00:00
+# End time: 13:09:35 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:22 on Nov 21,2026
+# Start time: 13:09:35 on Nov 25,2026
 # vcom -2008 -work work tb/bmp_writer_pkg.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -198,10 +198,10 @@
 # -- Compiling package bmp_writer_pkg
 # -- Compiling package body bmp_writer_pkg
 # -- Loading package bmp_writer_pkg
-# End time: 21:41:23 on Nov 21,2026, Elapsed time: 0:00:01
+# End time: 13:09:35 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 21:41:23 on Nov 21,2026
+# Start time: 13:09:35 on Nov 25,2026
 # vcom -2008 -work work tb/tb_pic2.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -217,13 +217,13 @@
 # -- Compiling architecture bench of tb_pic2
 # -- Loading entity pic2_filter_axis
 # -- Loading entity designer_filter_axis
-# End time: 21:41:23 on Nov 21,2026, Elapsed time: 0:00:00
+# End time: 13:09:35 on Nov 25,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # python
 # 2048 1152
 # vsim -onfinish stop -voptargs="+acc" work.tb_pic2 -gG_DECODED_BMP=build/PIC3_decoded.bmp -gG_DESIGNER1=true -gG_DESIGNER_VIEW=true -gG_STALLS=true -gG_INPUT=images/PIC3.JPG -gG_WIDTH=2048 -gG_PORTRAIT_FRAMING=false -gG_OUTPUT=results/PIC3_filtered.bmp -gG_HEIGHT=1152 
-# Start time: 21:41:24 on Nov 21,2026
-# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Start time: 13:09:36 on Nov 25,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt1
 # //  Questa Sim-64
 # //  Version 2024.1 win64 Feb  1 2024
 # //
@@ -1024,10 +1024,10 @@
 # Break in Process capture at tb/tb_pic2.vhd line 171
 # Stopped at tb/tb_pic2.vhd line 171
 # 0
-# JPEG decoder vs Pillow/libjpeg: mean |channel error|=0.05334, max=3 / 255
-# Frame colour mix: 0/32
+# JPEG decoder vs Pillow/libjpeg: mean |channel error|=0.05001, max=3 / 255
+# Frame colour mix: 12/32
 # Native raster geometry: 2048 x 1152, x scale 1, y scale 1
 # Independent raster model: 0 mismatched pixels / 2,359,296
 # PASS: every RGB byte matched.
-# End time: 21:49:32 on Nov 21,2026, Elapsed time: 0:08:08
+# End time: 13:20:12 on Nov 25,2026, Elapsed time: 0:10:36
 # Errors: 0, Warnings: 375

@@ -1,0 +1,1 @@
+Relocated input test passed. A 512 x 384 crop starting at source (1007, 239) was decoded once from PIC1 and re-simulated with NVC as a separate, stalled AXI frame. With 80 pixels excluded along each boundary, all 78,848 interior RGB triplets reproduced their corresponding full-frame RTL outputs at a different position in the stream.

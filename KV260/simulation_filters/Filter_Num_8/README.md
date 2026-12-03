@@ -12,12 +12,13 @@ python sim/run.py --check-model --require-exact
 
 The VHDL testbench opens `images/PIC1.JPG`, decodes the JPEG, drives the AXI slave, and writes `results/PIC1.bmp` from accepted master transfers. The launcher uses the JPEG header to set the frame dimensions. With `--check-model`, it also checks every 30-bit output word against an independent NumPy raster implementation. `--require-exact` gives a nonzero exit status when even one RGB8 pixel differs from the artwork. The captured BMP is written before the comparison. Run `python sim/run.py --check-model` to use the AXI and arithmetic checks as the exit criterion and still print the artwork comparison.
 
-For an existing Questa installation, the package includes a VHDL-only simulation script. Run it from the project directory. The commands verified in this release used NVC and GHDL.
+On Windows with Questa on `PATH`, extract the complete project and run `run.cmd`. The default input is `images/PIC2.JPG`, and the capture is written to `results/PIC2.bmp`. To select a different 2048 × 1152 baseline JPEG, pass its project-relative or absolute path in quotes. For example, from a Command Prompt in the project directory:
 
-```sh
-vsim -c -do sim/questa.do
-python sim/compare.py results/PIC1.bmp images/Designer1_PIC1_2048x1152.jpg
+```bat
+run.cmd "images\PIC3.jpg"
 ```
+
+This example writes `results/PIC3.bmp`. The testbench reports `AXI PASS` after checking the frame. To start Questa directly with the default image, run `vsim -c -do sim/questa.do` from the project directory.
 
 For another baseline JPEG use `python sim/run.py --input images/other.JPG --output results/other.bmp`. Add `--reference path/to/reference.jpg` to compare against another target. Use `--no-stalls` for a continuously ready sink. `sim/sources.txt` gives the VHDL compilation order. The JPEG reader and BMP writer can be used without Python in a VHDL simulator.
 

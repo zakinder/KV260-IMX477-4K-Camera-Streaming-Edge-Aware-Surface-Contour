@@ -8,8 +8,8 @@ use work.bmp_writer_pkg.all;
 
 entity tb_pic2 is
   generic (
-    G_INPUT : string := "images/PIC1.jpg";
-    G_OUTPUT : string := "results/PIC1.bmp";
+    G_INPUT : string := "images/PIC21.jpg";
+    G_OUTPUT : string := "results/PIC21.bmp";
     G_DECODED_BMP : string := "";
     G_SECOND_JPEG : string := "";
     G_SECOND_OUTPUT : string := "results/second_filtered.bmp";
