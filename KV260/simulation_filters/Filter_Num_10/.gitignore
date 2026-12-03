@@ -1,0 +1,7 @@
+/build/
+/modelsim.ini
+/transcript
+/sim/transcript
+*.wlf
+__pycache__/
+/results/*.bmp

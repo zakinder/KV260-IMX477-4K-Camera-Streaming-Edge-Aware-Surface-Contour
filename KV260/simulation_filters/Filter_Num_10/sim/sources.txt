@@ -1,0 +1,9 @@
+rtl/pic2_types.vhd
+rtl/axis_window5.vhd
+rtl/axis_surface_pass.vhd
+rtl/flatten3_tone.vhd
+rtl/flatten3_core.vhd
+rtl/axis_flatten3.vhd
+tb/jpeg_reader_pkg.vhd
+tb/bmp_writer_pkg.vhd
+tb/tb_flatten3.vhd
