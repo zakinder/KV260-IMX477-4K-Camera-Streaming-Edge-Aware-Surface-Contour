@@ -1,6 +1,6 @@
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 23:09:04 on Dec 02,2026
-# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-0qtsvvv0/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/live_tone_pkg.vhd 
+# Start time: 23:55:19 on Dec 02,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-q0sero4a/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/live_tone_pkg.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
 # -- Loading package std_logic_1164
@@ -8,11 +8,11 @@
 # -- Compiling package live_tone_pkg
 # -- Compiling package body live_tone_pkg
 # -- Loading package live_tone_pkg
-# End time: 23:09:04 on Dec 02,2026, Elapsed time: 0:00:00
+# End time: 23:55:19 on Dec 02,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 23:09:04 on Dec 02,2026
-# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-0qtsvvv0/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd 
+# Start time: 23:55:19 on Dec 02,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-q0sero4a/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
 # -- Loading package std_logic_1164
@@ -69,22 +69,22 @@
 #        Driven at:
 #           R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(482)
 #     R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(326):Conditional signal assignment line__326
-# End time: 23:09:04 on Dec 02,2026, Elapsed time: 0:00:00
+# End time: 23:55:19 on Dec 02,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 7
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 23:09:04 on Dec 02,2026
-# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-0qtsvvv0/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_contour_axis.vhd 
+# Start time: 23:55:19 on Dec 02,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-q0sero4a/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_contour_axis.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
 # -- Loading package std_logic_1164
 # -- Loading package NUMERIC_STD
 # -- Compiling entity portrait_contour_axis
 # -- Compiling architecture rtl of portrait_contour_axis
-# End time: 23:09:04 on Dec 02,2026, Elapsed time: 0:00:00
+# End time: 23:55:19 on Dec 02,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 23:09:04 on Dec 02,2026
-# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-0qtsvvv0/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_sector.vhd 
+# Start time: 23:55:19 on Dec 02,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-q0sero4a/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_sector.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
 # -- Loading package std_logic_1164
@@ -103,21 +103,21 @@
 #        Driven at:
 #           R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_sector.vhd(155)
 #     R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_sector.vhd(97):Conditional signal assignment line__97__1
-# End time: 23:09:04 on Dec 02,2026, Elapsed time: 0:00:00
+# End time: 23:55:19 on Dec 02,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 2
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 23:09:04 on Dec 02,2026
-# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-0qtsvvv0/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/axis_stencil.vhd 
+# Start time: 23:55:19 on Dec 02,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-q0sero4a/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/axis_stencil.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
 # -- Loading package std_logic_1164
 # -- Compiling entity axis_stencil
 # -- Compiling architecture rtl of axis_stencil
-# End time: 23:09:04 on Dec 02,2026, Elapsed time: 0:00:00
+# End time: 23:55:20 on Dec 02,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 23:09:04 on Dec 02,2026
-# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-0qtsvvv0/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/stroke_math_pkg.vhd 
+# Start time: 23:55:20 on Dec 02,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-q0sero4a/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/stroke_math_pkg.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
 # -- Loading package std_logic_1164
@@ -125,11 +125,11 @@
 # -- Compiling package stroke_math_pkg
 # -- Compiling package body stroke_math_pkg
 # -- Loading package stroke_math_pkg
-# End time: 23:09:04 on Dec 02,2026, Elapsed time: 0:00:00
+# End time: 23:55:20 on Dec 02,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 23:09:05 on Dec 02,2026
-# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-0qtsvvv0/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_structure_vote.vhd 
+# Start time: 23:55:20 on Dec 02,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-q0sero4a/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_structure_vote.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
 # -- Loading package std_logic_1164
@@ -138,11 +138,11 @@
 # -- Compiling entity portrait_structure_vote
 # -- Compiling architecture rtl of portrait_structure_vote
 # -- Loading entity axis_stencil
-# End time: 23:09:05 on Dec 02,2026, Elapsed time: 0:00:00
+# End time: 23:55:20 on Dec 02,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 23:09:05 on Dec 02,2026
-# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-0qtsvvv0/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_stroke_axis.vhd 
+# Start time: 23:55:20 on Dec 02,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-q0sero4a/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_stroke_axis.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
 # -- Loading package std_logic_1164
@@ -151,11 +151,11 @@
 # -- Compiling entity portrait_stroke_axis
 # -- Compiling architecture rtl of portrait_stroke_axis
 # -- Loading entity axis_stencil
-# End time: 23:09:05 on Dec 02,2026, Elapsed time: 0:00:00
+# End time: 23:55:20 on Dec 02,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 23:09:05 on Dec 02,2026
-# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-0qtsvvv0/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_region_axis.vhd 
+# Start time: 23:55:20 on Dec 02,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-q0sero4a/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/portrait_region_axis.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
 # -- Loading package std_logic_1164
@@ -164,11 +164,11 @@
 # -- Compiling entity portrait_region_axis
 # -- Compiling architecture rtl of portrait_region_axis
 # -- Loading entity axis_stencil
-# End time: 23:09:05 on Dec 02,2026, Elapsed time: 0:00:00
+# End time: 23:55:20 on Dec 02,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 23:09:05 on Dec 02,2026
-# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-0qtsvvv0/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/axis_portrait_filter.vhd 
+# Start time: 23:55:20 on Dec 02,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-q0sero4a/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/rtl/axis_portrait_filter.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
 # -- Loading package std_logic_1164
@@ -183,11 +183,11 @@
 # -- Loading entity portrait_structure_vote
 # -- Loading entity portrait_stroke_axis
 # -- Loading entity portrait_region_axis
-# End time: 23:09:05 on Dec 02,2026, Elapsed time: 0:00:00
+# End time: 23:55:21 on Dec 02,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 23:09:05 on Dec 02,2026
-# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-0qtsvvv0/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/sim/tb_axis_portrait_filter.vhd 
+# Start time: 23:55:21 on Dec 02,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-q0sero4a/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV5/Designer1_PIC1_RTL/sim/tb_axis_portrait_filter.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
 # -- Loading package std_logic_1164
@@ -197,10 +197,10 @@
 # -- Compiling architecture bench of tb_axis_portrait_filter
 # -- Loading package live_tone_pkg
 # -- Loading entity axis_portrait_filter
-# End time: 23:09:05 on Dec 02,2026, Elapsed time: 0:00:00
+# End time: 23:55:21 on Dec 02,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
-# vsim -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-0qtsvvv0/modelsim.ini -onfinish stop work.tb_axis_portrait_filter -gG_SHIFT=true -gG_RETURN_TO_TCL=true -gG_WIDTH=2048 -gG_HEIGHT=1152 
-# Start time: 23:09:05 on Dec 02,2026
+# vsim -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-q0sero4a/modelsim.ini -onfinish stop work.tb_axis_portrait_filter -gG_SHIFT=true -gG_RETURN_TO_TCL=true -gG_WIDTH=2048 -gG_HEIGHT=1152 
+# Start time: 23:55:21 on Dec 02,2026
 # ** Note: (vsim-3812) Design is being optimized...
 # Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
 # Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
@@ -412,7 +412,7 @@
 # ** Note: AXI PASS: input=2359296 output=2359296 cycles=2560079 source_gap_cycles=0 output_stall_cycles=0
 #    Time: 25600825 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
 # if {$portrait_loaded} {catch {quit -sim}}
-# End time: 23:14:58 on Dec 02,2026, Elapsed time: 0:05:53
+# End time: 00:02:33 on Dec 03,2026, Elapsed time: 0:07:12
 # Errors: 0, Warnings: 0
 # 0
 # cd $portrait_root

@@ -3,25 +3,25 @@
   "width": 2048,
   "height": 1152,
   "total_pixels": 2359296,
-  "exact_rgb_pixels": 0,
-  "different_rgb_pixels": 2359296,
-  "exact_percent": 0.0,
-  "mean_absolute_channel_error": 67.03047830087168,
+  "exact_rgb_pixels": 7,
+  "different_rgb_pixels": 2359289,
+  "exact_percent": 0.00029669867621527775,
+  "mean_absolute_channel_error": 67.73477455421731,
   "mean_absolute_error_by_channel_rgb": [
-    107.98586103651259,
-    51.10727649264865,
-    41.998297373453774
+    110.52148818969727,
+    54.58009762234158,
+    38.10273785061307
   ],
   "maximum_absolute_channel_error": 255,
-  "rmse": 89.90770505271027,
-  "psnr_db": 9.054865365008048,
+  "rmse": 90.53384864066204,
+  "psnr_db": 8.994583951766304,
   "first_difference": {
     "x": 0,
     "y": 0,
     "output_rgb": [
-      11,
-      52,
-      62
+      179,
+      167,
+      153
     ],
     "reference_rgb": [
       25,
@@ -30,8 +30,8 @@
     ]
   },
   "output_file": "PIC1_filtered.bmp",
-  "output_file_sha256": "e363182bd4d4fa26147160448bbf4b7eccaf0b84c1e74a3fe6897f8af2231820",
-  "output_rgb_sha256": "fd97845b3e6101a24cc1939683a2c4a038e53e3360ba3052fac2e29ab530524a",
+  "output_file_sha256": "f5c6e66407cc56bf2e37cac5cdcc25bbc25317004109f4fa8492f21294ccec01",
+  "output_rgb_sha256": "616fba3bdf98af6e463df7da52e468292e0b49d7abd29ced36153f778fa8dd5c",
   "reference_file": "Designer1_PIC1_2048x1152.jpg",
   "reference_file_sha256": "79cecdaec75fde5067a4b4dca58062876c1ccc491e163753c932d4ac83cb9d51",
   "reference_rgb_sha256": "aa945d2a866c6f7d002517789f7609a4bf8f97c4f39413598841efbe865b4e83",
@@ -39,8 +39,8 @@
   "libjpeg_turbo": "3.1.4.1",
   "simulation": {
     "input_file": "PIC1.jpg",
-    "input_file_sha256": "4a1546a46cfeba6b6039fd2adf7cb72c987a0adb2793d987053e2d9c6c659021",
-    "input_rgb_sha256": "81ff4ead86c31f378c333615718e2680928d885b80a9948c7a4e184498e7207d",
+    "input_file_sha256": "12cc844cdfd55ce796341129cef407eadb10c0d13fd31a54414beec11ce6fc54",
+    "input_rgb_sha256": "9dd9b653b2eec5f6dccedd75477a1bfacac5eb66dac4a9276b4b67102565d9f0",
     "smoke": false,
     "simulator": "Questa/ModelSim (vsim)",
     "stress": false,
