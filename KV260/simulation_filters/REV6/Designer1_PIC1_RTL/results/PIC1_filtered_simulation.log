@@ -218,3 +218,72 @@
 # // of the Customer's facilities without the express written permission of SISW,
 # // and may not be used in any way not expressly authorized by SISW.
 # //
+# Loading std.standard
+# Loading std.textio(body)
+# Loading ieee.std_logic_1164(body)
+# Loading ieee.numeric_std(body)
+# Loading std.env(body)
+# Loading work.live_tone_pkg(body)
+# Loading work.tb_axis_portrait_filter(bench)#1
+# Loading work.stroke_math_pkg(body)
+# Loading work.axis_portrait_filter(rtl)#1
+# Loading work.portrait_smooth_axis(rtl)#9
+# Loading work.portrait_smooth_axis(rtl)#10
+# Loading work.portrait_smooth_axis(rtl)#1
+# Loading work.portrait_smooth_axis(rtl)#2
+# Loading work.portrait_smooth_axis(rtl)#3
+# Loading work.portrait_smooth_axis(rtl)#4
+# Loading work.portrait_smooth_axis(rtl)#5
+# Loading work.portrait_smooth_axis(rtl)#6
+# Loading work.portrait_structure_vote(rtl)#1
+# Loading work.axis_stencil(rtl)#1
+# Loading work.portrait_smooth_axis(rtl)#11
+# Loading work.portrait_smooth_axis(rtl)#12
+# Loading work.portrait_smooth_axis(rtl)#13
+# Loading work.portrait_smooth_axis(rtl)#14
+# Loading work.portrait_smooth_axis(rtl)#15
+# Loading work.portrait_smooth_axis(rtl)#16
+# Loading work.portrait_stroke_axis(rtl)#1
+# Loading work.portrait_region_axis(rtl)#1
+# Loading work.portrait_smooth_axis(rtl)#7
+# Loading work.portrait_smooth_axis(rtl)#8
+# ** Note: TB START 2048 x 1152, expected pixels=2359296, region threshold=6
+#    Time: 0 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI first input accepted at cycle 2
+#    Time: 55 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=32768 accepted_input=32687 captured=0/2359296 complete_output_rows=0
+#    Time: 327715 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=65536 accepted_input=65295 captured=0/2359296 complete_output_rows=0
+#    Time: 655395 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=98304 accepted_input=97805 captured=0/2359296 complete_output_rows=0
+#    Time: 983075 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=131072 accepted_input=130109 captured=0/2359296 complete_output_rows=0
+#    Time: 1310755 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI first output captured at cycle 159218
+#    Time: 1592215 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=163840 accepted_input=162413 captured=4564/2359296 complete_output_rows=2
+#    Time: 1638435 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=196608 accepted_input=194717 captured=36868/2359296 complete_output_rows=18
+#    Time: 1966115 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=229376 accepted_input=227050 captured=69201/2359296 complete_output_rows=33
+#    Time: 2293795 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=262144 accepted_input=259354 captured=101505/2359296 complete_output_rows=49
+#    Time: 2621475 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=294912 accepted_input=291658 captured=133809/2359296 complete_output_rows=65
+#    Time: 2949155 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=327680 accepted_input=323962 captured=166113/2359296 complete_output_rows=81
+#    Time: 3276835 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=360448 accepted_input=356295 captured=198446/2359296 complete_output_rows=96
+#    Time: 3604515 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=393216 accepted_input=388599 captured=230750/2359296 complete_output_rows=112
+#    Time: 3932195 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=425984 accepted_input=420903 captured=263054/2359296 complete_output_rows=128
+#    Time: 4259875 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=458752 accepted_input=453207 captured=295358/2359296 complete_output_rows=144
+#    Time: 4587555 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=491520 accepted_input=485511 captured=327674/2359296 complete_output_rows=159
+#    Time: 4915235 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=524288 accepted_input=517844 captured=359995/2359296 complete_output_rows=175
+#    Time: 5242915 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=557056 accepted_input=550148 captured=392299/2359296 complete_output_rows=191
+#    Time: 5570595 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
