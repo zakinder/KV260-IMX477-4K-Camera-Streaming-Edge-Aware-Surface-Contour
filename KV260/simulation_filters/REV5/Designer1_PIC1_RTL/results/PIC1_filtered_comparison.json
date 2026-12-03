@@ -6,22 +6,22 @@
   "exact_rgb_pixels": 0,
   "different_rgb_pixels": 2359296,
   "exact_percent": 0.0,
-  "mean_absolute_channel_error": 83.08967307761863,
+  "mean_absolute_channel_error": 67.03047830087168,
   "mean_absolute_error_by_channel_rgb": [
-    96.8908954196506,
-    75.32734892103407,
-    77.05077489217122
+    107.98586103651259,
+    51.10727649264865,
+    41.998297373453774
   ],
   "maximum_absolute_channel_error": 255,
-  "rmse": 98.860626084699,
-  "psnr_db": 8.230336478239579,
+  "rmse": 89.90770505271027,
+  "psnr_db": 9.054865365008048,
   "first_difference": {
     "x": 0,
     "y": 0,
     "output_rgb": [
-      147,
-      185,
-      173
+      11,
+      52,
+      62
     ],
     "reference_rgb": [
       25,
@@ -30,17 +30,17 @@
     ]
   },
   "output_file": "PIC1_filtered.bmp",
-  "output_file_sha256": "ed17cb078d6a192b25836c368cc1edcbe0b04e1931d6498647bb8dbc0a175f08",
-  "output_rgb_sha256": "a06b2ee99f9175415eb0ddebd58197b869dc551f1c8d042fa1a17be866c68790",
+  "output_file_sha256": "e363182bd4d4fa26147160448bbf4b7eccaf0b84c1e74a3fe6897f8af2231820",
+  "output_rgb_sha256": "fd97845b3e6101a24cc1939683a2c4a038e53e3360ba3052fac2e29ab530524a",
   "reference_file": "Designer1_PIC1_2048x1152.jpg",
   "reference_file_sha256": "79cecdaec75fde5067a4b4dca58062876c1ccc491e163753c932d4ac83cb9d51",
   "reference_rgb_sha256": "aa945d2a866c6f7d002517789f7609a4bf8f97c4f39413598841efbe865b4e83",
   "pillow": "12.2.0",
   "libjpeg_turbo": "3.1.4.1",
   "simulation": {
-    "input_file": "PIC1.JPG",
-    "input_file_sha256": "3156212898a8715f2e102996072edb3dc835de0c61c741666663f05a0f705a02",
-    "input_rgb_sha256": "41d3ae230c878271cfc847a57ceb2504384b66387f5e302113d63528495dea1e",
+    "input_file": "PIC1.jpg",
+    "input_file_sha256": "4a1546a46cfeba6b6039fd2adf7cb72c987a0adb2793d987053e2d9c6c659021",
+    "input_rgb_sha256": "81ff4ead86c31f378c333615718e2680928d885b80a9948c7a4e184498e7207d",
     "smoke": false,
     "simulator": "Questa/ModelSim (vsim)",
     "stress": false,
