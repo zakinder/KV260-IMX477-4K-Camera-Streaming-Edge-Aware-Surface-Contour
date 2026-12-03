@@ -52,7 +52,7 @@ See [the five marked crops](results/hairline_review.png), [regional and bright-n
 
 ## Repeat the simulation
 
-Run `run.cmd` for PIC1 or `run.cmd batch` for PIC1 through PIC6. Batch continues after an artwork difference and returns 1 when any finished capture differs from its reference. Each output is stored under `results/PICn_filtered.bmp`.
+Run `run.cmd` for PIC1 or `run_img1_img6.cmd` for PIC1 through PIC6. Batch continues after an artwork difference and returns 1 when any finished capture differs from its reference. Each output is stored under `results/PICn_filtered.bmp`.
 
 With NVC or GHDL on PATH, capture the accepted AXI words and check them against the raster model:
 
