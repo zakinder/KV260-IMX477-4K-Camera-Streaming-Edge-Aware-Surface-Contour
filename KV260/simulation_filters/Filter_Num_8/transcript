@@ -1,16 +1,17 @@
 # do sim/questa.do
 # R:/KV260/simulation_filters/Filter_Num_8
 # R:/KV260/simulation_filters/Filter_Num_8/sim/sources.txt
-# R:/KV260/simulation_filters/Filter_Num_8/images/PIC2.JPG
-# R:/KV260/simulation_filters/Filter_Num_8/results/PIC2.bmp
+# R:/KV260/simulation_filters/Filter_Num_8/images/PIC1.JPG
+# R:/KV260/simulation_filters/Filter_Num_8/images/PIC3.jpg
+# R:/KV260/simulation_filters/Filter_Num_8/results/PIC3_filtered.bmp
 # R:/KV260/simulation_filters/Filter_Num_8/build/questa
+# reading modelsim.ini
 # QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
 # vmap work R:/KV260/simulation_filters/Filter_Num_8/build/questa/work 
-# Copying C:/questasim64_2024.1/win64/../modelsim.ini to modelsim.ini
 # Modifying modelsim.ini
-# file69878e0
+# filef253650
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 13:06:34 on Nov 25,2026
+# Start time: 06:59:41 on Dec 03,2026
 # vcom -2008 -work work R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_types.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -19,20 +20,20 @@
 # -- Compiling package portrait_types
 # -- Compiling package body portrait_types
 # -- Loading package portrait_types
-# End time: 13:06:34 on Nov 25,2026, Elapsed time: 0:00:00
+# End time: 06:59:41 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 13:06:34 on Nov 25,2026
+# Start time: 06:59:41 on Dec 03,2026
 # vcom -2008 -work work R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_sdp_ram.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
 # -- Loading package std_logic_1164
 # -- Compiling entity portrait_sdp_ram
 # -- Compiling architecture rtl of portrait_sdp_ram
-# End time: 13:06:34 on Nov 25,2026, Elapsed time: 0:00:00
+# End time: 06:59:41 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 13:06:35 on Nov 25,2026
+# Start time: 06:59:42 on Dec 03,2026
 # vcom -2008 -work work R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_tile_context.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -42,10 +43,10 @@
 # -- Compiling entity portrait_tile_context
 # -- Compiling architecture rtl of portrait_tile_context
 # -- Loading entity portrait_sdp_ram
-# End time: 13:06:35 on Nov 25,2026, Elapsed time: 0:00:00
+# End time: 06:59:42 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 13:06:35 on Nov 25,2026
+# Start time: 06:59:42 on Dec 03,2026
 # vcom -2008 -work work R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_coefficients.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -53,10 +54,10 @@
 # -- Loading package NUMERIC_STD
 # -- Loading package portrait_types
 # -- Compiling package portrait_coefficients
-# End time: 13:06:35 on Nov 25,2026, Elapsed time: 0:00:00
+# End time: 06:59:42 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 13:06:35 on Nov 25,2026
+# Start time: 06:59:42 on Dec 03,2026
 # vcom -2008 -work work R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_projection.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -65,10 +66,10 @@
 # -- Loading package portrait_types
 # -- Compiling entity portrait_projection
 # -- Compiling architecture rtl of portrait_projection
-# End time: 13:06:35 on Nov 25,2026, Elapsed time: 0:00:00
+# End time: 06:59:42 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 13:06:35 on Nov 25,2026
+# Start time: 06:59:42 on Dec 03,2026
 # vcom -2008 -work work R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_range_smooth.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -78,10 +79,10 @@
 # -- Compiling entity portrait_range_smooth
 # -- Compiling architecture rtl of portrait_range_smooth
 # -- Loading entity portrait_sdp_ram
-# End time: 13:06:35 on Nov 25,2026, Elapsed time: 0:00:00
+# End time: 06:59:43 on Dec 03,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 13:06:35 on Nov 25,2026
+# Start time: 06:59:43 on Dec 03,2026
 # vcom -2008 -work work R:/KV260/simulation_filters/Filter_Num_8/rtl/designer1_axis_rgb10.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -95,19 +96,19 @@
 # -- Loading entity portrait_sdp_ram
 # -- Loading entity portrait_tile_context
 # -- Loading entity portrait_projection
-# End time: 13:06:35 on Nov 25,2026, Elapsed time: 0:00:00
+# End time: 06:59:43 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 13:06:35 on Nov 25,2026
+# Start time: 06:59:43 on Dec 03,2026
 # vcom -2008 -work work R:/KV260/simulation_filters/Filter_Num_8/tb/image_file_types.vhd 
 # -- Loading package STANDARD
 # -- Compiling package image_file_types
 # -- Compiling package body image_file_types
 # -- Loading package image_file_types
-# End time: 13:06:36 on Nov 25,2026, Elapsed time: 0:00:01
+# End time: 06:59:43 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 13:06:36 on Nov 25,2026
+# Start time: 06:59:43 on Dec 03,2026
 # vcom -2008 -work work R:/KV260/simulation_filters/Filter_Num_8/tb/jpeg_reader_pkg.vhd 
 # -- Loading package STANDARD
 # -- Loading package MATH_REAL
@@ -115,10 +116,10 @@
 # -- Compiling package jpeg_reader_pkg
 # -- Compiling package body jpeg_reader_pkg
 # -- Loading package jpeg_reader_pkg
-# End time: 13:06:36 on Nov 25,2026, Elapsed time: 0:00:00
+# End time: 06:59:43 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 13:06:36 on Nov 25,2026
+# Start time: 06:59:44 on Dec 03,2026
 # vcom -2008 -work work R:/KV260/simulation_filters/Filter_Num_8/tb/bmp_writer_pkg.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -130,10 +131,10 @@
 # -- Compiling package bmp_writer_pkg
 # -- Compiling package body bmp_writer_pkg
 # -- Loading package bmp_writer_pkg
-# End time: 13:06:36 on Nov 25,2026, Elapsed time: 0:00:00
+# End time: 06:59:44 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 13:06:36 on Nov 25,2026
+# Start time: 06:59:44 on Dec 03,2026
 # vcom -2008 -work work R:/KV260/simulation_filters/Filter_Num_8/tb/tb_pic1.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -149,10 +150,10 @@
 # -- Loading package portrait_coefficients
 # -- Loading entity designer1_axis_rgb10
 # -- Loading package ENV
-# End time: 13:06:36 on Nov 25,2026, Elapsed time: 0:00:00
+# End time: 06:59:44 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
-# vsim -onfinish exit work.tb_pic1 -gG_INPUT=R:/KV260/simulation_filters/Filter_Num_8/images/PIC2.JPG -gG_OUTPUT=R:/KV260/simulation_filters/Filter_Num_8/results/PIC2.bmp 
-# Start time: 13:06:36 on Nov 25,2026
+# vsim -onfinish exit work.tb_pic1 -gG_INPUT=R:/KV260/simulation_filters/Filter_Num_8/images/PIC3.jpg -gG_WIDTH=2048 -gG_OUTPUT=R:/KV260/simulation_filters/Filter_Num_8/results/PIC3_filtered.bmp -gG_HEIGHT=1152 
+# Start time: 06:59:44 on Dec 03,2026
 # ** Note: (vsim-3812) Design is being optimized...
 # Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
 # Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
@@ -170,35 +171,3 @@
 # // of the Customer's facilities without the express written permission of SISW,
 # // and may not be used in any way not expressly authorized by SISW.
 # //
-# Loading std.standard
-# Loading std.textio(body)
-# Loading ieee.std_logic_1164(body)
-# Loading ieee.numeric_std(body)
-# Loading work.image_file_types(body)
-# Loading ieee.math_real(body)
-# Loading work.jpeg_reader_pkg(body)
-# Loading work.bmp_writer_pkg(body)
-# Loading work.portrait_types(body)
-# Loading work.portrait_coefficients
-# Loading std.env(body)
-# Loading work.tb_pic1(bench)#1
-# Loading work.designer1_axis_rgb10(rtl)#1
-# Loading work.portrait_range_smooth(rtl)#1
-# Loading work.portrait_range_smooth(rtl)#2
-# Loading work.portrait_range_smooth(rtl)#3
-# Loading work.portrait_range_smooth(rtl)#4
-# Loading work.portrait_sdp_ram(rtl)#1
-# Loading work.portrait_tile_context(rtl)#1
-# Loading work.portrait_sdp_ram(rtl)#6
-# Loading work.portrait_sdp_ram(rtl)#7
-# Loading work.portrait_sdp_ram(rtl)#8
-# ** Note: JPEG decoded: R:/KV260/simulation_filters/Filter_Num_8/images/PIC2.JPG (2048 x 1152)
-#    Time: 0 ns  Iteration: 0  Instance: /tb_pic1
-# ** Note: Input frame 1 accepted 2359296 pixels
-#    Time: 32153275 ns  Iteration: 0  Instance: /tb_pic1
-# ** Note: Output frame 1 accepted 2359296 pixels; first/last transfer cycles 302276/3575625
-#    Time: 35756295 ns  Iteration: 0  Instance: /tb_pic1
-# ** Note: AXI PASS. Input=2359296 output=2359296 SOF=1 EOL=1152 stalled output cycles=798131 input gap cycles=265678
-#    Time: 35756925 ns  Iteration: 0  Instance: /tb_pic1
-# End time: 13:13:33 on Nov 25,2026, Elapsed time: 0:06:57
-# Errors: 0, Warnings: 0
