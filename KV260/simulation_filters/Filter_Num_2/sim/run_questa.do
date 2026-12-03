@@ -32,7 +32,7 @@ proc jpeg_dimensions {name} {
     error "Expected an 8-bit baseline JPEG"
 }
 
-set name PIC99
+set name PIC1
 if {[info exists env(PIC2_INPUT)] && $env(PIC2_INPUT) ne ""} {set name $env(PIC2_INPUT)}
 set source $name
 if {![file isfile $source]} {
@@ -54,8 +54,7 @@ if {[info exists env(PIC2_PROFILE)] && $env(PIC2_PROFILE) ne ""} {
     if {![string equal -nocase $env(PIC2_PROFILE) legacy]} {error "Use legacy to select the original PIC2 grade"}
     set legacy true
 }
-set output [file join results "${stem}.bmp"]
-if {$legacy} {set output [file join results "${stem}_filtered.bmp"]}
+set output [file join results "${stem}_filtered.bmp"]
 
 file mkdir build results
 set lib [file normalize build/questa]

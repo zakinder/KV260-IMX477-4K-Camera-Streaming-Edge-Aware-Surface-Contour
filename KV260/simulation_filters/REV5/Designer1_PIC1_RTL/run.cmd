@@ -1,4 +1,5 @@
 @echo off
+rem Run without arguments for results/PIC1_filtered.bmp, or use run_img1_img12.cmd for all twelve.
 setlocal
 cd /d "%~dp0"
 echo Starting Questa/ModelSim in "%CD%"

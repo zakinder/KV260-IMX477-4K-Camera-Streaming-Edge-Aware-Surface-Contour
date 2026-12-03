@@ -112,7 +112,7 @@ if {!$portrait_default && [string equal -nocase [set 1] region]} {
 }
 set portrait_smoke [expr {!$portrait_default && [string equal -nocase [set 1] smoke]}]
 if {$portrait_default || $portrait_smoke} {
-    set portrait_source [file join $portrait_root images PIC1.JPG]
+    set portrait_source [file join $portrait_root images PIC1.jpg]
 } else {
     set portrait_source [set 1]
 }
