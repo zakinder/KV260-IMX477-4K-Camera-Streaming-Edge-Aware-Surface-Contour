@@ -327,3 +327,96 @@
 #    Time: 11796515 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
 # ** Note: AXI progress cycle=1212416 accepted_input=1196344 captured=1038495/2359296 complete_output_rows=507
 #    Time: 12124195 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1245184 accepted_input=1228677 captured=1070828/2359296 complete_output_rows=522
+#    Time: 12451875 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1277952 accepted_input=1260981 captured=1103132/2359296 complete_output_rows=538
+#    Time: 12779555 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1310720 accepted_input=1293285 captured=1135436/2359296 complete_output_rows=554
+#    Time: 13107235 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1343488 accepted_input=1325589 captured=1167740/2359296 complete_output_rows=570
+#    Time: 13434915 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1376256 accepted_input=1357905 captured=1200067/2359296 complete_output_rows=585
+#    Time: 13762595 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1409024 accepted_input=1390226 captured=1232377/2359296 complete_output_rows=601
+#    Time: 14090275 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1441792 accepted_input=1422530 captured=1264681/2359296 complete_output_rows=617
+#    Time: 14417955 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1474560 accepted_input=1454834 captured=1296985/2359296 complete_output_rows=633
+#    Time: 14745635 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1507328 accepted_input=1487138 captured=1329289/2359296 complete_output_rows=649
+#    Time: 15073315 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1540096 accepted_input=1519471 captured=1361622/2359296 complete_output_rows=664
+#    Time: 15400995 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1572864 accepted_input=1551775 captured=1393926/2359296 complete_output_rows=680
+#    Time: 15728675 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1605632 accepted_input=1584079 captured=1426230/2359296 complete_output_rows=696
+#    Time: 16056355 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1638400 accepted_input=1616383 captured=1458534/2359296 complete_output_rows=712
+#    Time: 16384035 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1671168 accepted_input=1648699 captured=1490867/2359296 complete_output_rows=727
+#    Time: 16711715 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1703936 accepted_input=1681020 captured=1523171/2359296 complete_output_rows=743
+#    Time: 17039395 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1736704 accepted_input=1713324 captured=1555475/2359296 complete_output_rows=759
+#    Time: 17367075 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1769472 accepted_input=1745628 captured=1587779/2359296 complete_output_rows=775
+#    Time: 17694755 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1802240 accepted_input=1777932 captured=1620083/2359296 complete_output_rows=791
+#    Time: 18022435 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1835008 accepted_input=1810265 captured=1652416/2359296 complete_output_rows=806
+#    Time: 18350115 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1867776 accepted_input=1842569 captured=1684720/2359296 complete_output_rows=822
+#    Time: 18677795 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1900544 accepted_input=1874873 captured=1717024/2359296 complete_output_rows=838
+#    Time: 19005475 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1933312 accepted_input=1907177 captured=1749328/2359296 complete_output_rows=854
+#    Time: 19333155 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1966080 accepted_input=1939500 captured=1781661/2359296 complete_output_rows=869
+#    Time: 19660835 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=1998848 accepted_input=1971814 captured=1813965/2359296 complete_output_rows=885
+#    Time: 19988515 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2031616 accepted_input=2004118 captured=1846269/2359296 complete_output_rows=901
+#    Time: 20316195 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2064384 accepted_input=2036422 captured=1878573/2359296 complete_output_rows=917
+#    Time: 20643875 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2097152 accepted_input=2068726 captured=1910877/2359296 complete_output_rows=933
+#    Time: 20971555 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2129920 accepted_input=2101059 captured=1943210/2359296 complete_output_rows=948
+#    Time: 21299235 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2162688 accepted_input=2133363 captured=1975514/2359296 complete_output_rows=964
+#    Time: 21626915 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2195456 accepted_input=2165667 captured=2007818/2359296 complete_output_rows=980
+#    Time: 21954595 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2228224 accepted_input=2197971 captured=2040122/2359296 complete_output_rows=996
+#    Time: 22282275 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2260992 accepted_input=2230298 captured=2072455/2359296 complete_output_rows=1011
+#    Time: 22609955 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2293760 accepted_input=2262608 captured=2104759/2359296 complete_output_rows=1027
+#    Time: 22937635 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2326528 accepted_input=2294912 captured=2137063/2359296 complete_output_rows=1043
+#    Time: 23265315 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2359296 accepted_input=2327216 captured=2169367/2359296 complete_output_rows=1059
+#    Time: 23592995 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2392064 accepted_input=2359296 captured=2201671/2359296 complete_output_rows=1075
+#    Time: 23920675 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2424832 accepted_input=2359296 captured=2234046/2359296 complete_output_rows=1090
+#    Time: 24248355 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2457600 accepted_input=2359296 captured=2266506/2359296 complete_output_rows=1106
+#    Time: 24576035 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2490368 accepted_input=2359296 captured=2299026/2359296 complete_output_rows=1122
+#    Time: 24903715 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2523136 accepted_input=2359296 captured=2331632/2359296 complete_output_rows=1138
+#    Time: 25231395 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI progress cycle=2555904 accepted_input=2359296 captured=2359296/2359296 complete_output_rows=1152
+#    Time: 25559075 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# ** Note: AXI PASS: input=2359296 output=2359296 cycles=2560079 source_gap_cycles=0 output_stall_cycles=0
+#    Time: 25600825 ns  Iteration: 0  Instance: /tb_axis_portrait_filter
+# if {$portrait_loaded} {catch {quit -sim}}
+# End time: 11:29:24 on Dec 03,2026, Elapsed time: 0:39:12
+# Errors: 0, Warnings: 0
+# 0
+# cd $portrait_root
+# reading C:/questasim64_2024.1/win64/../modelsim.ini
+# if {$portrait_scratch ne ""} {catch {file delete -force $portrait_scratch}}
+# 0
+# quit -force -code $portrait_status
