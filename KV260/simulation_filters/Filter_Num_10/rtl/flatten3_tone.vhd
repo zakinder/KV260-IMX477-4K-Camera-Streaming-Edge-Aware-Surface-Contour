@@ -3,21 +3,17 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.pic2_types.all;
 
--- Flatten3 RGB888 tone, refinement and finish. The two candidates refer to
--- exactly the same centre pixel. Structural decisions use luma AND colour:
--- an isoluminant colour step cannot bleed through the gated neighbour mean.
-entity flatten3_tone is
-  generic (
-    G_WIDTH  : positive := 3840;
-    G_HEIGHT : positive := 2160
-  );
+-- One aligned centre per handshake. Near RGB and far luma are packed from
+-- least to most significant as north, west, east and south. All taps come
+-- from the same raw-image neighbourhood as the two surface estimates.
+entity flatten3_tone_taps is
   port (
-    aclk, aresetn                : in  std_logic;
-    active_width, active_height : in  std_logic_vector(15 downto 0);
-    s_axis_tdata                : in  std_logic_vector(23 downto 0);
-    s_axis_tvalid               : in  std_logic;
-    s_axis_tready               : out std_logic;
-    s_axis_tuser, s_axis_tlast  : in  std_logic;
+    aclk, aresetn               : in  std_logic;
+    s_center_raw, s_center_surface : in std_logic_vector(23 downto 0);
+    s_near                      : in  std_logic_vector(95 downto 0);
+    s_far_y                     : in  std_logic_vector(31 downto 0);
+    s_valid, s_sof, s_eol       : in  std_logic;
+    s_ready                     : out std_logic;
     m_axis_tdata                : out std_logic_vector(23 downto 0);
     m_axis_tvalid               : out std_logic;
     m_axis_tready               : in  std_logic;
@@ -25,48 +21,44 @@ entity flatten3_tone is
   );
 end entity;
 
-architecture rtl of flatten3_tone is
-  type index4_t is array (0 to 3) of natural range 0 to 24;
-  constant NEAR_TAP : index4_t := (7, 11, 13, 17);
-  constant FAR_TAP  : index4_t := (2, 10, 14, 22);
+architecture rtl of flatten3_tone_taps is
+  type region_t is (flat, textured, structural);
   type rgb4_t is array (0 to 3) of rgb_t;
-  type luma4_t is array (0 to 3) of byte_t;
-  type mask4_t is array (0 to 3) of boolean;
+  type bytes4_t is array (0 to 3) of byte_t;
+  subtype detail_t is integer range -12 to 12;
   subtype mix_num_t is natural range 0 to 1277;
   type mix3_t is array (0 to 2) of mix_num_t;
-  type signed_chroma_t is array (0 to 2) of integer range -191 to 191;
-  subtype signed_gain_t is integer range -48 to 48;
+  subtype gain_t is integer range -52 to 36;
+  type chroma3_t is array (0 to 2) of integer range -255 to 255;
 
-  -- Chroma gain is Q6, centred on unity. Bound the variable multiplier
-  -- to 9 x 7 bits. Integer division preserves truncation towards zero.
-  function chroma_adjust(c, y : byte_t; gain_delta : signed_gain_t) return integer is
+  function chroma_adjust(c, y : byte_t; gain : gain_t) return integer is
     variable product : signed(15 downto 0);
   begin
-    product := to_signed(c-y,9) * to_signed(gain_delta,7);
+    product := to_signed(c-y,9) * to_signed(gain,7);
     return to_integer(product)/64;
   end function;
-  subtype detail_t is integer range -10 to 10;
 
-  -- The caller adds one eighth of the difference between the nearest
-  -- quantized level and the input luminance to retain intermediate shading.
   function quantized(y : byte_t; step : positive) return byte_t is
   begin
     return smallest(255, ((y + step/2) / step) * step);
   end function;
 
-  -- Continuous piecewise-linear exposure curve with black/white anchors.
-  -- Shift-only slopes lift lower midtones and add a shoulder to highlights.
+  -- Monotone piecewise-linear exposure, with a softer toe, compressed bright
+  -- midtones, and a short final knee protecting the camera's white endpoint.
   function exposure_delta(y : byte_t) return integer is
   begin
-    if y < 64 then return y/2;
-    elsif y < 128 then return 32 - (y-64)/4;
-    elsif y < 192 then return 16 - (y-128)/2;
-    else return -((255-y+2)/4);
+    if y < 32 then return y/2;
+    elsif y < 64 then return 16 + (y-32)*3/8;
+    elsif y < 96 then return 28 + (y-64)/8;
+    elsif y < 128 then return 32 - (y-96)*3/8;
+    elsif y < 192 then return 20 - (y-128)*9/16;
+    elsif y < 224 then return -16 - (y-192)*3/4;
+    else return -40 + (y-224)/2 + 2*largest(0,y-242);
     end if;
   end function;
 
-  -- Exact floor(n/5) on 0..1277. 5*1639 = 8192+3; the maximum
-  -- reciprocal error is < 0.1, smaller than the 0.2 quotient spacing.
+  -- floor(n/5) on 0..1277. 5*1639 = 8192+3, so the reciprocal
+  -- error stays below 0.1, less than the 0.2 quotient spacing.
   function fifth(n : mix_num_t) return byte_t is
     variable product : unsigned(21 downto 0);
   begin
@@ -74,63 +66,48 @@ architecture rtl of flatten3_tone is
     return to_integer(product(20 downto 13));
   end function;
 
-  function tap(bits : std_logic_vector; i : natural) return rgb_t is
-  begin
-    return unpack(to_integer(unsigned(bits(24*i+23 downto 24*i))));
-  end function;
-
-  signal window_bits : std_logic_vector(599 downto 0);
-  signal win_valid, win_sof, win_eol, advance : std_logic;
-  constant PIPE : positive := 11;
+  constant PIPE : positive := 12;
+  signal advance : std_logic;
   signal valid_q, sof_q, eol_q : std_logic_vector(1 to PIPE);
 
-  signal c1, c2, c3, c4 : rgb_t;
-  signal yc1, yc2, yc3, yc4 : byte_t;
-  signal near1, near2 : rgb4_t;
-  signal far_y1 : luma4_t;
-  signal accept2 : mask4_t;
-  signal far_mean2 : byte_t;
-  signal opposing_edge2, edge3, edge4 : boolean;
-  signal near_mean3, near_mean4 : rgb_t;
-  signal yn4 : byte_t;
-  signal base4, base5, refine_src5 : rgb_t;
-  signal refine_delta5 : integer range -143 to 143;
-  signal numerator6 : mix3_t;
-  signal mixed7, mixed8, mixed9, mixed10 : rgb_t;
-  signal detail3, detail4, detail5, detail6, detail7, detail8 : detail_t;
-  signal ym8, span8, ym9 : byte_t;
-  signal warm8, warm9, dark9 : natural range 0 to 64;
-  signal offset9, offset10 : integer range -55 to 50;
-  signal gain_delta9 : signed_gain_t;
-  signal chroma10 : signed_chroma_t;
-  signal cool9, cool10 : natural range 0 to 12;
-  signal pixel11 : std_logic_vector(23 downto 0);
+  signal c1, surface1, c2, surface2 : rgb_t;
+  signal near1, gated2 : rgb4_t;
+  signal far1 : bytes4_t;
+  signal yc1, ys1 : byte_t;
+  signal residual2 : integer range -255 to 255;
+  signal span2, max_dist2 : byte_t;
+  signal opposite2 : boolean;
+  signal c3, surface3, near3, near4 : rgb_t;
+  signal kind3, kind4, kind5 : region_t;
+  signal b4, base5, refine_src5, base6, refine6 : rgb_t;
+  signal detail3, detail4, detail5, detail6, detail7, detail8, detail9 : detail_t;
+  signal numerator7 : mix3_t;
+  signal mixed8, mixed9, mixed10, mixed11 : rgb_t;
+  signal ym9, span9, ym10 : byte_t;
+  signal warm9, warm10, dark10 : natural range 0 to 64;
+  signal tint9, tint10, tint11, cool10, cool11 : natural range 0 to 12;
+  signal hue9 : integer range -765 to 765;
+  signal trim10, trim11 : natural range 0 to 64;
+  signal lift10 : natural range 0 to 12;
+  signal offset10, offset11 : integer range -80 to 64;
+  signal gain10 : gain_t;
+  signal chroma11 : chroma3_t;
+  signal pixel12 : std_logic_vector(23 downto 0);
 begin
-  neighbourhood : entity work.axis_window5
-    generic map (G_WIDTH => G_WIDTH, G_HEIGHT => G_HEIGHT, G_SPACING => 2)
-    port map (
-      aclk => aclk, aresetn => aresetn,
-      active_width => active_width, active_height => active_height,
-      s_axis_tdata => s_axis_tdata, s_axis_tvalid => s_axis_tvalid,
-      s_axis_tready => s_axis_tready, s_axis_tuser => s_axis_tuser,
-      s_axis_tlast => s_axis_tlast, m_window_data => window_bits,
-      m_valid => win_valid, m_ready => advance, m_sof => win_sof, m_eol => win_eol
-    );
-
   advance <= not valid_q(PIPE) or m_axis_tready;
+  s_ready <= advance and aresetn;
   m_axis_tvalid <= valid_q(PIPE);
   m_axis_tuser <= sof_q(PIPE);
   m_axis_tlast <= eol_q(PIPE);
-  m_axis_tdata <= pixel11;
+  m_axis_tdata <= pixel12;
 
   process (aclk)
-    variable centre, out_color : rgb_t;
-    variable total : natural range 0 to 1020;
-    variable hp : integer range -255 to 255;
-    variable q_delta : integer range -8 to 8;
-    variable yr, refined : byte_t;
-    variable shoulder : natural range 0 to 21;
-    variable boost, neutral : natural range 0 to 64;
+    variable raw, surface, out_color : rgb_t;
+    variable lo, hi, far_jump, near_dist, d, ys : byte_t;
+    variable structural_test : boolean;
+    variable chosen : byte_t;
+    variable delta : integer range -2 to 2;
+    variable boost, neutral, warm_mid : natural range 0 to 64;
     variable mid_product : signed(14 downto 0);
     variable cool_product : unsigned(10 downto 0);
   begin
@@ -139,119 +116,136 @@ begin
         valid_q <= (others => '0');
         sof_q <= (others => '0');
         eol_q <= (others => '0');
-        pixel11 <= (others => '0');
+        pixel12 <= (others => '0');
       elsif advance = '1' then
-        valid_q <= win_valid & valid_q(1 to PIPE-1);
-        sof_q <= win_sof & sof_q(1 to PIPE-1);
-        eol_q <= win_eol & eol_q(1 to PIPE-1);
+        valid_q <= s_valid & valid_q(1 to PIPE-1);
+        sof_q <= s_sof & sof_q(1 to PIPE-1);
+        eol_q <= s_eol & eol_q(1 to PIPE-1);
 
-        -- 1. Sample the centre and two crosses at radii 2 and 4.
-        centre := tap(window_bits, C_CENTER_TAP);
-        c1 <= centre;
-        yc1 <= luma(centre);
+        raw := unpack(to_integer(unsigned(s_center_raw)));
+        surface := unpack(to_integer(unsigned(s_center_surface)));
+        c1 <= raw; surface1 <= surface;
+        yc1 <= luma(raw); ys1 <= luma(surface);
         for k in 0 to 3 loop
-          near1(k) <= tap(window_bits, NEAR_TAP(k));
-          far_y1(k) <= luma(tap(window_bits, FAR_TAP(k)));
+          near1(k) <= unpack(to_integer(unsigned(s_near(24*k+23 downto 24*k))));
+          far1(k) <= to_integer(unsigned(s_far_y(8*k+7 downto 8*k)));
         end loop;
 
-        -- 2. Replace dissimilar neighbours with the centre. Keeping four
-        -- slots makes the normalisation a rounded shift, even at a corner.
-        c2 <= c1; yc2 <= yc1; near2 <= near1;
+        -- Measure raw structure before any surface blending. RGB distance
+        -- detects an isoluminant boundary; opposite pairs detect a gradient.
+        lo := yc1;
+        hi := yc1;
+        near_dist := 0;
         for k in 0 to 3 loop
-          accept2(k) <= distance(near1(k), c1) <= 8 + yc1/16;
-        end loop;
-        far_mean2 <= (far_y1(0)+far_y1(1)+far_y1(2)+far_y1(3)+2)/4;
-        opposing_edge2 <= magnitude(far_y1(0)-far_y1(3)) > 24 or
-                          magnitude(far_y1(1)-far_y1(2)) > 24;
-
-        -- 3. Test opposite sides AND centre residual so a thin dark or bright
-        -- line is protected even when its opposing gradients cancel.
-        c3 <= c2; yc3 <= yc2;
-        hp := yc2 - far_mean2;
-        edge3 <= opposing_edge2 or magnitude(hp) > 12;
-        if opposing_edge2 or magnitude(hp) > 12 then
-          detail3 <= clamp(hp/2,-10,10);
-        else
-          detail3 <= 0;
-        end if;
-        for ch in 0 to 2 loop
-          total := 0;
-          for k in 0 to 3 loop
-            if accept2(k) then total := total + near2(k)(ch);
-            else total := total + c2(ch);
-            end if;
-          end loop;
-          near_mean3(ch) <= (total+2)/4;
-        end loop;
-
-        -- 4. The base candidate retains centre chroma. Weakly flatten luma
-        -- in surfaces, retaining full luminance at structural boundaries.
-        c4 <= c3; yc4 <= yc3;
-        near_mean4 <= near_mean3; yn4 <= luma(near_mean3);
-        edge4 <= edge3; detail4 <= detail3;
-        q_delta := (quantized(yc3,16)-yc3)/8;
-        for ch in 0 to 2 loop
-          if edge3 then base4(ch) <= c3(ch);
-          else base4(ch) <= clamp(c3(ch)+q_delta,0,255);
+          lo := smallest(lo,far1(k)); hi := largest(hi,far1(k));
+          d := distance(c1,near1(k));
+          near_dist := largest(near_dist,d);
+          if d <= 8 + yc1/16 then gated2(k) <= near1(k);
+          else gated2(k) <= c1;
           end if;
         end loop;
+        far_jump := largest(magnitude(far1(0)-far1(3)),magnitude(far1(1)-far1(2)));
+        opposite2 <= far_jump > 24;
+        residual2 <= yc1-ys1;
+        span2 <= hi-lo; max_dist2 <= near_dist;
+        c2 <= c1; surface2 <= surface1;
 
-        -- 5. The refined candidate uses only local chroma, retaining half the
-        -- centre/mean luminance difference and 1/8 of the 32-step residual.
-        base5 <= base4; detail5 <= detail4;
-        if edge4 then
-          refine_src5 <= c4;
-          refine_delta5 <= 0;
+        structural_test := opposite2 or magnitude(residual2)>12 or max_dist2>32;
+        if structural_test then
+          kind3 <= structural; detail3 <= clamp(residual2/2,-12,12);
         else
-          yr := (yc4+yn4+1)/2;
-          refine_src5 <= near_mean4;
-          refine_delta5 <= (yc4-yn4)/2 + (quantized(yr,32)-yr)/8;
+          detail3 <= 0;
+          if span2<=10 and max_dist2<=12 and magnitude(residual2)<=4 then
+            kind3 <= flat;
+          else
+            kind3 <= textured;
+          end if;
         end if;
-
-        -- 6-7. Round each RGB888 lane of the 40% base / 60% refined blend.
-        detail6 <= detail5; detail7 <= detail6;
         for ch in 0 to 2 loop
-          refined := clamp(refine_src5(ch)+refine_delta5,0,255);
-          numerator6(ch) <= 2*base5(ch) + 3*refined + 2;
-          mixed7(ch) <= fifth(numerator6(ch));
+          near3(ch) <= (gated2(0)(ch)+gated2(1)(ch)+gated2(2)(ch)+gated2(3)(ch)+2)/4;
+        end loop;
+        c3 <= c2; surface3 <= surface2;
+
+        for ch in 0 to 2 loop
+          case kind3 is
+            when flat       => b4(ch) <= (c3(ch)+7*surface3(ch)+4)/8;
+            when textured   => b4(ch) <= (c3(ch)+surface3(ch)+1)/2;
+            when structural => b4(ch) <= (7*c3(ch)+surface3(ch)+4)/8;
+          end case;
+        end loop;
+        near4 <= near3; kind4 <= kind3; detail4 <= detail3;
+
+        ys := luma(b4);
+        delta := 0;
+        if kind4=flat then delta := (quantized(ys,16)-ys)/8; end if;
+        for ch in 0 to 2 loop
+          base5(ch) <= clamp(b4(ch)+delta,0,255);
+          case kind4 is
+            when flat       => chosen := near4(ch);
+            when textured   => chosen := (near4(ch)+b4(ch)+1)/2;
+            when structural => chosen := b4(ch);
+          end case;
+          refine_src5(ch) <= (chosen+b4(ch)+1)/2;
+        end loop;
+        kind5 <= kind4; detail5 <= detail4;
+
+        ys := luma(refine_src5);
+        case kind5 is
+          when flat       => delta := (quantized(ys,32)-ys)/8;
+          when textured   => delta := (quantized(ys,32)-ys)/16;
+          when structural => delta := 0;
+        end case;
+        for ch in 0 to 2 loop
+          refine6(ch) <= clamp(refine_src5(ch)+delta,0,255);
+        end loop;
+        base6 <= base5; detail6 <= detail5;
+
+        for ch in 0 to 2 loop
+          numerator7(ch) <= 2*base6(ch)+3*refine6(ch)+2;
+          mixed8(ch) <= fifth(numerator7(ch));
+        end loop;
+        detail7 <= detail6; detail8 <= detail7;
+
+        mixed9 <= mixed8; ym9 <= luma(mixed8); detail9 <= detail8;
+        span9 <= largest(mixed8(0),largest(mixed8(1),mixed8(2))) -
+                 smallest(mixed8(0),smallest(mixed8(1),mixed8(2)));
+        warm9 <= clamp(2*(mixed8(0)-largest(mixed8(1),mixed8(2))),0,64);
+        tint9 <= clamp(2*mixed8(1)-mixed8(0)-mixed8(2),0,24)/2;
+        hue9 <= 3*mixed8(1)-mixed8(0)-2*mixed8(2);
+
+        -- Opponent-channel balance follows the source's colour differences.
+        -- Low-chroma highlights smoothly reduce saturation. Neutral grays
+        -- have zero opponent corrections throughout the entire ramp.
+        mixed10 <= mixed9; ym10 <= ym9; warm10 <= warm9; tint10 <= tint9;
+        dark10 <= clamp(smallest(ym9,128-ym9),0,64);
+        offset10 <= exposure_delta(ym9) + detail9;
+        boost := smallest(warm9,clamp(128-ym9,0,64));
+        neutral := clamp(smallest(64-span9,ym9-96),0,64);
+        gain10 <= 12 + 3*boost/8 - neutral;
+        cool10 <= smallest(12,smallest(span9/2,ym9/16));
+
+        -- In red-dominant midtones, distinguish amber (positive hue) from
+        -- pink (negative hue). Amber receives a bounded green/blue trim;
+        -- pink receives a small common lift. The shadow lift is independent
+        -- of hue and falls to zero for black and strongly green shadows.
+        warm_mid := smallest(warm9,clamp(2*smallest(ym9-64,192-ym9),0,64));
+        trim10 <= smallest(warm_mid,4*largest(0,hue9)+warm9/4);
+        lift10 <= largest(0,smallest(ym9,64-ym9)-2*tint9)/8 +
+                  smallest(warm_mid,4*largest(0,-hue9))/8;
+
+        mixed11 <= mixed10; tint11 <= tint10; trim11 <= trim10;
+        mid_product := to_signed(warm10-32,7) * signed('0' & to_unsigned(dark10,7));
+        offset11 <= offset10 + lift10 + to_integer(mid_product)/256 - smallest(dark10,2*tint10)/2;
+        cool_product := to_unsigned(cool10,4) * to_unsigned(64-warm10,7);
+        cool11 <= to_integer(cool_product(10 downto 6));
+        for ch in 0 to 2 loop
+          chroma11(ch) <= chroma_adjust(mixed10(ch),ym10,gain10);
         end loop;
 
-        -- 8. Warm-channel dominance is a continuous colour difference. It
-        -- never identifies a face, selects a palette or depends on position.
-        mixed8 <= mixed7; ym8 <= luma(mixed7); detail8 <= detail7;
-        span8 <= largest(mixed7(0),largest(mixed7(1),mixed7(2))) -
-                 smallest(mixed7(0),smallest(mixed7(1),mixed7(2)));
-        warm8 <= clamp(2*(mixed7(0)-largest(mixed7(1),mixed7(2))),0,64);
-
-        -- 9. Limit desaturation to low-chroma highlights; protect the
-        -- original warm/cool relationships of shadow detail. Roll off the
-        -- shoulder smoothly, returning to white at full scale.
-        mixed9 <= mixed8; ym9 <= ym8; warm9 <= warm8;
-        dark9 <= clamp(smallest(ym8,128-ym8),0,64);
-        shoulder := smallest(largest(0,ym8-192),2*(255-ym8))/2;
-        offset9 <= exposure_delta(ym8) + detail8 - shoulder;
-        boost := smallest(warm8,clamp(128-ym8,0,64));
-        neutral := clamp(smallest(64-span8,ym8-96),0,64);
-        gain_delta9 <= 16 + boost/2 - neutral;
-        cool9 <= smallest(12,smallest(span8/2,ym8/16));
-
-        -- 10. Modulate shadow lift by at most 8 codes. The colour balance
-        -- correction tapers continuously to zero in rich warm surfaces.
-        mixed10 <= mixed9;
-        mid_product := to_signed(warm9-32,7) * signed('0' & to_unsigned(dark9,7));
-        offset10 <= offset9 + to_integer(mid_product)/256;
-        cool_product := to_unsigned(cool9,4) * to_unsigned(64-warm9,7);
-        cool10 <= to_integer(cool_product(10 downto 6));
-        for ch in 0 to 2 loop
-          chroma10(ch) <= chroma_adjust(mixed9(ch),ym9,gain_delta9);
-        end loop;
-
-        -- 11. Saturate at the RGB888 boundary. All signed intermediate
-        -- values remain unclipped until after the final common tone offset.
-        out_color(0) := clamp(mixed10(0)+offset10+chroma10(0)-cool10,0,255);
-        out_color(1) := clamp(mixed10(1)+offset10+chroma10(1)+cool10/4,0,255);
-        out_color(2) := clamp(mixed10(2)+offset10+chroma10(2)+cool10,0,255);
-        pixel11 <= std_logic_vector(to_unsigned(pack(out_color),24));
+        out_color(0) := clamp(mixed11(0)+offset11+chroma11(0)-cool11+tint11,0,255);
+        out_color(1) := clamp(mixed11(1)+offset11+chroma11(1)+cool11/4-tint11/2-trim11/8,0,255);
+        out_color(2) := clamp(mixed11(2)+offset11+chroma11(2)+cool11-tint11/2-trim11/4,0,255);
+        pixel12 <= std_logic_vector(to_unsigned(pack(out_color),24));
       end if;
     end if;
   end process;

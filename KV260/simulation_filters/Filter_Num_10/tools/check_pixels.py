@@ -64,8 +64,44 @@ def snap(value, step):
     return np.minimum(255, ((value + step // 2) // step) * step)
 
 
-def tone(frame):
-    # Work on stripes. Samples outside the image repeat the nearest border.
+FLAT, TEXTURED, STRUCTURAL = 0, 1, 2
+
+
+def grade(rgb, detail):
+    y = luma(rgb)
+    # Signed exposure offset, piecewise linear with a protected white endpoint.
+    lift = np.select([y < 32, y < 64, y < 96, y < 128, y < 192, y < 224],
+                     [y // 2, 16 + (y - 32) * 3 // 8, 28 + (y - 64) // 8,
+                      32 - (y - 96) * 3 // 8, 20 - (y - 128) * 9 // 16,
+                      -16 - (y - 192) * 3 // 4], default=-40 + (y - 224) // 2)
+    lift += 2 * np.maximum(0, y - 242)
+    dark = np.clip(np.minimum(y, 128 - y), 0, 64)
+    r, g, b = (rgb[..., ch] for ch in range(3))
+    warm = np.clip(2 * (r - np.maximum(g, b)), 0, 64)
+    green = np.clip(2 * g - r - b, 0, 24) // 2
+    lift += trunc_div((warm - 32) * dark, 256) - np.minimum(dark, 2 * green) // 2
+
+    span = rgb.max(axis=-1) - rgb.min(axis=-1)
+    cool = np.minimum(12, np.minimum(span // 2, y // 16)) * (64 - warm) // 64
+    balance = np.stack((green - cool, cool // 4 - green // 2, cool - green // 2), axis=-1)
+    gain = 12 + 3 * np.minimum(warm, np.clip(128 - y, 0, 64)) // 8
+    gain -= np.clip(np.minimum(64 - span, y - 96), 0, 64)
+    chroma = trunc_div((rgb - y[..., None]) * gain[..., None], 64)
+    # Restrict the extra warm-tone correction to non-neutral midtones.
+    # A separate low-level lift acts only below code 64 and fades at black.
+    opponent = 3 * g - r - 2 * b
+    midtones = np.maximum(0, np.minimum(y - 64, 192 - y))
+    budget = np.minimum(warm, 2 * midtones)
+    trim = np.minimum(budget, 4 * np.maximum(0, opponent) + warm // 4)
+    pink = np.minimum(budget, 4 * np.maximum(0, -opponent))
+    shadow = np.maximum(0, np.minimum(y, 64 - y) - 2 * green)
+    lift += shadow // 8 + pink // 8
+    balance[..., 1] -= trim // 8
+    balance[..., 2] -= trim // 4
+    return np.clip(rgb + chroma + (lift + detail)[..., None] + balance, 0, 255)
+
+
+def tone(frame, fine, broad, classes=None):
     height, width, _ = frame.shape
     radius = 4
     padded = np.pad(frame, ((radius, radius), (radius, radius), (0, 0)), mode="edge")
@@ -73,54 +109,54 @@ def tone(frame):
     for top in range(0, height, 96):
         bottom = min(top + 96, height)
         center = frame[top:bottom]
+        smoothed = (fine[top:bottom] + broad[top:bottom] + 1) // 2
         yc = luma(center)
+        residual = yc - luma(smoothed)
 
         def at(dy, dx):
             return padded[radius + top + dy:radius + bottom + dy, radius + dx:radius + width + dx]
 
         near_sum = np.zeros_like(center)
-        limit = 8 + yc // 16
+        color_range = np.zeros_like(yc)
         for dy, dx in ((-2, 0), (0, -2), (0, 2), (2, 0)):
             neighbor = at(dy, dx)
-            keep = np.abs(neighbor - center).max(axis=-1) <= limit
+            distance = np.abs(neighbor - center).max(axis=-1)
+            np.maximum(color_range, distance, out=color_range)
+            keep = distance <= 8 + yc // 16
             near_sum += np.where(keep[..., None], neighbor, center)
         near = (near_sum + 2) // 4
-        yn = luma(near)
         north, south, west, east = (luma(at(dy, dx)) for dy, dx in
                                     ((-4, 0), (4, 0), (0, -4), (0, 4)))
-        far = (north + south + west + east + 2) // 4
-        edge = (np.abs(north - south) > 24) | (np.abs(west - east) > 24) | (np.abs(yc - far) > 12)
+        far_samples = (north, south, west, east, yc)
+        luma_range = np.maximum.reduce(far_samples) - np.minimum.reduce(far_samples)
+        structural = ((np.abs(north - south) > 24) | (np.abs(west - east) > 24) |
+                      (np.abs(residual) > 12) | (color_range > 32))
+        flat = ~structural & (luma_range <= 10) & (color_range <= 12) & (np.abs(residual) <= 4)
+        if classes is not None:
+            classes[top:bottom] = np.select([structural, flat], [STRUCTURAL, FLAT], default=TEXTURED)
 
-        base = np.clip(center + trunc_div(snap(yc, 16) - yc, 8)[..., None], 0, 255)
-        yr = (yc + yn + 1) // 2
-        refined_shift = trunc_div(yc - yn, 2) + trunc_div(snap(yr, 32) - yr, 8)
-        refined = np.clip(near + refined_shift[..., None], 0, 255)
-        blended = np.where(edge[..., None], center, (2 * base + 3 * refined + 2) // 5)
-
-        ym = luma(blended)
-        span = blended.max(axis=-1) - blended.min(axis=-1)
-        warm = np.clip(2 * (blended[..., 0] - np.maximum(blended[..., 1], blended[..., 2])), 0, 64)
-        cool = np.minimum(12, np.minimum(span // 2, ym // 16)) * (64 - warm) // 64
-        balance = np.stack((-cool, cool // 4, cool), axis=-1)
-        detail = np.where(edge, np.clip(trunc_div(yc - far, 2), -10, 10), 0)
-        lift = np.select([ym < 64, ym < 128, ym < 192],
-                         [ym // 2, 32 - (ym - 64) // 4, 16 - (ym - 128) // 2],
-                         default=-((255 - ym + 2) // 4))
-        dark = np.clip(np.minimum(ym, 128 - ym), 0, 64)
-        lift += trunc_div((warm - 32) * dark, 256)
-        lift -= np.minimum(np.maximum(0, ym - 192), 2 * (255 - ym)) // 2
-
-        # Boost chroma on dark, warm surfaces and temper it on near-neutral highlights.
-        gain = 80 + np.minimum(warm, np.clip(128 - ym, 0, 64)) // 2
-        gain -= np.clip(np.minimum(64 - span, ym - 96), 0, 64)
-        sat = trunc_div((blended - ym[..., None]) * (gain - 64)[..., None], 64)
-        output[top:bottom] = np.clip(blended + (lift + detail)[..., None] + sat + balance, 0, 255)
+        weight = np.select([structural, flat], [7, 1], default=4)[..., None]
+        base = (weight * center + (8 - weight) * smoothed + 4) // 8
+        yb = luma(base)
+        q_base = np.where(flat, trunc_div(snap(yb, 16) - yb, 8), 0)
+        base_candidate = np.clip(base + q_base[..., None], 0, 255)
+        inner = np.where(flat[..., None], near, (near + base + 1) // 2)
+        refined = np.where(structural[..., None], base, (inner + base + 1) // 2)
+        yr = luma(refined)
+        q_refined = np.where(structural, 0, trunc_div(snap(yr, 32) - yr, np.where(flat, 8, 16)))
+        refined_candidate = np.clip(refined + q_refined[..., None], 0, 255)
+        blended = (2 * base_candidate + 3 * refined_candidate + 2) // 5
+        detail = np.where(structural, np.clip(trunc_div(residual, 2), -12, 12), 0)
+        output[top:bottom] = grade(blended, detail)
     return output
 
 
-def flatten3(frame):
-    fine = surface(frame.astype(np.int16), 1, 20)
-    return tone(surface(fine, 3, 14))
+def flatten3(frame, classes=None):
+    """Evaluate the RGB8 raster, optionally recording the tone's three local classes."""
+    source = frame.astype(np.int16)
+    fine = surface(source, 1, 20)
+    broad = surface(source, 3, 14)
+    return tone(source, fine, broad, classes)
 
 
 def read_rgb(path):
@@ -133,7 +169,10 @@ def check_shape(candidate, source, label):
         raise SystemExit(f"{label} dimensions {candidate.shape} do not match {source.shape}")
 
 
-def quality(label, candidate, reference):
+def rgb_error(candidate, reference):
+    """Mean absolute channel error (0..255) and RGB PSNR (dB) for equal-size 8-bit rasters."""
+    if candidate.shape != reference.shape:
+        raise ValueError(f"RGB size mismatch: {candidate.shape} versus {reference.shape}")
     # Accumulate one row strip at a time and avoid materialising a float64 RGB frame.
     error_sum = squared_sum = 0
     for row in range(0, reference.shape[0], 96):
@@ -142,7 +181,12 @@ def quality(label, candidate, reference):
         squared_sum += int(np.square(difference).sum(dtype=np.int64))
     mse = squared_sum / reference.size
     psnr = 10 * log10(255**2 / mse) if mse else float("inf")
-    print(f"{label} vs Designer6: RGB MAE={error_sum/reference.size:.3f}/255, PSNR={psnr:.3f} dB")
+    return error_sum / reference.size, psnr
+
+
+def quality(label, candidate, reference):
+    mae, psnr = rgb_error(candidate, reference)
+    print(f"{label} vs Designer6: RGB MAE={mae:.3f}/255, PSNR={psnr:.3f} dB")
 
 
 def main():
@@ -163,7 +207,8 @@ def main():
         if error.max() > 4 or error.mean() > 0.3:
             raise SystemExit("JPEG decoder cross-check outside Filter_Num_1 tolerance")
 
-    expected = flatten3(decoded)
+    classes = np.empty(decoded.shape[:2], dtype=np.uint8)
+    expected = flatten3(decoded, classes)
     mismatched = np.any(expected != actual, axis=-1)
     count = int(np.count_nonzero(mismatched))
     if count:
@@ -171,6 +216,8 @@ def main():
         raise SystemExit(f"FAIL: {count}/{mismatched.size} pixels differ; first ({x},{y}): "
                          f"RTL {actual[y,x].tolist()}, oracle {expected[y,x].tolist()}")
     print(f"PASS: {mismatched.size:,} RTL pixels matched the integer raster model.")
+    flat, textured, structural = np.bincount(classes.ravel(), minlength=3)
+    print(f"Model classes: {flat:,} flat, {textured:,} textured, {structural:,} structural")
     if args.reference:
         reference = read_rgb(args.reference)
         check_shape(reference, decoded, "Designer6 target")

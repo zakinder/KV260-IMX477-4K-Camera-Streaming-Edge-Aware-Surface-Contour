@@ -12,6 +12,7 @@ CORE_DIR = "src/edge_aware_surface_contour_filter"
 RTL_UNITS = ("pic2_types", "axis_window5", "axis_surface_pass",
              "flatten3_tone", "flatten3_core", "axis_flatten3")
 BOARD_NAMES = {"flatten3_tone": "axis_tone_contour",
+               "flatten3_tone_taps": "axis_tone_contour",
                "flatten3_core": "pic2_filter_axis",
                "axis_flatten3": "surface_contour_select"}
 SPIRIT = {"s": "http://www.spiritconsortium.org/XMLSchema/SPIRIT/1685-2009"}
@@ -43,6 +44,11 @@ def prepare(source, destination):
         shutil.copytree(source, package)
         for unit, slot in zip(RTL_UNITS, slots):
             rtl = (FILTER / "rtl" / f"{unit}.vhd").read_text(encoding="utf-8")
+            if unit == "axis_window5":
+                # Both IP-XACT file sets analyze this source slot before the filters.
+                # The common history engine must precede its 5x5 compatibility wrapper.
+                engine = FILTER / "rtl" / "axis_multiscale_window.vhd"
+                rtl = engine.read_text(encoding="utf-8") + "\n" + rtl
             board_rtl = aliases.sub(lambda m: BOARD_NAMES[m[0].lower()], rtl)
             (package / slot).write_text(board_rtl, encoding="utf-8")
         # The VFP BFM also checks both VDMA outputs. Update the two filtered
@@ -50,7 +56,7 @@ def prepare(source, destination):
         # the original VFP vectors.
         bench = package / "tb" / "contour_vfp_tb.vhd"
         stimuli = bench.read_bytes()
-        for old, new in ((b'85495A9F', b'0DFF10B6'), (b'794E6653', b'49D0C7BE')):
+        for old, new in ((b'85495A9F', b'C7CCBEF6'), (b'794E6653', b'73887511')):
             if stimuli.count(old) != 1:
                 raise ValueError("Unexpected contour_vfp_tb signatures in source package")
             stimuli = stimuli.replace(old, new)

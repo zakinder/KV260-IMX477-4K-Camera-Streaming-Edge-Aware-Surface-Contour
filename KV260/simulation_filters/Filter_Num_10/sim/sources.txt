@@ -1,4 +1,5 @@
 rtl/pic2_types.vhd
+rtl/axis_multiscale_window.vhd
 rtl/axis_window5.vhd
 rtl/axis_surface_pass.vhd
 rtl/flatten3_tone.vhd

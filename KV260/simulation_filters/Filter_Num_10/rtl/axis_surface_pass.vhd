@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Module      : axis_surface_pass
--- Description : Edge-aware 5x5 surface smoothing stage for pic2_filter_axis.
+-- Description : Edge-aware 5x5 surface smoothing stage for the Flatten3 core.
 --               Evaluates four overlapping 3x3 sub-regions anchored at center
 --               tap 12, selects regions within a homogeneity tolerance of the
 --               best-matching surface, and blends the resulting surface mean
@@ -10,6 +10,352 @@
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
+use work.pic2_types.all;
+
+-- Registered, window-fed half of the surface pass. Other window producers may
+-- share this arithmetic by supplying the same 25 row-major RGB888 samples.
+entity axis_surface_math is
+  generic (
+    G_TOLERANCE : natural  := 20;
+    G_AUX_BITS  : positive := 1
+  );
+  port (
+    aclk, aresetn             : in  std_logic;
+    s_window_data             : in  std_logic_vector(599 downto 0);
+    s_valid, s_sof, s_eol     : in  std_logic;
+    s_ready                   : out std_logic;
+    m_axis_tdata              : out std_logic_vector(23 downto 0);
+    m_axis_tvalid             : out std_logic;
+    m_axis_tready             : in  std_logic;
+    m_axis_tuser, m_axis_tlast : out std_logic;
+    -- Optional pixel context advances and stalls with the corresponding RGB.
+    s_aux                     : in  std_logic_vector(G_AUX_BITS-1 downto 0) := (others => '0');
+    m_aux                     : out std_logic_vector(G_AUX_BITS-1 downto 0)
+  );
+end entity;
+
+architecture rtl of axis_surface_math is
+  type tag_t is record
+    valid, sof, eol : std_logic;
+    aux             : std_logic_vector(G_AUX_BITS-1 downto 0);
+  end record;
+  constant EMPTY : tag_t := ('0', '0', '0', (others => '0'));
+
+  type strip_t is record
+    r, g, b : natural range 0 to 765;
+    lo, hi  : byte_t;
+  end record;
+  type strips_t is array (0 to 9) of strip_t;
+  type totals_t is array (0 to 3, 0 to 2) of natural range 0 to 2299;
+  type colors_t is array (0 to 3) of rgb8_t;
+  type bytes_t is array (0 to 3) of byte_t;
+  subtype score_t is natural range 0 to 1275;
+  type scores_t is array (0 to 3) of score_t;
+
+  type candidate_t is record
+    score : score_t;
+    color : rgb8_t;
+  end record;
+  type pair_winners_t is array (0 to 1) of candidate_t;
+
+  -- Each record is one clock boundary. Every arithmetic function consumes
+  -- only the previous record and copies the pixel's own tag into its result.
+  type taps_stage_t is record
+    tag : tag_t;
+    rgb : tap_rgb_array_t;
+    y   : tap_luma_array_t;
+  end record;
+  type strips_stage_t is record
+    tag    : tag_t;
+    center : rgb8_t;
+    strips : strips_t;
+  end record;
+  type sums_stage_t is record
+    tag    : tag_t;
+    center : rgb8_t;
+    totals : totals_t;
+    spans  : bytes_t;
+  end record;
+  type means_stage_t is record
+    tag    : tag_t;
+    center : rgb8_t;
+    means  : colors_t;
+    spans  : bytes_t;
+  end record;
+  type deltas_stage_t is record
+    tag    : tag_t;
+    center : rgb8_t;
+    means  : colors_t;
+    spans  : bytes_t;
+    deltas : colors_t;
+  end record;
+  type distances_stage_t is record
+    tag       : tag_t;
+    center    : rgb8_t;
+    means     : colors_t;
+    spans     : bytes_t;
+    distances : bytes_t;
+  end record;
+  type scores_stage_t is record
+    tag    : tag_t;
+    center : rgb8_t;
+    means  : colors_t;
+    scores : scores_t;
+  end record;
+  type pairs_stage_t is record
+    tag     : tag_t;
+    center  : rgb8_t;
+    means   : colors_t;
+    scores  : scores_t;
+    winners : pair_winners_t;
+  end record;
+  type winner_stage_t is record
+    tag    : tag_t;
+    center : rgb8_t;
+    means  : colors_t;
+    scores : scores_t;
+    winner : candidate_t;
+  end record;
+  type surface_stage_t is record
+    tag    : tag_t;
+    center : rgb8_t;
+    mean   : rgb8_t;
+  end record;
+  type blends_stage_t is record
+    tag                : tag_t;
+    half, surface      : rgb8_t;
+    edge_r, edge_g, edge_b : boolean;
+  end record;
+  type result_stage_t is record
+    tag   : tag_t;
+    pixel : std_logic_vector(23 downto 0);
+  end record;
+
+  function unpack_taps(bits : std_logic_vector; tag : tag_t) return taps_stage_t is
+    variable result : taps_stage_t;
+  begin
+    result.tag := tag;
+    for i in result.rgb'range loop
+      result.rgb(i) := to_rgb8(bits(24*i+23 downto 24*i));
+      result.y(i) := luma_y(result.rgb(i));
+    end loop;
+    return result;
+  end;
+
+  function row_strips(input : taps_stage_t) return strips_stage_t is
+    variable result : strips_stage_t;
+    variable k : natural range 0 to 22;
+    variable a, b, c : rgb8_t;
+  begin
+    result.tag := input.tag;
+    result.center := input.rgb(C_CENTER_TAP);
+    for row in 0 to 4 loop
+      for side in 0 to 1 loop
+        k := 5*row + 2*side;
+        a := input.rgb(k); b := input.rgb(k+1); c := input.rgb(k+2);
+        result.strips(2*row+side) := (
+          r => a.r+b.r+c.r, g => a.g+b.g+c.g, b => a.b+b.b+c.b,
+          lo => smallest(input.y(k), smallest(input.y(k+1), input.y(k+2))),
+          hi => largest(input.y(k), largest(input.y(k+1), input.y(k+2))));
+      end loop;
+    end loop;
+    return result;
+  end;
+
+  function sum_regions(input : strips_stage_t) return sums_stage_t is
+    variable result : sums_stage_t;
+    variable k : natural range 0 to 5;
+    variable a, b, c : strip_t;
+  begin
+    result.tag := input.tag;
+    result.center := input.center;
+    for q in 0 to 3 loop
+      k := 4*(q/2) + q mod 2;
+      a := input.strips(k); b := input.strips(k+2); c := input.strips(k+4);
+      result.totals(q,0) := a.r+b.r+c.r+4;
+      result.totals(q,1) := a.g+b.g+c.g+4;
+      result.totals(q,2) := a.b+b.b+c.b+4;
+      result.spans(q) := largest(a.hi, largest(b.hi,c.hi)) -
+                         smallest(a.lo, smallest(b.lo,c.lo));
+    end loop;
+    return result;
+  end;
+
+  function mean_regions(input : sums_stage_t) return means_stage_t is
+    variable result : means_stage_t;
+  begin
+    result.tag := input.tag;
+    result.center := input.center;
+    result.spans := input.spans;
+    for q in 0 to 3 loop
+      -- Exact /9 over the range 0..2299, with rounding bias already in totals.
+      result.means(q) := ((input.totals(q,0)*3641)/32768,
+                          (input.totals(q,1)*3641)/32768,
+                          (input.totals(q,2)*3641)/32768);
+    end loop;
+    return result;
+  end;
+
+  function channel_deltas(input : means_stage_t) return deltas_stage_t is
+    variable result : deltas_stage_t;
+  begin
+    result.tag := input.tag;
+    result.center := input.center;
+    result.means := input.means;
+    result.spans := input.spans;
+    for q in 0 to 3 loop
+      result.deltas(q) := (magnitude(input.means(q).r-input.center.r),
+                           magnitude(input.means(q).g-input.center.g),
+                           magnitude(input.means(q).b-input.center.b));
+    end loop;
+    return result;
+  end;
+
+  function max_distances(input : deltas_stage_t) return distances_stage_t is
+    variable result : distances_stage_t;
+  begin
+    result.tag := input.tag;
+    result.center := input.center;
+    result.means := input.means;
+    result.spans := input.spans;
+    for q in 0 to 3 loop
+      result.distances(q) := largest(input.deltas(q).r,
+                                     largest(input.deltas(q).g, input.deltas(q).b));
+    end loop;
+    return result;
+  end;
+
+  function score_regions(input : distances_stage_t) return scores_stage_t is
+    variable result : scores_stage_t;
+  begin
+    result.tag := input.tag;
+    result.center := input.center;
+    result.means := input.means;
+    for q in 0 to 3 loop
+      result.scores(q) := 2*input.spans(q) + 3*input.distances(q);
+    end loop;
+    return result;
+  end;
+
+  function select_pairs(input : scores_stage_t) return pairs_stage_t is
+    variable result : pairs_stage_t;
+    variable k : natural range 0 to 3;
+  begin
+    result.tag := input.tag;
+    result.center := input.center;
+    result.means := input.means;
+    result.scores := input.scores;
+    for pair in 0 to 1 loop
+      k := 2*pair;
+      -- Equal scores retain the earlier quadrant at both selection levels.
+      if input.scores(k+1) < input.scores(k) then k := k+1; end if;
+      result.winners(pair) := (input.scores(k), input.means(k));
+    end loop;
+    return result;
+  end;
+
+  function select_winner(input : pairs_stage_t) return winner_stage_t is
+    variable result : winner_stage_t;
+  begin
+    result.tag := input.tag;
+    result.center := input.center;
+    result.means := input.means;
+    result.scores := input.scores;
+    if input.winners(1).score < input.winners(0).score then
+      result.winner := input.winners(1);
+    else
+      result.winner := input.winners(0);
+    end if;
+    return result;
+  end;
+
+  function average_surface(input : winner_stage_t; tolerance : natural) return surface_stage_t is
+    variable slots : colors_t;
+    variable mean : rgb8_t;
+  begin
+    for q in 0 to 3 loop
+      if input.scores(q) <= input.winner.score + tolerance then
+        slots(q) := input.means(q);
+      else
+        slots(q) := input.winner.color;
+      end if;
+    end loop;
+    mean := ((slots(0).r+slots(1).r+slots(2).r+slots(3).r+2)/4,
+             (slots(0).g+slots(1).g+slots(2).g+slots(3).g+2)/4,
+             (slots(0).b+slots(1).b+slots(2).b+slots(3).b+2)/4);
+    return (input.tag, input.center, mean);
+  end;
+
+  function compute_blends(input : surface_stage_t) return blends_stage_t is
+    variable c, m : rgb8_t;
+  begin
+    c := input.center; m := input.mean;
+    return (tag => input.tag,
+            half => ((m.r+c.r+1)/2, (m.g+c.g+1)/2, (m.b+c.b+1)/2),
+            surface => ((7*m.r+c.r+4)/8, (7*m.g+c.g+4)/8, (7*m.b+c.b+4)/8),
+            edge_r => magnitude(m.r-c.r)>24,
+            edge_g => magnitude(m.g-c.g)>24,
+            edge_b => magnitude(m.b-c.b)>24);
+  end;
+
+  function output_pixel(input : blends_stage_t) return result_stage_t is
+  begin
+    if input.edge_r or input.edge_g or input.edge_b then
+      return (input.tag, to_slv24(input.half));
+    end if;
+    return (input.tag, to_slv24(input.surface));
+  end;
+
+  signal advance : std_logic;
+  signal s01 : taps_stage_t;
+  signal s02 : strips_stage_t;
+  signal s03 : sums_stage_t;
+  signal s04 : means_stage_t;
+  signal s05 : deltas_stage_t;
+  signal s06 : distances_stage_t;
+  signal s07 : scores_stage_t;
+  signal s08 : pairs_stage_t;
+  signal s09 : winner_stage_t;
+  signal s10 : surface_stage_t;
+  signal s11 : blends_stage_t;
+  signal s12 : result_stage_t := (EMPTY, (others=>'0'));
+begin
+  s_ready <= advance;
+  advance <= (not s12.tag.valid) or m_axis_tready;
+  m_axis_tvalid <= s12.tag.valid;
+  m_axis_tuser  <= s12.tag.sof;
+  m_axis_tlast  <= s12.tag.eol;
+  m_axis_tdata  <= s12.pixel;
+  m_aux         <= s12.tag.aux;
+
+  pipeline : process(aclk)
+  begin
+    if rising_edge(aclk) then
+      if aresetn='0' then
+        s01.tag <= EMPTY; s02.tag <= EMPTY; s03.tag <= EMPTY;
+        s04.tag <= EMPTY; s05.tag <= EMPTY; s06.tag <= EMPTY;
+        s07.tag <= EMPTY; s08.tag <= EMPTY; s09.tag <= EMPTY;
+        s10.tag <= EMPTY; s11.tag <= EMPTY; s12 <= (EMPTY, (others=>'0'));
+      elsif advance='1' then
+        s01 <= unpack_taps(s_window_data, (s_valid, s_sof, s_eol, s_aux));
+        s02 <= row_strips(s01);
+        s03 <= sum_regions(s02);
+        s04 <= mean_regions(s03);
+        s05 <= channel_deltas(s04);
+        s06 <= max_distances(s05);
+        s07 <= score_regions(s06);
+        s08 <= select_pairs(s07);
+        s09 <= select_winner(s08);
+        s10 <= average_surface(s09, G_TOLERANCE);
+        s11 <= compute_blends(s10);
+        s12 <= output_pixel(s11);
+      end if;
+    end if;
+  end process;
+end architecture rtl;
+
+library ieee;
+use ieee.std_logic_1164.all;
 
 entity axis_surface_pass is
   generic (
@@ -42,324 +388,24 @@ entity axis_surface_pass is
 end entity axis_surface_pass;
 
 architecture rtl of axis_surface_pass is
-
-  -- ---------------------------------------------------------------------------
-  -- Data Types & Pure Arithmetic Functions
-  -- ---------------------------------------------------------------------------
-  type rgb8_t is record
-    r : integer range 0 to 255;
-    g : integer range 0 to 255;
-    b : integer range 0 to 255;
-  end record rgb8_t;
-
-  type tap_array_t  is array (0 to 24) of rgb8_t;
-  type rgb4_array_t is array (0 to 3)  of rgb8_t;
-  type int4_array_t is array (0 to 3)  of integer range 0 to 2047;
-
-  -- 3-tap horizontal row strip summary
-  type strip_t is record
-    r_sum : integer range 0 to 765;
-    g_sum : integer range 0 to 765;
-    b_sum : integer range 0 to 765;
-    y_min : integer range 0 to 255;
-    y_max : integer range 0 to 255;
-  end record strip_t;
-
-  type strip10_array_t is array (0 to 9) of strip_t;
-
-  -- Unpack 24-bit vector into RGB integer record
-  function to_rgb8(v : std_logic_vector(23 downto 0)) return rgb8_t is
-  begin
-    return (
-      r => to_integer(unsigned(v(23 downto 16))),
-      g => to_integer(unsigned(v(15 downto 8))),
-      b => to_integer(unsigned(v(7 downto 0)))
-    );
-  end function to_rgb8;
-
-  -- Rounded 8-bit luma approximation: Y = (5R + 9G + 2B + 8) div 16
-  function luma_y(c : rgb8_t) return integer is
-  begin
-    return (5 * c.r + 9 * c.g + 2 * c.b + 8) / 16;
-  end function luma_y;
-
-  -- Function: strip
-  -- Reduces 3 horizontal taps into RGB sums and luma min/max extrema
-  function strip(t0, t1, t2 : rgb8_t; y0, y1, y2 : integer) return strip_t is
-    variable ymin, ymax : integer;
-  begin
-    ymin := y0;
-    ymax := y0;
-    if y1 < ymin then ymin := y1; end if;
-    if y2 < ymin then ymin := y2; end if;
-    if y1 > ymax then ymax := y1; end if;
-    if y2 > ymax then ymax := y2; end if;
-
-    return (
-      r_sum => t0.r + t1.r + t2.r,
-      g_sum => t0.g + t1.g + t2.g,
-      b_sum => t0.b + t1.b + t2.b,
-      y_min => ymin,
-      y_max => ymax
-    );
-  end function strip;
-
-  -- Function: candidate
-  -- Combines 3 vertical row strips into a 3x3 region mean RGB and score
-  type totals_t is array (0 to 3, 0 to 2) of integer range 0 to 2299;
-  signal totals : totals_t;
-  signal spans, mean_spans, score_spans, distances : int4_array_t;
-  signal abs_delta, distance_colors : rgb4_array_t;
-  signal distance_center : rgb8_t;
-  signal distance_spans : int4_array_t;
-  signal means, score_colors : rgb4_array_t;
-  signal sum_center, mean_center, score_center, blend_center, blend_mean : rgb8_t;
-
-
-  -- ---------------------------------------------------------------------------
-  -- Window Generator & Pipeline Register Signals
-  -- ---------------------------------------------------------------------------
-  signal win_taps_flat : std_logic_vector(25 * 24 - 1 downto 0);
-  signal win_taps      : tap_array_t;
-  type tap_lumas_t is array (0 to 24) of integer range 0 to 255;
-  signal strip_rgb : tap_array_t;
-  signal strip_luma : tap_lumas_t;
-  signal win_valid     : std_logic;
-  signal win_ready     : std_logic;
-  signal win_sof       : std_logic;
-  signal win_eol       : std_logic;
-
-  -- Pipeline Flow Control
-  signal advance       : std_logic;
-  signal v_pipe        : std_logic_vector(1 to 12) := (others => '0');
-  signal sof_pipe      : std_logic_vector(1 to 12) := (others => '0');
-  signal eol_pipe      : std_logic_vector(1 to 12) := (others => '0');
-
-  -- Stage 1 Registers: Center pixel and 10 row strips
-  signal s1_center     : rgb8_t;
-  signal s1_strips     : strip10_array_t;
-
-  -- Stage 2 Registers: Center pixel, 4 region means, and 4 scores
-  signal s2_center     : rgb8_t;
-  signal s2_means      : rgb4_array_t;
-  signal s2_scores     : int4_array_t;
-
-  -- Stage 3 Registers: Center pixel, winning mean, and 4 slot selections
-  signal s3_center     : rgb8_t;
-  signal s3_win_mean   : rgb8_t;
-  signal s3_means      : rgb4_array_t;
-  signal s3_scores     : int4_array_t;
-  type pair_scores_t is array (0 to 1) of integer range 0 to 1275;
-  type pair_colors_t is array (0 to 1) of rgb8_t;
-  signal pair_scores : pair_scores_t;
-  signal pair_colors : pair_colors_t;
-  signal aligned_scores : int4_array_t;
-  signal aligned_means : rgb4_array_t;
-  signal aligned_center : rgb8_t;
-  signal s3_best_score : integer range 0 to 1275;
-
-  -- Stage 4 Register: Packed output RGB888 pixel
-  signal half_blend, surface_blend : rgb8_t;
-  signal edge_r, edge_g, edge_b : boolean;
-  signal s4_tdata      : std_logic_vector(23 downto 0) := (others => '0');
-
+  signal bits : std_logic_vector(599 downto 0);
+  signal valid, ready, sof, eol : std_logic;
 begin
-
-  -- ---------------------------------------------------------------------------
-  -- 5x5 Line-Buffer Window Generator Instantiation
-  -- ---------------------------------------------------------------------------
-  u_win : entity work.axis_window5
-    generic map (
-      G_WIDTH       => G_WIDTH,
-      G_HEIGHT      => G_HEIGHT,
-      G_SPACING     => G_SPACING
-    )
+  window : entity work.axis_window5
+    generic map (G_WIDTH => G_WIDTH, G_HEIGHT => G_HEIGHT, G_SPACING => G_SPACING)
     port map (
-      aclk          => aclk,
-      aresetn       => aresetn,
-      active_width  => active_width,
-      active_height => active_height,
-      s_axis_tdata  => s_axis_tdata,
-      s_axis_tvalid => s_axis_tvalid,
-      s_axis_tready => s_axis_tready,
-      s_axis_tuser  => s_axis_tuser,
-      s_axis_tlast  => s_axis_tlast,
-      m_window_data => win_taps_flat,
-      m_valid       => win_valid,
-      m_ready       => win_ready,
-      m_sof         => win_sof,
-      m_eol         => win_eol
-    );
+      aclk => aclk, aresetn => aresetn,
+      active_width => active_width, active_height => active_height,
+      s_axis_tdata => s_axis_tdata, s_axis_tvalid => s_axis_tvalid,
+      s_axis_tready => s_axis_tready, s_axis_tuser => s_axis_tuser, s_axis_tlast => s_axis_tlast,
+      m_window_data => bits, m_valid => valid, m_ready => ready, m_sof => sof, m_eol => eol);
 
-  -- Unpack 25 flattened RGB888 taps (row-major 0..24, center = 12)
-  gen_unpack : for i in 0 to 24 generate
-    win_taps(i) <= to_rgb8(win_taps_flat((i + 1) * 24 - 1 downto i * 24));
-  end generate gen_unpack;
-
-  -- Backpressure advance enable: advances whenever output is empty or accepted
-  advance       <= (not v_pipe(12)) or m_axis_tready;
-  win_ready     <= advance;
-
-  m_axis_tdata  <= s4_tdata;
-  m_axis_tvalid <= v_pipe(12);
-  m_axis_tuser  <= sof_pipe(12);
-  m_axis_tlast  <= eol_pipe(12);
-
-  -- ---------------------------------------------------------------------------
-  -- Process     : compute
-  -- Description : 12-stage synchronous arithmetic pipeline executing strip
-  --               reduction, 3x3 candidate scoring, tolerance gating, and
-  --               center-preserving surface blending.
-  -- ---------------------------------------------------------------------------
-  compute : process (aclk)
-    variable idx : natural range 0 to 5;
-    variable a,b,c : strip_t;
-    variable slots       : rgb4_array_t;
-    variable v_cutoff    : integer;
-    variable v_m_avg     : rgb8_t;
-    variable v_out_rgb   : rgb8_t;
-  begin
-    if rising_edge(aclk) then
-      if aresetn = '0' then
-        v_pipe   <= (others => '0');
-        sof_pipe <= (others => '0');
-        eol_pipe <= (others => '0');
-        s4_tdata <= (others => '0');
-
-      elsif advance = '1' then
-        -- Shift valid and frame/line sidebands across all 12 pipeline stages
-        v_pipe   <= win_valid & v_pipe(1 to 11);
-        sof_pipe <= win_sof   & sof_pipe(1 to 11);
-        eol_pipe <= win_eol   & eol_pipe(1 to 11);
-
-        -- ---------------------------------------------------------------------
-        -- STAGE 1: Latch center tap (12) and compute 10 overlapping row strips
-        --          covering TL (0..2,5..7,10..12), TR (2..4,7..9,12..14),
-        --          BL (10..12,15..17,20..22), and BR (12..14,17..19,22..24)
-        -- ---------------------------------------------------------------------
-        -- Register RGB and rounded luma before the strip extrema comparisons.
-        strip_rgb <= win_taps;
-        for i in 0 to 24 loop
-          strip_luma(i) <= luma_y(win_taps(i));
-        end loop;
-        s1_center    <= strip_rgb(12);
-        s1_strips(0) <= strip(strip_rgb(0), strip_rgb(1), strip_rgb(2), strip_luma(0), strip_luma(1), strip_luma(2));  -- Row 0 Left
-        s1_strips(1) <= strip(strip_rgb(2), strip_rgb(3), strip_rgb(4), strip_luma(2), strip_luma(3), strip_luma(4));  -- Row 0 Right
-        s1_strips(2) <= strip(strip_rgb(5), strip_rgb(6), strip_rgb(7), strip_luma(5), strip_luma(6), strip_luma(7));  -- Row 1 Left
-        s1_strips(3) <= strip(strip_rgb(7), strip_rgb(8), strip_rgb(9), strip_luma(7), strip_luma(8), strip_luma(9));  -- Row 1 Right
-        s1_strips(4) <= strip(strip_rgb(10), strip_rgb(11), strip_rgb(12), strip_luma(10), strip_luma(11), strip_luma(12)); -- Row 2 Left
-        s1_strips(5) <= strip(strip_rgb(12), strip_rgb(13), strip_rgb(14), strip_luma(12), strip_luma(13), strip_luma(14)); -- Row 2 Right
-        s1_strips(6) <= strip(strip_rgb(15), strip_rgb(16), strip_rgb(17), strip_luma(15), strip_luma(16), strip_luma(17)); -- Row 3 Left
-        s1_strips(7) <= strip(strip_rgb(17), strip_rgb(18), strip_rgb(19), strip_luma(17), strip_luma(18), strip_luma(19)); -- Row 3 Right
-        s1_strips(8) <= strip(strip_rgb(20), strip_rgb(21), strip_rgb(22), strip_luma(20), strip_luma(21), strip_luma(22)); -- Row 4 Left
-        s1_strips(9) <= strip(strip_rgb(22), strip_rgb(23), strip_rgb(24), strip_luma(22), strip_luma(23), strip_luma(24)); -- Row 4 Right
-
-        -- ---------------------------------------------------------------------
-        -- STAGE 2: Form 4 overlapping 3x3 region means and homogeneity scores
-        -- ---------------------------------------------------------------------
-        sum_center <= s1_center;
-        for q in 0 to 3 loop
-          idx := 4*(q/2) + q mod 2;
-          a := s1_strips(idx); b := s1_strips(idx+2); c := s1_strips(idx+4);
-          totals(q,0) <= a.r_sum + b.r_sum + c.r_sum + 4;
-          totals(q,1) <= a.g_sum + b.g_sum + c.g_sum + 4;
-          totals(q,2) <= a.b_sum + b.b_sum + c.b_sum + 4;
-          spans(q) <= work.pic2_types.largest(a.y_max,work.pic2_types.largest(b.y_max,c.y_max))
-                    - work.pic2_types.smallest(a.y_min,work.pic2_types.smallest(b.y_min,c.y_min));
-        end loop;
-
-        -- Stages 3-5: rounded mean, channel distance, then final score.
-        mean_center <= sum_center; mean_spans <= spans;
-        score_center <= mean_center; score_colors <= means; score_spans <= mean_spans;
-        distance_center <= score_center;
-        distance_colors <= score_colors;
-        distance_spans <= score_spans;
-        s2_center <= distance_center;
-        for q in 0 to 3 loop
-          means(q).r <= (totals(q,0) * 3641) / 32768;
-          means(q).g <= (totals(q,1) * 3641) / 32768;
-          means(q).b <= (totals(q,2) * 3641) / 32768;
-          -- Register absolute channel differences before the max comparison.
-          abs_delta(q).r <= work.pic2_types.magnitude(means(q).r - mean_center.r);
-          abs_delta(q).g <= work.pic2_types.magnitude(means(q).g - mean_center.g);
-          abs_delta(q).b <= work.pic2_types.magnitude(means(q).b - mean_center.b);
-          distances(q) <= work.pic2_types.largest(abs_delta(q).r,
-            work.pic2_types.largest(abs_delta(q).g, abs_delta(q).b));
-          s2_means(q) <= distance_colors(q);
-          s2_scores(q) <= 2*distance_spans(q)+3*distances(q);
-        end loop;
-
-        -- ---------------------------------------------------------------------
-        -- STAGE 6: Select winning region (strict '<' favors earlier index)
-        --          and gate all 4 slots against min_score + G_TOLERANCE
-        -- ---------------------------------------------------------------------
-        -- Compare adjacent candidates first. The lower index wins ties
-        -- at both levels, exactly as in the sequential four-way search.
-        for pair_idx in 0 to 1 loop
-          if s2_scores(2*pair_idx+1) < s2_scores(2*pair_idx) then
-            pair_scores(pair_idx) <= s2_scores(2*pair_idx+1);
-            pair_colors(pair_idx) <= s2_means(2*pair_idx+1);
-          else
-            pair_scores(pair_idx) <= s2_scores(2*pair_idx);
-            pair_colors(pair_idx) <= s2_means(2*pair_idx);
-          end if;
-        end loop;
-        aligned_scores <= s2_scores;
-        aligned_means <= s2_means;
-        aligned_center <= s2_center;
-
-        if pair_scores(1) < pair_scores(0) then
-          s3_best_score <= pair_scores(1);
-          s3_win_mean <= pair_colors(1);
-        else
-          s3_best_score <= pair_scores(0);
-          s3_win_mean <= pair_colors(0);
-        end if;
-        s3_scores <= aligned_scores;
-        s3_means <= aligned_means;
-        s3_center <= aligned_center;
-
-        v_cutoff := s3_best_score + G_TOLERANCE;
-        for i in 0 to 3 loop
-          if s3_scores(i) <= v_cutoff then
-            slots(i) := s3_means(i);
-          else
-            slots(i) := s3_win_mean;
-          end if;
-        end loop;
-
-        -- ---------------------------------------------------------------------
-        -- STAGE 7: Average 4 selected slots, apply isolated-center protection,
-        --          and pack final 24-bit RGB888 output
-        -- ---------------------------------------------------------------------
-        v_m_avg.r := (slots(0).r + slots(1).r + slots(2).r + slots(3).r + 2) / 4;
-        v_m_avg.g := (slots(0).g + slots(1).g + slots(2).g + slots(3).g + 2) / 4;
-        v_m_avg.b := (slots(0).b + slots(1).b + slots(2).b + slots(3).b + 2) / 4;
-
-        blend_mean <= v_m_avg; blend_center <= s3_center;
-
-        -- Compute both rounded blends and the three edge tests in parallel.
-        -- A difference of exactly 24 takes the surface blend.
-        edge_r <= work.pic2_types.magnitude(blend_mean.r - blend_center.r) > 24;
-        edge_g <= work.pic2_types.magnitude(blend_mean.g - blend_center.g) > 24;
-        edge_b <= work.pic2_types.magnitude(blend_mean.b - blend_center.b) > 24;
-        half_blend.r <= (blend_mean.r + blend_center.r + 1) / 2;
-        half_blend.g <= (blend_mean.g + blend_center.g + 1) / 2;
-        half_blend.b <= (blend_mean.b + blend_center.b + 1) / 2;
-        surface_blend.r <= (7 * blend_mean.r + blend_center.r + 4) / 8;
-        surface_blend.g <= (7 * blend_mean.g + blend_center.g + 4) / 8;
-        surface_blend.b <= (7 * blend_mean.b + blend_center.b + 4) / 8;
-
-        if edge_r or edge_g or edge_b then
-          v_out_rgb := half_blend;
-        else
-          v_out_rgb := surface_blend;
-        end if;
-        s4_tdata <= std_logic_vector(to_unsigned(v_out_rgb.r, 8)) &
-                    std_logic_vector(to_unsigned(v_out_rgb.g, 8)) &
-                    std_logic_vector(to_unsigned(v_out_rgb.b, 8));
-      end if;
-    end if;
-  end process compute;
-
-end architecture rtl;
+  surface : entity work.axis_surface_math
+    generic map (G_TOLERANCE => G_TOLERANCE)
+    port map (
+      aclk => aclk, aresetn => aresetn,
+      s_window_data => bits, s_valid => valid, s_ready => ready, s_sof => sof, s_eol => eol,
+      m_axis_tdata => m_axis_tdata, m_axis_tvalid => m_axis_tvalid,
+      m_axis_tready => m_axis_tready, m_axis_tuser => m_axis_tuser, m_axis_tlast => m_axis_tlast,
+      m_aux => open);
+end architecture;
