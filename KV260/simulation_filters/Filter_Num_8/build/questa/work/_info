@@ -1,11 +1,11 @@
 m255
 K4
 z2
-Z0 !s12c _opt1
+Z0 !s12c _opt2
 Z1 !s99 nomlopt
-Z2 !s12c _opt
+Z2 !s12c _opt1
 R1
-Z3 !s12c _opt2
+Z3 !s12c _opt
 R1
 R0
 R1
@@ -16,6 +16,8 @@ R1
 R0
 R1
 R2
+R1
+R3
 R1
 !s11e vcom 2024.1 2024.02, Feb  1 2024
 13
@@ -52,20 +54,20 @@ o-quiet -auto_acc_if_foreign -work work -g G_INPUT=R:/KV260/simulation_filters/F
 R9
 n@_opt1
 R10
+R4
 T_opt2
-!s110 1796303031
-VF1P9Z01kTfI65fAEDAFVR1
+!s110 1796309055
+V@kKUboVVXbISDmFEK`8?b3
 R5
-=1-28d04394d850-6b1168b6-1f8-511c
+=1-28d04394d850-6b11803d-394-14278
 R1
 R6
 R7
 R8
-o-quiet -auto_acc_if_foreign -work work -g G_INPUT=R:/KV260/simulation_filters/Filter_Num_8/images/PIC5.jpg -g G_WIDTH=2048 -g G_OUTPUT=R:/KV260/simulation_filters/Filter_Num_8/results/PIC5_filtered.bmp -g G_HEIGHT=1152
+o-quiet -auto_acc_if_foreign -work work -g G_INPUT=R:/KV260/simulation_filters/Filter_Num_8/images/PIC8.JPG -g G_WIDTH=2048 -g G_OUTPUT=R:/KV260/simulation_filters/Filter_Num_8/results/PIC8_filtered.bmp -g G_HEIGHT=1152
 R9
 n@_opt2
 R10
-R4
 Pbmp_writer_pkg
 Z11 DPx4 ieee 9 math_real 0 22 gNk<PdFJ<XNPcfef`f?Z81
 Z12 DPx4 work 15 jpeg_reader_pkg 0 22 Pg1;AJB`1XzK_WanjJ]m03
@@ -73,7 +75,7 @@ Z13 DPx4 work 16 image_file_types 0 22 ?M]^eK[QX3Q::CzbIAe`>0
 Z14 DPx4 ieee 14 std_logic_1164 0 22 cVAk:aDinOX8^VGI1ekP<3
 Z15 DPx3 std 6 textio 0 22 zE1`LPoLg^DX3Oz^4Fj1K3
 Z16 DPx4 ieee 11 numeric_std 0 22 aU^R8eGcicLcUFIaBQSL>3
-!i122 86
+!i122 97
 Z17 w1795629960
 R4
 Z18 8R:/KV260/simulation_filters/Filter_Num_8/tb/bmp_writer_pkg.vhd
@@ -85,9 +87,9 @@ VNJaWV8=N<:lLR<Ul3RzTA2
 Z20 OL;C;2024.1;79
 33
 b1
-Z21 !s110 1796307116
+Z21 !s110 1796309052
 !i10b 1
-Z22 !s108 1796307115.000000
+Z22 !s108 1796309052.000000
 Z23 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/tb/bmp_writer_pkg.vhd|
 Z24 !s107 R:/KV260/simulation_filters/Filter_Num_8/tb/bmp_writer_pkg.vhd|
 !i113 0
@@ -101,7 +103,7 @@ R13
 R14
 R15
 R16
-!i122 86
+!i122 97
 l0
 L14 33
 VDze>dE7ZS]iYg9kR6^M0B3
@@ -123,7 +125,7 @@ Z29 DPx4 work 14 portrait_types 0 22 mYgeEUU5ARFj=N`1PXl2f3
 R16
 R15
 R14
-!i122 83
+!i122 94
 R4
 Z30 8R:/KV260/simulation_filters/Filter_Num_8/rtl/designer1_axis_rgb10.vhd
 Z31 FR:/KV260/simulation_filters/Filter_Num_8/rtl/designer1_axis_rgb10.vhd
@@ -133,9 +135,9 @@ V>3edCa8N`Jf]]`R@gSRlj3
 !s100 NV7?Db1T`T4kNm=K3bHXm0
 R20
 33
-Z32 !s110 1796307115
+Z32 !s110 1796309051
 !i10b 1
-Z33 !s108 1796307114.000000
+Z33 !s108 1796309051.000000
 Z34 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/rtl/designer1_axis_rgb10.vhd|
 Z35 !s107 R:/KV260/simulation_filters/Filter_Num_8/rtl/designer1_axis_rgb10.vhd|
 !i113 0
@@ -152,7 +154,7 @@ R16
 R15
 R14
 Z40 DEx4 work 20 designer1_axis_rgb10 0 22 >3edCa8N`Jf]]`R@gSRlj3
-!i122 83
+!i122 94
 l61
 L21 169
 Vz;>eBV1h<S3l1U0NB2gPz0
@@ -168,7 +170,7 @@ R35
 R25
 R26
 Pimage_file_types
-!i122 84
+!i122 95
 R17
 R4
 Z41 8R:/KV260/simulation_filters/Filter_Num_8/tb/image_file_types.vhd
@@ -182,7 +184,7 @@ R20
 b1
 R32
 !i10b 1
-R22
+R33
 Z43 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/tb/image_file_types.vhd|
 Z44 !s107 R:/KV260/simulation_filters/Filter_Num_8/tb/image_file_types.vhd|
 !i113 0
@@ -190,7 +192,7 @@ R25
 R26
 Bbody
 R13
-!i122 84
+!i122 95
 l0
 L11 13
 VB^mo6LAk24g7VXAz6Y53b0
@@ -199,7 +201,7 @@ R20
 33
 R32
 !i10b 1
-R22
+R33
 R43
 R44
 !i113 0
@@ -208,7 +210,7 @@ R26
 Pjpeg_reader_pkg
 R13
 R11
-!i122 85
+!i122 96
 R17
 R4
 Z45 8R:/KV260/simulation_filters/Filter_Num_8/tb/jpeg_reader_pkg.vhd
@@ -220,9 +222,9 @@ VPg1;AJB`1XzK_WanjJ]m03
 R20
 33
 b1
-R32
+R21
 !i10b 1
-R22
+R33
 Z47 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/tb/jpeg_reader_pkg.vhd|
 Z48 !s107 R:/KV260/simulation_filters/Filter_Num_8/tb/jpeg_reader_pkg.vhd|
 !i113 0
@@ -232,16 +234,16 @@ Bbody
 R12
 R13
 R11
-!i122 85
+!i122 96
 l0
 L14 318
 V[_JHL5flYmlcP^ZlD9Dm@1
 !s100 EEh?^8B75XG6cN_I3ZD1L2
 R20
 33
-R32
+R21
 !i10b 1
-R22
+R33
 R47
 R48
 !i113 0
@@ -252,7 +254,7 @@ R16
 R15
 R14
 R29
-!i122 80
+!i122 91
 R17
 R4
 8R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_coefficients.vhd
@@ -263,9 +265,9 @@ V0RkkXCd2]k9Y4UPmZHXH51
 !s100 Wo2b5OfCzFA?fh_I`bS[12
 R20
 33
-Z49 !s110 1796307114
+Z49 !s110 1796309050
 !i10b 1
-Z50 !s108 1796307113.000000
+Z50 !s108 1796309050.000000
 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_coefficients.vhd|
 !s107 R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_coefficients.vhd|
 !i113 0
@@ -277,7 +279,7 @@ R29
 R16
 R15
 R14
-!i122 81
+!i122 92
 R4
 Z51 8R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_projection.vhd
 Z52 FR:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_projection.vhd
@@ -289,7 +291,7 @@ R20
 33
 R49
 !i10b 1
-R33
+R50
 Z53 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_projection.vhd|
 Z54 !s107 R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_projection.vhd|
 !i113 0
@@ -301,7 +303,7 @@ R16
 R15
 R14
 R36
-!i122 81
+!i122 92
 l28
 L14 49
 VYSjm_iD]Yho5K2D6;zW1U3
@@ -310,7 +312,7 @@ R20
 33
 R49
 !i10b 1
-R33
+R50
 R53
 R54
 !i113 0
@@ -322,7 +324,7 @@ R29
 R16
 R15
 R14
-!i122 82
+!i122 93
 R4
 Z55 8R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_range_smooth.vhd
 Z56 FR:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_range_smooth.vhd
@@ -334,7 +336,7 @@ R20
 33
 R49
 !i10b 1
-R33
+R50
 Z57 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_range_smooth.vhd|
 Z58 !s107 R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_range_smooth.vhd|
 !i113 0
@@ -347,7 +349,7 @@ R16
 R15
 R14
 R39
-!i122 82
+!i122 93
 l48
 L16 149
 V1GAfECGNgYGZm[V;m=^1?2
@@ -356,7 +358,7 @@ R20
 33
 R49
 !i10b 1
-R33
+R50
 R57
 R58
 !i113 0
@@ -366,7 +368,7 @@ Eportrait_sdp_ram
 R17
 R15
 R14
-!i122 78
+!i122 89
 R4
 Z59 8R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_sdp_ram.vhd
 Z60 FR:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_sdp_ram.vhd
@@ -376,11 +378,11 @@ VVnFkkb<LgBz:aSWkMSF3d3
 !s100 `nFcoGRV0jBTlb:oUaDQj1
 R20
 33
-Z61 !s110 1796307113
+Z61 !s110 1796309049
 !i10b 1
-R50
-Z62 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_sdp_ram.vhd|
-Z63 !s107 R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_sdp_ram.vhd|
+Z62 !s108 1796309049.000000
+Z63 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_sdp_ram.vhd|
+Z64 !s107 R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_sdp_ram.vhd|
 !i113 0
 R25
 R26
@@ -388,7 +390,7 @@ Artl
 R15
 R14
 R38
-!i122 78
+!i122 89
 l18
 L13 14
 Vf_aCJ<412`HmbHRL;6M0]1
@@ -397,9 +399,9 @@ R20
 33
 R61
 !i10b 1
-R50
 R62
 R63
+R64
 !i113 0
 R25
 R26
@@ -409,10 +411,10 @@ R29
 R16
 R15
 R14
-!i122 79
+!i122 90
 R4
-Z64 8R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_tile_context.vhd
-Z65 FR:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_tile_context.vhd
+Z65 8R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_tile_context.vhd
+Z66 FR:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_tile_context.vhd
 l0
 L8 1
 VoLm0jBM5X0NIN4eZgWm5f0
@@ -421,9 +423,9 @@ R20
 33
 R61
 !i10b 1
-R50
-Z66 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_tile_context.vhd|
-Z67 !s107 R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_tile_context.vhd|
+R62
+Z67 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_tile_context.vhd|
+Z68 !s107 R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_tile_context.vhd|
 !i113 0
 R25
 R26
@@ -434,18 +436,18 @@ R16
 R15
 R14
 R37
-!i122 79
+!i122 90
 l69
 L17 162
 V:BF6oZ8@<RB;am;H2oG=l2
 !s100 lhb:A]cdnQGI1DSRVP97l2
 R20
 33
-R61
+R49
 !i10b 1
-R50
-R66
+R62
 R67
+R68
 !i113 0
 R25
 R26
@@ -453,11 +455,11 @@ Pportrait_types
 R16
 R15
 R14
-!i122 77
+!i122 88
 R17
 R4
-Z68 8R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_types.vhd
-Z69 FR:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_types.vhd
+Z69 8R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_types.vhd
+Z70 FR:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_types.vhd
 l0
 L5 23
 VmYgeEUU5ARFj=N`1PXl2f3
@@ -465,11 +467,11 @@ VmYgeEUU5ARFj=N`1PXl2f3
 R20
 33
 b1
-Z70 !s110 1796307112
+R61
 !i10b 1
-Z71 !s108 1796307112.000000
-Z72 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_types.vhd|
-Z73 !s107 R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_types.vhd|
+R62
+Z71 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_types.vhd|
+Z72 !s107 R:/KV260/simulation_filters/Filter_Num_8/rtl/portrait_types.vhd|
 !i113 0
 R25
 R26
@@ -478,23 +480,23 @@ R29
 R16
 R15
 R14
-!i122 77
+!i122 88
 l0
 L29 23
 VLZiP;3IbJ<AE908:h[T1D3
 !s100 G9@iHn`RWBCUFA7K`IJAd3
 R20
 33
-R70
+R61
 !i10b 1
+R62
 R71
 R72
-R73
 !i113 0
 R25
 R26
 Etb_pic1
-Z74 w1795629985
+Z73 w1795629985
 R27
 R11
 R12
@@ -502,10 +504,10 @@ R13
 R16
 R15
 R14
-!i122 87
+!i122 98
 R4
-Z75 8R:/KV260/simulation_filters/Filter_Num_8/tb/tb_pic1.vhd
-Z76 FR:/KV260/simulation_filters/Filter_Num_8/tb/tb_pic1.vhd
+Z74 8R:/KV260/simulation_filters/Filter_Num_8/tb/tb_pic1.vhd
+Z75 FR:/KV260/simulation_filters/Filter_Num_8/tb/tb_pic1.vhd
 l0
 L8 1
 VahH]@e1zITk6LfHDLKOH?2
@@ -514,9 +516,9 @@ R20
 33
 R21
 !i10b 1
-Z77 !s108 1796307116.000000
-Z78 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/tb/tb_pic1.vhd|
-Z79 !s107 R:/KV260/simulation_filters/Filter_Num_8/tb/tb_pic1.vhd|
+R22
+Z76 !s90 -2008|-work|work|R:/KV260/simulation_filters/Filter_Num_8/tb/tb_pic1.vhd|
+Z77 !s107 R:/KV260/simulation_filters/Filter_Num_8/tb/tb_pic1.vhd|
 !i113 0
 R25
 R26
@@ -533,7 +535,7 @@ R16
 R15
 R14
 DEx4 work 7 tb_pic1 0 22 ahH]@e1zITk6LfHDLKOH?2
-!i122 87
+!i122 98
 l41
 L17 135
 V;m[CCJVG]m=Ilh>=]28Q@1
@@ -542,9 +544,9 @@ R20
 33
 R21
 !i10b 1
+R22
+R76
 R77
-R78
-R79
 !i113 0
 R25
 R26

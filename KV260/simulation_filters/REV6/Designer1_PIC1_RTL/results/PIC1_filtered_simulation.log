@@ -1,0 +1,220 @@
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 09:38:12 on Dec 03,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-kxnjw4xb/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/live_tone_pkg.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling package live_tone_pkg
+# -- Compiling package body live_tone_pkg
+# -- Loading package live_tone_pkg
+# End time: 09:38:12 on Dec 03,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 09:38:12 on Dec 03,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-kxnjw4xb/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Compiling entity portrait_smooth_axis
+# -- Compiling architecture rtl of portrait_smooth_axis
+# ** Warning: R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(349): (vcom-14439) Nonresolved signal 'aligned_detail' may have multiple sources.
+#   Drivers:
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(430):Conditional signal assignment line__430
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(415):Process line__415
+#        Driven at:
+#           R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(419)
+# ** Warning: R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(351): (vcom-14439) Nonresolved signal 'aligned_ridge' may have multiple sources.
+#   Drivers:
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(390):Conditional signal assignment line__390
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(379):Process line__379
+#        Driven at:
+#           R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(383)
+# ** Warning: R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(352): (vcom-14439) Nonresolved signal 'far_region' may have multiple sources.
+#   Drivers:
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(391):Conditional signal assignment line__391
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(377):Conditional signal assignment line__377
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(367):Process line__367
+#        Driven at:
+#           R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(370)
+# ** Warning: R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(352): (vcom-14439) Nonresolved signal 'near_region' may have multiple sources.
+#   Drivers:
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(391):Conditional signal assignment line__391__1
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(377):Conditional signal assignment line__377__1
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(367):Process line__367
+#        Driven at:
+#           R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(372)
+# ** Warning: R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(27): (vcom-14439) Nonresolved signal 'm_word' may have multiple sources.
+#   Drivers:
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(468):Process pipeline
+#        Driven at:
+#           R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(481)
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(328):Conditional signal assignment line__327
+# ** Warning: R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(31): (vcom-14439) Nonresolved signal 'm_detail' may have multiple sources.
+#   Drivers:
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(443):Conditional signal assignment line__443
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(435):Process line__435
+#        Driven at:
+#           R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(438)
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(415):Process line__415
+#        Driven at:
+#           R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(423)
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(396):Process line__396
+#        Driven at:
+#           R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(400)
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(325):Conditional signal assignment line__325
+# ** Warning: R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(33): (vcom-14439) Nonresolved signal 'm_ridge' may have multiple sources.
+#   Drivers:
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(468):Process pipeline
+#        Driven at:
+#           R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(482)
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_smooth_axis.vhd(326):Conditional signal assignment line__326
+# End time: 09:38:12 on Dec 03,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 7
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 09:38:12 on Dec 03,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-kxnjw4xb/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_contour_axis.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling entity portrait_contour_axis
+# -- Compiling architecture rtl of portrait_contour_axis
+# End time: 09:38:13 on Dec 03,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 09:38:13 on Dec 03,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-kxnjw4xb/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_sector.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling entity portrait_sector
+# -- Compiling architecture rtl of portrait_sector
+# ** Warning: R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_sector.vhd(14): (vcom-14439) Nonresolved signal 'm_word' may have multiple sources.
+#   Drivers:
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_sector.vhd(136):Process line__136
+#        Driven at:
+#           R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_sector.vhd(155)
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_sector.vhd(97):Conditional signal assignment line__97
+# ** Warning: R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_sector.vhd(15): (vcom-14439) Nonresolved signal 'm_ridge' may have multiple sources.
+#   Drivers:
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_sector.vhd(136):Process line__136
+#        Driven at:
+#           R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_sector.vhd(155)
+#     R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_sector.vhd(97):Conditional signal assignment line__97__1
+# End time: 09:38:13 on Dec 03,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 2
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 09:38:13 on Dec 03,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-kxnjw4xb/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/axis_stencil.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Compiling entity axis_stencil
+# -- Compiling architecture rtl of axis_stencil
+# End time: 09:38:13 on Dec 03,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 09:38:13 on Dec 03,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-kxnjw4xb/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/stroke_math_pkg.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling package stroke_math_pkg
+# -- Compiling package body stroke_math_pkg
+# -- Loading package stroke_math_pkg
+# End time: 09:38:14 on Dec 03,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 09:38:14 on Dec 03,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-kxnjw4xb/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_structure_vote.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package stroke_math_pkg
+# -- Compiling entity portrait_structure_vote
+# -- Compiling architecture rtl of portrait_structure_vote
+# -- Loading entity axis_stencil
+# End time: 09:38:14 on Dec 03,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 09:38:14 on Dec 03,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-kxnjw4xb/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_stroke_axis.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package stroke_math_pkg
+# -- Compiling entity portrait_stroke_axis
+# -- Compiling architecture rtl of portrait_stroke_axis
+# -- Loading entity axis_stencil
+# End time: 09:38:14 on Dec 03,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 09:38:14 on Dec 03,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-kxnjw4xb/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/portrait_region_axis.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package stroke_math_pkg
+# -- Compiling entity portrait_region_axis
+# -- Compiling architecture rtl of portrait_region_axis
+# -- Loading entity axis_stencil
+# End time: 09:38:15 on Dec 03,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 09:38:15 on Dec 03,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-kxnjw4xb/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/rtl/axis_portrait_filter.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package live_tone_pkg
+# -- Compiling entity axis_portrait_filter
+# -- Compiling architecture rtl of axis_portrait_filter
+# -- Loading entity portrait_smooth_axis
+# -- Loading entity portrait_contour_axis
+# -- Loading entity portrait_sector
+# -- Loading package stroke_math_pkg
+# -- Loading entity portrait_structure_vote
+# -- Loading entity portrait_stroke_axis
+# -- Loading entity portrait_region_axis
+# End time: 09:38:15 on Dec 03,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 09:38:15 on Dec 03,2026
+# vcom -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-kxnjw4xb/modelsim.ini -2008 -work work R:/KV260/simulation_filters/REV6/Designer1_PIC1_RTL/sim/tb_axis_portrait_filter.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package ENV
+# -- Compiling entity tb_axis_portrait_filter
+# -- Compiling architecture bench of tb_axis_portrait_filter
+# -- Loading package live_tone_pkg
+# -- Loading entity axis_portrait_filter
+# End time: 09:38:15 on Dec 03,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# vsim -modelsimini C:/Users/Ali/AppData/Local/Temp/portrait-questa-kxnjw4xb/modelsim.ini -onfinish stop work.tb_axis_portrait_filter -gG_SHIFT=true -gG_RETURN_TO_TCL=true -gG_WIDTH=2048 -gG_HEIGHT=1152 
+# Start time: 09:38:15 on Dec 03,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
