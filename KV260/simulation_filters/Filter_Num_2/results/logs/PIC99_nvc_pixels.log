@@ -1,3 +1,0 @@
-JPEG decoder vs Pillow/libjpeg: mean absolute channel difference 0.01919, max 3.
-Independent raster model: 0 mismatched pixels / 2,359,296.
-PASS: every RGB byte matched.
