@@ -13,14 +13,18 @@ VIDEO_DIR = Path(__file__).resolve().parents[1] / "VIDEOS"
 CLOCK = Fraction(1, 1000)
 
 
+class RecordingSupportError(RuntimeError):
+    """The recording dependency needs installation or upgrade."""
+
+
 class Recording:
     def __init__(self, events, directory=VIDEO_DIR):
         try:
             import av
         except ImportError as exc:
-            raise ValueError("Install recording support: py -3 -m pip install -U av") from exc
+            raise RecordingSupportError("PyAV is missing or could not load.") from exc
         if not hasattr(av.container.OutputContainer, "add_mux_stream"):
-            raise ValueError("Update recording support: py -3 -m pip install -U av")
+            raise RecordingSupportError("The installed PyAV version needs an update.")
         self.av = av
         directory.mkdir(parents=True, exist_ok=True)
         name = datetime.now().strftime("KV260_%Y%m%d_%H%M%S_%f")

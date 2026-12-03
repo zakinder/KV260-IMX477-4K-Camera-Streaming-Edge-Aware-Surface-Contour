@@ -5,6 +5,9 @@ import ipaddress
 import math
 import os
 import queue
+import subprocess
+import sys
+import threading
 import tempfile
 import re
 from pathlib import Path
@@ -15,7 +18,7 @@ from PIL import Image, ImageTk
 
 from control_client import ControlClient
 from video_engine import VideoEngine
-from recording import Recording
+from recording import Recording, RecordingSupportError
 
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "CONFIGURATION"
 CHANNELS = ("Gr", "R", "B", "Gb")
@@ -625,6 +628,15 @@ class CameraStudio:
         elif self.video:
             try:
                 recording = Recording(self.events)
+            except RecordingSupportError as exc:
+                install = messagebox.askyesno("Video recording support",
+                    f"{exc}\n\nInstall recording support for this copy of Camera Studio?",
+                    parent=self.root)
+                if install:
+                    self.record_button.configure(text="Installing…", state="disabled")
+                    self.message.set("Installing PyAV for Camera Studio…")
+                    threading.Thread(target=self.install_recording_support, daemon=True).start()
+                return
             except (OSError, ValueError) as exc:
                 self.message.set(str(exc))
                 return
@@ -634,6 +646,20 @@ class CameraStudio:
             self.message.set("Recording received frames to VIDEOS.")
         else:
             self.message.set("Start the receiver before recording.")
+
+    def install_recording_support(self):
+        try:
+            result = subprocess.run(
+                [sys.executable, "-m", "pip", "install", "--only-binary=:all:", "av>=19.0.2"],
+                capture_output=True, text=True, errors="replace",
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            detail = (result.stderr or result.stdout).strip()
+            if result.returncode:
+                self.events.put(("install_error", detail or f"pip exited with code {result.returncode}"))
+            else:
+                self.events.put(("install_done",))
+        except OSError as exc:
+            self.events.put(("install_error", str(exc)))
 
     def stop_recording(self):
         if self.recording:
@@ -810,6 +836,17 @@ class CameraStudio:
                         if operation == "OUT" and event[4] == (18,) and reason == "FORMAT":
                             reason = "Output 18 needs the updated gui_control.c on the board."
                         self.message.set(f"Board rejected {operation}: {reason}")
+                elif event[0] in ("install_done", "install_error"):
+                    self.record_button.configure(text="Record video", state="normal")
+                    if event[0] == "install_done":
+                        messagebox.showinfo("Video recording support",
+                            "Installation finished. Reopen Camera Studio to use Record video.",
+                            parent=self.root)
+                    else:
+                        messagebox.showerror("Recording support installation failed", event[1][-2000:],
+                                             parent=self.root)
+                    self.message.set("Installation finished. Reopen Camera Studio." if event[0] == "install_done"
+                                     else "Recording support installation failed.")
                 elif event[0] == "recording_done":
                     if self.recording is event[1]:
                         self.stop_recording()
