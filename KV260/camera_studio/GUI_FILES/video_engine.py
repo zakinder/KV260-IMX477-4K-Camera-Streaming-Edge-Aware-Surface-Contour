@@ -41,6 +41,7 @@ class VideoEngine:
         self.last_dimensions = None
         self.preview_skips = 0
         self.socket = None
+        self.recording = None
 
     def start(self):
         # Bind before returning so a port conflict is reported immediately.
@@ -114,6 +115,8 @@ class VideoEngine:
                     complete = self.reader.feed(packet, peer)
                     if complete:
                         self.last_id, self.last_jpeg = complete
+                        if self.recording is not None:
+                            self.recording.submit(self.last_jpeg)
                         self.recent.append(time.monotonic())
                 if complete and self._replace(self.frames, complete):
                     with self.lock:
@@ -137,7 +140,8 @@ class VideoEngine:
                 with Image.open(io.BytesIO(jpeg)) as source:
                     with self.lock:
                         self.last_dimensions = source.size
-                    source.draft("RGB", target)
+                    decode_target = target[::-1] if rotation in (90, 270) else target
+                    source.draft("RGB", decode_target)
                     picture = source.convert("RGB")
                 if rotation:
                     picture = picture.rotate(rotation, expand=True)

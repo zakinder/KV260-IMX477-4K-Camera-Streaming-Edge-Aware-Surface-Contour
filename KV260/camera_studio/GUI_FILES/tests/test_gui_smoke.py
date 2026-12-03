@@ -156,6 +156,41 @@ try:
         root.update()
         time.sleep(0.01)
     assert "verified by sensor readback" in app.message.get(), app.message.get()
+    app.open_fullscreen(True)
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline and app.photo.width() != 3840:
+        root.update()
+        time.sleep(0.01)
+    assert (app.photo.width(), app.photo.height()) == (3840, 2160)
+    app.exit_fullscreen()
+    app.open_fullscreen(False)
+    root.update()
+    assert not app.native_size.get()
+    app.exit_fullscreen()
+
+    from recording import Recording
+    import av
+    with tempfile.TemporaryDirectory() as folder:
+        with patch("kv260_camera_studio.Recording", side_effect=lambda events: Recording(events, Path(folder))):
+            app.record_button.invoke()
+        recording = app.recording
+        for frame_id in (2, 3):
+            for offset in range(0, len(data), CHUNK):
+                sender.sendto(HEADER.pack(b"KJPG", frame_id, len(data), offset) + data[offset:offset+CHUNK],
+                              ("127.0.0.1", video_port))
+                time.sleep(0.0002)
+            deadline = time.monotonic() + 3
+            while app.video.snapshot()["id"] != frame_id and time.monotonic() < deadline:
+                root.update()
+                time.sleep(0.01)
+            assert app.video.snapshot()["id"] == frame_id
+        app.stop_video()
+        with av.open(str(recording.path)) as clip:
+            packets = [packet for packet in clip.demux(video=0) if packet.size]
+            assert [bytes(packet) for packet in packets] == [data, data]
+            assert packets[1].pts > packets[0].pts
+        with av.open(str(recording.path)) as clip:
+            assert [(frame.width, frame.height) for frame in clip.decode(video=0)] == [(3840, 2160)] * 2
     print("PASS: Tk GUI + 4K video + sensor controls + CCM routes 6/22/18 + v1 compatibility + bypass")
 finally:
     sender.close()

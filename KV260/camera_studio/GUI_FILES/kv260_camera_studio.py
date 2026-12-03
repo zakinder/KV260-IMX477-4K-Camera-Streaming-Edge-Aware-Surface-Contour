@@ -15,6 +15,7 @@ from PIL import Image, ImageTk
 
 from control_client import ControlClient
 from video_engine import VideoEngine
+from recording import Recording
 
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "CONFIGURATION"
 CHANNELS = ("Gr", "R", "B", "Gb")
@@ -191,6 +192,9 @@ class CameraStudio:
         self.ready = False
         self.ready_target = None
         self.photo = None
+        self.full_window = None
+        self.recording = None
+        self.native_size = tk.BooleanVar(value=True)
         self.board = tk.StringVar(value=board)
         self.control_port = tk.IntVar(value=control_port)
         self.video_port = tk.IntVar(value=video_port)
@@ -267,10 +271,21 @@ class CameraStudio:
                                 highlightbackground="#34445a")
         self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Configure>", lambda _e: self._update_preview_settings())
+        self.canvas.bind("<Double-Button-1>", lambda _e: self.open_fullscreen(True))
         self.canvas.create_text(400, 200, text="Waiting for video on UDP 8081",
                                 fill=MUTED, tags="placeholder", font=("Segoe UI", 14))
         actions = ttk.Frame(viewer)
         actions.pack(fill="x", pady=(8, 0))
+        self.record_button = ttk.Button(bar, text="Record video", command=self.toggle_recording)
+        self.record_button.pack(side="left", padx=8)
+        # Two outward diagonal arrows, matching the live preview expand control.
+        icon = tk.Canvas(self.canvas, width=32, height=30, bg="#30343b",
+                         highlightthickness=0, cursor="hand2", takefocus=True)
+        for x, y in ((7, 6), (25, 24)):
+            icon.create_line(16, 15, x, y, arrow="last", arrowshape=(6, 8, 2), fill="white", width=2)
+        icon.place(relx=1, x=-6, y=6, anchor="ne")
+        icon.bind("<Button-1>", lambda _e: self.open_fullscreen(False))
+        icon.bind("<Return>", lambda _e: self.open_fullscreen(False))
         self.save_size = tk.StringVar(value=next(iter(SAVE_SIZES)))
         self.save_folder = None
         ttk.Combobox(actions, state="readonly", width=21, textvariable=self.save_size,
@@ -604,10 +619,78 @@ class CameraStudio:
         self.value.set(1.0)
         self._update_preview_settings()
 
+    def toggle_recording(self):
+        if self.recording:
+            self.stop_recording()
+        elif self.video:
+            try:
+                recording = Recording(self.events)
+            except (OSError, ValueError) as exc:
+                self.message.set(str(exc))
+                return
+            with self.video.lock:
+                self.video.recording = self.recording = recording
+            self.record_button.configure(text="Stop recording")
+            self.message.set("Recording received frames to VIDEOS.")
+        else:
+            self.message.set("Start the receiver before recording.")
+
+    def stop_recording(self):
+        if self.recording:
+            with self.video.lock:
+                self.video.recording = None
+            self.recording.close()
+            self.recording = None
+            self.record_button.configure(text="Record video")
+
+    def open_fullscreen(self, native):
+        if self.full_window:
+            return
+        window = self.full_window = tk.Toplevel(self.root)
+        window.attributes("-fullscreen", True)
+        self.native_size.set(native)
+        self.full_canvas = tk.Canvas(window, bg="black", highlightthickness=0)
+        self.full_canvas.pack(fill="both", expand=True)
+        controls = ttk.Frame(window)
+        controls.place(relx=1, x=-8, y=8, anchor="ne")
+        ttk.Checkbutton(controls, text="1:1 pixels", variable=self.native_size,
+                        command=self.refresh_fullscreen).pack(side="left")
+        ttk.Button(controls, text="Exit full screen", command=self.exit_fullscreen).pack(side="left")
+        canvas = self.full_canvas
+        canvas.bind("<Double-Button-1>", lambda _e: self.exit_fullscreen())
+        canvas.bind("<ButtonPress-1>", lambda e: canvas.scan_mark(e.x, e.y))
+        canvas.bind("<B1-Motion>", lambda e: canvas.scan_dragto(e.x, e.y, gain=1))
+        canvas.bind("<Configure>", lambda _e: self.refresh_fullscreen())
+        window.bind("<Escape>", lambda _e: self.exit_fullscreen())
+        window.protocol("WM_DELETE_WINDOW", self.exit_fullscreen)
+        window.focus_set()
+        self.refresh_fullscreen()
+
+    def refresh_fullscreen(self):
+        self._update_preview_settings()
+        if self.video:
+            with self.video.lock:
+                latest = (self.video.last_id, self.video.last_jpeg)
+            if latest[1]:
+                self.video._replace(self.video.frames, latest)
+
+    def exit_fullscreen(self):
+        if self.full_window:
+            window = self.full_window
+            self.full_window = None
+            window.destroy()
+            self.refresh_fullscreen()
+
     def _update_preview_settings(self):
         if self.video:
             width = max(64, min(1920, self.canvas.winfo_width() - 8))
             height = max(64, min(1080, self.canvas.winfo_height() - 8))
+            if self.full_window:
+                if self.native_size.get():
+                    width = height = 65535  # Keep every source pixel after rotation.
+                else:
+                    width = max(1, self.full_canvas.winfo_width())
+                    height = max(1, self.full_canvas.winfo_height())
             try:
                 self.video.set_preview((width, height),
                     (self.hue.get(), self.saturation.get(), self.value.get()),
@@ -634,6 +717,7 @@ class CameraStudio:
 
     def stop_video(self):
         if self.video:
+            self.stop_recording()
             self.video.close()
             self.video = None
             self.video_status.set("Receiver stopped")
@@ -726,6 +810,10 @@ class CameraStudio:
                         if operation == "OUT" and event[4] == (18,) and reason == "FORMAT":
                             reason = "Output 18 needs the updated gui_control.c on the board."
                         self.message.set(f"Board rejected {operation}: {reason}")
+                elif event[0] == "recording_done":
+                    if self.recording is event[1]:
+                        self.stop_recording()
+                    self.message.set(event[2])
                 elif event[0] in ("video_error", "decode_error"):
                     self.message.set(f"{event[0]}: {event[1]}")
         except queue.Empty:
@@ -734,10 +822,12 @@ class CameraStudio:
             try:
                 _id, picture = self.video.rendered.get_nowait()
                 self.photo = ImageTk.PhotoImage(picture)
-                self.canvas.delete("all")
-                self.canvas.create_image(self.canvas.winfo_width() // 2,
-                                         self.canvas.winfo_height() // 2,
-                                         image=self.photo, anchor="center")
+                canvas = self.full_canvas if self.full_window else self.canvas
+                w, h = canvas.winfo_width(), canvas.winfo_height()
+                area = (max(w, picture.width), max(h, picture.height))
+                canvas.delete("all")
+                canvas.configure(scrollregion=(0, 0, *area))
+                canvas.create_image(area[0] // 2, area[1] // 2, image=self.photo, anchor="center")
             except queue.Empty:
                 pass
             s = self.video.snapshot()
@@ -748,6 +838,7 @@ class CameraStudio:
     def close(self):
         self.client.close()
         if self.video:
+            self.stop_recording()
             self.video.close()
         self.root.destroy()
 
