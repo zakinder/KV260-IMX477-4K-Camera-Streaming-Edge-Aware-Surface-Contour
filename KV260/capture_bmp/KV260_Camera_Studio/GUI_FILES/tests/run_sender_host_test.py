@@ -5,12 +5,12 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-source = (root / "board/mipi/src/LWIP/lwip_app.c").read_text()
+source = (root.parents[2] / "vitis/mipi/src/LWIP/lwip_app.c").read_text()
 body = "\n".join(line for line in source.splitlines() if not line.startswith("#include")) + "\n"
 with tempfile.TemporaryDirectory() as temp:
     temp = Path(temp)
     (temp / "lwip_app_mocked.c").write_text(
-        '#include "mock.h"\nint gui_control_start(void);\nvoid gui_control_poll(void);\n' + body)
+        '#include "mock.h"\nint gui_control_start(void);\nvoid gui_control_poll(void);\nint gui_control_transition_active(void) { return 0; }\n' + body)
     for name in ("mock.h", "vfp_mock.h", "test_sender.c"):
         shutil.copyfile(root / "tests" / name, temp / name)
     for name, flags in (("standalone", []), ("dhcp_540", ["-DLWIP_DHCP=1", "-DP540=1"])):

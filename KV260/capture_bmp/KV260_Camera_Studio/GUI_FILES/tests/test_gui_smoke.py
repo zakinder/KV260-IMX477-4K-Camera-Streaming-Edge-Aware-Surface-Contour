@@ -5,14 +5,16 @@ import socket
 import sys
 import threading
 import time
+import tempfile
+from unittest.mock import patch
 import tkinter as tk
 from tkinter import ttk
 from pathlib import Path
 
 from PIL import Image
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "windows"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from kjpg import HEADER, CHUNK
-from kv260_camera_studio import CameraStudio
+from kv260_camera_studio import CameraStudio, CONFIG_DIR, read_gain_profile
 
 server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 server.bind(("127.0.0.1", 0))
@@ -24,6 +26,7 @@ reject_balance = threading.Event()
 
 
 def fake_board():
+    gains = [256, 512, 768, 1024]
     while not done.is_set():
         try:
             data, peer = server.recvfrom(1024)
@@ -34,7 +37,10 @@ def fake_board():
         if parts[2] == "PING":
             result = "PONG 1"
         elif parts[2] == "SENSOR":
-            result = "SENSOR 300 2200 0 0 0 0 256 512 768 1024"
+            result = "SENSOR 300 2200 0 0 0 0 " + " ".join(map(str, gains))
+        elif parts[2] == "GAIN":
+            gains[int(parts[3])] = int(parts[4])
+            result = "GAIN"
         else:
             result = "VFP_WRITTEN"
         if parts[2:] == ["OUT", "18"] and reject_balance.is_set():
@@ -129,6 +135,27 @@ try:
         root.update()
         time.sleep(0.01)
     assert "Requested VFP output 0." in app.message.get(), app.message.get()
+    profile = CONFIG_DIR / "iphone_night_time_colors.txt"
+    with patch("tkinter.filedialog.askopenfilename", return_value=str(profile)):
+        app.load_gains()
+    expected = [922, 1946, 2048, 922]
+    assert [knob.raw() for knob in app.knobs] == expected
+    with tempfile.TemporaryDirectory() as folder:
+        saved = Path(folder) / "trial.txt"
+        with patch("tkinter.filedialog.asksaveasfilename", return_value=str(saved)):
+            app.save_gains()
+        assert read_gain_profile(saved) == expected
+        saved.write_text("Gr=4\nR=7\nB=9\nGb=4\n")
+        with patch("tkinter.filedialog.askopenfilename", return_value=str(saved)):
+            app.load_gains()
+        assert "Could not load" in app.message.get()
+        assert [knob.raw() for knob in app.knobs] == expected
+    app.apply_all_gains()
+    deadline = time.monotonic() + 4
+    while "verified by sensor readback" not in app.message.get() and time.monotonic() < deadline:
+        root.update()
+        time.sleep(0.01)
+    assert "verified by sensor readback" in app.message.get(), app.message.get()
     print("PASS: Tk GUI + 4K video + sensor controls + CCM routes 6/22/18 + v1 compatibility + bypass")
 finally:
     sender.close()

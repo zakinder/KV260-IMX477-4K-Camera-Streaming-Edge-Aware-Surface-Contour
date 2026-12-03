@@ -3,7 +3,9 @@ import argparse
 import io
 import ipaddress
 import math
+import os
 import queue
+import tempfile
 import re
 from pathlib import Path
 import tkinter as tk
@@ -13,6 +15,40 @@ from PIL import Image, ImageTk
 
 from control_client import ControlClient
 from video_engine import VideoEngine
+
+CONFIG_DIR = Path(__file__).resolve().parents[1] / "CONFIGURATION"
+CHANNELS = ("Gr", "R", "B", "Gb")
+
+
+def read_gain_profile(path):
+    gains = {}
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.partition("#")[0].strip()
+        if not line:
+            continue
+        name, sep, value = line.partition("=")
+        name = name.strip()
+        if not sep or name not in CHANNELS or name in gains:
+            raise ValueError(f"Invalid or duplicate gain entry: {line}")
+        gain = float(value)
+        if not 1 <= gain <= 8:
+            raise ValueError(f"{name} must be between 1 and 8")
+        gains[name] = round(gain * 256)
+    if set(gains) != set(CHANNELS):
+        raise ValueError("Profile must contain Gr, R, B and Gb")
+    return [gains[name] for name in CHANNELS]
+
+
+def write_gain_profile(path, raw_values):
+    content = "".join(f"{name}={raw / 256}\n" for name, raw in zip(CHANNELS, raw_values))
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+        temp_path = Path(temp.name)
+    try:
+        temp_path.write_text(content, encoding="utf-8")
+        os.replace(temp_path, path)
+    finally:
+        temp_path.unlink(missing_ok=True)
+
 
 BG = "#0c1220"
 PANEL = "#162135"
@@ -283,10 +319,15 @@ class CameraStudio:
         knobs = ttk.Frame(frame)
         knobs.pack(fill="x")
         self.knobs = []
-        for channel, name in enumerate(("Gr", "R", "B", "Gb")):
+        for channel, name in enumerate(CHANNELS):
             knob = GainKnob(knobs, name, channel, self.apply_gain)
             knob.pack(side="left", expand=True, fill="x", padx=2)
             self.knobs.append(knob)
+        profiles = ttk.Frame(frame)
+        profiles.pack(anchor="w", pady=(10, 0))
+        ttk.Button(profiles, text="Save gains…", command=self.save_gains).pack(side="left")
+        ttk.Button(profiles, text="Load gains…", command=self.load_gains).pack(side="left", padx=5)
+        ttk.Button(profiles, text="Apply all gains", command=self.apply_all_gains).pack(side="left")
         ttk.Button(frame, text="Use per-channel gain", command=lambda: self.send("GMODE", 0)).pack(anchor="w", pady=(12, 3))
         self._note(frame, "A gain write is rejected while global gain mode is active. Read sensor status first.").pack(anchor="w")
         ttk.Separator(frame).pack(fill="x", pady=14)
@@ -446,6 +487,37 @@ class CameraStudio:
             self.client.send(host, port, operation, *values)
             self.message.set(f"Waiting for board: {operation}…")
         except (ValueError, tk.TclError) as exc:
+            self.message.set(str(exc))
+
+    def save_gains(self):
+        try:
+            values = [knob.raw() for knob in self.knobs]
+            CONFIG_DIR.mkdir(exist_ok=True)
+            filename = filedialog.asksaveasfilename(parent=self.root, title="Save digital gains",
+                initialdir=str(CONFIG_DIR), defaultextension=".txt", filetypes=[("Gain profiles", "*.txt")])
+            if filename:
+                write_gain_profile(Path(filename), values)
+                self.message.set(f"Saved gain settings to {Path(filename).name}.")
+        except (OSError, ValueError) as exc:
+            self.message.set(f"Could not save gains: {exc}")
+
+    def load_gains(self):
+        filename = filedialog.askopenfilename(parent=self.root, title="Load digital gains",
+            initialdir=str(CONFIG_DIR), filetypes=[("Gain profiles", "*.txt")])
+        if filename:
+            try:
+                values = read_gain_profile(Path(filename))
+            except (OSError, ValueError) as exc:
+                self.message.set(f"Could not load gains: {exc}")
+                return
+            for knob, raw in zip(self.knobs, values):
+                knob.value.set(raw / 256)
+            self.message.set(f"Loaded {Path(filename).name}. Click Apply all gains to write the sensor.")
+
+    def apply_all_gains(self):
+        try:
+            self.send("GAIN_PROFILE", *(knob.raw() for knob in self.knobs))
+        except ValueError as exc:
             self.message.set(str(exc))
 
     def apply_gain(self, channel, knob):
@@ -623,6 +695,9 @@ class CameraStudio:
                             self.ready_target = event[3]
                             self.header_status.set(f"Control: connected to {event[3][0]}")
                             self.message.set("Board control v1 is responding. Click Read sensor settings.")
+                        elif operation == "GAIN_PROFILE":
+                            self._sensor_reply(values[2:])
+                            self.message.set("All four digital gains verified by sensor readback.")
                         elif operation == "SENSOR" and len(values) >= 2 and values[1] == "SENSOR":
                             self._sensor_reply(values[2:])
                         elif len(values) >= 2 and values[1] == "VFP_WRITTEN":

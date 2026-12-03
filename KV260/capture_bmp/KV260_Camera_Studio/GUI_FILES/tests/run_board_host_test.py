@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-source = root / "board/mipi/src/LWIP/gui_control.c"
+source = root.parents[2] / "vitis/mipi/src/LWIP/gui_control.c"
 excluded = ('#include <xiicps.h>', '#include "lwip/', '#include "../',
             '#include "gui_control.h"', '#include "lwip_app.h"')
 body = ''.join(line for line in source.read_text().splitlines(keepends=True)

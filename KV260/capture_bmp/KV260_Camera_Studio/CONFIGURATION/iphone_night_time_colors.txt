@@ -1,0 +1,5 @@
+# IMX477 digital gain multipliers from the PIC3 nighttime capture
+Gr=3.6015625
+R=7.6015625
+B=8.0
+Gb=3.6015625
