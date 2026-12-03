@@ -64,7 +64,7 @@ def snap(value, step):
     return np.minimum(255, ((value + step // 2) // step) * step)
 
 
-FLAT, TEXTURED, STRUCTURAL = 0, 1, 2
+FLAT, TEXTURED, CONTOUR, HAIRLINE = range(4)
 
 
 def grade(rgb, detail):
@@ -101,6 +101,43 @@ def grade(rgb, detail):
     return np.clip(rgb + chroma + (lift + detail)[..., None] + balance, 0, 255)
 
 
+def directional_response(center, at):
+    """Return the strongest signed coherent ridge and dominant gradient magnitude."""
+    yc = luma(center)
+    best = np.zeros_like(yc)
+    max_gradient = np.zeros_like(yc)
+    lo, hi = yc.copy(), yc.copy()
+    # The first axis wins exact ties. Each pair samples across a possible stroke.
+    for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        ty, tx = dx, -dy
+
+        def sample(along, across):
+            return luma(at(along * ty + across * dy, along * tx + across * dx))
+
+        left, right = sample(0, -1), sample(0, 1)
+        gradient = np.abs(right - left)
+        ridge = 2 * yc - left - right
+        magnitude = np.abs(ridge)
+        np.maximum(max_gradient, gradient, out=max_gradient)
+        lo = np.minimum(lo, np.minimum(left, right))
+        hi = np.maximum(hi, np.maximum(left, right))
+
+        # Require the same signed ridge at both adjacent positions along the
+        # stroke. A broad step or an isolated bright/dark speck fails this test.
+        before, after = sample(-1, 0), sample(1, 0)
+        before_ridge = 2 * before - sample(-1, -1) - sample(-1, 1)
+        after_ridge = 2 * after - sample(1, -1) - sample(1, 1)
+        agreement = np.minimum(np.sign(ridge) * before_ridge, np.sign(ridge) * after_ridge)
+        tangent = np.maximum(np.abs(before - yc), np.abs(after - yc))
+        eligible = ((magnitude >= 32) & (2 * gradient <= magnitude) &
+                    (4 * tangent <= magnitude + 4) & (agreement >= 4) &
+                    (4 * agreement >= magnitude))
+        best = np.where(eligible & (magnitude > np.abs(best)), ridge, best)
+    cmin, cmax = center.min(axis=-1), center.max(axis=-1)
+    allowed = (lo > 3) & (hi < 252) & (cmin > 3) & (cmax < 252) & (cmax - cmin <= 96)
+    return np.where(allowed, best, 0), max_gradient
+
+
 def tone(frame, fine, broad, classes=None):
     height, width, _ = frame.shape
     radius = 4
@@ -129,30 +166,39 @@ def tone(frame, fine, broad, classes=None):
                                     ((-4, 0), (4, 0), (0, -4), (0, 4)))
         far_samples = (north, south, west, east, yc)
         luma_range = np.maximum.reduce(far_samples) - np.minimum.reduce(far_samples)
-        structural = ((np.abs(north - south) > 24) | (np.abs(west - east) > 24) |
+        ridge, gradient = directional_response(center, at)
+        hairline = ridge != 0
+        contour = ((gradient > 24) | (np.abs(north - south) > 24) | (np.abs(west - east) > 24) |
                       (np.abs(residual) > 12) | (color_range > 32))
-        flat = ~structural & (luma_range <= 10) & (color_range <= 12) & (np.abs(residual) <= 4)
+        boundary = hairline | contour
+        flat = ~boundary & (luma_range <= 10) & (color_range <= 12) & (np.abs(residual) <= 4)
         if classes is not None:
-            classes[top:bottom] = np.select([structural, flat], [STRUCTURAL, FLAT], default=TEXTURED)
+            classes[top:bottom] = np.select([hairline, contour, flat], [HAIRLINE, CONTOUR, FLAT], default=TEXTURED)
 
-        weight = np.select([structural, flat], [7, 1], default=4)[..., None]
+        weight = np.select([hairline, contour, flat], [8, 7, 0], default=1)[..., None]
         base = (weight * center + (8 - weight) * smoothed + 4) // 8
         yb = luma(base)
         q_base = np.where(flat, trunc_div(snap(yb, 16) - yb, 8), 0)
         base_candidate = np.clip(base + q_base[..., None], 0, 255)
-        inner = np.where(flat[..., None], near, (near + base + 1) // 2)
-        refined = np.where(structural[..., None], base, (inner + base + 1) // 2)
+        inner = np.where(flat[..., None], (near + 7 * base + 3) // 8, (near + base + 1) // 2)
+        refined = np.where(boundary[..., None], base, (inner + base + 1) // 2)
         yr = luma(refined)
-        q_refined = np.where(structural, 0, trunc_div(snap(yr, 32) - yr, np.where(flat, 8, 16)))
+        q_refined = np.where(boundary, 0, trunc_div(snap(yr, 32) - yr, np.where(flat, 8, 16)))
         refined_candidate = np.clip(refined + q_refined[..., None], 0, 255)
         blended = (2 * base_candidate + 3 * refined_candidate + 2) // 5
-        detail = np.where(structural, np.clip(trunc_div(residual, 2), -12, 12), 0)
+        # Separate medium-scale shading from the fine, oriented ridge.
+        medium = luma(fine[top:bottom]) - luma(broad[top:bottom])
+        shadow = np.clip(np.minimum(64 - luma(smoothed), np.maximum.reduce(far_samples) - yc), 0, 8)
+        detail = np.select([hairline, contour, flat],
+                           [np.clip(trunc_div(ridge, 4), -18, 18) + shadow // 4,
+                            np.clip(trunc_div(residual, 8), -3, 3) + shadow // 4, 0],
+                           default=np.clip(trunc_div(medium, 4), -3, 3) + shadow // 8)
         output[top:bottom] = grade(blended, detail)
     return output
 
 
 def flatten3(frame, classes=None):
-    """Evaluate the RGB8 raster, optionally recording the tone's three local classes."""
+    """Evaluate the RGB8 raster, optionally recording the tone's four local classes."""
     source = frame.astype(np.int16)
     fine = surface(source, 1, 20)
     broad = surface(source, 3, 14)
@@ -216,8 +262,8 @@ def main():
         raise SystemExit(f"FAIL: {count}/{mismatched.size} pixels differ; first ({x},{y}): "
                          f"RTL {actual[y,x].tolist()}, oracle {expected[y,x].tolist()}")
     print(f"PASS: {mismatched.size:,} RTL pixels matched the integer raster model.")
-    flat, textured, structural = np.bincount(classes.ravel(), minlength=3)
-    print(f"Model classes: {flat:,} flat, {textured:,} textured, {structural:,} structural")
+    flat, textured, contour, hairline = np.bincount(classes.ravel(), minlength=4)
+    print(f"Model classes: {flat:,} flat, {textured:,} textured, {contour:,} contour, {hairline:,} hairline")
     if args.reference:
         reference = read_rgb(args.reference)
         check_shape(reference, decoded, "Designer6 target")

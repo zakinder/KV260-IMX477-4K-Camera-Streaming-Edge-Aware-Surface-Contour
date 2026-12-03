@@ -10,6 +10,8 @@ entity flatten3_tone_taps is
   port (
     aclk, aresetn               : in  std_logic;
     s_center_raw, s_center_surface : in std_logic_vector(23 downto 0);
+    s_ring_y                    : in  std_logic_vector(63 downto 0);
+    s_medium                    : in  integer range -255 to 255;
     s_near                      : in  std_logic_vector(95 downto 0);
     s_far_y                     : in  std_logic_vector(31 downto 0);
     s_valid, s_sof, s_eol       : in  std_logic;
@@ -22,10 +24,64 @@ entity flatten3_tone_taps is
 end entity;
 
 architecture rtl of flatten3_tone_taps is
-  type region_t is (flat, textured, structural);
+  type region_t is (flat, textured, contour, hairline);
+  subtype response_t is integer range -510 to 510;
+  type responses_t is array (0 to 3) of response_t;
+  type axis_t is record
+    gradient, ridge, witness_a, witness_b : response_t;
+    tangent_delta : byte_t;
+  end record;
+  type axes_t is array (0 to 3) of axis_t;
+  type indices_t is array (natural range <>) of natural;
+  -- Row-major offsets for horizontal, vertical and the two diagonal normals.
+  constant NORMAL  : indices_t(0 to 3) := (1,5,6,4);
+  constant TANGENT : indices_t(0 to 3) := (5,1,4,6);
+  constant RING    : indices_t(0 to 7) := (6,7,8,11,13,16,17,18);
+  constant CROSS2  : indices_t(0 to 3) := (2,10,14,22);
+
+  function ridge_at(p : tap_luma_array_t; center, stride : natural) return response_t is
+  begin
+    return 2*p(center)-p(center-stride)-p(center+stride);
+  end function;
+
+  function measure(p : tap_luma_array_t; stride, tangent_step : natural) return axis_t is
+    variable a : axis_t;
+  begin
+    a.gradient := p(12+stride)-p(12-stride);
+    a.ridge := ridge_at(p,12,stride);
+    a.witness_a := ridge_at(p,12-tangent_step,stride);
+    a.witness_b := ridge_at(p,12+tangent_step,stride);
+    a.tangent_delta := largest(magnitude(p(12)-p(12-tangent_step)),
+                               magnitude(p(12)-p(12+tangent_step)));
+    return a;
+  end function;
+
+  function coherent_ridge(a : axis_t) return response_t is
+    variable amplitude, agreement : integer;
+  begin
+    amplitude := magnitude(a.ridge);
+    if a.ridge < 0 then agreement := smallest(-a.witness_a,-a.witness_b);
+    else agreement := smallest(a.witness_a,a.witness_b);
+    end if;
+    if amplitude >= 32 and 2*magnitude(a.gradient) <= amplitude and
+       4*a.tangent_delta <= amplitude+4 and agreement >= 4 and 4*agreement >= amplitude then
+      return a.ridge;
+    end if;
+    return 0;
+  end function;
+
+  function dominant(v : responses_t) return natural is
+    variable a, b : natural range 0 to 3;
+  begin
+    a := 0; b := 2;
+    if magnitude(v(1))>magnitude(v(0)) then a := 1; end if;
+    if magnitude(v(3))>magnitude(v(2)) then b := 3; end if;
+    if magnitude(v(b))>magnitude(v(a)) then return b; end if;
+    return a;
+  end function;
   type rgb4_t is array (0 to 3) of rgb_t;
   type bytes4_t is array (0 to 3) of byte_t;
-  subtype detail_t is integer range -12 to 12;
+  subtype detail_t is integer range -18 to 20;
   subtype mix_num_t is natural range 0 to 1277;
   type mix3_t is array (0 to 2) of mix_num_t;
   subtype gain_t is integer range -52 to 36;
@@ -76,7 +132,11 @@ architecture rtl of flatten3_tone_taps is
   signal yc1, ys1 : byte_t;
   signal residual2 : integer range -255 to 255;
   signal span2, max_dist2 : byte_t;
-  signal opposite2 : boolean;
+  signal opposite2, line_allowed1, line_allowed2 : boolean;
+  signal axes1 : axes_t;
+  signal gradients2, ridges2 : responses_t;
+  signal medium1, medium2 : integer range -255 to 255;
+  signal shadow2 : natural range 0 to 8;
   signal c3, surface3, near3, near4 : rgb_t;
   signal kind3, kind4, kind5 : region_t;
   signal b4, base5, refine_src5, base6, refine6 : rgb_t;
@@ -104,7 +164,10 @@ begin
   process (aclk)
     variable raw, surface, out_color : rgb_t;
     variable lo, hi, far_jump, near_dist, d, ys : byte_t;
-    variable structural_test : boolean;
+    variable contour_test : boolean;
+    variable winner : response_t;
+    variable patch_luma : tap_luma_array_t;
+    variable ring_low, ring_high : byte_t;
     variable chosen : byte_t;
     variable delta : integer range -2 to 2;
     variable boost, neutral, warm_mid : natural range 0 to 64;
@@ -126,7 +189,24 @@ begin
         surface := unpack(to_integer(unsigned(s_center_surface)));
         c1 <= raw; surface1 <= surface;
         yc1 <= luma(raw); ys1 <= luma(surface);
+        medium1 <= s_medium;
+        patch_luma := (others => 0);
+        patch_luma(12) := luma(raw);
+        ring_low := 255; ring_high := 0;
+        for i in 0 to 7 loop
+          patch_luma(RING(i)) := to_integer(unsigned(s_ring_y(8*i+7 downto 8*i)));
+          ring_low := smallest(ring_low,patch_luma(RING(i)));
+          ring_high := largest(ring_high,patch_luma(RING(i)));
+        end loop;
+        line_allowed1 <= ring_low>3 and ring_high<252 and
+          smallest(raw(0),smallest(raw(1),raw(2)))>3 and
+          largest(raw(0),largest(raw(1),raw(2)))<252 and
+          largest(raw(0),largest(raw(1),raw(2)))-smallest(raw(0),smallest(raw(1),raw(2)))<=96;
         for k in 0 to 3 loop
+          patch_luma(CROSS2(k)) := luma(unpack(to_integer(unsigned(s_near(24*k+23 downto 24*k)))));
+        end loop;
+        for k in 0 to 3 loop
+          axes1(k) <= measure(patch_luma,NORMAL(k),TANGENT(k));
           near1(k) <= unpack(to_integer(unsigned(s_near(24*k+23 downto 24*k))));
           far1(k) <= to_integer(unsigned(s_far_y(8*k+7 downto 8*k)));
         end loop;
@@ -137,6 +217,8 @@ begin
         hi := yc1;
         near_dist := 0;
         for k in 0 to 3 loop
+          gradients2(k) <= axes1(k).gradient;
+          ridges2(k) <= coherent_ridge(axes1(k));
           lo := smallest(lo,far1(k)); hi := largest(hi,far1(k));
           d := distance(c1,near1(k));
           near_dist := largest(near_dist,d);
@@ -144,22 +226,31 @@ begin
           else gated2(k) <= c1;
           end if;
         end loop;
+        line_allowed2 <= line_allowed1;
+        medium2 <= medium1;
+        -- A small spatial shadow term vanishes on a uniform field.
+        shadow2 <= clamp(smallest(64-ys1,hi-yc1),0,8);
         far_jump := largest(magnitude(far1(0)-far1(3)),magnitude(far1(1)-far1(2)));
         opposite2 <= far_jump > 24;
         residual2 <= yc1-ys1;
         span2 <= hi-lo; max_dist2 <= near_dist;
         c2 <= c1; surface2 <= surface1;
 
-        structural_test := opposite2 or magnitude(residual2)>12 or max_dist2>32;
-        if structural_test then
-          kind3 <= structural; detail3 <= clamp(residual2/2,-12,12);
-        else
+        contour_test := opposite2 or magnitude(residual2)>12 or max_dist2>32 or
+                        magnitude(gradients2(dominant(gradients2)))>24;
+        winner := ridges2(dominant(ridges2));
+        if line_allowed2 and winner/=0 then
+          kind3 <= hairline;
+          detail3 <= clamp(winner/4,-18,18) + shadow2/4;
+        elsif contour_test then
+          kind3 <= contour;
+          detail3 <= clamp(residual2/8,-3,3) + shadow2/4;
+        elsif span2<=10 and max_dist2<=12 and magnitude(residual2)<=4 then
+          kind3 <= flat;
           detail3 <= 0;
-          if span2<=10 and max_dist2<=12 and magnitude(residual2)<=4 then
-            kind3 <= flat;
-          else
-            kind3 <= textured;
-          end if;
+        else
+          kind3 <= textured;
+          detail3 <= clamp(medium2/4,-3,3) + shadow2/8;
         end if;
         for ch in 0 to 2 loop
           near3(ch) <= (gated2(0)(ch)+gated2(1)(ch)+gated2(2)(ch)+gated2(3)(ch)+2)/4;
@@ -168,9 +259,10 @@ begin
 
         for ch in 0 to 2 loop
           case kind3 is
-            when flat       => b4(ch) <= (c3(ch)+7*surface3(ch)+4)/8;
-            when textured   => b4(ch) <= (c3(ch)+surface3(ch)+1)/2;
-            when structural => b4(ch) <= (7*c3(ch)+surface3(ch)+4)/8;
+            when flat       => b4(ch) <= surface3(ch);
+            when textured   => b4(ch) <= (c3(ch)+7*surface3(ch)+4)/8;
+            when hairline   => b4(ch) <= c3(ch);
+            when contour    => b4(ch) <= (7*c3(ch)+surface3(ch)+4)/8;
           end case;
         end loop;
         near4 <= near3; kind4 <= kind3; detail4 <= detail3;
@@ -181,9 +273,9 @@ begin
         for ch in 0 to 2 loop
           base5(ch) <= clamp(b4(ch)+delta,0,255);
           case kind4 is
-            when flat       => chosen := near4(ch);
+            when flat       => chosen := (near4(ch)+7*b4(ch)+3)/8;
             when textured   => chosen := (near4(ch)+b4(ch)+1)/2;
-            when structural => chosen := b4(ch);
+            when contour | hairline => chosen := b4(ch);
           end case;
           refine_src5(ch) <= (chosen+b4(ch)+1)/2;
         end loop;
@@ -193,7 +285,7 @@ begin
         case kind5 is
           when flat       => delta := (quantized(ys,32)-ys)/8;
           when textured   => delta := (quantized(ys,32)-ys)/16;
-          when structural => delta := 0;
+          when contour | hairline => delta := 0;
         end case;
         for ch in 0 to 2 loop
           refine6(ch) <= clamp(refine_src5(ch)+delta,0,255);

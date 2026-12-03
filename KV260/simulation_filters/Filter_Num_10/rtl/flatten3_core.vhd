@@ -2,6 +2,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.video_tap_layout.all;
+use work.pic2_types.all;
 
 -- RGB888 processing core. Dimensions are held for the entire frame, including
 -- its replicated right and bottom borders, by the outer RGB10 wrapper.
@@ -51,6 +52,10 @@ architecture rtl of flatten3_core is
   constant FAR_Y : offsets_t(0 to 3) := (-4,0,0,4);
   type tap_index_t is array (0 to 3) of natural;
   constant NEAR_INDEX : tap_index_t := (2,10,14,22);
+  type ring_indices_t is array (0 to 7) of natural;
+  constant RING_INDEX : ring_indices_t := (6,7,8,11,13,16,17,18);
+  signal ring_in, ring_out, tone_ring : std_logic_vector(63 downto 0);
+  signal medium_band : integer range -255 to 255;
   subtype pixel_t is std_logic_vector(23 downto 0);
   -- The fine lane carries the unfiltered centre and both cardinal crosses as
   -- a sideband, preserving their transaction alignment through all arithmetic.
@@ -86,6 +91,14 @@ begin
   begin
     near_taps(24*i+23 downto 24*i) <= raw_taps(24*N+23 downto 24*N);
   end generate;
+  -- The 3x3 ring already lives on the fine grid. Route these luminances
+  -- through the broad lane's tagged pipeline alongside the same center.
+  ring_samples : for i in RING_INDEX'range generate
+    constant k : natural := RING_INDEX(i);
+  begin
+    ring_in(8*i+7 downto 8*i) <= std_logic_vector(to_unsigned(
+      luma(unpack(to_integer(unsigned(fine_taps(24*k+23 downto 24*k))))),8));
+  end generate;
   context_in <= far_luma & near_taps & raw_taps(24*12+23 downto 24*12);
 
   fine : entity work.axis_surface_math
@@ -95,8 +108,8 @@ begin
               s_sof=>window_sof,s_eol=>window_eol,m_axis_tdata=>fine_pixel,m_axis_tvalid=>fine_valid,
               m_axis_tready=>join_ready,m_axis_tuser=>fine_sof,m_axis_tlast=>fine_eol);
   broad : entity work.axis_surface_math
-    generic map (G_TOLERANCE=>14,G_AUX_BITS=>1)
-    port map (aclk=>aclk,aresetn=>aresetn,s_window_data=>broad_taps,s_aux=>"0",m_aux=>open,
+    generic map (G_TOLERANCE=>14,G_AUX_BITS=>ring_in'length)
+    port map (aclk=>aclk,aresetn=>aresetn,s_window_data=>broad_taps,s_aux=>ring_in,m_aux=>ring_out,
               s_valid=>window_valid,s_ready=>broad_ready,s_sof=>window_sof,s_eol=>window_eol,
               m_axis_tdata=>broad_pixel,m_axis_tvalid=>broad_valid,m_axis_tready=>join_ready,
               m_axis_tuser=>broad_sof,m_axis_tlast=>broad_eol);
@@ -113,6 +126,9 @@ begin
       elsif join_ready='1' then
         join_valid<=fine_valid; join_sof<=fine_sof; join_eol<=fine_eol;
         tone_context <= context_out;
+        tone_ring <= ring_out;
+        medium_band <= luma(unpack(to_integer(unsigned(fine_pixel)))) -
+                       luma(unpack(to_integer(unsigned(broad_pixel))));
         for c in 0 to 2 loop
           total := resize(unsigned(fine_pixel(8*c+7 downto 8*c)),9) +
                    resize(unsigned(broad_pixel(8*c+7 downto 8*c)),9) + 1;
@@ -132,7 +148,8 @@ begin
 
   render : entity work.flatten3_tone_taps
     port map (aclk=>aclk,aresetn=>aresetn,s_center_raw=>tone_context(23 downto 0),
-              s_center_surface=>surface_pixel,s_near=>tone_context(119 downto 24),
+              s_center_surface=>surface_pixel,s_ring_y=>tone_ring,s_medium=>medium_band,
+              s_near=>tone_context(119 downto 24),
               s_far_y=>tone_context(151 downto 120),s_valid=>join_valid,s_ready=>tone_ready,
               s_sof=>join_sof,s_eol=>join_eol,m_axis_tdata=>m_axis_tdata,
               m_axis_tvalid=>m_axis_tvalid,m_axis_tready=>m_axis_tready,
