@@ -952,3 +952,21 @@
 #    Time: 40 ns  Iteration: 0  Instance: /tb_pic2
 # ** Note: Meter mean RGB 140,126,114  Q8 gain 92,92,92  shadow lift 16
 #    Time: 26541795 ns  Iteration: 0  Instance: /tb_pic2/portrait_view/dut/input_exposure
+# ** Note: Input frame 1 accepted: 2359296 pixels
+#    Time: 59892705 ns  Iteration: 0  Instance: /tb_pic2
+# ** Note: Meter mean RGB 140,126,114  Q8 gain 92,92,92  shadow lift 16
+#    Time: 59892725 ns  Iteration: 0  Instance: /tb_pic2/portrait_view/dut/input_exposure
+# ** Note: Output frame 1: 2359296 pixels, 1152 EOL, 1 SOF; first/last cycles 2788552/6158695
+#    Time: 61586985 ns  Iteration: 0  Instance: /tb_pic2
+# ** Note: AXI capture PASS: 1 frame(s), 2359296 accepted output pixels, 996686 stalled output cycles
+#    Time: 61587375 ns  Iteration: 0  Instance: /tb_pic2
+# Break in Process capture at tb/tb_pic2.vhd line 181
+# Stopped at tb/tb_pic2.vhd line 181
+# python tools/check_designer.py --profile 3 --decoded build/PIC9_decoded_3.bmp --actual results/PIC9_filtered.bmp
+# 0
+# 0
+# Meter RGB [140, 126, 114], Q8 gains [92, 92, 92], shadow lift 16
+# Profile 3: 0 mismatched pixels / 2,359,296
+# PASS: all RGB channels agree with the independently evaluated datapath.
+# End time: 10:08:19 on Dec 03,2026, Elapsed time: 0:46:25
+# Errors: 0, Warnings: 451
