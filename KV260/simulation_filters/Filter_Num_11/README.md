@@ -41,7 +41,11 @@ git pull --ff-only origin feature/filter-11-vector-matte
 cd KV260/simulation_filters/Filter_Num_11
 ```
 
-Install Python 3, NumPy and Pillow. Put Questa or Verilator 5 on PATH. Verilator also requires GNU Make and a C++20 compiler. The runner reads numbered images from local `images/` when present, otherwise from `../Filter_Num_1/images/`. It compares the bundled fixtures with `reference/`. The stored raster order is preserved, including PIC8 and PIC10. [Original JPEGs](https://github.com/zakinder/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/tree/8f5f15ca82e8b3c5d09bb03bcb9828ff275461cb/KV260/simulation_filters/Filter_Num_1/images)
+The twelve original camera and chart JPEGs are bundled in [images/](images/). The runner decodes those originals, streams the RGB pixels into the RTL, and writes the captured output to [results/](results/). It then compares the capture with the corresponding target JPEG in [reference/](reference/). The input set is byte-identical to the twelve JPEGs used for the reference measurements. PIC8 and PIC10 retain their stored raster order. A standalone copy of this filter includes everything needed for image data. Older checkouts can also read the originals from `../Filter_Num_1/images/`.
+
+On Windows, open Command Prompt in this directory. Install NumPy and Pillow into your Python 3 environment. For example, use `python -m pip install numpy Pillow` if you start Python with `python`, or `py -3 -m pip install numpy Pillow` if you use the Python launcher. For Questa, the commands `vsim`, `vlog`, `vlib` and `vmap` must be on PATH. Verilator 5 also requires GNU Make and a C++20 compiler. The runner prints the input directory, output directory and selected simulator at startup.
+
+Both Windows launchers create `transcript.log` next to `run_img1_img12.cmd`. Each run replaces the previous log. It contains startup diagnostics, compiler and simulator output, and the exit status. If a run fails, open `Filter_Num_11\transcript.log` to see the error.
 
 | Command from the filter directory | Result |
 | --- | --- |
@@ -84,7 +88,7 @@ For the base fit, PIC1 contributes 140,000 original-resolution locations and eac
 To regenerate the fitted RTL and tables, install NumPy, Pillow, SciPy, scikit-learn and threadpoolctl. From the filter directory, run the calibration command below.
 
 ```sh
-python calibration/fit_portrait.py ../Filter_Num_1/images reference
+python calibration/fit_portrait.py images reference
 ```
 
 ## Chart algorithm
@@ -94,7 +98,7 @@ A centered, range-limited binomial luma filter selects a multiple-of-17 band and
 A centered, dense 5 × 5 window then counts neighboring native palette colors. A sample votes if all three guide channels differ by at most 20 from the center guide. For N admitted taps, A winner votes and C center-color votes, the winner replaces the center when 2A > N and 3C < N. The default path applies a final quality-100, 4:4:4 transform. Partial tiles replicate the right or bottom edge. [Independent chart model](calibration/chart_oracle.py)
 
 ```sh
-python calibration/chart_oracle.py ../Filter_Num_1/images/PIC11.jpg reference/PIC11_filtered.jpg
+python calibration/chart_oracle.py images/PIC11.jpg reference/PIC11_filtered.jpg
 ```
 
 The default chart captures reproduced every decoded RGB pixel in both reference JPEGs. Native mode matched every RGB pixel of the lossless chart masters. Encoding those native captures once on the host reproduced all 439,180 bytes of the PIC11 reference JPEG and all 730,566 bytes of PIC12. The fast chart mode reproduced the preceding fast-mode captures byte for byte.

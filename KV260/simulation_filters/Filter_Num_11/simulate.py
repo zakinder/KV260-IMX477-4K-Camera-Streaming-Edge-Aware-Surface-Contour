@@ -28,7 +28,7 @@ def get_args():
     group.add_argument("--pic", type=int, nargs="+", metavar="N")
     group.add_argument("--all", action="store_true", help="process PIC1 through PIC12")
     cli.add_argument("--images", "--inputs", type=Path,
-                     help="original JPEG directory (default: local images/ or ../Filter_Num_1/images/)")
+                     help="original JPEG directory (default: bundled images/)")
     cli.add_argument("--references", type=Path,
                      help="reference ZIP or directory (default: reference/ for bundled PIC1 through PIC12)")
     cli.add_argument("--fast-chart", action="store_true",
@@ -53,7 +53,7 @@ def get_args():
     local_images = ROOT / "images"
     shared_images = ROOT.parent / "Filter_Num_1" / "images"
     if args.images is None:
-        args.images = local_images if local_images.is_dir() else shared_images
+        args.images = shared_images if not local_images.is_dir() and shared_images.is_dir() else local_images
     if args.all:
         args.pic = list(range(1, 13))
     elif args.pic is None:
@@ -73,12 +73,17 @@ def get_args():
 
 
 def select_simulator(choice):
-    if choice == "auto":
-        for simulator in (("questa", "verilator") if os.name == "nt" else ("verilator", "questa")):
-            if shutil.which("vsim" if simulator == "questa" else "verilator"):
-                return simulator
-        raise ValueError("Install Questa (on PATH) or Verilator 5 with make and a C++20 compiler.")
-    return choice
+    required = {"questa": ("vsim", "vlog", "vlib", "vmap"), "verilator": ("verilator",)}
+    preferred = ("questa", "verilator") if os.name == "nt" else ("verilator", "questa")
+    missing_tools = []
+    for simulator in preferred if choice == "auto" else (choice,):
+        missing = [tool for tool in required[simulator] if not shutil.which(tool)]
+        if not missing:
+            return simulator
+        missing_tools.append(f"{simulator}: {', '.join(missing)}")
+    raise ValueError("Missing simulator commands on PATH (" + "; ".join(missing_tools) + "). "
+                     "For Questa, run from its command prompt or add its executable directory to PATH. "
+                     "Verilator 5 requires GNU Make and a C++20 compiler.")
 
 
 def build(simulator, width, height, native_chart=False, fast_chart=False):
@@ -119,7 +124,8 @@ def build(simulator, width, height, native_chart=False, fast_chart=False):
 
 def indexed_inputs(directory, picture_numbers):
     if not directory.is_dir():
-        raise ValueError(f"Missing original JPEG directory: {directory}")
+        raise ValueError(f"Missing input JPEG directory: {directory.resolve()}. "
+                         "Restore the images folder or pass --images PATH to the original PIC JPEGs.")
     images = defaultdict(list)
     for path in directory.iterdir():
         if path.is_file() and path.suffix.lower() in (".jpg", ".jpeg"):
@@ -163,14 +169,21 @@ def simulate(command, cwd, name, original, profile, seed, no_stalls):
         cmd = [*command, *flags]
         if command[0] == "vsim":
             cmd.extend(["-do", "onerror {quit -f -code 1}; run -all; quit -f -code 0"])
-        run = subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             text=True, errors="replace")
-        print(run.stdout, end="")
-        run.check_returncode()
-        if re.search(r"(?im)^\s*(?:#\s*)?(?:\*\*\s+(?:error|fatal):|%error)", run.stdout):
+        error_line = re.compile(r"^\s*(?:#\s*)?(?:\*\*\s+(?:error|fatal):|%error)", re.I)
+        frame_pass = re.compile(rf"^(?:#\s*)?RTL PASS\s+{width}x{height}\s+input={width*height} output={width*height}\b")
+        had_error = frame_complete = False
+        with subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, errors="replace") as process:
+            for line in process.stdout:
+                print(line, end="", flush=True)
+                had_error |= bool(error_line.match(line))
+                frame_complete |= bool(frame_pass.match(line))
+            status = process.wait()
+        if status:
+            raise subprocess.CalledProcessError(status, cmd)
+        if had_error:
             raise RuntimeError(f"{name}: simulator reported an RTL error")
-        expected = rf"(?m)^(?:#\s*)?RTL PASS\s+{width}x{height}\s+input={width*height} output={width*height}\b"
-        if not re.search(expected, run.stdout):
+        if not frame_complete:
             raise RuntimeError(f"{name}: simulator stopped without a complete checked frame")
         raw = capture.read_bytes()
         if len(raw) != 3 * width * height:
@@ -263,8 +276,14 @@ def write_csv(rows, out):
 
 def main():
     args = get_args()
-    simulator = select_simulator(args.sim)
     selected = [(args.source.stem, args.source)] if args.source else indexed_inputs(args.images, args.pic)
+    if args.source:
+        print(f"Input image: {args.source.resolve()}", flush=True)
+    else:
+        print(f"Input JPEGs ({len(selected)}): {args.images.resolve()}", flush=True)
+    print(f"Output directory: {args.results.resolve()}", flush=True)
+    simulator = select_simulator(args.sim)
+    print(f"RTL simulator: {simulator}", flush=True)
     args.results.mkdir(parents=True, exist_ok=True)
     builds, rows = {}, []
     totals = dict.fromkeys(("pixels", "exact_pixels", "sum_abs", "sum_sq", "max_abs"), 0)
