@@ -102,24 +102,65 @@ module axis_vector_matte #(
         .valid(valid_pipe[2]), .sof(sof_pipe[2]), .eol(eol_pipe[2]),
         .rgb(mean_rgb), .broad_rgb(broad_rgb)
     );
+    // Track scene exposure from accepted dense RGB means. The bounds are
+    // registered in parallel with the existing broad-color pipeline.
+    wire [23:0] shadow_rgb, highlight_rgb;
+    reg [23:0] shadow_pipe [0:3], highlight_pipe [0:3];
+    matte_scene_exposure #(.FRAME_WIDTH(FRAME_WIDTH)) scene_exposure (
+        .aclk(aclk), .aresetn(aresetn), .advance(advance), .valid(valid_pipe[2]),
+        .sof(sof_pipe[2]), .eol(eol_pipe[2]), .rgb(mean_rgb),
+        .shadow_rgb(shadow_rgb), .highlight_rgb(highlight_rgb)
+    );
     // The spatial descriptors take four more enabled edges after the dense
     // RGB mean. Delay the causal context and chart path by the same amount.
     integer j;
     always @(posedge aclk)
         if (advance) begin
             broad_pipe[0] <= broad_rgb;
+            shadow_pipe[0] <= shadow_rgb;
+            highlight_pipe[0] <= highlight_rgb;
             chart_pipe[0] <= chart_color;
             for (j=1; j<4; j=j+1) begin
                 broad_pipe[j] <= broad_pipe[j-1];
+                shadow_pipe[j] <= shadow_pipe[j-1];
+                highlight_pipe[j] <= highlight_pipe[j-1];
                 chart_pipe[j] <= chart_pipe[j-1];
             end
         end
     matte_portrait portrait (
         .aclk(aclk), .advance(advance), .rgb(guided_rgb), .broad_rgb(broad_pipe[3]),
         .mean_rgb(spatial_mean), .span_luma(span_luma),
+        .shadow_rgb(shadow_pipe[3]), .highlight_rgb(highlight_pipe[3]),
         .horizontal_delta(horizontal_delta), .vertical_delta(vertical_delta),
         .low_key(profile_pipe[6] == 2'd2), .color(portrait_color)
     );
+
+    // Carry the frame sidebands and chart pregrade through the portrait decision ROM pipeline.
+    localparam integer REFINEMENT_ALIGN = 4;
+    reg refine_valid_q [0:REFINEMENT_ALIGN-1];
+    reg refine_user_q [0:REFINEMENT_ALIGN-1];
+    reg refine_last_q [0:REFINEMENT_ALIGN-1];
+    reg [1:0] refine_profile_q [0:REFINEMENT_ALIGN-1];
+    reg [23:0] refine_chart_q [0:REFINEMENT_ALIGN-1];
+    integer a;
+    always @(posedge aclk) begin
+        if (!aresetn) begin
+            for (a=0; a<REFINEMENT_ALIGN; a=a+1) refine_valid_q[a] <= 1'b0;
+        end else if (advance) begin
+            refine_valid_q[0] <= valid_pipe[6];
+            refine_user_q[0] <= sof_pipe[6];
+            refine_last_q[0] <= eol_pipe[6];
+            refine_profile_q[0] <= profile_pipe[6];
+            refine_chart_q[0] <= chart_pipe[3];
+            for (a=1; a<REFINEMENT_ALIGN; a=a+1) begin
+                refine_valid_q[a] <= refine_valid_q[a-1];
+                refine_user_q[a] <= refine_user_q[a-1];
+                refine_last_q[a] <= refine_last_q[a-1];
+                refine_profile_q[a] <= refine_profile_q[a-1];
+                refine_chart_q[a] <= refine_chart_q[a-1];
+            end
+        end
+    end
 
     // One clock enable holds all data and frame metadata under backpressure.
     // Payload registers need no reset. The valid bits reject their old contents.
@@ -138,11 +179,11 @@ module axis_vector_matte #(
             for (k = 1; k < 7; k = k+1) begin
                 profile_pipe[k] <= profile_pipe[k-1];
             end
-            middle_valid   <= valid_pipe[6];
-            middle_user    <= sof_pipe[6];
-            middle_last    <= eol_pipe[6];
-            middle_profile <= profile_pipe[6];
-            middle_chart_rgb <= chart_pipe[3];
+            middle_valid   <= refine_valid_q[REFINEMENT_ALIGN-1];
+            middle_user    <= refine_user_q[REFINEMENT_ALIGN-1];
+            middle_last    <= refine_last_q[REFINEMENT_ALIGN-1];
+            middle_profile <= refine_profile_q[REFINEMENT_ALIGN-1];
+            middle_chart_rgb <= refine_chart_q[REFINEMENT_ALIGN-1];
         end
     end
     wire second_valid, second_ready, second_user, second_last;

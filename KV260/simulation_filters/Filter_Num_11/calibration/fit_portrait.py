@@ -6,6 +6,8 @@ Example (the reference argument can also name a directory of extracted JPEGs):
 Only this offline development step requires numpy, Pillow, scipy and scikit-learn.
 The generated hardware uses integer comparisons and constant colors.
 """
+from portrait_refinement import fit_refinements
+from portrait_tables import emit_mapper
 import argparse
 import io
 from pathlib import Path
@@ -25,7 +27,8 @@ BROAD_FEATURES = tuple("broad_" + f for f in FEATURES)
 DELTA_FEATURES = tuple("relative_" + f for f in FEATURES)
 MEAN_FEATURES = tuple("mean_" + f for f in FEATURES)
 EDGE_FEATURES = ("span_luma", "horizontal_delta", "vertical_delta")
-ALL_FEATURES = FEATURES + BROAD_FEATURES + DELTA_FEATURES + MEAN_FEATURES + EDGE_FEATURES
+LIGHT_FEATURES = tuple(f"{bound}_{feature}" for bound in ("shadow", "highlight") for feature in FEATURES)
+ALL_FEATURES = FEATURES + BROAD_FEATURES + DELTA_FEATURES + MEAN_FEATURES + EDGE_FEATURES + LIGHT_FEATURES
 
 
 def broad_color(fine):
@@ -202,6 +205,38 @@ def neighborhood_features(rgb, fine, rows, cols):
     return guided, mean, np.column_stack((maximum - minimum, horizontal, vertical))
 
 
+def scene_exposure(fine):
+    """Return a [height,6] RGB shadow/highlight pair for each scanline.
+
+    Sample every eighth column. Each 64-pixel horizontal block votes its
+    sampled channel minima and maxima. Average across blocks, then across
+    earlier lines with a Q8.6 IIR. The first line uses mid-gray in both
+    estimates; line two uses only the completed first line.
+    """
+    samples = fine[:, ::8, :].astype(np.int32)
+    height, width = samples.shape[:2]
+    samples = np.pad(samples, ((0, 0), (0, (-width) % 8), (0, 0)), mode="edge")
+    groups = samples.reshape(height, -1, 8, 3)
+    count = groups.shape[1]
+    bounds = np.column_stack((groups.min(axis=2).sum(axis=1), groups.max(axis=2).sum(axis=1)))
+    # Round positive division half-up. State sums have six fractional bits.
+    state = bounds * 64
+    for y in range(1, height):
+        state[y] = state[y-1] + ((state[y] - state[y-1] + 64) >> 7)
+    rounded = ((state + 32*count) // (64*count)).astype(np.int16)
+    return np.concatenate((np.full((1,6), 128, dtype=np.int16), rounded[:-1]))
+
+
+def exposure_features(guided_rgb, bounds):
+    """Return RGB, pairwise chroma and brightness offsets relative to both bounds."""
+    rgb = guided_rgb[:, :3].astype(np.int16)
+    result = []
+    for reference in (bounds[:, :3], bounds[:, 3:]):
+        r, g, b = (rgb-reference).T
+        result.extend((r, g, b, r-g, g-b, r-b, (r+2*g+b+2)//4))
+    return np.column_stack(result)
+
+
 def mapping_features(guided, broad_rgb, mean, edges):
     broad = features(broad_rgb)
     return np.column_stack((guided, broad, guided - broad, mean, edges))
@@ -220,13 +255,19 @@ def prepare_samples(inputs, references, numbers):
         coarse = broad_color(fine)
         guided, mean, edges = neighborhood_features(denoised, fine, rows, cols)
         broad_rgb = coarse[rows, cols // 8].astype(np.int16)
-        clean.append(mapping_features(guided, broad_rgb, mean, edges))
+        bounds = scene_exposure(fine)[rows]
+        clean.append(np.column_stack((mapping_features(guided, broad_rgb, mean, edges),
+                                      exposure_features(guided, bounds))))
         if number != 1:
             mask = rng.random(n) < .8
             light = rng.normal(0, 7.8, (n, 1)).round().astype(np.int16)
             tint = rng.normal(0, 3.35, (n, 3)).round().astype(np.int16)
             broad_rgb[mask] = np.clip((broad_rgb + light + tint)[mask], 0, 255)
-        perturbed.append(mapping_features(guided, broad_rgb, mean, edges))
+        if number != 1:
+            jitter = rng.normal(0, 5, (n,1)) + rng.normal(0, 3, (n,3))
+            bounds = np.clip(bounds + np.tile(np.rint(jitter).astype(np.int16), 2), 0, 255)
+        perturbed.append(np.column_stack((mapping_features(guided, broad_rgb, mean, edges),
+                                          exposure_features(guided, bounds))))
         targets.append(target[rows, cols])
     return np.vstack(clean), np.vstack(perturbed), np.vstack(targets)
 
@@ -265,7 +306,7 @@ def emit_tree(tree, colors, node=0):
 def predicate(feature, limit):
     if feature in ("horizontal_delta", "vertical_delta"):
         width = 13
-    elif feature.startswith("relative_"):
+    elif feature.startswith(("relative_", "shadow_", "highlight_")):
         width = 10
     elif feature.removeprefix("broad_").removeprefix("mean_") in ("red_green", "green_blue", "red_blue"):
         width = 9
@@ -275,30 +316,17 @@ def predicate(feature, limit):
     return f"{feature} <= {sign}{width}'sd{abs(limit)}"
 
 
-def portrait_rtl(low, standard):
-    """Generate two stallable decision stages and a shared palette-code decoder."""
-    colors = set()
-
-    def collect(node):
-        if isinstance(node, int):
-            colors.add(node)
-        else:
-            _, _, left, right = node
-            collect(left)
-            collect(right)
-
-    collect(low)
-    collect(standard)
-    palette = {color: i for i, color in enumerate(sorted(colors))}
-    width = max(1, (len(palette) - 1).bit_length())
+def emit_index_frontend(low, standard, root_count):
+    """Emit the registered first-stage decision network and its refinement index."""
+    width = max(1, (root_count - 1).bit_length())
     lines = [HEADER, "", "    // Stage 1 resolves the deeper subtrees to compact palette indices."]
     lower_nodes = {}
     upper_nodes = {}
     registered_nodes = {}
     registered_tests = {}
 
-    def code(color):
-        return f"{width}'d{palette[color]}"
+    def code(index):
+        return f"{width}'d{index}"
 
     def lower(node):
         if isinstance(node, int):
@@ -345,12 +373,9 @@ def portrait_rtl(low, standard):
     register("low_key", "low_key_q", "")
     lines.extend(["", "    // Stage 2 selects the palette entry of the registered pixel.",
                   f"    wire [{width-1}:0] index = low_key_q ? {low_index} : {standard_index};",
-                  "    reg [23:0] decoded;", "    always @* begin", "        case (index)"])
-    for color, index in palette.items():
-        lines.append(f"            {width}'d{index}: decoded = 24'h{color:06x};")
-    lines.extend(["            default: decoded = 24'h000000;", "        endcase", "    end",
-                  "    assign color = decoded;", "endmodule", ""])
+                  ""])
     return "\n".join(lines)
+
 
 
 HEADER = """// Generated by calibration/fit_portrait.py.
@@ -361,6 +386,7 @@ module matte_portrait (
     input  wire [23:0] rgb,
     input  wire [23:0] broad_rgb,
     input  wire [23:0] mean_rgb,
+    input  wire [23:0] shadow_rgb, highlight_rgb,
     input  wire [7:0]  span_luma,
     input  wire signed [12:0] horizontal_delta,
     input  wire signed [12:0] vertical_delta,
@@ -398,7 +424,41 @@ for feature in FEATURES:
     first = f"{{{feature}{tag}, {feature}}}" if tag else f"{{2'b00, {feature}}}"
     second = f"{{broad_{feature}{tag}, broad_{feature}}}" if tag else f"{{2'b00, broad_{feature}}}"
     HEADER += f"\n    wire signed [9:0] relative_{feature} = $signed({first}) - $signed({second});"
+for bound in ("shadow", "highlight"):
+    for name, offset in (("red",16), ("green",8), ("blue",0)):
+        HEADER += f"\n    wire signed [9:0] {bound}_{name} = $signed({{2'b00,{name}}}) - $signed({{2'b00,{bound}_rgb[{offset}+:8]}});"
+    for first,second in (("red","green"),("green","blue"),("red","blue")):
+        HEADER += f"\n    wire signed [9:0] {bound}_{first}_{second} = {bound}_{first} - {bound}_{second};"
+    HEADER += f"\n    wire signed [11:0] {bound}_lum_sum = 12'({bound}_red) + (12'({bound}_green) <<< 1) + 12'({bound}_blue) + 12'sd2;"
+    HEADER += f"\n    wire signed [9:0] {bound}_luma = {bound}_lum_sum[11:2];"
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "rtl" / "matte_portrait.sv"
+
+
+def fit_grade(inputs, references, numbers, leaf_limit, palette_size, min_samples):
+    base = fit(inputs, references, numbers, leaf_limit, palette_size, min_samples)
+    capacity = sum(470000 if n == 1 else 360000 for n in numbers)
+    samples = np.empty((capacity, len(ALL_FEATURES)), dtype=np.int16)
+    targets = np.empty((capacity, 3), dtype=np.uint8)
+    offset = 0
+    for number in numbers:
+        source, target = read_pair(inputs, references, number)
+        height, width = source.shape[:2]
+        sample_count = min(height * width, 470000 if number == 1 else 360000)
+        generator = np.random.default_rng(14327 + number)
+        positions = generator.choice(height * width, sample_count, replace=False)
+        rows, cols = np.divmod(positions, width)
+        denoised = denoise(source)
+        fine = local_frame(denoised)
+        guided, mean, edges = neighborhood_features(denoised, fine, rows, cols)
+        broad = broad_color(fine)[rows, cols // 8]
+        features_for_image = mapping_features(guided, broad, mean, edges)
+        features_for_image = np.column_stack((features_for_image, exposure_features(guided, scene_exposure(fine)[rows])))
+        end = offset + sample_count
+        samples[offset:end] = features_for_image
+        targets[offset:end] = target[rows, cols]
+        offset = end
+    details = fit_refinements(base[0], samples[:offset], targets[:offset])
+    return base, details
 
 
 def main():
@@ -408,9 +468,12 @@ def main():
     parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
     with threadpool_limits(limits=1):
-        low = emit_tree(*fit(args.inputs, args.references, [1], 2560, 96, 30))
-        standard = emit_tree(*fit(args.inputs, args.references, range(2, 11), 6144, 192, 45))
-    args.out.write_text(portrait_rtl(low, standard))
+        low, low_detail = fit_grade(args.inputs, args.references, [1], 2560, 96, 30)
+        standard, standard_detail = fit_grade(args.inputs, args.references, range(2, 11), 6144, 192, 45)
+    mapper, tables = emit_mapper(ALL_FEATURES, emit_tree, emit_index_frontend, low, standard, low_detail, standard_detail)
+    for filename, contents in tables.items():
+        args.out.with_name(filename).write_text(contents, encoding="ascii", newline="\n")
+    args.out.write_text(mapper, encoding="ascii", newline="\n")
     print(f"Generated {args.out}")
 
 

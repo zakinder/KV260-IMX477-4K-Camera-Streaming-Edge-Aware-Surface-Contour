@@ -50,6 +50,9 @@ module matte_window5 #(
 
     // The least-significant word contains the preceding row, followed by
     // progressively older rows.
+    // At 2048 pixels and above, use UltraRAM for the 32-row write-filled history.
+    // This leaves block RAM available for palette tables and the camera system.
+    (* ram_style = (FRAME_WIDTH >= 2048 && CONTEXT_SPACING >= 8) ? "ultra" : "auto" *)
     reg [ROW_BITS-1:0] line_ram [0:FRAME_WIDTH-1];
     reg [ROW_BITS-1:0] ram_q;
     wire pipe_real_x = pipe_x < X_BITS'(FRAME_WIDTH);
