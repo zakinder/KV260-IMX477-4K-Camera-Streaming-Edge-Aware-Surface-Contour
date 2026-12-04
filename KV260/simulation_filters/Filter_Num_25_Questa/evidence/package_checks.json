@@ -1,0 +1,20 @@
+{
+  "status": "PACKAGE_CHECKS_PASS_HDL_UNEXECUTED",
+  "source_images_identical_to_old": 12,
+  "reference_images_identical_to_old": 12,
+  "rtl_files": 17,
+  "rom_files": 4,
+  "functional_files_different_from_old": [
+    "axis_vector_matte.sv"
+  ],
+  "all_rtl_matches_filter24": true,
+  "golden_images": 12,
+  "actual_bmps_in_package": 0,
+  "mock_workflow_tests": {
+    "full_12_frame_success": true,
+    "golden_mismatch_continues_all_12": true,
+    "old_results_archival": true,
+    "missing_simulator_rejected": true
+  },
+  "fresh_questa_frames": 0
+}

@@ -1,0 +1,3 @@
+picture,profile,pixels,exact_pixels,different_pixels,exact_percent,rgb8_mae,rgb8_rmse,psnr_db,max_channel_error
+PIC1,low-key,2359296,2359296,0,100.000000,0.000000,0.000000,inf,0
+ALL_COMPLETED,,2359296,2359296,0,100.000000,0.000000,0.000000,inf,0

@@ -1,0 +1,39 @@
+{
+  "run_id": "run_20261204T184707_786720Z",
+  "started_utc": "2026-12-04T18:47:07.786761+00:00",
+  "status": "RUNNING",
+  "requested": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "completed": [
+    {
+      "pic": 1,
+      "file": "PIC1_filtered.bmp",
+      "sha256": "f64865745df7742b13c373a6a39c0fddcb38c9060fb6fd4a97be36c80d77f8d6",
+      "pixels": 2359296,
+      "artwork_exact_pct": "65.135871",
+      "artwork_mae": "1.373931",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    }
+  ],
+  "simulator": "questa",
+  "seed": 401,
+  "no_stalls": false,
+  "check_stalls": false,
+  "golden_match": null,
+  "artwork_match": null,
+  "build_directory": "build\\questa\\2048x1152\\run_20261204T184707_786720Z",
+  "current_picture": 2
+}

@@ -1,0 +1,11 @@
+--- /tmp/f21/Filter_Num_12/rtl/axis_vector_matte.sv	2026-12-04 06:50:08.000000000 +0000
++++ /mnt/data/Filter_Num_21/rtl/axis_vector_matte.sv	2026-12-04 17:42:19.303373593 +0000
+@@ -245,7 +245,7 @@
+     wire raw_ready;
+     wire finish_advance = !raw_valid || raw_ready;
+     matte_window5 #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT),
+-                    .TAP_SPACING(2), .CONTEXT_SPACING(3)) finish_window (
++                    .TAP_SPACING(2), .CONTEXT_SPACING(2)) finish_window (
+         .aclk(aclk), .aresetn(aresetn), .profile(second_profile),
+         .s_axis_tdata(second_data), .s_axis_tvalid(second_valid),
+         .s_axis_tready(second_ready), .s_axis_tuser(second_user), .s_axis_tlast(second_last),
