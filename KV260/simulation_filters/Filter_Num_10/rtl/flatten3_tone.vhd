@@ -6,6 +6,10 @@ use work.pic2_types.all;
 -- One aligned centre per handshake. Near RGB and far luma are packed from
 -- least to most significant as north, west, east and south. All taps come
 -- from the same raw-image neighbourhood as the two surface estimates.
+--
+-- Revision: colour grade (stages 10-12) re-targeted to the Designer6
+-- reference. Structure/detail path (stages 1-9), ports and the 12-cycle
+-- latency are unchanged.
 entity flatten3_tone_taps is
   port (
     aclk, aresetn               : in  std_logic;
@@ -87,6 +91,8 @@ architecture rtl of flatten3_tone_taps is
   subtype gain_t is integer range -52 to 36;
   type chroma3_t is array (0 to 2) of integer range -255 to 255;
 
+  -- c + (c-y)*gain/64 is applied as an additive term: gain -48 keeps 25% of
+  -- the chroma, 0 keeps it unchanged, +36 gives 156%.
   function chroma_adjust(c, y : byte_t; gain : gain_t) return integer is
     variable product : signed(15 downto 0);
   begin
@@ -99,17 +105,23 @@ architecture rtl of flatten3_tone_taps is
     return smallest(255, ((y + step/2) / step) * step);
   end function;
 
-  -- Monotone piecewise-linear exposure, with a softer toe, compressed bright
-  -- midtones, and a short final knee protecting the camera's white endpoint.
-  function exposure_delta(y : byte_t) return integer is
+  -- Designer6 tone curve, monotone piecewise-linear (all divisions are
+  -- by 32 or 16, i.e. shifts). Knots of y -> y+delta:
+  --   0->0, 32->22, 64->62, 96->104, 128->146, 160->184, 192->218,
+  --   224->242, 255->255.
+  -- Compared with the previous exposure_delta, bright midtones are now
+  -- LIFTED (+18..+26) instead of pulled down (-16..-40), and the toe is
+  -- deepened instead of lifted, which gives the reference's contrast.
+  function designer_tone(y : byte_t) return integer is
   begin
-    if y < 32 then return y/2;
-    elsif y < 64 then return 16 + (y-32)*3/8;
-    elsif y < 96 then return 28 + (y-64)/8;
-    elsif y < 128 then return 32 - (y-96)*3/8;
-    elsif y < 192 then return 20 - (y-128)*9/16;
-    elsif y < 224 then return -16 - (y-192)*3/4;
-    else return -40 + (y-224)/2 + 2*largest(0,y-242);
+    if    y < 32  then return -(y*10)/32;
+    elsif y < 64  then return -10 + (y-32)*8/32;
+    elsif y < 96  then return -2  + (y-64)*10/32;
+    elsif y < 128 then return 8   + (y-96)*10/32;
+    elsif y < 160 then return 18  + (y-128)*6/32;
+    elsif y < 192 then return 24  + (y-160)*2/32;
+    elsif y < 224 then return 26  - (y-192)*8/32;
+    else               return 18  - (y-224)*9/16;
     end if;
   end function;
 
@@ -144,13 +156,10 @@ architecture rtl of flatten3_tone_taps is
   signal numerator7 : mix3_t;
   signal mixed8, mixed9, mixed10, mixed11 : rgb_t;
   signal ym9, span9, ym10 : byte_t;
-  signal warm9, warm10, dark10 : natural range 0 to 64;
-  signal tint9, tint10, tint11, cool10, cool11 : natural range 0 to 12;
-  signal hue9 : integer range -765 to 765;
-  signal trim10, trim11 : natural range 0 to 64;
-  signal lift10 : natural range 0 to 12;
+  signal warm9 : natural range 0 to 64;
   signal offset10, offset11 : integer range -80 to 64;
   signal gain10 : gain_t;
+  signal cool10, cool11 : natural range 0 to 6;
   signal chroma11 : chroma3_t;
   signal pixel12 : std_logic_vector(23 downto 0);
 begin
@@ -170,9 +179,7 @@ begin
     variable ring_low, ring_high : byte_t;
     variable chosen : byte_t;
     variable delta : integer range -2 to 2;
-    variable boost, neutral, warm_mid : natural range 0 to 64;
-    variable mid_product : signed(14 downto 0);
-    variable cool_product : unsigned(10 downto 0);
+    variable warm_mid : natural range 0 to 64;
   begin
     if rising_edge(aclk) then
       if aresetn = '0' then
@@ -302,41 +309,31 @@ begin
         span9 <= largest(mixed8(0),largest(mixed8(1),mixed8(2))) -
                  smallest(mixed8(0),smallest(mixed8(1),mixed8(2)));
         warm9 <= clamp(2*(mixed8(0)-largest(mixed8(1),mixed8(2))),0,64);
-        tint9 <= clamp(2*mixed8(1)-mixed8(0)-mixed8(2),0,24)/2;
-        hue9 <= 3*mixed8(1)-mixed8(0)-2*mixed8(2);
 
-        -- Opponent-channel balance follows the source's colour differences.
-        -- Low-chroma highlights smoothly reduce saturation. Neutral grays
-        -- have zero opponent corrections throughout the entire ramp.
-        mixed10 <= mixed9; ym10 <= ym9; warm10 <= warm9; tint10 <= tint9;
-        dark10 <= clamp(smallest(ym9,128-ym9),0,64);
-        offset10 <= exposure_delta(ym9) + detail9;
-        boost := smallest(warm9,clamp(128-ym9,0,64));
-        neutral := clamp(smallest(64-span9,ym9-96),0,64);
-        gain10 <= 12 + 3*boost/8 - neutral;
-        cool10 <= smallest(12,smallest(span9/2,ym9/16));
+        -- Designer6 colour grade, stage A (decisions only).
+        --  * tone10  : S-curve; deeper blacks, lifted mids/highlights.
+        --  * gain10  : chroma gain. Low-chroma pixels (walls, grey hair,
+        --              white fabric) are pulled toward neutral, which removes
+        --              the olive/yellow cast; warm midtones (skin) and vivid
+        --              objects receive a bounded saturation boost.
+        --  * cool10  : small blue lift confined to highlights (cooler whites).
+        mixed10 <= mixed9; ym10 <= ym9;
+        offset10 <= designer_tone(ym9) + detail9;
+        warm_mid := smallest(warm9,clamp(2*smallest(ym9-48,208-ym9),0,64));
+        gain10 <= -48 + 3*clamp(span9-16,0,32)/2 + 3*warm_mid/8
+                  + clamp(span9-80,0,48)/4;
+        cool10 <= clamp(ym9-160,0,96)/16;
 
-        -- In red-dominant midtones, distinguish amber (positive hue) from
-        -- pink (negative hue). Amber receives a bounded green/blue trim;
-        -- pink receives a small common lift. The shadow lift is independent
-        -- of hue and falls to zero for black and strongly green shadows.
-        warm_mid := smallest(warm9,clamp(2*smallest(ym9-64,192-ym9),0,64));
-        trim10 <= smallest(warm_mid,4*largest(0,hue9)+warm9/4);
-        lift10 <= largest(0,smallest(ym9,64-ym9)-2*tint9)/8 +
-                  smallest(warm_mid,4*largest(0,-hue9))/8;
-
-        mixed11 <= mixed10; tint11 <= tint10; trim11 <= trim10;
-        mid_product := to_signed(warm10-32,7) * signed('0' & to_unsigned(dark10,7));
-        offset11 <= offset10 + lift10 + to_integer(mid_product)/256 - smallest(dark10,2*tint10)/2;
-        cool_product := to_unsigned(cool10,4) * to_unsigned(64-warm10,7);
-        cool11 <= to_integer(cool_product(10 downto 6));
+        -- Stage B: chroma products (one 9x7 signed multiply per channel).
+        mixed11 <= mixed10; offset11 <= offset10; cool11 <= cool10;
         for ch in 0 to 2 loop
           chroma11(ch) <= chroma_adjust(mixed10(ch),ym10,gain10);
         end loop;
 
-        out_color(0) := clamp(mixed11(0)+offset11+chroma11(0)-cool11+tint11,0,255);
-        out_color(1) := clamp(mixed11(1)+offset11+chroma11(1)+cool11/4-tint11/2-trim11/8,0,255);
-        out_color(2) := clamp(mixed11(2)+offset11+chroma11(2)+cool11-tint11/2-trim11/4,0,255);
+        -- Stage C: sum and saturate.
+        out_color(0) := clamp(mixed11(0)+offset11+chroma11(0)-cool11/2,0,255);
+        out_color(1) := clamp(mixed11(1)+offset11+chroma11(1),0,255);
+        out_color(2) := clamp(mixed11(2)+offset11+chroma11(2)+cool11,0,255);
         pixel12 <= std_logic_vector(to_unsigned(pack(out_color),24));
       end if;
     end if;

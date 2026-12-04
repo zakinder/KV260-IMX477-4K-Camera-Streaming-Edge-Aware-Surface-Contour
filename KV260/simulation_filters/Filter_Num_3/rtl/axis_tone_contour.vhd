@@ -112,6 +112,26 @@ architecture rtl of axis_tone_contour is
     return curve;
   end function;
   constant CURVE : curve_t := build_curve;
+  -- COLOR UPDATE (rev B): saturation-aware vibrance instead of a flat 1.5x.
+  -- Near-neutral pixels (span < 6) get no boost, so a residual cast is not
+  -- amplified into a visible tint; mid saturation gets the full G_CHROMA_Q8;
+  -- already-saturated colour rolls off to 1/4 of the boost.
+  type vib_t is array (0 to 255) of integer range 0 to 128;
+  function build_vibrance return vib_t is
+    variable t : vib_t;
+    variable e : integer;
+  begin
+    e := G_CHROMA_Q8 - 256;
+    for s in t'range loop
+      if s < 6 then t(s) := 0;
+      elsif s < 30 then t(s) := (e*(s-6)+12)/24;
+      elsif s <= 96 then t(s) := e;
+      else t(s) := work.pic2_types.largest(e/4, e - (3*e*(s-96)+256)/512);
+      end if;
+    end loop;
+    return t;
+  end function;
+  constant VIBRANCE : vib_t := build_vibrance;
   signal y_tap : tap_luma_array_t;
   type pair_lumas_t is array (0 to 3) of integer range 0 to 255;
   signal min_lumas, max_lumas : pair_lumas_t;
@@ -341,7 +361,12 @@ begin
         v_span := max_part - min_part;
         center_delay <= center_part;
         min_delay <= min_part;
-        gain_delay <= 256 + clamp_int(255 - v_span, 0, G_CHROMA_Q8 - 256);
+        -- Skin / orange hue sector (R >= G >= B, R > B) receives half the boost.
+        if center_part.r > center_part.b and center_part.r >= center_part.g and center_part.g >= center_part.b then
+          gain_delay <= 256 + VIBRANCE(v_span) / 2;
+        else
+          gain_delay <= 256 + VIBRANCE(v_span);
+        end if;
 
         -- ---------------------------------------------------------------------
         -- STAGES 7-10: Register target and scale channel differences by Q8 chroma gain
