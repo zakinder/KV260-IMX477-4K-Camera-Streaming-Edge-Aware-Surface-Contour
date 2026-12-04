@@ -116,8 +116,11 @@ def build(simulator, width, height, native_chart=False, fast_chart=False):
     subprocess.run(["vmap", "work", work], cwd=build_dir, check=True)
     subprocess.run(["vlog", "-sv", "-work", "work", f"+incdir+{rtl}", *sources],
                    cwd=build_dir, check=True)
-    return (["vsim", "-c", "-modelsimini", build_dir / "modelsim.ini", "-onfinish", "exit",
-             "-l", build_dir / "transcript.log", "-wlf", build_dir / "vsim.wlf",
+    # vsim runs from ROOT so the HDL can load rtl/*.mem. Keep the Tcl-facing
+    # paths relative with forward slashes, including on Windows.
+    sim_dir = build_dir.relative_to(ROOT).as_posix()
+    return (["vsim", "-c", "-modelsimini", f"{sim_dir}/modelsim.ini", "-onfinish", "exit",
+             "-l", f"{sim_dir}/transcript.log", "-wlf", f"{sim_dir}/vsim.wlf",
              f"-gFRAME_WIDTH={width}", f"-gFRAME_HEIGHT={height}",
              f"-gMATCH_PREVIEW_RGB={match_preview}", f"-gJPEG_BLOCKS={jpeg_blocks}", "work." + TOP], ROOT)
 
