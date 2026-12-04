@@ -288,34 +288,32 @@ module axis_vector_matte #(
     end
     wire [23:0] clean_rgb, output_rgb;
     wire clean_ready, clean_valid, clean_chart, clean_user, clean_last;
+    wire [23:0] raw_guide;
     generate
-        if (JPEG_BLOCKS) begin : chart_band_cleanup
+        if (JPEG_BLOCKS) begin : chart_guide
             // The decoded A3 center guide arrives before normalization and
             // quantization. Delay it to the registered native palette output.
             reg [23:0] guide_pipe [0:7];
-            reg [23:0] raw_guide;
+            reg [23:0] aligned_guide;
+            assign raw_guide = aligned_guide;
             integer i;
             always @(posedge aclk) if (finish_advance) begin
                 guide_pipe[0] <= finish_taps[24*12 +: 24];
                 for (i=1; i<8; i=i+1)
                     guide_pipe[i] <= guide_pipe[i-1];
-                raw_guide <= guide_pipe[7];
+                aligned_guide <= guide_pipe[7];
             end
-            matte_chart_clean #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) cleanup (
-                .aclk(aclk), .aresetn(aresetn), .s_rgb(raw_rgb), .s_guide(raw_guide), .s_chart(raw_chart),
-                .s_valid(raw_valid), .s_ready(raw_ready), .s_user(raw_user), .s_last(raw_last),
-                .m_rgb(clean_rgb), .m_chart(clean_chart), .m_valid(clean_valid),
-                .m_ready(clean_ready), .m_user(clean_user), .m_last(clean_last)
-            );
-        end else begin : fast_chart_bypass
-            assign clean_rgb = raw_rgb;
-            assign clean_chart = raw_chart;
-            assign clean_valid = raw_valid;
-            assign clean_user = raw_user;
-            assign clean_last = raw_last;
-            assign raw_ready = clean_ready;
+        end else begin : fast_guide
+            assign raw_guide = 24'b0;
         end
     endgenerate
+    matte_chart_clean #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT),
+                      .CHART_VOTING(JPEG_BLOCKS != 0)) cleanup (
+        .aclk(aclk), .aresetn(aresetn), .s_rgb(raw_rgb), .s_guide(raw_guide), .s_chart(raw_chart),
+        .s_valid(raw_valid), .s_ready(raw_ready), .s_user(raw_user), .s_last(raw_last),
+        .m_rgb(clean_rgb), .m_chart(clean_chart), .m_valid(clean_valid),
+        .m_ready(clean_ready), .m_user(clean_user), .m_last(clean_last)
+    );
     generate
         if (JPEG_BLOCKS && MATCH_PREVIEW_RGB) begin : chart_final_jpeg
             matte_jpeg_q100 #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) codec (

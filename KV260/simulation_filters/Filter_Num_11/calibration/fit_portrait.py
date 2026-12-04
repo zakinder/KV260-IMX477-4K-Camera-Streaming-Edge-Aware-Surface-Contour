@@ -1,7 +1,7 @@
 """Regenerate matte_portrait.sv from aligned RGB image pairs.
 
 Example (the reference argument can also name a directory of extracted JPEGs):
-    python calibration/fit_portrait.py ../Filter_Num_1/images Matte_Preview_12_JPEGs_2048x1152.zip
+    python calibration/fit_portrait.py images Matte_Preview_12_JPEGs_2048x1152.zip
 
 Only this offline development step requires numpy, Pillow, scipy and scikit-learn.
 The generated hardware uses integer comparisons and constant colors.
@@ -247,7 +247,7 @@ def prepare_samples(inputs, references, numbers):
     for number in numbers:
         source, target = read_pair(inputs, references, number)
         rng = np.random.default_rng(120 + number)
-        n = 140000 if number == 1 else 100000
+        n = 360000 if number == 1 else 100000
         rows = rng.integers(0, source.shape[0], n)
         cols = rng.integers(0, source.shape[1], n)
         denoised = denoise(source)
@@ -436,14 +436,14 @@ DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "rtl" / "matte_portrait.s
 
 def fit_grade(inputs, references, numbers, leaf_limit, palette_size, min_samples):
     base = fit(inputs, references, numbers, leaf_limit, palette_size, min_samples)
-    capacity = sum(470000 if n == 1 else 360000 for n in numbers)
+    capacity = sum(1400000 if n == 1 else 810000 for n in numbers)
     samples = np.empty((capacity, len(ALL_FEATURES)), dtype=np.int16)
     targets = np.empty((capacity, 3), dtype=np.uint8)
     offset = 0
     for number in numbers:
         source, target = read_pair(inputs, references, number)
         height, width = source.shape[:2]
-        sample_count = min(height * width, 470000 if number == 1 else 360000)
+        sample_count = min(height * width, 1400000 if number == 1 else 810000)
         generator = np.random.default_rng(14327 + number)
         positions = generator.choice(height * width, sample_count, replace=False)
         rows, cols = np.divmod(positions, width)
@@ -468,7 +468,7 @@ def main():
     parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
     with threadpool_limits(limits=1):
-        low, low_detail = fit_grade(args.inputs, args.references, [1], 2560, 96, 30)
+        low, low_detail = fit_grade(args.inputs, args.references, [1], 3072, 96, 32)
         standard, standard_detail = fit_grade(args.inputs, args.references, range(2, 11), 6144, 192, 45)
     mapper, tables = emit_mapper(ALL_FEATURES, emit_tree, emit_index_frontend, low, standard, low_detail, standard_detail)
     for filename, contents in tables.items():
