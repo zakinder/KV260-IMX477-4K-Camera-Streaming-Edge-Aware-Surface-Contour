@@ -33,11 +33,11 @@ python sim/run_surface_equivalence.py
 python sim/run_adaptive_checks.py
 ```
 
-The first uses GHDL and Git to compare the refactored surface pass with its earlier implementation cycle by cycle. An extracted copy can supply an earlier RTL directory with `--baseline-rtl`. The second uses GHDL, NumPy and Pillow to test flat, textured and structural neighborhoods, including both signs of the detail residual, a chromatic edge and all 256 neutral input levels.
+The first uses GHDL and Git to compare the refactored surface pass with its earlier implementation cycle by cycle. An extracted copy can supply an earlier RTL directory with `--baseline-rtl`. The second uses GHDL, NumPy and Pillow to test four neighborhood classes, bright and dark strokes in four directions, an isolated point, clipped and saturated strokes, a chromatic edge and all 256 neutral levels.
 
 With GHDL and NVC on PATH, `python sim/run_stream_checks.py --synth` also replays the stalled stream through the GHDL-generated netlist. It exercises the registered RAM address across the right border of a maximum-width frame.
 
-For a before/after appearance check, point the first argument at a separate set of earlier captures. The baseline used here is commit `d6b44eb`. The command prefers the freshly simulated BMP if both a BMP and PNG are present. It checks for lower MAE and higher PSNR on PIC4 and PIC6, and requires both metrics on PIC5 to hold or improve.
+For a before/after appearance check, point the first argument at a separate set of earlier captures. The baseline used here is the adaptive Flatten3 commit `8f5f15c`. The command prefers the freshly simulated BMP if both a BMP and PNG are present. It checks for lower MAE and higher PSNR on PIC4 and PIC6, and requires both metrics on PIC5 to hold or improve. It also checks PIC4 eye and beard crop error, PIC6 fleece crop error and fleece smoothness.
 
 ```bat
 python tools\compare_designer6.py R:\baseline\Filter_Num_10\results results
@@ -49,12 +49,15 @@ python tools\compare_designer6.py R:\baseline\Filter_Num_10\results results
 |---|---|
 | RGB10 wrapper | `axis_flatten3` uses the Filter_Num_1 enable-at-SOF and end-of-frame drain logic. It captures active dimensions on entry to a filtered frame. |
 | Shared pixel history | One `axis_multiscale_window` supplies 49 distinct RGB samples and four outer luminance samples. It replicates borders once and uses a single AXI handshake for the aligned taps. |
-| Fine and broad surfaces | Two parallel `axis_surface_math` lanes score four overlapping 3×3 regions on the **same raw frame**, at tap spacings 1 and 3. The surface estimate is their rounded mean. Twelve named arithmetic stages carry data, valid, SOF and EOL together. The fine lane also carries the raw center and cross samples. |
-| Adaptive shading | The tone stage measures cross luminance range, maximum near-color distance, and the center-to-surface luminance residual. Center-to-surface weights are 1:7 for flat neighborhoods, 4:4 for texture and 7:1 at structural edges. An edge bypasses quantization and can restore half of the signed residual, limited to ±12 RGB8 codes. |
+| Fine and broad surfaces | Two parallel `axis_surface_math` lanes score four overlapping 3×3 regions on the **same raw frame**, at tap spacings 1 and 3. The surface estimate is their rounded mean. Twelve named arithmetic stages carry data, valid, SOF and EOL together. The fine lane carries the raw center and cross samples. The broad lane carries eight radius-one luminances from the same 5×5 grid, including all four diagonals. The merge computes the signed fine-minus-broad luminance band. |
+| Direction and continuity | Four signed gradients measure horizontal, vertical and diagonal luminance differences. The strongest gradient helps identify a contour. Independently, a signed second difference across each possible stroke looks for a bright or dark ridge. Each candidate must repeat with the same polarity at both neighboring positions along the stroke. |
+| Adaptive recombination | Flat regions take the surface estimate. Textured regions mix one part center with seven parts surface and use a bounded portion of the medium band. Contours use seven parts center to one part surface, with at most three codes of scalar residual. Confirmed hairlines retain the raw center and may restore up to 18 luminance codes from the signed ridge. |
 | Blend and finish | Each channel uses `floor((2 × base + 3 × refined + 2) / 5)`. The base uses a weak 16-code luminance step in flat regions. The refined candidate uses a weak 32-code step in flat regions and half that strength in texture. The finish applies a piecewise exposure curve, reduced chroma boost and a bounded green-cast correction. In red-dominant midtones, the opponent value `3G − R − 2B` distinguishes amber from pink. The green/blue reduction increases toward amber, with limits of 8/16 codes. The common luminance lift increases toward pink, up to 8 codes. A separate shadow lift peaks at 4 codes. The target used Windows Saturation +35, Warmth −23, Tint −5 and Sharpness +82. |
 | RGB10 output | Packing is R[29:20], G[19:10], B[9:0]. The enabled core takes the upper eight bits of each channel and zero-fills the two low bits on output. Bypass preserves the entire input word. |
 
-The classifier uses RGB8 and luminance-code differences. It marks a structural edge when an opposing luminance jump exceeds 24, the absolute center-to-surface residual exceeds 12, or the near RGB distance exceeds 32. Among the other samples, flat regions require an outer luminance range of at most 10, a near color distance of at most 12 and an absolute residual of at most 4. The remaining samples use the textured blend. Every pixel uses the same tests regardless of frame, position or subject.
+The ridge test requires a second-difference magnitude of at least 32 in RGB8 luminance codes. The opposing-side gradient must be at most half that magnitude. The along-stroke center variation is limited to approximately a quarter of the ridge magnitude. Both neighboring ridge responses must agree in sign and each must be at least one quarter as strong. The strongest eligible ridge wins, with ties resolved in horizontal, vertical, then diagonal order. A symmetric bright or dark line can have a zero central gradient, so its ridge direction is selected independently. The detector rejects clipped center channels, near-clipped 3×3 ring luminances and centers with an RGB channel span above 96.
+
+Among the remaining pixels, a contour requires a dominant radius-one or opposing radius-four gradient above 24, an absolute center-to-surface residual above 12, or near-color distance above 32. Flat regions require outer luminance range ≤10, near-color distance ≤12 and absolute residual ≤4. The remaining pixels use the textured blend. The medium-band term is bounded to ±3 codes. A separate local shadow term contributes at most two codes, reaching zero on constant fields. Every threshold applies across the entire image. The input JPEGs, reference PNGs and crop coordinates appear only in verification.
 
 The color finish reduces the base chroma boost from 16/64 to 12/64 and the warm-shadow boost from one half to three eighths of its local control value. It lifts luminance 64 by 28 codes before the color-dependent corrections and retains a 32-code lift at luminance 96. Limited color-difference corrections handle green casts and warm midtones. The directed gray-ramp test checks both endpoints and every intermediate neutral code.
 
@@ -70,13 +73,22 @@ The three Designer6 appearance targets are generated renderings. The pixel-exact
 
 | Image | Input MAE | Previous RTL MAE | Revised RTL MAE | Input PSNR | Previous RTL PSNR | Revised RTL PSNR |
 |---|---:|---:|---:|---:|---:|---:|
-| PIC4 | 31.009 | 17.127 | 16.688 | 16.326 | 19.901 | 20.170 |
-| PIC5 | 20.451 | 10.596 | 10.382 | 19.634 | 23.410 | 23.749 |
-| PIC6 | 16.225 | 13.499 | 12.057 | 21.448 | 23.106 | 23.600 |
+| PIC4 | 31.009 | 16.688 | 16.645 | 16.326 | 20.170 | 20.182 |
+| PIC5 | 20.451 | 10.382 | 10.357 | 19.634 | 23.749 | 23.752 |
+| PIC6 | 16.225 | 12.057 | 12.023 | 21.448 | 23.600 | 23.635 |
 
 ![IMX477 input, previous RTL, revised RTL, and Designer6 target for PIC4, PIC5 and PIC6](results/Designer6_comparison.jpg)
 
-The PNGs under `results/` preserve the full-resolution RTL captures. PIC5 has the lowest average error. PIC6 shows the largest improvement. In the PIC6 fleece crop (x 495–844, y 855–1039), RGB MAE drops from 16.44 to 10.20. In the forehead crop (x 860–1144, y 203–297), it drops from 8.81 to 7.16. PIC4 has more visible beard texture, but the target's fine beard strokes remain much stronger. The eye crop (x 445–1099, y 325–499) is a local exception where MAE rises from 15.11 to 15.38. These crops are used only to evaluate results.
+The PNGs under `results/` preserve the full-resolution RTL captures. The review's crop checks compare identical pixel coordinates on the previous RTL, revised RTL and target. Lower RGB mean absolute error (MAE) indicates a closer color match. For fleece smoothness, lower mean absolute difference between adjacent horizontal and vertical BT.601 luminances indicates less pixel-to-pixel texture.
+
+| Crop and measurement | Previous RTL | Directional RTL |
+|---|---:|---:|
+| PIC4 eyes, x 445–1099, y 325–499, RGB MAE | 15.3757 | 15.3403 |
+| PIC4 beard, x 430–929, y 815–1049, RGB MAE | 28.7428 | 28.6850 |
+| PIC6 fleece, x 495–844, y 855–1039, RGB MAE | 10.2045 | 10.1038 |
+| Same fleece, adjacent luminance difference | 2.4864 | 2.1937 |
+
+The detector selected 198 hairline pixels in the PIC4 beard crop, 14 in the eye crop and zero in the PIC6 fleece crop. At those 198 beard pixels, the mean absolute output second difference across the detected stroke normal increased from 40.78 to 60.61 codes. The stronger response is confined to strokes supported by the camera image. Designer6 still shows many more fine beard strokes. The overall RGB-error improvements are small. [Inspect the three native-resolution crops](results/Designer6_detail_comparison.png).
 
 | RTL or integration check | Result |
 |---|---|
@@ -84,7 +96,7 @@ The PNGs under `results/` preserve the full-resolution RTL captures. PIC5 has th
 | Source fidelity | For PIC4, PIC5 and PIC6, the maximum VHDL decoder difference from Pillow was 3 levels; mean absolute channel differences were 0.02645, 0.02772 and 0.02647. |
 | GHDL 5.0.1 board-wrapper regression | 13 frames and 4,327 accepted transfers. The continuous and stalled streams matched exactly, including full-precision bypass. The stressed run held output data and sidebands across 4,374 blocked cycles. |
 | Surface equivalence | Seven configurations, 84 frames and 22,728 accepted pixels matched the earlier surface pass cycle by cycle. The test exercised 20,857 stalled output cycles. |
-| Adaptive tone | 77,824 directed pixels matched the model, including chromatic edges and both signs of the detail residual. The neutral response was monotone from code 0 through 255. |
+| Adaptive tone | 77,824 directed pixels matched the model. All 18 class probes passed, including bright and dark hairlines in all four orientations and rejection of isolated, clipped and strongly chromatic features from the hairline class. The neutral response was monotone from code 0 through 255. |
 | Shared window | Five frame sizes exercised all 169 offsets in a radius-6 square and four luminance taps under stalls. |
 | Boundary cases | Reset during an active frame, changing dimensions and enable, repeated frames after unrelated inputs, 1×1, single-column and single-row frames passed. |
 | GHDL synthesis front end | The standalone width 3840 and packaged maximum width 4096 configurations each inferred four 72-bit RAM banks. Logical line storage is 135 KiB and 144 KiB, respectively. A small synthesized netlist matched every behavioral RGB10 transfer under stalls, including a maximum-width frame. |

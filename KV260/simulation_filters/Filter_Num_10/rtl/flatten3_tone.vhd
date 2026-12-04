@@ -7,11 +7,8 @@ use work.pic2_types.all;
 -- least to most significant as north, west, east and south. All taps come
 -- from the same raw-image neighbourhood as the two surface estimates.
 --
--- Revision 2: colour grade (stages 9-12) re-targeted to the Designer6
--- reference. Rev 2 vs rev 1 (from the 8011b51 simulation review): deeper
--- toe and stronger midtone contrast, much gentler neutral pull (rev 1 turned
--- the olive fleece taupe), golden skin hue shift, olive preservation and a
--- stronger vivid-colour boost. Structure/detail path (stages 1-9), ports and the 12-cycle
+-- Revision: colour grade (stages 10-12) re-targeted to the Designer6
+-- reference. Structure/detail path (stages 1-9), ports and the 12-cycle
 -- latency are unchanged.
 entity flatten3_tone_taps is
   port (
@@ -91,11 +88,11 @@ architecture rtl of flatten3_tone_taps is
   subtype detail_t is integer range -18 to 20;
   subtype mix_num_t is natural range 0 to 1277;
   type mix3_t is array (0 to 2) of mix_num_t;
-  subtype gain_t is integer range -16 to 56;
+  subtype gain_t is integer range -52 to 36;
   type chroma3_t is array (0 to 2) of integer range -255 to 255;
 
-  -- c + (c-y)*gain/64 is applied as an additive term: gain -16 keeps 75% of
-  -- the chroma, 0 keeps it unchanged, +56 gives 188%.
+  -- c + (c-y)*gain/64 is applied as an additive term: gain -48 keeps 25% of
+  -- the chroma, 0 keeps it unchanged, +36 gives 156%.
   function chroma_adjust(c, y : byte_t; gain : gain_t) return integer is
     variable product : signed(15 downto 0);
   begin
@@ -108,20 +105,20 @@ architecture rtl of flatten3_tone_taps is
     return smallest(255, ((y + step/2) / step) * step);
   end function;
 
-  -- Designer6 tone curve (rev 2), monotone piecewise-linear; divisions are
-  -- by 32 or 16 (shifts). Knots of y -> y+delta:
-  --   0->0, 32->16, 64->52, 96->96, 128->142, 160->184, 192->218,
+  -- Designer6 tone curve, monotone piecewise-linear (all divisions are
+  -- by 32 or 16, i.e. shifts). Knots of y -> y+delta:
+  --   0->0, 32->22, 64->62, 96->104, 128->146, 160->184, 192->218,
   --   224->242, 255->255.
-  -- Rev 1 knots were 32->22, 64->62, 96->104, 128->146: shadows stayed grey
-  -- (navy shirt, hair, window slats). Rev 2 deepens the toe and steepens
-  -- the midtones; highlights are unchanged.
+  -- Compared with the previous exposure_delta, bright midtones are now
+  -- LIFTED (+18..+26) instead of pulled down (-16..-40), and the toe is
+  -- deepened instead of lifted, which gives the reference's contrast.
   function designer_tone(y : byte_t) return integer is
   begin
-    if    y < 32  then return -(y*16)/32;
-    elsif y < 64  then return -16 + (y-32)*4/32;
-    elsif y < 96  then return -12 + (y-64)*12/32;
-    elsif y < 128 then return       (y-96)*14/32;
-    elsif y < 160 then return 14  + (y-128)*10/32;
+    if    y < 32  then return -(y*10)/32;
+    elsif y < 64  then return -10 + (y-32)*8/32;
+    elsif y < 96  then return -2  + (y-64)*10/32;
+    elsif y < 128 then return 8   + (y-96)*10/32;
+    elsif y < 160 then return 18  + (y-128)*6/32;
     elsif y < 192 then return 24  + (y-160)*2/32;
     elsif y < 224 then return 26  - (y-192)*8/32;
     else               return 18  - (y-224)*9/16;
@@ -159,8 +156,8 @@ architecture rtl of flatten3_tone_taps is
   signal numerator7 : mix3_t;
   signal mixed8, mixed9, mixed10, mixed11 : rgb_t;
   signal ym9, span9, ym10 : byte_t;
-  signal warm9, olive9, olive10, olive11, skin10, skin11 : natural range 0 to 64;
-  signal offset10, offset11 : integer range -80 to 80;
+  signal warm9 : natural range 0 to 64;
+  signal offset10, offset11 : integer range -80 to 64;
   signal gain10 : gain_t;
   signal cool10, cool11 : natural range 0 to 6;
   signal chroma11 : chroma3_t;
@@ -312,47 +309,33 @@ begin
         span9 <= largest(mixed8(0),largest(mixed8(1),mixed8(2))) -
                  smallest(mixed8(0),smallest(mixed8(1),mixed8(2)));
         warm9 <= clamp(2*(mixed8(0)-largest(mixed8(1),mixed8(2))),0,64);
-        -- Olive/yellow-green: R and G close together and both above B.
-        if magnitude(mixed8(0)-mixed8(1)) <= 16 then
-          olive9 <= clamp(2*(smallest(mixed8(0),mixed8(1))-mixed8(2)),0,64);
-        else
-          olive9 <= 0;
-        end if;
 
-        -- Stage A (decisions only).
-        --  * offset10 : tone curve + structural detail.
-        --  * gain10   : chroma gain. Gentle neutral pull (75%) only for
-        --               near-grey pixels; full chroma by span 24, extra
-        --               saturation for skin, olive and vivid objects.
-        --  * skin10   : warm midtones get a golden shift (less B, a bit G).
-        --  * olive10  : olive fabric keeps its green instead of going taupe.
-        --  * cool10   : small blue lift confined to highlights.
+        -- Designer6 colour grade, stage A (decisions only).
+        --  * tone10  : S-curve; deeper blacks, lifted mids/highlights.
+        --  * gain10  : chroma gain. Low-chroma pixels (walls, grey hair,
+        --              white fabric) are pulled toward neutral, which removes
+        --              the olive/yellow cast; warm midtones (skin) and vivid
+        --              objects receive a bounded saturation boost.
+        --  * cool10  : small blue lift confined to highlights (cooler whites).
         mixed10 <= mixed9; ym10 <= ym9;
         offset10 <= designer_tone(ym9) + detail9;
-        warm_mid := smallest(warm9,clamp(2*smallest(ym9-40,216-ym9),0,64));
-        gain10 <= smallest(56, -16 + clamp(span9-8,0,32)
-                  + 3*warm_mid/8 + clamp(span9-64,0,48)/4 + olive9/8);
-        skin10 <= warm_mid;
-        olive10 <= smallest(olive9,clamp(ym9-24,0,64));
+        warm_mid := smallest(warm9,clamp(2*smallest(ym9-48,208-ym9),0,64));
+        gain10 <= -48 + 3*clamp(span9-16,0,32)/2 + 3*warm_mid/8
+                  + clamp(span9-80,0,48)/4;
         cool10 <= clamp(ym9-160,0,96)/16;
 
         -- Stage B: chroma products (one 9x7 signed multiply per channel).
         mixed11 <= mixed10; offset11 <= offset10; cool11 <= cool10;
-        skin11 <= skin10; olive11 <= olive10;
         for ch in 0 to 2 loop
           chroma11(ch) <= chroma_adjust(mixed10(ch),ym10,gain10);
         end loop;
 
-        -- Stage C: sum and saturate. Hue terms are small shifts (<=8).
-        out_color(0) := clamp(mixed11(0)+offset11+chroma11(0)
-                              -cool11/2-olive11/16,0,255);
-        out_color(1) := clamp(mixed11(1)+offset11+chroma11(1)
-                              +skin11/32+olive11/16,0,255);
-        out_color(2) := clamp(mixed11(2)+offset11+chroma11(2)
-                              +cool11-skin11/8,0,255);
+        -- Stage C: sum and saturate.
+        out_color(0) := clamp(mixed11(0)+offset11+chroma11(0)-cool11/2,0,255);
+        out_color(1) := clamp(mixed11(1)+offset11+chroma11(1),0,255);
+        out_color(2) := clamp(mixed11(2)+offset11+chroma11(2)+cool11,0,255);
         pixel12 <= std_logic_vector(to_unsigned(pack(out_color),24));
       end if;
     end if;
   end process;
 end architecture;
-

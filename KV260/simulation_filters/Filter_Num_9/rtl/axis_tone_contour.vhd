@@ -1,5 +1,5 @@
 -- =============================================================================
--- Module      : axis_tone_contour  (rev C - cartoon colour processing)
+-- Module      : axis_tone_contour  (rev B - cartoon colour processing)
 -- Description : Stage 4 of pic2_filter_axis. Same ports, same 5x5 window at
 --               spacing s=6 and same 13-cycle latency as rev A, so it drops
 --               straight into the existing pic2_filter_axis top level.
@@ -22,18 +22,6 @@
 --      edge to avoid stair-step rings). Built at elaboration: zero logic cost.
 --   5. Stronger, cleaner ink: dark-side gradient ink limit raised from 12 to
 --      G_INK_MAX (default 72) so outlines read as black lines.
---
--- rev C (after the rev B simulation results):
---   6. Luma-relative coring: a pixel is treated as neutral when
---      |C| <= G_CORE_LO + Y/16 (ramp 8 codes), so a fixed camera cast on bright walls/whites
---      (larger in absolute codes) is removed as well as on mid-greys.
---   7. Shadow chroma limit: gain <= (Y - G_SHADOW_LO) * 8. The IMX477 shadows
---      carry a cyan/blue cast that rev B boosted into navy/teal hair and
---      face shadows; dark pixels now fade to neutral dark instead.
---   8. Ink is colourless: chroma is halved where ink >= 16 and removed where
---      ink >= 32, so outlines and inked shadow sides are black, not navy.
---   9. Deeper cartoon blacks: ANCHORS(1..3) lowered from 56,81,104 to 36,64,92.
---   All of these use comparators / shifts and a min(), no extra multipliers.
 -- =============================================================================
 
 library ieee;
@@ -48,8 +36,7 @@ entity axis_tone_contour is
     G_CHROMA_Q8   : integer  := 384;  -- Q8 chroma gain for saturated pixels (384 = 1.5x)
     G_CORE_LO     : integer  := 6;    -- chroma below this is treated as neutral (cast removal)
     G_POSTER_STEP : integer  := 32;   -- luma band width (32 -> 8 flat tone levels)
-    G_INK_MAX     : integer  := 72;   -- maximum outline darkening in luma codes
-    G_SHADOW_LO   : integer  := 24    -- below this input luma, chroma is removed
+    G_INK_MAX     : integer  := 72    -- maximum outline darkening in luma codes
   );
   port (
     aclk          : in  std_logic;
@@ -73,7 +60,7 @@ architecture rtl of axis_tone_contour is
 
   type anchor_array_t is array (0 to 16) of integer range 0 to 256;
   constant ANCHORS : anchor_array_t := (
-      0,  36,  64,  92, 122, 137, 149, 158, 168,   -- rev C: deeper blacks
+      0,  56,  81, 104, 122, 137, 149, 158, 168,
     180, 191, 201, 212, 223, 234, 245, 256
   );
 
@@ -198,8 +185,6 @@ architecture rtl of axis_tone_contour is
   signal s7_target   : integer range 0 to 255;
   signal s7_chroma   : srgb_t;
   signal s7_mag      : integer range 0 to 255;
-  signal y6, s7_y    : integer range 0 to 255;
-  signal ink7        : integer range 0 to 255;
   -- Stage 8
   signal s8_target   : integer range 0 to 255;
   signal s8_chroma   : srgb_t;
@@ -250,7 +235,6 @@ begin
     variable yc, gx, gy     : integer;
     variable v_ink, v_ridge : integer;
     variable v_mag          : integer;
-    variable v_gain, v_core : integer;
     variable v_pos, v_neg   : integer;
     variable v_up, v_dn, k  : integer;
     variable o              : srgb_t;
@@ -324,7 +308,6 @@ begin
         chroma6.r <= center_part.r - yc_part;
         chroma6.g <= center_part.g - yc_part;
         chroma6.b <= center_part.b - yc_part;
-        y6        <= yc_part;
 
         -- ---------------- Stage 7 : target luma and chroma magnitude --------
         s7_target <= clamp_int(soft_delay - ink_delay + light_delay, 0, 255);
@@ -333,31 +316,17 @@ begin
         if abs_int(chroma6.g) > v_mag then v_mag := abs_int(chroma6.g); end if;
         if abs_int(chroma6.b) > v_mag then v_mag := abs_int(chroma6.b); end if;
         s7_mag <= v_mag;
-        s7_y   <= y6;
-        ink7   <= ink_delay;
 
         -- ---------------- Stage 8 : coring / saturation gain ----------------
         s8_target <= s7_target;
         s8_chroma <= s7_chroma;
-        v_core := G_CORE_LO + s7_y / 16;                       -- luma-relative coring
-        if s7_mag <= v_core then
-          v_gain := 0;
-        elsif s7_mag >= v_core + 8 then
-          v_gain := G_CHROMA_Q8;
+        if s7_mag <= G_CORE_LO then
+          s8_gain <= 0;
+        elsif s7_mag >= G_CORE_LO + 16 then
+          s8_gain <= G_CHROMA_Q8;
         else
-          v_gain := ((s7_mag - v_core) * G_CHROMA_Q8) / 8;    -- /8 = shift
+          s8_gain <= ((s7_mag - G_CORE_LO) * G_CHROMA_Q8) / 16;  -- /16 = shift
         end if;
-        -- shadow limit (x8 = shift) : dark pixels fade to neutral
-        if v_gain > clamp_int((s7_y - G_SHADOW_LO) * 8, 0, 512) then
-          v_gain := clamp_int((s7_y - G_SHADOW_LO) * 8, 0, 512);
-        end if;
-        -- colourless ink
-        if ink7 >= 32 then
-          v_gain := 0;
-        elsif ink7 >= 16 then
-          v_gain := v_gain / 2;
-        end if;
-        s8_gain <= v_gain;
 
         -- ---------------- Stage 9 : signed chroma x gain --------------------
         s9_target <= s8_target;

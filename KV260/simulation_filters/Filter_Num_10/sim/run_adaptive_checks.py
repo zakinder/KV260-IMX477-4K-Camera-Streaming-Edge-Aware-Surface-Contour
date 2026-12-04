@@ -9,7 +9,7 @@ from PIL import Image
 from run_ghdl import run
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from check_pixels import FLAT, STRUCTURAL, TEXTURED, flatten3, read_rgb
+from check_pixels import CONTOUR, FLAT, HAIRLINE, TEXTURED, flatten3, read_rgb
 
 
 def stimulus():
@@ -30,6 +30,16 @@ def stimulus():
     image[24:48] = 128
     image[34:36, 18:20] = 218
     image[34:36, 60:62] = 38
+    # Four one-pixel strokes at both polarities, plus clipping, chroma and
+    # isolated-point controls. Keep them away from the neutral ramp below.
+    for i, (dy, dx) in enumerate(((1, 0), (0, 1), (1, 1), (1, -1))):
+        for j, value in enumerate((192, 64)):
+            cx = 84 + 38 * i + j * 15
+            for k in range(-6, 7):
+                image[35 + k*dy, cx + k*dx] = value
+    image[28:43, 228] = (242, 75, 28)
+    image[28:43, 238] = 255
+    image[35, 249] = 190
     return image
 
 
@@ -46,8 +56,10 @@ def main():
     expected = flatten3(decoded, classes=classes)
     np.testing.assert_array_equal(actual, expected, err_msg="RTL differs from the adaptive raster model")
     # Flat field, shallow gray ramp, near-equal-luma color edge, bright and dark impulses.
-    probes = ((8, 8, FLAT), (8, 27, TEXTURED), (8, 55, STRUCTURAL),
-              (34, 18, STRUCTURAL), (34, 60, STRUCTURAL), (12, 108, FLAT), (12, 132, FLAT))
+    probes = ((8, 8, FLAT), (8, 27, TEXTURED), (8, 55, CONTOUR),
+              (34, 18, CONTOUR), (34, 60, CONTOUR), (12, 108, FLAT), (12, 132, FLAT))
+    probes += tuple((35, 84 + 38*i + 15*j, HAIRLINE) for i in range(4) for j in range(2))
+    probes += ((35, 228, CONTOUR), (35, 238, CONTOUR), (35, 249, CONTOUR))
     for y, x, label in probes:
         if classes[y, x] != label:
             raise SystemExit(f"At ({x},{y}) expected class {label}, got {classes[y, x]}")
@@ -60,7 +72,7 @@ def main():
     np.testing.assert_array_equal(tones[[0, -1], 0], [0, 255], err_msg="black or white endpoint")
     if np.any(np.diff(tones[:, 0]) < 0):
         raise SystemExit(f"Neutral response decreased after input {np.where(np.diff(tones[:, 0]) < 0)[0]}")
-    print(f"PASS: all {classes.size:,} stalled RTL pixels agree, all seven class probes passed, "
+    print(f"PASS: all {classes.size:,} stalled RTL pixels agree, all {len(probes)} class probes passed, "
           f"and the 256-level neutral response is monotonic from {tones[0, 0]} to {tones[-1, 0]}.")
 
 

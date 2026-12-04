@@ -131,6 +131,8 @@ begin
     variable c : rgb8_t;
     variable i, y, mean, lo, hi, ridge_floor, ridge_ceiling : integer;
     variable u, v, weight_neutral, shift, delta : integer;
+    variable gp : integer;
+    variable c7 : rgb_t;
   begin
     if rising_edge(aclk) then
       if aresetn='0' then
@@ -217,7 +219,16 @@ begin
           neutral8 <= (61-y)*weight_neutral;
           ridge8 <= -smallest(36,(3*largest(0,ctx(7).dark-4)+1)/2)
                     + smallest(clamp(85-y,0,12),largest(0,ctx(7).light-3));
-          level8 <= y; color8 <= color7; gain8 <= clamp(14+3*u,8,52);
+          -- COLOR UPDATE (rev B) gray protection: when the white-balanced
+          -- input is near neutral, pull the graded colour 75% of the way to
+          -- its own luma so the 21-term grade matrix cannot tint greys/whites.
+          gp := clamp(16-2*largest(magnitude(u),magnitude(v)),0,16);
+          for ch in 0 to 2 loop
+            c7(ch) := color7(ch) + ((y-color7(ch))*gp*3)/64;
+          end loop;
+          -- Band (posterise) gain was 14+3u (up to 52): it grew with R-G and
+          -- blotched skin. Capped at 24 for smoother faces.
+          level8 <= y; color8 <= c7; gain8 <= clamp(12+u,8,24);
         end if;
         if valid(8)='1' then
           shift := (neutral8+4096+8)/16-256+ridge8;

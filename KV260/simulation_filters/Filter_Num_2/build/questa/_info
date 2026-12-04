@@ -1,9 +1,9 @@
 m255
 K4
 z2
-Z0 !s12c _opt1
+Z0 !s12c _opt2
 Z1 !s99 nomlopt
-Z2 !s12c _opt2
+Z2 !s12c _opt1
 R1
 R0
 R1
@@ -14,6 +14,16 @@ R1
 R2
 R1
 R0
+R1
+R2
+R1
+R0
+R1
+R2
+R1
+R0
+R1
+R2
 R1
 !s12c _opt
 R1
@@ -40,39 +50,39 @@ n@_opt
 Z9 OL;O;2024.1;79
 R3
 T_opt1
-!s110 1796310043
-VE>KO_WE@=EIFMa<3:8^cF0
+!s110 1796325779
+VfnJiMmaA@Sl0@7`84IiP31
 R4
-=1-28d04394d850-6b11841b-0-8ffc
+=1-28d04394d850-6b11c193-1e6-10ac8
 R1
 R5
 R6
 R7
-o-quiet -auto_acc_if_foreign -work work -g G_LEGACY_PIC2=false -g G_STALLS=true -g G_WIDTH=2048 -g G_INPUT=images/PIC7.jpg -g G_RGB10_WRAPPER=true -g G_HEIGHT=1152 -g G_OUTPUT=results/PIC7_filtered.bmp +acc
+o-quiet -auto_acc_if_foreign -work work -g G_LEGACY_PIC2=false -g G_STALLS=true -g G_WIDTH=2048 -g G_INPUT=images/PIC11.jpg -g G_RGB10_WRAPPER=true -g G_HEIGHT=1152 -g G_OUTPUT=results/PIC11_filtered.bmp +acc
 R8
 n@_opt1
 R9
+R3
 T_opt2
-!s110 1796303002
-V?[aKSKzBco?``GzPoK=;H3
+!s110 1796326519
+V^a1[afnze]ITLIbL]KC7Q0
 R4
-=1-28d04394d850-6b116899-362-147ec
+=1-28d04394d850-6b11c476-2f3-63d0
 R1
 R5
 R6
 R7
-o-quiet -auto_acc_if_foreign -work work -g G_LEGACY_PIC2=false -g G_STALLS=true -g G_WIDTH=2048 -g G_INPUT=images/PIC6.jpg -g G_RGB10_WRAPPER=true -g G_HEIGHT=1152 -g G_OUTPUT=results/PIC6_filtered.bmp +acc
+o-quiet -auto_acc_if_foreign -work work -g G_LEGACY_PIC2=false -g G_STALLS=true -g G_WIDTH=2048 -g G_INPUT=images/PIC12.jpg -g G_RGB10_WRAPPER=true -g G_HEIGHT=1152 -g G_OUTPUT=results/PIC12_filtered.bmp +acc
 R8
 n@_opt2
 R9
-R3
 Eaxis_contour_finish
 Z10 w1795238644
 Z11 DPx4 work 10 pic2_types 0 22 dclMh@MYZzEL2JPXWR<8U0
 Z12 DPx4 ieee 11 numeric_std 0 22 aU^R8eGcicLcUFIaBQSL>3
 Z13 DPx3 std 6 textio 0 22 zE1`LPoLg^DX3Oz^4Fj1K3
 Z14 DPx4 ieee 14 std_logic_1164 0 22 cVAk:aDinOX8^VGI1ekP<3
-!i122 114
+!i122 189
 R3
 Z15 8rtl/axis_contour_finish.vhd
 Z16 Frtl/axis_contour_finish.vhd
@@ -82,9 +92,9 @@ VnD`OPXJLQYW_Xk<1D6Pho2
 !s100 [TWIHLZ<TZ;_7h0aTZgcL0
 Z17 OL;C;2024.1;79
 33
-Z18 !s110 1796310040
+Z18 !s110 1796326517
 !i10b 1
-Z19 !s108 1796310040.000000
+Z19 !s108 1796326517.000000
 Z20 !s90 -2008|-work|work|rtl/axis_contour_finish.vhd|
 Z21 !s107 rtl/axis_contour_finish.vhd|
 !i113 0
@@ -97,7 +107,7 @@ R12
 R13
 R14
 Z25 DEx4 work 19 axis_contour_finish 0 22 nD`OPXJLQYW_Xk<1D6Pho2
-!i122 114
+!i122 189
 l39
 L23 85
 VjZZhKbFQGP6UKd^7IBA^j2
@@ -119,7 +129,7 @@ R12
 R11
 R13
 R14
-!i122 112
+!i122 187
 R3
 Z27 8rtl/axis_full_grade.vhd
 Z28 Frtl/axis_full_grade.vhd
@@ -131,21 +141,21 @@ R17
 33
 R18
 !i10b 1
-Z29 !s108 1796310039.000000
-Z30 !s90 -2008|-work|work|rtl/axis_full_grade.vhd|
-Z31 !s107 rtl/axis_full_grade.vhd|
+R19
+Z29 !s90 -2008|-work|work|rtl/axis_full_grade.vhd|
+Z30 !s107 rtl/axis_full_grade.vhd|
 !i113 0
 R22
 R23
 Artl
-Z32 DEx4 work 12 grade_affine 0 22 _PJ8GSh6KjSbU4]=5cUZ>1
+Z31 DEx4 work 12 grade_affine 0 22 _PJ8GSh6KjSbU4]=5cUZ>1
 R26
 R12
 R11
 R13
 R14
-Z33 DEx4 work 15 axis_full_grade 0 22 kLU@P]SJBVkn3:L^0T]E63
-!i122 112
+Z32 DEx4 work 15 axis_full_grade 0 22 kLU@P]SJBVkn3:L^0T]E63
+!i122 187
 l58
 L24 96
 V0dDK2eZ_Rbb9o?<;o3^Y91
@@ -154,9 +164,9 @@ R17
 33
 R18
 !i10b 1
+R19
 R29
 R30
-R31
 !i113 0
 R22
 R23
@@ -165,21 +175,21 @@ R10
 R12
 R13
 R14
-!i122 107
+!i122 182
 R3
-Z34 8rtl/axis_surface_pass.vhd
-Z35 Frtl/axis_surface_pass.vhd
+Z33 8rtl/axis_surface_pass.vhd
+Z34 Frtl/axis_surface_pass.vhd
 l0
-Z36 L14 1
+Z35 L14 1
 V8R<lZnQBG;UI;7TjFSDGR3
 !s100 PZK4N5GWiTANPB@lHIa3?0
 R17
 33
-Z37 !s110 1796310038
+Z36 !s110 1796326516
 !i10b 1
-Z38 !s108 1796310038.000000
-Z39 !s90 -2008|-work|work|rtl/axis_surface_pass.vhd|
-Z40 !s107 rtl/axis_surface_pass.vhd|
+Z37 !s108 1796326516.000000
+Z38 !s90 -2008|-work|work|rtl/axis_surface_pass.vhd|
+Z39 !s107 rtl/axis_surface_pass.vhd|
 !i113 0
 R22
 R23
@@ -189,19 +199,19 @@ R24
 R12
 R13
 R14
-Z41 DEx4 work 17 axis_surface_pass 0 22 8R<lZnQBG;UI;7TjFSDGR3
-!i122 107
+Z40 DEx4 work 17 axis_surface_pass 0 22 8R<lZnQBG;UI;7TjFSDGR3
+!i122 182
 l166
 L44 322
 V@U1HN76]eTX=JQ=VzEPbR0
 !s100 m:l]UOZ40<MOR9Xmi_`l>1
 R17
 33
-R37
+R36
 !i10b 1
+R37
 R38
 R39
-R40
 !i113 0
 R22
 R23
@@ -211,21 +221,21 @@ R11
 R12
 R13
 R14
-!i122 109
+!i122 184
 R3
-Z42 8rtl/axis_surround.vhd
-Z43 Frtl/axis_surround.vhd
+Z41 8rtl/axis_surround.vhd
+Z42 Frtl/axis_surround.vhd
 l0
 L8 1
 VQnWf1S^C>YGnKV>1zdN760
 !s100 iijSHdcAV<BhS;2_lF:=52
 R17
 33
-Z44 !s110 1796310039
+R36
 !i10b 1
-R29
-Z45 !s90 -2008|-work|work|rtl/axis_surround.vhd|
-Z46 !s107 rtl/axis_surround.vhd|
+R37
+Z43 !s90 -2008|-work|work|rtl/axis_surround.vhd|
+Z44 !s107 rtl/axis_surround.vhd|
 !i113 0
 R22
 R23
@@ -235,33 +245,33 @@ R11
 R12
 R13
 R14
-Z47 DEx4 work 13 axis_surround 0 22 QnWf1S^C>YGnKV>1zdN760
-!i122 109
+Z45 DEx4 work 13 axis_surround 0 22 QnWf1S^C>YGnKV>1zdN760
+!i122 184
 l37
 L24 61
 VVF243LBhF=Pd>`9j`hRWI0
 !s100 ]hG[kiCKFlmCJDj=o4XAG2
 R17
 33
-R44
+R36
 !i10b 1
-R29
-R45
-R46
+R37
+R43
+R44
 !i113 0
 R22
 R23
 Eaxis_tone_contour
 R10
-Z48 DPx4 work 17 pic2_grade_coeffs 0 22 ZM1cBRBW1BT_SnCR>KN8D0
+Z46 DPx4 work 17 pic2_grade_coeffs 0 22 ZM1cBRBW1BT_SnCR>KN8D0
 R11
 R12
 R13
 R14
-!i122 113
+!i122 188
 R3
-Z49 8rtl/axis_tone_contour.vhd
-Z50 Frtl/axis_tone_contour.vhd
+Z47 8rtl/axis_tone_contour.vhd
+Z48 Frtl/axis_tone_contour.vhd
 l0
 L10 1
 V1GB=Cljhe4:T?gjdbik;A1
@@ -271,22 +281,22 @@ R17
 R18
 !i10b 1
 R19
-Z51 !s90 -2008|-work|work|rtl/axis_tone_contour.vhd|
-Z52 !s107 rtl/axis_tone_contour.vhd|
+Z49 !s90 -2008|-work|work|rtl/axis_tone_contour.vhd|
+Z50 !s107 rtl/axis_tone_contour.vhd|
 !i113 0
 R22
 R23
 Artl
 R26
-R33
+R32
 R24
-R48
+R46
 R11
 R12
 R13
 R14
-Z53 DEx4 work 17 axis_tone_contour 0 22 1GB=Cljhe4:T?gjdbik;A1
-!i122 113
+Z51 DEx4 work 17 axis_tone_contour 0 22 1GB=Cljhe4:T?gjdbik;A1
+!i122 188
 l77
 L27 224
 Vh9hd5j1IToGcHb24SkaiS2
@@ -296,8 +306,8 @@ R17
 R18
 !i10b 1
 R19
-R51
-R52
+R49
+R50
 !i113 0
 R22
 R23
@@ -307,21 +317,21 @@ R11
 R12
 R13
 R14
-!i122 106
+!i122 181
 R3
-Z54 8rtl/axis_window5.vhd
-Z55 Frtl/axis_window5.vhd
+Z52 8rtl/axis_window5.vhd
+Z53 Frtl/axis_window5.vhd
 l0
 L16 1
 VI4mVE2dZfCd9Ec9^DT=j]1
 !s100 Sa[NMPiZFB2g5YGZo``1I3
 R17
 33
-R37
+R36
 !i10b 1
-R38
-Z56 !s90 -2008|-work|work|rtl/axis_window5.vhd|
-Z57 !s107 rtl/axis_window5.vhd|
+R37
+Z54 !s90 -2008|-work|work|rtl/axis_window5.vhd|
+Z55 !s107 rtl/axis_window5.vhd|
 !i113 0
 R22
 R23
@@ -331,33 +341,33 @@ R12
 R13
 R14
 R24
-!i122 106
+!i122 181
 l64
 L45 138
 V8@h4nc`<m;c>NhL8R=h>L2
 !s100 Y2hVYHUdgfa:2j2dZcUj21
 R17
 33
-R37
+R36
 !i10b 1
-R38
-R56
-R57
+R37
+R54
+R55
 !i113 0
 R22
 R23
 Pbmp_writer_pkg
-Z58 DPx4 ieee 9 math_real 0 22 gNk<PdFJ<XNPcfef`f?Z81
-Z59 DPx4 work 15 jpeg_reader_pkg 0 22 :CgGE5Q>dOM3^5OFb1j=P1
+Z56 DPx4 ieee 9 math_real 0 22 gNk<PdFJ<XNPcfef`f?Z81
+Z57 DPx4 work 15 jpeg_reader_pkg 0 22 :CgGE5Q>dOM3^5OFb1j=P1
 R11
 R14
 R13
 R12
-!i122 118
+!i122 193
 R10
 R3
-Z60 8tb/bmp_writer_pkg.vhd
-Z61 Ftb/bmp_writer_pkg.vhd
+Z58 8tb/bmp_writer_pkg.vhd
+Z59 Ftb/bmp_writer_pkg.vhd
 l0
 L6 7
 VB5;V=?fc8k`?Yn6X0HCGk1
@@ -365,34 +375,34 @@ VB5;V=?fc8k`?Yn6X0HCGk1
 R17
 33
 b1
-Z62 !s110 1796310041
+Z60 !s110 1796326518
 !i10b 1
-Z63 !s108 1796310041.000000
-Z64 !s90 -2008|-work|work|tb/bmp_writer_pkg.vhd|
-Z65 !s107 tb/bmp_writer_pkg.vhd|
+R19
+Z61 !s90 -2008|-work|work|tb/bmp_writer_pkg.vhd|
+Z62 !s107 tb/bmp_writer_pkg.vhd|
 !i113 0
 R22
 R23
 Bbody
-Z66 DPx4 work 14 bmp_writer_pkg 0 22 B5;V=?fc8k`?Yn6X0HCGk1
-R58
-R59
+Z63 DPx4 work 14 bmp_writer_pkg 0 22 B5;V=?fc8k`?Yn6X0HCGk1
+R56
+R57
 R11
 R14
 R13
 R12
-!i122 118
+!i122 193
 l0
 L14 33
 VDze>dE7ZS]iYg9kR6^M0B3
 !s100 LMRB?Fo6AEgfc1RVmP2W_1
 R17
 33
-R62
+R60
 !i10b 1
-R63
-R64
-R65
+R19
+R61
+R62
 !i113 0
 R22
 R23
@@ -401,7 +411,7 @@ R12
 R13
 R14
 R11
-!i122 110
+!i122 185
 R10
 R3
 8rtl/full_grade_coeffs.vhd
@@ -412,9 +422,9 @@ V=Z2_C<c^:f;1aaT78KI3f0
 !s100 jdJR@G^7Co3kLIQ=eT5WZ0
 R17
 33
-R44
+R36
 !i10b 1
-R29
+R37
 !s90 -2008|-work|work|rtl/full_grade_coeffs.vhd|
 !s107 rtl/full_grade_coeffs.vhd|
 !i113 0
@@ -426,21 +436,21 @@ R12
 R11
 R13
 R14
-!i122 111
+!i122 186
 R3
-Z67 8rtl/grade_affine.vhd
-Z68 Frtl/grade_affine.vhd
+Z64 8rtl/grade_affine.vhd
+Z65 Frtl/grade_affine.vhd
 l0
 L6 1
 V_PJ8GSh6KjSbU4]=5cUZ>1
 !s100 ]Dl]lO751;EzGDk2zR11I3
 R17
 33
-R44
+R18
 !i10b 1
-R29
-Z69 !s90 -2008|-work|work|rtl/grade_affine.vhd|
-Z70 !s107 rtl/grade_affine.vhd|
+R37
+Z66 !s90 -2008|-work|work|rtl/grade_affine.vhd|
+Z67 !s107 rtl/grade_affine.vhd|
 !i113 0
 R22
 R23
@@ -449,19 +459,19 @@ R12
 R11
 R13
 R14
-R32
-!i122 111
+R31
+!i122 186
 l27
 L22 90
 Vo_LVfUK91GRe_X>jDW0al1
 !s100 o7oLlD>LXXmBP6YROKKf]3
 R17
 33
-R44
+R18
 !i10b 1
-R29
-R69
-R70
+R37
+R66
+R67
 !i113 0
 R22
 R23
@@ -470,12 +480,12 @@ R12
 R13
 R14
 R11
-R58
-!i122 117
+R56
+!i122 192
 R10
 R3
-Z71 8tb/jpeg_reader_pkg.vhd
-Z72 Ftb/jpeg_reader_pkg.vhd
+Z68 8tb/jpeg_reader_pkg.vhd
+Z69 Ftb/jpeg_reader_pkg.vhd
 l0
 L7 6
 V:CgGE5Q>dOM3^5OFb1j=P1
@@ -483,33 +493,33 @@ V:CgGE5Q>dOM3^5OFb1j=P1
 R17
 33
 b1
-R62
+R18
 !i10b 1
-R63
-Z73 !s90 -2008|-work|work|tb/jpeg_reader_pkg.vhd|
-Z74 !s107 tb/jpeg_reader_pkg.vhd|
+R19
+Z70 !s90 -2008|-work|work|tb/jpeg_reader_pkg.vhd|
+Z71 !s107 tb/jpeg_reader_pkg.vhd|
 !i113 0
 R22
 R23
 Bbody
-R59
+R57
 R12
 R13
 R14
 R11
-R58
-!i122 117
+R56
+!i122 192
 l0
 L14 316
 V07CN7Q1AHFJkW`Q1=4Cj91
 !s100 OWo5;`gJ:Q^J]Dg?2lM4?3
 R17
 33
-R62
+R18
 !i10b 1
-R63
-R73
-R74
+R19
+R70
+R71
 !i113 0
 R22
 R23
@@ -518,10 +528,10 @@ R10
 R12
 R13
 R14
-!i122 115
+!i122 190
 R3
-Z75 8rtl/pic2_filter_axis.vhd
-Z76 Frtl/pic2_filter_axis.vhd
+Z72 8rtl/pic2_filter_axis.vhd
+Z73 Frtl/pic2_filter_axis.vhd
 l0
 L8 1
 VM741KBa1BPnKRmS64@9>43
@@ -531,23 +541,23 @@ R17
 R18
 !i10b 1
 R19
-Z77 !s90 -2008|-work|work|rtl/pic2_filter_axis.vhd|
-Z78 !s107 rtl/pic2_filter_axis.vhd|
+Z74 !s90 -2008|-work|work|rtl/pic2_filter_axis.vhd|
+Z75 !s107 rtl/pic2_filter_axis.vhd|
 !i113 0
 R22
 R23
 Artl
 R25
-R48
-R53
+R46
+R51
 R11
-R47
-R41
+R45
+R40
 R12
 R13
 R14
-Z79 DEx4 work 16 pic2_filter_axis 0 22 M741KBa1BPnKRmS64@9>43
-!i122 115
+Z76 DEx4 work 16 pic2_filter_axis 0 22 M741KBa1BPnKRmS64@9>43
+!i122 190
 l64
 L41 177
 Vbe3BSOLf88J05Q7MNW:<A2
@@ -557,13 +567,13 @@ R17
 R18
 !i10b 1
 R19
-R77
-R78
+R74
+R75
 !i113 0
 R22
 R23
 Ppic2_grade_coeffs
-!i122 108
+!i122 183
 R10
 R3
 8rtl/pic2_grade_coeffs.vhd
@@ -574,9 +584,9 @@ VZM1cBRBW1BT_SnCR>KN8D0
 !s100 Ok8Q^b[i50OQX>;9W4CcL2
 R17
 33
-R37
+R36
 !i10b 1
-R38
+R37
 !s90 -2008|-work|work|rtl/pic2_grade_coeffs.vhd|
 !s107 rtl/pic2_grade_coeffs.vhd|
 !i113 0
@@ -586,11 +596,11 @@ Ppic2_types
 R12
 R13
 R14
-!i122 105
+!i122 180
 R10
 R3
-Z80 8rtl/pic2_types.vhd
-Z81 Frtl/pic2_types.vhd
+Z77 8rtl/pic2_types.vhd
+Z78 Frtl/pic2_types.vhd
 l0
 L13 68
 VdclMh@MYZzEL2JPXWR<8U0
@@ -598,11 +608,11 @@ VdclMh@MYZzEL2JPXWR<8U0
 R17
 33
 b1
-R37
+R36
 !i10b 1
-R38
-Z82 !s90 -2008|-work|work|rtl/pic2_types.vhd|
-Z83 !s107 rtl/pic2_types.vhd|
+R37
+Z79 !s90 -2008|-work|work|rtl/pic2_types.vhd|
+Z80 !s107 rtl/pic2_types.vhd|
 !i113 0
 R22
 R23
@@ -611,18 +621,18 @@ R11
 R12
 R13
 R14
-!i122 105
+!i122 180
 l0
 L82 114
 V_02lk=Hd5KDFD01cf5e`E0
 !s100 IlDIW0^N]9mQYk9EFE]<_3
 R17
 33
-R37
+R36
 !i10b 1
-R38
-R82
-R83
+R37
+R79
+R80
 !i113 0
 R22
 R23
@@ -631,97 +641,97 @@ R10
 R12
 R13
 R14
-!i122 116
+!i122 191
 R3
-Z84 8rtl/surface_contour_select.vhd
-Z85 Frtl/surface_contour_select.vhd
+Z81 8rtl/surface_contour_select.vhd
+Z82 Frtl/surface_contour_select.vhd
 l0
-R36
+R35
 VDCLGUdgWJ4FjZbL@IQ;?I1
 !s100 ek`5GY5z<UhPlgg@ghSLj1
 R17
 33
-R62
+R18
 !i10b 1
-R63
-Z86 !s90 -2008|-work|work|rtl/surface_contour_select.vhd|
-Z87 !s107 rtl/surface_contour_select.vhd|
+R19
+Z83 !s90 -2008|-work|work|rtl/surface_contour_select.vhd|
+Z84 !s107 rtl/surface_contour_select.vhd|
 !i113 0
 R22
 R23
 Artl
-R79
+R76
 R12
 R13
 R14
-Z88 DEx4 work 22 surface_contour_select 0 22 DCLGUdgWJ4FjZbL@IQ;?I1
-!i122 116
+Z85 DEx4 work 22 surface_contour_select 0 22 DCLGUdgWJ4FjZbL@IQ;?I1
+!i122 191
 l80
 L49 175
 V@RK9XCi:9TB?8>:?6K[Yl0
 !s100 C7j^RXj8MbHJRcMF>[7@V2
 R17
 33
-R62
+R18
 !i10b 1
-R63
-R86
-R87
+R19
+R83
+R84
 !i113 0
 R22
 R23
 Etb_pic2
-Z89 w1795628711
-R66
-R58
-R59
+Z86 w1795628711
+R63
+R56
+R57
 R11
-Z90 DPx3 std 3 env 0 22 g[fj8WJKOa<0Y`zWY3UD70
+Z87 DPx3 std 3 env 0 22 g[fj8WJKOa<0Y`zWY3UD70
 R12
 R13
 R14
-!i122 119
+!i122 194
 R3
-Z91 8tb/tb_pic2.vhd
-Z92 Ftb/tb_pic2.vhd
+Z88 8tb/tb_pic2.vhd
+Z89 Ftb/tb_pic2.vhd
 l0
 L9 1
 V?GKNS?T;:=zc;T93?f7WI3
 !s100 IW<lMCBBNlbBe>UK7Z66W1
 R17
 33
-Z93 !s110 1796310042
+R60
 !i10b 1
-R63
-Z94 !s90 -2008|-work|work|tb/tb_pic2.vhd|
-Z95 !s107 tb/tb_pic2.vhd|
+Z90 !s108 1796326518.000000
+Z91 !s90 -2008|-work|work|tb/tb_pic2.vhd|
+Z92 !s107 tb/tb_pic2.vhd|
 !i113 0
 R22
 R23
 Abench
-R88
-R79
-R66
-R58
-R59
+R85
+R76
+R63
+R56
+R57
 R11
-R90
+R87
 R12
 R13
 R14
 DEx4 work 7 tb_pic2 0 22 ?GKNS?T;:=zc;T93?f7WI3
-!i122 119
+!i122 194
 l36
 L25 157
 VT^mk4^@UT3aIAQ>N:heU13
 !s100 akM6jEL3g18Fe9BdB5UUF3
 R17
 33
-R93
+R60
 !i10b 1
-R63
-R94
-R95
+R90
+R91
+R92
 !i113 0
 R22
 R23

@@ -56,7 +56,7 @@ def prepare(source, destination):
         # the original VFP vectors.
         bench = package / "tb" / "contour_vfp_tb.vhd"
         stimuli = bench.read_bytes()
-        for old, new in ((b'85495A9F', b'C7CCBEF6'), (b'794E6653', b'73887511')):
+        for old, new in ((b'85495A9F', b'FAA9F7F4'), (b'794E6653', b'17787DBE')):
             if stimuli.count(old) != 1:
                 raise ValueError("Unexpected contour_vfp_tb signatures in source package")
             stimuli = stimuli.replace(old, new)

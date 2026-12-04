@@ -1,18 +1,18 @@
 # do sim/run_questa.do
 # PIC1
-# images/PIC7.jpg
-# images/PIC7.jpg
-# PIC7
+# images/PIC12.jpg
+# images/PIC12.jpg
+# PIC12
 # false
-# results/PIC7_filtered.bmp
+# results/PIC12_filtered.bmp
 # R:/KV260/simulation_filters/Filter_Num_2/build/questa
 # QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
 # vmap work R:/KV260/simulation_filters/Filter_Num_2/build/questa 
 # Modifying modelsim.ini
-# file7b81270
+# file7a6f490
 # rtl/pic2_types.vhd rtl/axis_window5.vhd rtl/axis_surface_pass.vhd rtl/pic2_grade_coeffs.vhd rtl/axis_surround.vhd rtl/full_grade_coeffs.vhd rtl/grade_affine.vhd rtl/axis_full_grade.vhd rtl/axis_tone_contour.vhd rtl/axis_contour_finish.vhd rtl/pic2_filter_axis.vhd rtl/surface_contour_select.vhd tb/jpeg_reader_pkg.vhd tb/bmp_writer_pkg.vhd tb/tb_pic2.vhd
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:38 on Dec 03,2026
+# Start time: 14:35:16 on Dec 03,2026
 # vcom -2008 -work work rtl/pic2_types.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -21,10 +21,10 @@
 # -- Compiling package pic2_types
 # -- Compiling package body pic2_types
 # -- Loading package pic2_types
-# End time: 10:00:38 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:16 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:38 on Dec 03,2026
+# Start time: 14:35:16 on Dec 03,2026
 # vcom -2008 -work work rtl/axis_window5.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -33,10 +33,10 @@
 # -- Loading package pic2_types
 # -- Compiling entity axis_window5
 # -- Compiling architecture rtl of axis_window5
-# End time: 10:00:38 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:16 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:38 on Dec 03,2026
+# Start time: 14:35:16 on Dec 03,2026
 # vcom -2008 -work work rtl/axis_surface_pass.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -46,17 +46,17 @@
 # -- Compiling architecture rtl of axis_surface_pass
 # -- Loading package pic2_types
 # -- Loading entity axis_window5
-# End time: 10:00:38 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:16 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:38 on Dec 03,2026
+# Start time: 14:35:16 on Dec 03,2026
 # vcom -2008 -work work rtl/pic2_grade_coeffs.vhd 
 # -- Loading package STANDARD
 # -- Compiling package pic2_grade_coeffs
-# End time: 10:00:38 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:16 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:39 on Dec 03,2026
+# Start time: 14:35:16 on Dec 03,2026
 # vcom -2008 -work work rtl/axis_surround.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -66,10 +66,10 @@
 # -- Compiling entity axis_surround
 # -- Compiling architecture rtl of axis_surround
 # -- Loading entity axis_window5
-# End time: 10:00:39 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:16 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:39 on Dec 03,2026
+# Start time: 14:35:16 on Dec 03,2026
 # vcom -2008 -work work rtl/full_grade_coeffs.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -77,10 +77,10 @@
 # -- Loading package NUMERIC_STD
 # -- Loading package pic2_types
 # -- Compiling package full_grade_coeffs
-# End time: 10:00:39 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:16 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:39 on Dec 03,2026
+# Start time: 14:35:16 on Dec 03,2026
 # vcom -2008 -work work rtl/grade_affine.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -89,10 +89,10 @@
 # -- Loading package pic2_types
 # -- Compiling entity grade_affine
 # -- Compiling architecture rtl of grade_affine
-# End time: 10:00:39 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:17 on Dec 03,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:39 on Dec 03,2026
+# Start time: 14:35:17 on Dec 03,2026
 # vcom -2008 -work work rtl/axis_full_grade.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -103,10 +103,10 @@
 # -- Compiling entity axis_full_grade
 # -- Compiling architecture rtl of axis_full_grade
 # -- Loading entity grade_affine
-# End time: 10:00:40 on Dec 03,2026, Elapsed time: 0:00:01
+# End time: 14:35:17 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:40 on Dec 03,2026
+# Start time: 14:35:17 on Dec 03,2026
 # vcom -2008 -work work rtl/axis_tone_contour.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -119,10 +119,10 @@
 # -- Loading entity axis_window5
 # -- Loading package full_grade_coeffs
 # -- Loading entity axis_full_grade
-# End time: 10:00:40 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:17 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:40 on Dec 03,2026
+# Start time: 14:35:17 on Dec 03,2026
 # vcom -2008 -work work rtl/axis_contour_finish.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -132,10 +132,10 @@
 # -- Compiling entity axis_contour_finish
 # -- Compiling architecture rtl of axis_contour_finish
 # -- Loading entity axis_window5
-# End time: 10:00:40 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:17 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:40 on Dec 03,2026
+# Start time: 14:35:17 on Dec 03,2026
 # vcom -2008 -work work rtl/pic2_filter_axis.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -149,10 +149,10 @@
 # -- Loading package pic2_grade_coeffs
 # -- Loading entity axis_tone_contour
 # -- Loading entity axis_contour_finish
-# End time: 10:00:40 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:17 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:41 on Dec 03,2026
+# Start time: 14:35:17 on Dec 03,2026
 # vcom -2008 -work work rtl/surface_contour_select.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -161,10 +161,10 @@
 # -- Compiling entity surface_contour_select
 # -- Compiling architecture rtl of surface_contour_select
 # -- Loading entity pic2_filter_axis
-# End time: 10:00:41 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:17 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:41 on Dec 03,2026
+# Start time: 14:35:17 on Dec 03,2026
 # vcom -2008 -work work tb/jpeg_reader_pkg.vhd 
 # -- Loading package STANDARD
 # -- Loading package MATH_REAL
@@ -175,10 +175,10 @@
 # -- Compiling package jpeg_reader_pkg
 # -- Compiling package body jpeg_reader_pkg
 # -- Loading package jpeg_reader_pkg
-# End time: 10:00:41 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:17 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:41 on Dec 03,2026
+# Start time: 14:35:17 on Dec 03,2026
 # vcom -2008 -work work tb/bmp_writer_pkg.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -190,10 +190,10 @@
 # -- Compiling package bmp_writer_pkg
 # -- Compiling package body bmp_writer_pkg
 # -- Loading package bmp_writer_pkg
-# End time: 10:00:41 on Dec 03,2026, Elapsed time: 0:00:00
+# End time: 14:35:18 on Dec 03,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 10:00:41 on Dec 03,2026
+# Start time: 14:35:18 on Dec 03,2026
 # vcom -2008 -work work tb/tb_pic2.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -208,10 +208,10 @@
 # -- Compiling architecture bench of tb_pic2
 # -- Loading entity pic2_filter_axis
 # -- Loading entity surface_contour_select
-# End time: 10:00:42 on Dec 03,2026, Elapsed time: 0:00:01
+# End time: 14:35:18 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
-# vsim -onfinish stop -voptargs="+acc" work.tb_pic2 -gG_LEGACY_PIC2=false -gG_STALLS=true -gG_WIDTH=2048 -gG_INPUT=images/PIC7.jpg -gG_RGB10_WRAPPER=true -gG_HEIGHT=1152 -gG_OUTPUT=results/PIC7_filtered.bmp 
-# Start time: 10:00:42 on Dec 03,2026
+# vsim -onfinish stop -voptargs="+acc" work.tb_pic2 -gG_LEGACY_PIC2=false -gG_STALLS=true -gG_WIDTH=2048 -gG_INPUT=images/PIC12.jpg -gG_RGB10_WRAPPER=true -gG_HEIGHT=1152 -gG_OUTPUT=results/PIC12_filtered.bmp 
+# Start time: 14:35:18 on Dec 03,2026
 # ** Note: (vsim-3812) Design is being optimized...
 # ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility.
 # Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
@@ -564,5 +564,16 @@
 #    Time: 0 ns  Iteration: 0  Region: /tb_pic2/wrapper_test/dut/core/gen_surfaces(0)/surfaces/gen_unpack(0)
 # ** Warning: NUMERIC_STD.">": metavalue detected, returning FALSE
 #    Time: 0 ns  Iteration: 0  Instance: /tb_pic2/wrapper_test/dut
-# ** Note: JPEG decoded: images/PIC7.jpg (2048 x 1152)
+# ** Note: JPEG decoded: images/PIC12.jpg (2048 x 1152)
 #    Time: 40 ns  Iteration: 0  Instance: /tb_pic2
+# ** Note: Input frame 1 accepted: 2359296 pixels
+#    Time: 33625925 ns  Iteration: 0  Instance: /tb_pic2
+# ** Note: Output frame 1: 2359296 pixels, 1152 EOL, 1 SOF; first/last cycles 121358/3514734
+#    Time: 35147375 ns  Iteration: 0  Instance: /tb_pic2
+# ** Note: PASS: 1 frame(s), 2359296 accepted output pixels, 998590 stalled output cycles
+#    Time: 35147765 ns  Iteration: 0  Instance: /tb_pic2
+# Break in Process capture at tb/tb_pic2.vhd line 176
+# Stopped at tb/tb_pic2.vhd line 176
+# PASS: results/PIC12_filtered.bmp
+# End time: 14:47:08 on Dec 03,2026, Elapsed time: 0:11:50
+# Errors: 0, Warnings: 152
