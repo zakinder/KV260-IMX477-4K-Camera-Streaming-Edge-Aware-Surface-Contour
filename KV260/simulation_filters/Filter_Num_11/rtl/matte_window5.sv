@@ -19,13 +19,13 @@ module matte_window5 #(
     output wire         s_axis_tready,
     input  wire         s_axis_tuser,
     input  wire         s_axis_tlast,
-    output reg  [599:0] m_taps,
+    output wire [599:0] m_taps,
     output reg          m_valid,
     input  wire         m_ready,
     output reg  [1:0]   m_profile,
     output reg          m_user,
     output reg          m_last,
-    output reg  [599:0] m_context_taps
+    output wire [599:0] m_context_taps
 );
     localparam integer MAX_SPACING = TAP_SPACING > CONTEXT_SPACING ? TAP_SPACING : CONTEXT_SPACING;
     localparam integer RADIUS = 2*MAX_SPACING;
@@ -74,6 +74,9 @@ module matte_window5 #(
     generate
         for (lattice = 0; lattice < 2; lattice = lattice + 1) begin : grid
             localparam integer SPACING = lattice == 0 ? TAP_SPACING : CONTEXT_SPACING;
+            wire [599:0] taps;
+            if (lattice == 0) assign m_taps = taps;
+            else assign m_context_taps = taps;
             if (SPACING > 0) begin : active
                 localparam integer OLDEST = RADIUS + 2*SPACING;
                 wire [119:0] source_column, column;
@@ -105,17 +108,15 @@ module matte_window5 #(
                         else if (COL_AGE >= FRAME_WIDTH + RADIUS) assign selected = left_column;
                         else assign selected = pipe_x < X_BITS'(COL_AGE) ?
                             left_column : history[COL_AGE-1];
+                        reg [23:0] tap_q;
                         always @(posedge aclk)
-                            if (aresetn && advance && pipe_valid) begin
-                                if (lattice == 0)
-                                    m_taps[TAP_START +: 24] <= selected[24*row +: 24];
-                                else
-                                    m_context_taps[TAP_START +: 24] <= selected[24*row +: 24];
-                            end
+                            if (aresetn && advance && pipe_valid)
+                                tap_q <= selected[24*row +: 24];
+                        assign taps[TAP_START +: 24] = tap_q;
                     end
                 end
             end else begin : unused
-                assign m_context_taps = 600'b0;
+                assign taps = 600'b0;
             end
         end
     endgenerate
