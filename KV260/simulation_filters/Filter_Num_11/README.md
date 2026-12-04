@@ -2,33 +2,56 @@
 
 Filter_Num_11 processes a live RGB10 AXI4-Stream raster using integer SystemVerilog. It implements two portrait grades and a chart grade for Appendix A.4 of the *KV260 Color Processing Filter Guide*. The portrait mapper uses camera colors, spatial detail and exposure estimates computed from the current frame.
 
-## Measured reference agreement
+## Blue balance against the A.4 references
 
-The comparison uses all 2,359,296 pixels in each 2048 × 1152 image. An exact pixel has the same red, green and blue values as the decoded reference JPEG. Mean absolute channel error (MAE) is measured on the 0–255 scale. The previous column uses commit `64659cb`. [Previous results](https://github.com/zakinder/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/tree/64659cb7487f3e64a22c2f01cf3002a4bc6e8eb9/KV260/simulation_filters/Filter_Num_11/results)
+At each pixel, relative blue is **B − (R + G)/2** in 8-bit channel units. The blue error is the RTL value minus the reference value. A positive error identifies pixels rendered too blue for the artwork at that location. Negative errors elsewhere can cancel it when averaging a whole portrait. For example, the previous ten-portrait mean signed error was −0.127, while a 96 × 96 crop on PIC5 had a mean error of +7.067 and one on PIC7 had +6.039. The correction targets the localized errors while retaining the reference colors in the rest of the scene.
+
+Mean excess blue averages the positive part of the blue error over every pixel in the indicated group. The masks are fixed using only the reference JPEG. “Neutral” means channel span at most 12 and brightness 32–223. “Warm” requires R > G > B, R − G between 5 and 65, G − B at most 55 and brightness 40–225. “Cool” requires B − R ≥ 8 and B − G ≥ 4. Brightness for these masks is the integer part of (R + 2G + B)/4.
+
+| Reference colors | Pixel count | Mean absolute blue error, previous → revised | Mean excess blue, previous → revised |
+| --- | ---: | ---: | ---: |
+| All portrait pixels | 23,592,960 | 1.774 → 1.640 | 0.824 → 0.731 |
+| Neutral midtones | 13,226,845 | 0.852 → 0.795 | 0.361 → 0.315 |
+| Warm colors | 7,322,705 | 3.300 → 3.026 | 1.592 → 1.411 |
+| Cool colors | 1,040,302 | 2.828 → 2.661 | 0.847 → 0.742 |
+
+The mean signed error across all portraits shifts from −0.127 to −0.177. This small change toward yellow in the global mean occurs alongside lower absolute and positive blue errors. The masks and crop coordinates are used only for scoring.
+
+The following 96 × 96 regions were selected from the previous capture. Coordinates specify the top-left pixel in the original 2048 × 1152 raster. Each mean includes only reference pixels that pass the indicated color mask.
+
+| Crop and mask | Top-left (x, y) | Measured pixels | Previous signed blue error | Revised signed blue error |
+| --- | --- | ---: | ---: | ---: |
+| PIC5, warm | (800, 288) | 6,596 | +7.067 | +5.153 |
+| PIC6, neutral | (384, 736) | 8,758 | +3.063 | +1.889 |
+| PIC7, warm | (800, 768) | 8,169 | +6.039 | +4.506 |
+
+[Portrait crop comparison](results/comparison_preview.png) · [Full per-image blue measurements](results/blue_comparison.csv) · [Measurement code](calibration/compare_blue.py)
+
+## Measured RGB agreement
+
+Each comparison uses all 2,359,296 pixels in a 2048 × 1152 capture. An exact pixel matches all three decoded reference channels. RGB MAE is the mean absolute channel error on the 0–255 scale. All previous measurements below use commit `a23fcc5`. [Previous RTL captures and scorecard](https://github.com/zakinder/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/tree/a23fcc553aaa8e1e7c67d26a1d0062f4c1fbed2a/KV260/simulation_filters/Filter_Num_11/results)
 
 | Image | Previous exact RGB | Revised exact RGB | Previous MAE | Revised MAE |
 | --- | ---: | ---: | ---: | ---: |
-| PIC1 | 62.433% | 64.121% | 2.0549 | 1.6067 |
-| PIC2 | 35.288% | 35.895% | 3.6549 | 3.4798 |
-| PIC3 | 29.025% | 29.639% | 4.3668 | 4.1092 |
-| PIC4 | 32.698% | 33.163% | 5.3006 | 5.0554 |
-| PIC5 | 47.283% | 47.641% | 3.9951 | 3.8177 |
-| PIC6 | 28.164% | 28.657% | 5.0924 | 4.8734 |
-| PIC7 | 36.393% | 36.828% | 4.1428 | 3.9361 |
-| PIC8 | 30.747% | 31.434% | 5.3454 | 5.0933 |
-| PIC9 | 37.349% | 38.030% | 3.2794 | 3.1304 |
-| PIC10 | 13.877% | 14.142% | 7.4125 | 7.0548 |
+| PIC1 | 64.121% | 64.486% | 1.6067 | 1.5240 |
+| PIC2 | 35.895% | 35.942% | 3.4798 | 3.4362 |
+| PIC3 | 29.639% | 29.791% | 4.1092 | 3.9785 |
+| PIC4 | 33.163% | 33.221% | 5.0554 | 4.9607 |
+| PIC5 | 47.641% | 47.416% | 3.8177 | 3.7581 |
+| PIC6 | 28.657% | 28.647% | 4.8734 | 4.7911 |
+| PIC7 | 36.828% | 36.736% | 3.9361 | 3.8299 |
+| PIC8 | 31.434% | 31.642% | 5.0933 | 4.9511 |
+| PIC9 | 38.030% | 38.159% | 3.1304 | 3.0645 |
+| PIC10 | 14.142% | 14.304% | 7.0548 | 6.8573 |
 | PIC11 | 100.000% | 100.000% | 0.0000 | 0.0000 |
 | PIC12 | 100.000% | 100.000% | 0.0000 | 0.0000 |
-| ALL | 46.105% | 46.629% | 3.7204 | 3.5131 |
+| ALL | 46.629% | 46.695% | 3.5131 | 3.4293 |
 
-[Before, revised and reference images](results/comparison_preview.png) · [Full-resolution RTL captures](results/) · [Reference JPEGs](reference/) · [Exact counts, RMSE, PSNR and largest channel error](results/comparison.csv)
+Across the ten portraits, exact RGB agreement changed from 35.955% to 36.034% and mean absolute channel error from 4.2157 to 4.1151. All ten portraits have lower RGB MAE. Mean luma SSIM rose from 0.89499 to 0.89767, with an increase in every portrait. This measure uses 4 × 4 block-averaged luma and 7 × 7 comparison windows. Seven improve in exact RGB agreement. PIC5, PIC6 and PIC7 lose 0.225, 0.009 and 0.092 percentage points respectively. Across all twelve images, 13,220,183 of 28,311,552 RGB triples match the references. [Full-resolution captures](results/) · [Exact counts, RMSE, PSNR and maximum channel error](results/comparison.csv)
 
-Among the ten portraits, exact RGB agreement changed from 35.33% to **35.96%** and MAE from 4.4645 to **4.2157**. Across all twelve images, 13,201,456 of 28,311,552 pixels match all three reference channels. All ten portraits improved on both measures. Mean portrait luma structural similarity (SSIM) changed from 0.8903 to 0.8950, measured at 512 × 288 after 4 × 4 area averaging with a 7 × 7 window.
+The supplied portrait pairs were used in calibration. PIC1 is the only low-key pair and its target is an enlarged model-generated portrait. PIC2–PIC10 have enlarged panels from a model-generated contact sheet as their targets. Facial features, texture and silhouettes can differ from the input photos.
 
-PIC1 is calibrated to an enlarged model-generated chair portrait. The PIC2–PIC10 targets are enlarged panels from a model-generated contact sheet. They can differ from the original camera rasters at facial features, texture and silhouettes. The supplied portrait pairs contributed to the offline fits. PIC1 is the only available low-key pair.
-
-A three-fold validation tested the general mapper on pictures excluded from its fit. Each fold trained on six of PIC2–PIC10 and held out the remaining three. Per training picture, both versions used 35,000 base samples. The previous and revised refinements used 110,000 and 247,500 samples respectively, in proportion to the release calibration budgets. On 20,000 locations per held-out picture, before either spatial cleanup stage, exact agreement increased from 0.9317% to 1.0333%, while mean channel error increased from 25.1477 to 25.7235. These measurements cover the nine general portrait references. New live scenes and the low-key profile have no independent reference measurement here.
+A three-fold test measured transfer to unseen portraits using PIC2–PIC10. Each fold trained on six complete images and held out three. The test used 35,000 base samples per training image, 247,500 previous or 381,944 revised refinement samples per training image, and 20,000 test locations per held-out image. Across 180,000 locations, exact RGB agreement changed from 1.0333% to 1.0422%, RGB MAE from 25.7235 to 25.9381, mean excess blue from 5.4914 to 5.4940, and mean absolute blue error from 11.1363 to 11.3659. These scores measure the mapper before spatial cleanup. The lower errors on the ten supplied RTL captures did not carry over to this held-out set. PIC1 provides no independent low-key test image.
 
 ## Run the simulation
 
@@ -80,13 +103,19 @@ Instantiate `axis_vector_matte` and compile the SystemVerilog sources in `rtl/`.
 3. `matte_scene_exposure` estimates shadow and highlight RGB from completed scanlines. It samples the local RGB mean every eighth column. Each 64-column group supplies per-channel minima and maxima, and each line combines its group estimates. A running average gives recent rows more weight. The first row uses 128 for all six bounds. The next row starts with the completed first row’s estimates. Fourteen features describe the local guided RGB relative to these bounds, including channel differences and luma. Together with the spatial and broader color features, the mapper receives 45 integer measurements.
 4. A calibrated tree selects a coarse color region. Up to three further feature comparisons within that region select the output palette color. All decisions and learned constants are in the RTL and its tables. The reference artwork is used offline for fitting and for host comparison after simulation.
 5. `matte_band_clean` selects a median-brightness RGB triple across each row of five samples, then the median of the five row winners. The taps are three pixels apart and cover a 13 × 13 footprint. The center sample wins a median-brightness tie.
-6. `matte_portrait_vote` compares all nine RGB values in a dense 3 × 3 neighborhood of the cleaned bands. If a color occurs at least four times, the most frequent color wins. A tied vote favors the center, then an axial neighbor, then a corner. Within one class the first in raster order wins. If every color has fewer than four votes, each row selects its median-brightness RGB and the middle of those three row results wins by brightness. Brightness is R + 2G + B. Every output is an RGB triple taken from the neighborhood. Five registered stages advance together under AXI backpressure. The portrait vote also runs with `JPEG_BLOCKS=0`.
+6. `matte_portrait_vote` compares nine palette values in a dense 3 × 3 window. If a value occurs at least four times, the most frequent one wins. A tie favors the center, then an axial neighbor, then a corner. Within one class the first in raster order wins. With fewer than four votes, each row selects its median-brightness RGB, then the middle of the three row results wins by brightness. Brightness is R + 2G + B. This vote runs in both portrait profiles, including with `JPEG_BLOCKS=0`.
+
+The blue adjustment is encoded in the portrait decision ROMs and their RGB palette. A pixel can move toward warmer or cooler colors depending on its measured neighborhood and exposure. The chart profile keeps its own palette and cleanup. The RGB stream and frame-level profile remain the inputs used in live operation.
 
 ### Fitting the palette and decision tables
 
-PIC1 supplies 360,000 source/reference locations for the base fit and 1.4 million for refinement. Each general portrait contributes 100,000 base locations and 810,000 refinement locations. Weighted K-means++ preserves frequent target colors as fixed centers and requests 96 low-key clusters and 192 general clusters. Regression trees partition the live source measurements using both target RGB error and cluster membership. The low-key tree allows up to 3,072 leaves and requires at least 32 samples per base leaf. The general tree allows up to 6,144 leaves with a minimum of 45. Calibration perturbs the broad color context and lighting for a subset of general-grade base samples. Inside each populated region, up to three additional comparisons select a target color that balances absolute channel error and frequency of an exact match.
+PIC1 supplies 360,000 source/reference locations for the base fit and 2.09 million for refinement. Each general portrait contributes 100,000 base locations and 1.25 million refinement locations. Weighted K-means++ preserves frequent target colors as fixed centers and requests 96 low-key clusters and 192 general clusters. Regression trees partition the live source measurements using both target RGB error and cluster membership. The low-key tree allows up to 3,072 leaves and requires at least 32 samples per base leaf. The general tree allows up to 6,144 leaves with a minimum of 45. Calibration perturbs the broad color context and lighting for a subset of general-grade base samples. Each qualifying base region receives up to three further color decisions. Their fitting criteria are described below.
 
-The three decision ROMs contain 8,759, 13,805 and 16,621 words. Their shared output palette contains 13,860 distinct RGB triples. The low-key grade can reach 2,787 colors and the general grade 11,892. Across the ten decoded portrait references, 19,454,509 of 23,592,960 pixels (82.46%) have a color in the applicable grade’s palette. Both cleanup stages select colors from their incoming neighborhoods, so exact agreement also depends on placing a reachable color at the correct location.
+Calibration evaluates a second decision tree inside each eligible base region. Along with RGB and the frequent palette colors, its split objective includes four times the target’s blue-opponent coordinate, 4 × [B − (R + G)/2]. Offline training accepts that tree only when it reduces the region’s mean excess blue by more than 0.01 and absolute blue error by more than 0.02. The fitted change in RGB MAE must stay below +0.02 and the loss in exact agreement must stay within 0.2 percentage points.
+
+At a terminal with at least 32 calibration samples and an absolute signed blue error of at least two codes, fitting evaluates bounded RGB adjustments. The candidate score balances RGB MAE, absolute blue error and exact-match frequency. A candidate must reduce the magnitude of the local signed bias by at least 1%, preserve or improve the fitted RGB MAE, and retain exact agreement within four percentage points. The profile applies the full fitted warming offset to an excessively blue terminal. When a fitted offset would increase blue relative to red and green, the calibration halves each channel offset and rounds its magnitude toward zero. These thresholds apply during calibration. The RTL evaluates the calibrated decisions and reads the final RGB value on each accepted pixel.
+
+The three registered decision ROMs contain 8,851, 14,839 and 19,867 words. Their shared color ROM contains 16,279 RGB triples. The low-key profile can emit 3,094 colors and the general profile 14,051. Of the 23,592,960 decoded portrait reference pixels, 19,501,380 (82.66%) have a color represented in the applicable profile. Exact agreement also requires selecting that color at the correct position. A clean calibration run reproduced the generated SystemVerilog and all four ROM files byte for byte.
 
 The references supply training labels during calibration. The live filter uses the input raster and the selected profile. [Calibration code](calibration/fit_portrait.py) · [Leaf refinement](calibration/portrait_refinement.py)
 
@@ -106,11 +135,11 @@ A centered, dense 5 × 5 window then counts neighboring native palette colors. A
 python calibration/chart_oracle.py images/PIC11.jpg reference/PIC11_filtered.jpg
 ```
 
-With default parameters, PIC11 and PIC12 each match all 2,359,296 decoded reference pixels. In native chart mode, their captures match the two lossless masters pixel-for-pixel. A single JPEG encoding of each native capture on the host reproduces the reference files byte-for-byte (439,180 bytes for PIC11 and 730,566 for PIC12). With `--fast-chart`, both BMP captures are byte-identical to the corresponding fast-mode captures from the previous revision.
+With default parameters, PIC11 and PIC12 each match all 2,359,296 decoded reference pixels. Their native-mode captures reproduce the previous verified native masters. One host JPEG encoding of each native capture reproduces the corresponding reference file byte for byte (439,180 bytes for PIC11 and 730,566 for PIC12). Their fast-mode captures also reproduce the previous fast-mode results. In both native and fast modes, full-resolution portrait captures of PIC1 and PIC10 are byte-identical to their revised default captures.
 
 ## Verification and synthesis
 
-Verilator 5.49 ran each of the twelve 2048 × 1152 sources once with deterministic source bubbles and sink backpressure and once with continuous transfers. All 24 frames delivered 2,359,296 pixels, and the two BMP captures for each image were byte-identical. The testbench checked SOF, EOL, output count, and output stability during stalls. Strict reference comparison returned exit status 2 for PIC1–PIC10 and 0 for PIC11 and PIC12. Independent decoding of each BMP reproduced the per-image counts in the comparison CSV.
+Verilator 5.49 simulated each of the twelve 2048 × 1152 images with deterministic input bubbles and output stalls, and again with continuous transfers. All 24 frames transferred 2,359,296 pixels. Each stalled capture matched its continuous counterpart byte for byte. The testbench checked SOF, EOL, pixel counts, and output stability during backpressure. Each portrait capture also matched an independent implementation of the fitted decisions and cleanup. Strict reference comparison returned status 2 for each portrait with differing pixels and status 0 for the two exact chart images.
 
 The standalone JPEG transform test checks aligned and partial 8 × 8 blocks.
 
@@ -118,17 +147,13 @@ The standalone JPEG transform test checks aligned and partial 8 × 8 blocks.
 python tb/check_jpeg_q100.py
 ```
 
-An independent mixed-profile test sent six successive frames at each of five geometries under three stall schedules. It switched among general, chart and low-key profiles at frame boundaries, varied the profile input between frame starts, reset in flight, and held output READY low for up to 237 cycles. All 342,972 output words and their SOF/EOL markers matched the independent expected stream.
+A synthetic 3840 × 2160 portrait with `JPEG_BLOCKS=0` matched an independent model at all 8,294,400 pixels. Continuous streaming took 8,425,317 clocks. With stalls, it took 11,916,689 clocks, including 2,762,829 cycles holding output for the receiver. A mixed-profile suite checked 342,972 transfers across five frame geometries and three traffic schedules per geometry, including midframe reset and output stalls of up to 237 clocks.
 
-At 3840 × 2160, a synthetic live input ran through the general portrait grade with `JPEG_BLOCKS=0`. The independent software model and the RTL agreed on all 8,294,400 RGB pixels. The continuous run took 8,425,317 clock cycles. With input bubbles and output backpressure it took 11,916,689 cycles, including 2,762,829 cycles holding a valid output while READY was low.
+Yosys 0.52 mapped the complete `axis_vector_matte` top to UltraScale+ primitives and passed the structural check. The 2048 × 1152 default build with `JPEG_BLOCKS=1` used the resources below. The block RAM totals are equivalent to 126.5 RAMB36E2 blocks.
 
-Yosys 0.52 mapped the complete `axis_vector_matte` top to UltraScale+ primitives and passed its structural check. These are synthesis estimates.
-
-| Configuration | Estimated logic cells | Flip-flops | DSP48E2 | RAMB36E2 | RAMB18E2 | URAM288 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2048 × 1152, `JPEG_BLOCKS=1` | 47,569 | 20,072 | 82 | 61 | 116 | 11 |
-
-The combined block RAM count is equivalent to 119 RAMB36E2 blocks. The camera-sized 33 × 33 line history uses write-filled UltraRAM. The four portrait tables use initialized block ROMs.
+| Estimated logic cells | Flip-flops | DSP48E2 | RAMB36E2 | RAMB18E2 | URAM288 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 47,703 | 20,070 | 82 | 79 | 95 | 11 |
 
 To reproduce the default UltraScale+ mapping from the filter directory, run the following command.
 

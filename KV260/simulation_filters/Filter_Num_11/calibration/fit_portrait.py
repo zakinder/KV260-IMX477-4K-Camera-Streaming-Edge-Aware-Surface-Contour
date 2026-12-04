@@ -436,14 +436,14 @@ DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "rtl" / "matte_portrait.s
 
 def fit_grade(inputs, references, numbers, leaf_limit, palette_size, min_samples):
     base = fit(inputs, references, numbers, leaf_limit, palette_size, min_samples)
-    capacity = sum(1400000 if n == 1 else 810000 for n in numbers)
+    capacity = sum(2090000 if n == 1 else 1250000 for n in numbers)
     samples = np.empty((capacity, len(ALL_FEATURES)), dtype=np.int16)
     targets = np.empty((capacity, 3), dtype=np.uint8)
     offset = 0
     for number in numbers:
         source, target = read_pair(inputs, references, number)
         height, width = source.shape[:2]
-        sample_count = min(height * width, 1400000 if number == 1 else 810000)
+        sample_count = min(height * width, 2090000 if number == 1 else 1250000)
         generator = np.random.default_rng(14327 + number)
         positions = generator.choice(height * width, sample_count, replace=False)
         rows, cols = np.divmod(positions, width)
