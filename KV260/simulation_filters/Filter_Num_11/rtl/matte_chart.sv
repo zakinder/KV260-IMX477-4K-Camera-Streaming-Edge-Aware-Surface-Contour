@@ -1,6 +1,6 @@
 // Chart quantizer. RGB is packed as {red,green,blue}, 8 bits each.
 // Three clock-enabled stages quantize the normalized chart RGB.
-module matte_chart #(parameter bit MATCH_PREVIEW_RGB = 1'b1) (
+module matte_chart #(parameter bit MATCH_PREVIEW_RGB = 1'b1, parameter bit NEUTRAL_ENDPOINTS = 1'b1) (
     input  wire        aclk,
     input  wire        advance,
     input  wire [23:0] rgb,
@@ -73,9 +73,9 @@ module matte_chart #(parameter bit MATCH_PREVIEW_RGB = 1'b1) (
             triple_span2 <= {2'b0,span} + {1'b0,span,1'b0};
             // Near-neutral JPEG plateaus reach the end bands slightly sooner.
             // For max-min <= 2, use Y <= 10 or Y >= 245 as the endpoints.
-            if (span <= 8'd2 && near_black1)
+            if (NEUTRAL_ENDPOINTS && span <= 8'd2 && near_black1)
                 tone2 <= 8'd40;
-            else if (span <= 8'd2 && near_white1)
+            else if (NEUTRAL_ENDPOINTS && span <= 8'd2 && near_white1)
                 tone2 <= 8'd232;
             else
                 tone2 <= tone1;

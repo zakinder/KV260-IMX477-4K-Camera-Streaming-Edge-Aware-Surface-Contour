@@ -1,12 +1,15 @@
 // Centered, edge-replicated 5x5 RGB8 window for a fixed-size RGB10 AXI4-Stream.
 // Slot (row*5+col)*24 +: 24 is RRGGBB. Input frames must contain exactly
 // FRAME_WIDTH pixels per active line and FRAME_HEIGHT lines. Output SOF/EOL
-// are regenerated after a lookahead of 2*TAP_SPACING rows and columns.
+// are regenerated after a lookahead of 2*max(TAP_SPACING,CONTEXT_SPACING).
+// Set CONTEXT_SPACING>0 to expose a second centered 5x5 lattice sharing this
+// line RAM. Both lattices and their SOF/EOL/profile advance together.
 // Neighbors sample (x+dx*TAP_SPACING,y+dy*TAP_SPACING), clamped to bounds.
 module matte_window5 #(
     parameter integer FRAME_WIDTH = 2048,
     parameter integer FRAME_HEIGHT = 1152,
-    parameter integer TAP_SPACING = 1
+    parameter integer TAP_SPACING = 1,
+    parameter integer CONTEXT_SPACING = 0
 ) (
     input  wire         aclk,
     input  wire         aresetn,
@@ -21,15 +24,15 @@ module matte_window5 #(
     input  wire         m_ready,
     output reg  [1:0]   m_profile,
     output reg          m_user,
-    output reg          m_last
+    output reg          m_last,
+    output reg  [599:0] m_context_taps
 );
-    localparam integer RADIUS = 2*TAP_SPACING;
-    localparam integer HISTORY = 4*TAP_SPACING;
+    localparam integer MAX_SPACING = TAP_SPACING > CONTEXT_SPACING ? TAP_SPACING : CONTEXT_SPACING;
+    localparam integer RADIUS = 2*MAX_SPACING;
+    localparam integer HISTORY = 2*RADIUS;
     localparam integer ROW_BITS = 24*HISTORY;
     localparam integer X_BITS = $clog2(FRAME_WIDTH + RADIUS);
-    localparam integer PAD_Y_BITS = $clog2(FRAME_HEIGHT + RADIUS);
-    localparam integer AGE_BITS = $clog2(HISTORY + 1);
-    localparam integer Y_BITS = PAD_Y_BITS > AGE_BITS ? PAD_Y_BITS : AGE_BITS;
+    localparam integer Y_BITS = $clog2(FRAME_HEIGHT + RADIUS);
     localparam integer ADDR_BITS = FRAME_WIDTH > 1 ? $clog2(FRAME_WIDTH) : 1;
 
     // Virtual coordinates include the right and bottom flush areas.
@@ -46,36 +49,74 @@ module matte_window5 #(
     wire issue = aresetn && advance && (!need_pixel || s_axis_tvalid);
 
     // The least-significant word contains the preceding row, followed by
-    // progressively older rows. First-row replication excludes stale values.
+    // progressively older rows.
     reg [ROW_BITS-1:0] line_ram [0:FRAME_WIDTH-1];
     reg [ROW_BITS-1:0] ram_q;
-    reg [119:0] history [0:HISTORY-1]; // [0] = newest sampled column
     wire pipe_real_x = pipe_x < X_BITS'(FRAME_WIDTH);
     wire [23:0] row_pixel = pipe_y < Y_BITS'(FRAME_HEIGHT) ? pipe_rgb : ram_q[23:0];
-    wire [23:0] row_at_age [0:HISTORY];
-    assign row_at_age[0] = row_pixel;
-    wire [119:0] source_column;
-    genvar age, row_idx;
-    generate
-        for (age = 1; age <= HISTORY; age = age + 1) begin : delayed_row
-            // Before line 'age', reuse the oldest valid row (the top border).
-            assign row_at_age[age] = pipe_y >= Y_BITS'(age) ?
-                ram_q[24*(age-1) +: 24] : row_at_age[age-1];
-        end
-        for (row_idx = 0; row_idx < 5; row_idx = row_idx + 1) begin : vertical_tap
-            assign source_column[24*row_idx +: 24] = row_at_age[(4-row_idx)*TAP_SPACING];
-        end
-    endgenerate
-    wire [119:0] column = pipe_real_x ? source_column : history[0];
-
+    // Seed the complete column on its first row. This replicates the top
+    // edge for either lattice without a chain of age-dependent tap muxes.
+    wire [ROW_BITS+23:0] column_rows = {ram_q, row_pixel};
     always @(posedge aclk) begin
         if (issue && req_real_x)
             ram_q <= line_ram[req_x[ADDR_BITS-1:0]];
         if (aresetn && advance && pipe_valid && pipe_real_x)
-            line_ram[pipe_x[ADDR_BITS-1:0]] <= {ram_q[ROW_BITS-25:0], row_pixel};
+            line_ram[pipe_x[ADDR_BITS-1:0]] <= pipe_y == 0 ?
+                {HISTORY{row_pixel}} : column_rows[ROW_BITS-1:0];
     end
 
-    integer r, col;
+    // A tap at offset dx is RADIUS-dx columns behind the arriving sample.
+    // Each lattice requires only its selected five rows in horizontal history.
+    genvar lattice, row, col, age;
+    generate
+        for (lattice = 0; lattice < 2; lattice = lattice + 1) begin : grid
+            localparam integer SPACING = lattice == 0 ? TAP_SPACING : CONTEXT_SPACING;
+            if (SPACING > 0) begin : active
+                localparam integer OLDEST = RADIUS + 2*SPACING;
+                wire [119:0] source_column, column;
+                reg [119:0] history [0:OLDEST-1];
+                reg [119:0] left_column;
+                always @(posedge aclk)
+                    if (aresetn && advance && pipe_valid && pipe_x == 0)
+                        left_column <= source_column;
+                assign column = pipe_real_x ? source_column : history[0];
+                for (age = 0; age < OLDEST; age = age + 1) begin : column_delay
+                    always @(posedge aclk)
+                        if (aresetn && advance && pipe_valid) begin
+                            if (age == 0)
+                                history[age] <= column;
+                            else
+                                history[age] <= history[age-1];
+                        end
+                end
+                for (row = 0; row < 5; row = row + 1) begin : vertical
+                    localparam integer ROW_AGE = RADIUS + (2-row)*SPACING;
+                    // Only rows used by this lattice reach the shift registers.
+                    assign source_column[24*row +: 24] = column_rows[24*ROW_AGE +: 24];
+                    for (col = 0; col < 5; col = col + 1) begin : horizontal
+                        localparam integer COL_AGE = RADIUS + (2-col)*SPACING;
+                        localparam integer TAP_START = 24*(5*row+col);
+                        wire [119:0] selected;
+                        if (COL_AGE == 0) assign selected = column;
+                        else if (COL_AGE <= RADIUS) assign selected = history[COL_AGE-1];
+                        else if (COL_AGE >= FRAME_WIDTH + RADIUS) assign selected = left_column;
+                        else assign selected = pipe_x < X_BITS'(COL_AGE) ?
+                            left_column : history[COL_AGE-1];
+                        always @(posedge aclk)
+                            if (aresetn && advance && pipe_valid) begin
+                                if (lattice == 0)
+                                    m_taps[TAP_START +: 24] <= selected[24*row +: 24];
+                                else
+                                    m_context_taps[TAP_START +: 24] <= selected[24*row +: 24];
+                            end
+                    end
+                end
+            end else begin : unused
+                assign m_context_taps = 600'b0;
+            end
+        end
+    endgenerate
+
     always @(posedge aclk) begin
         if (!aresetn) begin
             req_x      <= 0;
@@ -106,16 +147,6 @@ module matte_window5 #(
                 m_profile <= pipe_profile;
                 m_user <= pipe_x == X_BITS'(RADIUS) && pipe_y == Y_BITS'(RADIUS);
                 m_last <= pipe_x == X_BITS'(FRAME_WIDTH + RADIUS - 1);
-                // At column 0 initialize all horizontal history to that edge.
-                history[0] <= column;
-                for (col = 1; col < HISTORY; col = col + 1)
-                    history[col] <= pipe_x == 0 ? column : history[col-1];
-                for (r = 0; r < 5; r = r + 1) begin
-                    for (col = 0; col < 4; col = col + 1)
-                        m_taps[(r*5+col)*24 +: 24] <=
-                            history[(4-col)*TAP_SPACING-1][r*24 +: 24];
-                    m_taps[(r*5+4)*24 +: 24] <= column[r*24 +: 24];
-                end
             end
         end
     end

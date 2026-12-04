@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
 from sklearn.cluster import KMeans
-from sklearn.tree import DecisionTreeClassifier
+from sklearn.tree import DecisionTreeRegressor
 from threadpoolctl import threadpool_limits
 
 FEATURES = ("red", "green", "blue", "red_green", "green_blue", "red_blue", "luma")
@@ -23,7 +23,9 @@ FEATURES = ("red", "green", "blue", "red_green", "green_blue", "red_blue", "luma
 
 BROAD_FEATURES = tuple("broad_" + f for f in FEATURES)
 DELTA_FEATURES = tuple("relative_" + f for f in FEATURES)
-ALL_FEATURES = FEATURES + BROAD_FEATURES + DELTA_FEATURES
+MEAN_FEATURES = tuple("mean_" + f for f in FEATURES)
+EDGE_FEATURES = ("span_luma", "horizontal_delta", "vertical_delta")
+ALL_FEATURES = FEATURES + BROAD_FEATURES + DELTA_FEATURES + MEAN_FEATURES + EDGE_FEATURES
 
 
 def broad_color(fine):
@@ -172,6 +174,39 @@ def leaf_representatives(model, deployed, augmented, target):
     return table
 
 
+def neighborhood_features(rgb, fine, rows, cols):
+    """Sample the centered 33×33 aperture at eight-pixel intervals, replicating borders."""
+    height, width = rgb.shape[:2]
+    anchor = fine[rows, cols].astype(np.int16)
+    raw_sum = np.zeros_like(anchor)
+    guided_sum = np.zeros_like(anchor)
+    minimum = np.full(len(rows), 255, dtype=np.int16)
+    maximum = np.zeros_like(minimum)
+    horizontal = np.zeros_like(minimum)
+    vertical = np.zeros_like(minimum)
+    for dy in range(-2, 3):
+        y = np.clip(rows + 8 * dy, 0, height - 1)
+        for dx in range(-2, 3):
+            x = np.clip(cols + 8 * dx, 0, width - 1)
+            tap = rgb[y, x].astype(np.int16)
+            keep = np.max(np.abs(tap - anchor), axis=1) <= 24
+            raw_sum += tap
+            guided_sum += np.where(keep[:, None], tap, anchor)
+            luma = (tap[:, 0] + 2 * tap[:, 1] + tap[:, 2] + 2) // 4
+            minimum = np.minimum(minimum, luma)
+            maximum = np.maximum(maximum, luma)
+            horizontal += np.sign(dx) * luma
+            vertical += np.sign(dy) * luma
+    guided = features((guided_sum + 12) // 25)
+    mean = features((raw_sum + 12) // 25)
+    return guided, mean, np.column_stack((maximum - minimum, horizontal, vertical))
+
+
+def mapping_features(guided, broad_rgb, mean, edges):
+    broad = features(broad_rgb)
+    return np.column_stack((guided, broad, guided - broad, mean, edges))
+
+
 def prepare_samples(inputs, references, numbers):
     clean, perturbed, targets = [], [], []
     for number in numbers:
@@ -180,19 +215,18 @@ def prepare_samples(inputs, references, numbers):
         n = 140000 if number == 1 else 100000
         rows = rng.integers(0, source.shape[0], n)
         cols = rng.integers(0, source.shape[1], n)
-        fine = local_frame(denoise(source))
+        denoised = denoise(source)
+        fine = local_frame(denoised)
         coarse = broad_color(fine)
-        local = features(fine[rows, cols])
+        guided, mean, edges = neighborhood_features(denoised, fine, rows, cols)
         broad_rgb = coarse[rows, cols // 8].astype(np.int16)
-        broad = features(broad_rgb)
-        clean.append(np.column_stack((local, broad, local - broad)))
+        clean.append(mapping_features(guided, broad_rgb, mean, edges))
         if number != 1:
             mask = rng.random(n) < .8
             light = rng.normal(0, 7.8, (n, 1)).round().astype(np.int16)
             tint = rng.normal(0, 3.35, (n, 3)).round().astype(np.int16)
             broad_rgb[mask] = np.clip((broad_rgb + light + tint)[mask], 0, 255)
-        broad = features(broad_rgb)
-        perturbed.append(np.column_stack((local, broad, local - broad)))
+        perturbed.append(mapping_features(guided, broad_rgb, mean, edges))
         targets.append(target[rows, cols])
     return np.vstack(clean), np.vstack(perturbed), np.vstack(targets)
 
@@ -205,10 +239,15 @@ def fit(inputs, references, numbers, leaf_limit, palette_size, min_samples_leaf=
 def fit_samples(clean, augmented, target, leaf_limit, palette_size, min_samples_leaf):
     colors = palette(target, palette_size)
     labels = cKDTree(colors).query(target)[1]
-    model = DecisionTreeClassifier(max_leaf_nodes=leaf_limit, max_depth=19,
+    # Minimize both numeric color variance and palette impurity. A fixed
+    # eight-dimensional sign code approximates categorical distance without
+    # materializing a one-hot palette vector per training pixel.
+    signs = np.random.RandomState(19).choice([-1, 1], size=(len(colors), 8))
+    objective = np.column_stack((target, 32 * signs[labels]))
+    model = DecisionTreeRegressor(max_leaf_nodes=leaf_limit, max_depth=19,
                                    min_samples_leaf=min_samples_leaf, random_state=1)
     weights = 1 + np.clip((np.ptp(target, axis=1).astype(float) - 70) / 64, 0, 1)
-    model.fit(augmented, labels, sample_weight=weights)
+    model.fit(augmented, objective, sample_weight=weights)
     return model.tree_, leaf_representatives(model, clean, augmented, target)
 
 def emit_tree(tree, colors, node=0):
@@ -224,9 +263,11 @@ def emit_tree(tree, colors, node=0):
 
 
 def predicate(feature, limit):
-    if feature.startswith("relative_"):
+    if feature in ("horizontal_delta", "vertical_delta"):
+        width = 13
+    elif feature.startswith("relative_"):
         width = 10
-    elif feature.removeprefix("broad_") in ("red_green", "green_blue", "red_blue"):
+    elif feature.removeprefix("broad_").removeprefix("mean_") in ("red_green", "green_blue", "red_blue"):
         width = 9
     else:
         return f"{feature} <= 8'd{limit}"
@@ -313,12 +354,16 @@ def portrait_rtl(low, standard):
 
 
 HEADER = """// Generated by calibration/fit_portrait.py.
-// The two color maps depend only on the selected grade and smoothed RGB.
+// The two color maps use source-color neighborhoods and the selected grade.
 module matte_portrait (
     input  wire        aclk,
     input  wire        advance,
     input  wire [23:0] rgb,
     input  wire [23:0] broad_rgb,
+    input  wire [23:0] mean_rgb,
+    input  wire [7:0]  span_luma,
+    input  wire signed [12:0] horizontal_delta,
+    input  wire signed [12:0] vertical_delta,
     input  wire        low_key,
     output wire [23:0] color
 );
@@ -337,7 +382,15 @@ module matte_portrait (
     wire signed [8:0] broad_green_blue = $signed({1'b0, broad_green}) - $signed({1'b0, broad_blue});
     wire signed [8:0] broad_red_blue   = $signed({1'b0, broad_red}) - $signed({1'b0, broad_blue});
     wire [9:0] broad_sum = {2'b0,broad_red} + {1'b0,broad_green,1'b0} + {2'b0,broad_blue} + 10'd2;
-    wire [7:0] broad_luma = broad_sum[9:2];"""
+    wire [7:0] broad_luma = broad_sum[9:2];
+    wire [7:0] mean_red = mean_rgb[23:16];
+    wire [7:0] mean_green = mean_rgb[15:8];
+    wire [7:0] mean_blue = mean_rgb[7:0];
+    wire signed [8:0] mean_red_green = $signed({1'b0, mean_red}) - $signed({1'b0, mean_green});
+    wire signed [8:0] mean_green_blue = $signed({1'b0, mean_green}) - $signed({1'b0, mean_blue});
+    wire signed [8:0] mean_red_blue = $signed({1'b0, mean_red}) - $signed({1'b0, mean_blue});
+    wire [9:0] mean_sum = {2'b0,mean_red} + {1'b0,mean_green,1'b0} + {2'b0,mean_blue} + 10'd2;
+    wire [7:0] mean_luma = mean_sum[9:2];"""
 # Zero-extend unsigned channels, sign-extend the 9-bit chroma differences
 # before subtracting so each relative feature fits the full [-510,510] range.
 for feature in FEATURES:
@@ -355,8 +408,8 @@ def main():
     parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
     with threadpool_limits(limits=1):
-        low = emit_tree(*fit(args.inputs, args.references, [1], 1408, 96, 44))
-        standard = emit_tree(*fit(args.inputs, args.references, range(2, 11), 3072, 192, 60))
+        low = emit_tree(*fit(args.inputs, args.references, [1], 2560, 96, 30))
+        standard = emit_tree(*fit(args.inputs, args.references, range(2, 11), 6144, 192, 45))
     args.out.write_text(portrait_rtl(low, standard))
     print(f"Generated {args.out}")
 

@@ -1,6 +1,6 @@
 `timescale 1ns/1ns
 module tb_axis_vector_matte #(
-    parameter int FRAME_WIDTH = 2048, FRAME_HEIGHT = 1152, MATCH_PREVIEW_RGB = 1
+    parameter int FRAME_WIDTH = 2048, FRAME_HEIGHT = 1152, MATCH_PREVIEW_RGB = 1, JPEG_BLOCKS = 1
 );
     localparam int FRAME_PIXELS = FRAME_WIDTH * FRAME_HEIGHT;
 
@@ -13,7 +13,7 @@ module tb_axis_vector_matte #(
     logic [1:0] profile;
     axis_vector_matte #(
         .FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT),
-        .MATCH_PREVIEW_RGB(MATCH_PREVIEW_RGB != 0)
+        .MATCH_PREVIEW_RGB(MATCH_PREVIEW_RGB != 0), .JPEG_BLOCKS(JPEG_BLOCKS != 0)
     ) dut (.*);
 
     byte unsigned source [0:3*FRAME_PIXELS-1];

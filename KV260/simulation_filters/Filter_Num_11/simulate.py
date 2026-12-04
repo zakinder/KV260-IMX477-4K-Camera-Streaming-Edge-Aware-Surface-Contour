@@ -1,4 +1,4 @@
-"""Simulate Filter_Num_11 from the original JPEGs and optionally score golden JPEGs."""
+"""Simulate Filter_Num_11 and compare the bundled numbered images with their reference JPEGs."""
 import argparse
 import csv
 import io
@@ -29,7 +29,10 @@ def get_args():
     group.add_argument("--all", action="store_true", help="process PIC1 through PIC12")
     cli.add_argument("--images", "--inputs", type=Path,
                      help="original JPEG directory (default: local images/ or ../Filter_Num_1/images/)")
-    cli.add_argument("--references", type=Path, help="reference ZIP or directory with PICn_filtered.jpg")
+    cli.add_argument("--references", type=Path,
+                     help="reference ZIP or directory (default: reference/ for bundled PIC1 through PIC12)")
+    cli.add_argument("--fast-chart", action="store_true",
+                     help="use the streaming RGB/YCbCr approximation in chart mode")
     cli.add_argument("--native-chart", action="store_true",
                      help="for chart mode, emit the native RGB colors before the JPEG preview adjustment")
     cli.add_argument("--compare-jpeg", action="store_true",
@@ -45,19 +48,25 @@ def get_args():
                         help="run twice and require pixel-identical stalled and unstalled captures")
     cli.add_argument("--require-exact", action="store_true", help="return exit code 2 if any RGB pixel differs")
     args = cli.parse_args()
-    if (args.require_exact or args.compare_jpeg) and args.references is None:
-        cli.error("--require-exact and --compare-jpeg each require --references")
     if args.source and (args.pic or args.all or args.images):
         cli.error("a single source path cannot be combined with --pic, --all or --images")
+    local_images = ROOT / "images"
+    shared_images = ROOT.parent / "Filter_Num_1" / "images"
     if args.images is None:
-        local_images = ROOT / "images"
-        args.images = local_images if local_images.is_dir() else ROOT.parent / "Filter_Num_1" / "images"
+        args.images = local_images if local_images.is_dir() else shared_images
     if args.all:
         args.pic = list(range(1, 13))
     elif args.pic is None:
         args.pic = [1]
     if len(set(args.pic)) != len(args.pic) or min(args.pic) < 1:
         cli.error("use distinct positive picture numbers")
+    if args.references is None and args.source is None and max(args.pic) <= 12:
+        if args.images.resolve() in (local_images.resolve(), shared_images.resolve()):
+            bundled = ROOT / "reference"
+            if bundled.is_dir():
+                args.references = bundled
+    if (args.require_exact or args.compare_jpeg) and args.references is None:
+        cli.error("--require-exact and --compare-jpeg need bundled references or an explicit --references path")
     if not -2147483648 <= args.seed <= 2147483647:
         cli.error("--seed must be a signed 32-bit integer")
     return args
@@ -72,9 +81,11 @@ def select_simulator(choice):
     return choice
 
 
-def build(simulator, width, height, native_chart=False):
+def build(simulator, width, height, native_chart=False, fast_chart=False):
     variant = f"{width}x{height}" + ("_native_chart" if native_chart else "")
+    variant += "_fast_chart" if fast_chart else ""
     match_preview = int(not native_chart)
+    jpeg_blocks = int(not fast_chart)
     build_dir = ROOT / "build" / simulator / variant
     build_dir.mkdir(parents=True, exist_ok=True)
     rtl = ROOT / "rtl"
@@ -86,7 +97,7 @@ def build(simulator, width, height, native_chart=False):
         subprocess.run(["verilator", "--binary", "--timing", "-j", "2", "-CFLAGS", "-std=c++20",
                         "-Wno-TIMESCALEMOD", "--top-module", TOP, "--Mdir", build_dir,
                         f"-GFRAME_WIDTH={width}", f"-GFRAME_HEIGHT={height}",
-                        f"-GMATCH_PREVIEW_RGB={match_preview}", f"-I{rtl}",
+                        f"-GMATCH_PREVIEW_RGB={match_preview}", f"-GJPEG_BLOCKS={jpeg_blocks}", f"-I{rtl}",
                         *sources], cwd=ROOT, check=True)
         executable = build_dir / ("V" + TOP + (".exe" if os.name == "nt" else ""))
         return [executable], ROOT
@@ -103,7 +114,7 @@ def build(simulator, width, height, native_chart=False):
     return (["vsim", "-c", "-modelsimini", build_dir / "modelsim.ini", "-onfinish", "exit",
              "-l", build_dir / "transcript.log", "-wlf", build_dir / "vsim.wlf",
              f"-gFRAME_WIDTH={width}", f"-gFRAME_HEIGHT={height}",
-             f"-gMATCH_PREVIEW_RGB={match_preview}", "work." + TOP], ROOT)
+             f"-gMATCH_PREVIEW_RGB={match_preview}", f"-gJPEG_BLOCKS={jpeg_blocks}", "work." + TOP], ROOT)
 
 
 def indexed_inputs(directory, picture_numbers):
@@ -268,7 +279,8 @@ def main():
             if not (1 <= original.width <= 3840 and 1 <= original.height <= 2160):
                 raise ValueError(f"Testbench supports 1..3840 by 1..2160, got {original.size} for {source}")
             if original.size not in builds:
-                builds[original.size] = build(simulator, *original.size, native_chart=args.native_chart)
+                builds[original.size] = build(simulator, *original.size, native_chart=args.native_chart,
+                                              fast_chart=args.fast_chart)
             driver = (*builds[original.size], name, original, profile, args.seed)
             output = simulate(*driver, args.no_stalls)
             if args.check_stalls:

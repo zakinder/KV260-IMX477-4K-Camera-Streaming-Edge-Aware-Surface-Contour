@@ -1,11 +1,53 @@
-// Reject isolated color-band changes using nine already-quantized colors.
-// The median of each row, then the median of the three rows, is chosen by
-// brightness. Selecting an existing color preserves a solid palette fill.
+// Median band by brightness. Carry the original RGB through both passes so
+// that all output pixels retain an actual palette color.
+module matte_median5 (
+    input  wire         aclk,
+    input  wire         advance,
+    input  wire [169:0] samples,   // five {R+2G+B, RGB} words, low word first
+    output reg  [33:0]  median
+);
+    // Sort ties by the original left-to-right order of the four outer taps.
+    // The middle tap wins whenever its brightness is the median brightness.
+    function automatic [35:0] ranked(input [33:0] sample, input [1:0] order);
+        ranked = {sample[33:24], order, sample[23:0]};
+    endfunction
+    function automatic [35:0] earlier(input [35:0] a, b);
+        earlier = (a[35:24] < b[35:24]) ? a : b;
+    endfunction
+    function automatic [35:0] later(input [35:0] a, b);
+        later = (a[35:24] < b[35:24]) ? b : a;
+    endfunction
+    wire [35:0] a = ranked(samples[0+:34],2'd0);
+    wire [35:0] b = ranked(samples[34+:34],2'd1);
+    wire [35:0] d = ranked(samples[102+:34],2'd2);
+    wire [35:0] e = ranked(samples[136+:34],2'd3);
+    reg [35:0] left_lo, left_hi, right_lo, right_hi, inner_a, inner_b;
+    reg [33:0] center_1, center_2;
+    wire [35:0] lower_middle = earlier(inner_a,inner_b);
+    wire [35:0] upper_middle = later(inner_a,inner_b);
+    always @(posedge aclk) if (advance) begin
+        left_lo <= earlier(a,b);
+        left_hi <= later(a,b);
+        right_lo <= earlier(d,e);
+        right_hi <= later(d,e);
+        center_1 <= samples[68+:34];
+        inner_a <= later(left_lo,right_lo);
+        inner_b <= earlier(left_hi,right_hi);
+        center_2 <= center_1;
+        if (center_2[33:24] < lower_middle[35:26])
+            median <= {lower_middle[35:26],lower_middle[23:0]};
+        else if (center_2[33:24] > upper_middle[35:26])
+            median <= {upper_middle[35:26],upper_middle[23:0]};
+        else
+            median <= center_2;
+    end
+endmodule
+
 module matte_band_clean (
     input  wire         aclk,
     input  wire         advance,
     input  wire [599:0] taps,
-    output reg  [23:0]  color
+    output wire [23:0]  color
 );
     function automatic [33:0] tag_color(input [23:0] rgb);
         reg [9:0] brightness;
@@ -14,33 +56,19 @@ module matte_band_clean (
             tag_color = {brightness,rgb};
         end
     endfunction
-
-    function automatic [33:0] middle(input [33:0] a, b, c);
-        begin
-            if (a[33:24] < b[33:24] && c[33:24] < b[33:24])
-                middle = a[33:24] > c[33:24] ? a : c;
-            else if (a[33:24] > b[33:24] && c[33:24] > b[33:24])
-                middle = a[33:24] < c[33:24] ? a : c;
-            else
-                middle = b;
-        end
-    endfunction
-
-    reg [33:0] patch [0:8];
-    reg [33:0] row_mid [0:2];
-    genvar y, x;
-    generate for (y=0; y<3; y=y+1) begin : row
-        for (x=0; x<3; x=x+1) begin : col
+    wire [169:0] row_medians;
+    for (genvar y=0; y<5; y=y+1) begin : row
+        reg [169:0] tagged_row;
+        for (genvar x=0; x<5; x=x+1) begin : col
             always @(posedge aclk)
                 if (advance)
-                    patch[3*y+x] <= tag_color(taps[(10*y+2*x)*24 +: 24]);
+                    tagged_row[34*x+:34] <= tag_color(taps[24*(5*y+x)+:24]);
         end
-        always @(posedge aclk)
-            if (advance)
-                row_mid[y] <= middle(patch[3*y],patch[3*y+1],patch[3*y+2]);
-    end endgenerate
-    wire [33:0] selected = middle(row_mid[0],row_mid[1],row_mid[2]);
-    always @(posedge aclk)
-        if (advance)
-            color <= selected[23:0];
+        matte_median5 row_median (.aclk(aclk), .advance(advance),
+            .samples(tagged_row), .median(row_medians[34*y+:34]));
+    end
+    wire [33:0] selected;
+    matte_median5 column_median (.aclk(aclk), .advance(advance),
+        .samples(row_medians), .median(selected));
+    assign color = selected[23:0];
 endmodule

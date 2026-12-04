@@ -4,7 +4,8 @@
 module axis_vector_matte #(
     parameter integer FRAME_WIDTH  = 2048,
     parameter integer FRAME_HEIGHT = 1152,
-    parameter bit MATCH_PREVIEW_RGB = 1'b1
+    parameter bit MATCH_PREVIEW_RGB = 1'b1,
+    parameter bit JPEG_BLOCKS = 1'b1
 ) (
     input  wire        aclk,
     input  wire        aresetn,
@@ -14,13 +15,13 @@ module axis_vector_matte #(
     output wire        s_axis_tready,
     input  wire        s_axis_tuser,
     input  wire        s_axis_tlast,
-    output reg  [31:0] m_axis_tdata,
-    output reg         m_axis_tvalid,
+    output wire  [31:0] m_axis_tdata,
+    output wire         m_axis_tvalid,
     input  wire        m_axis_tready,
-    output reg         m_axis_tuser,
-    output reg         m_axis_tlast
+    output wire         m_axis_tuser,
+    output wire         m_axis_tlast
 );
-    wire [599:0] taps;
+    wire [599:0] taps, spatial_taps;
     wire [1:0] window_profile;
     wire window_valid, window_user, window_last;
     wire middle_ready;
@@ -40,11 +41,12 @@ module axis_vector_matte #(
         .m_axis_tuser(denoised_user), .m_axis_tlast(denoised_last), .m_profile(denoised_profile)
     );
 
-    matte_window5 #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) window (
+    matte_window5 #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT),
+                    .CONTEXT_SPACING(8)) window (
         .aclk(aclk), .aresetn(aresetn), .profile(denoised_profile),
         .s_axis_tdata(denoised), .s_axis_tvalid(denoised_valid),
         .s_axis_tready(denoised_ready), .s_axis_tuser(denoised_user),
-        .s_axis_tlast(denoised_last), .m_taps(taps),
+        .s_axis_tlast(denoised_last), .m_taps(taps), .m_context_taps(spatial_taps),
         .m_valid(window_valid), .m_ready(advance), .m_profile(window_profile),
         .m_user(window_user), .m_last(window_last)
     );
@@ -81,10 +83,18 @@ module axis_vector_matte #(
         end
     endgenerate
 
-    reg [3:0] valid_pipe, sof_pipe, eol_pipe;
-    reg [1:0] profile_pipe [0:3];
+    reg [6:0] valid_pipe, sof_pipe, eol_pipe;
+    reg [1:0] profile_pipe [0:6];
     wire [23:0] chart_color, portrait_color, broad_rgb;
-    reg [23:0] local_q, broad_q, chart_q;
+    reg [23:0] broad_pipe [0:3], chart_pipe [0:3];
+    wire [23:0] spatial_mean, guided_rgb;
+    wire [7:0] span_luma;
+    wire signed [12:0] horizontal_delta, vertical_delta;
+    matte_spatial_context spatial_context (
+        .aclk(aclk), .advance(advance), .taps(spatial_taps), .fine_rgb(mean_rgb),
+        .mean_rgb(spatial_mean), .guided_rgb(guided_rgb), .span_luma(span_luma),
+        .horizontal_delta(horizontal_delta), .vertical_delta(vertical_delta)
+    );
     matte_chart_pregrade chart_base (.aclk(aclk), .advance(advance), .taps(taps),
                                     .rgb(chart_color));
     matte_context #(.FRAME_WIDTH(FRAME_WIDTH)) broad_context (
@@ -92,16 +102,24 @@ module axis_vector_matte #(
         .valid(valid_pipe[2]), .sof(sof_pipe[2]), .eol(eol_pipe[2]),
         .rgb(mean_rgb), .broad_rgb(broad_rgb)
     );
-    // Keep both portrait features together at the decision tree input.
+    // The spatial descriptors take four more enabled edges after the dense
+    // RGB mean. Delay the causal context and chart path by the same amount.
+    integer j;
     always @(posedge aclk)
         if (advance) begin
-            local_q <= mean_rgb;
-            broad_q <= broad_rgb;
-            chart_q <= chart_color;
+            broad_pipe[0] <= broad_rgb;
+            chart_pipe[0] <= chart_color;
+            for (j=1; j<4; j=j+1) begin
+                broad_pipe[j] <= broad_pipe[j-1];
+                chart_pipe[j] <= chart_pipe[j-1];
+            end
         end
-    matte_portrait portrait (.aclk(aclk), .advance(advance),
-                             .rgb(local_q), .broad_rgb(broad_q),
-                             .low_key(profile_pipe[3] == 2'd2), .color(portrait_color));
+    matte_portrait portrait (
+        .aclk(aclk), .advance(advance), .rgb(guided_rgb), .broad_rgb(broad_pipe[3]),
+        .mean_rgb(spatial_mean), .span_luma(span_luma),
+        .horizontal_delta(horizontal_delta), .vertical_delta(vertical_delta),
+        .low_key(profile_pipe[6] == 2'd2), .color(portrait_color)
+    );
 
     // One clock enable holds all data and frame metadata under backpressure.
     // Payload registers need no reset. The valid bits reject their old contents.
@@ -113,100 +131,166 @@ module axis_vector_matte #(
             middle_user  <= 0;
             middle_last  <= 0;
         end else if (advance) begin
-            valid_pipe <= {valid_pipe[2:0],window_valid};
-            sof_pipe   <= {sof_pipe[2:0],window_user};
-            eol_pipe   <= {eol_pipe[2:0],window_last};
+            valid_pipe <= {valid_pipe[5:0],window_valid};
+            sof_pipe   <= {sof_pipe[5:0],window_user};
+            eol_pipe   <= {eol_pipe[5:0],window_last};
             profile_pipe[0] <= window_profile;
-            for (k = 1; k < 4; k = k+1) begin
+            for (k = 1; k < 7; k = k+1) begin
                 profile_pipe[k] <= profile_pipe[k-1];
             end
-            middle_valid   <= valid_pipe[3];
-            middle_user    <= sof_pipe[3];
-            middle_last    <= eol_pipe[3];
-            middle_profile <= profile_pipe[3];
-            middle_chart_rgb <= chart_q;
+            middle_valid   <= valid_pipe[6];
+            middle_user    <= sof_pipe[6];
+            middle_last    <= eol_pipe[6];
+            middle_profile <= profile_pipe[6];
+            middle_chart_rgb <= chart_pipe[3];
         end
     end
-    // Chart references pass through a JPEG color-space round trip between
-    // the two spatial passes. Carry portrait RGB and all frame metadata over
-    // its four enabled clock edges before handing pixels to the second window.
-    wire second_ready;
-    reg [3:0] bridge_valid, bridge_user, bridge_last;
-    reg [1:0] bridge_profile [0:3];
-    reg [23:0] bridge_rgb [0:3];
-    wire bridge_advance = !bridge_valid[3] || second_ready;
-    assign middle_ready = bridge_advance;
-    wire [23:0] converted;
-    matte_jpeg_color color_roundtrip (.aclk(aclk), .advance(bridge_advance),
-                                     .rgb(middle_chart_rgb), .color(converted));
-    integer b;
-    always @(posedge aclk) begin
-        if (!aresetn)
-            bridge_valid <= 0;
-        else if (bridge_advance) begin
-            bridge_valid <= {bridge_valid[2:0],middle_valid};
-            bridge_user <= {bridge_user[2:0],middle_user};
-            bridge_last <= {bridge_last[2:0],middle_last};
-            bridge_profile[0] <= middle_profile;
-            // The classifier's registered subtree outputs belong to middle_valid.
-            // The bridge captures its decoded color when it consumes that slot.
-            bridge_rgb[0] <= portrait_color;
-            for (b=1; b<4; b=b+1) begin
-                bridge_profile[b] <= bridge_profile[b-1];
-                bridge_rgb[b] <= bridge_rgb[b-1];
+    wire second_valid, second_ready, second_user, second_last;
+    wire [1:0] second_profile;
+    wire [23:0] second_rgb;
+    generate
+        if (JPEG_BLOCKS) begin : chart_intermediate_jpeg
+            matte_jpeg_q100 #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) codec (
+                .aclk(aclk), .aresetn(aresetn),
+                .s_rgb(middle_profile == 2'd1 ? middle_chart_rgb : portrait_color),
+                .s_profile(middle_profile), .s_valid(middle_valid), .s_ready(middle_ready),
+                .s_user(middle_user), .s_last(middle_last),
+                .m_rgb(second_rgb), .m_profile(second_profile), .m_valid(second_valid),
+                .m_ready(second_ready), .m_user(second_user), .m_last(second_last)
+            );
+        end else begin : chart_intermediate_color
+            reg [3:0] bridge_valid, bridge_user, bridge_last;
+            reg [1:0] bridge_profile [0:3];
+            reg [23:0] bridge_rgb [0:3];
+            wire bridge_advance = !bridge_valid[3] || second_ready;
+            assign middle_ready = bridge_advance;
+            wire [23:0] converted;
+            matte_jpeg_color color_roundtrip (.aclk(aclk), .advance(bridge_advance),
+                                             .rgb(middle_chart_rgb), .color(converted));
+            integer b;
+            always @(posedge aclk) begin
+                if (!aresetn)
+                    bridge_valid <= 0;
+                else if (bridge_advance) begin
+                    bridge_valid <= {bridge_valid[2:0],middle_valid};
+                    bridge_user <= {bridge_user[2:0],middle_user};
+                    bridge_last <= {bridge_last[2:0],middle_last};
+                    bridge_profile[0] <= middle_profile;
+                    // The classifier's registered subtree outputs belong to middle_valid.
+                    // The bridge captures its decoded color when it consumes that slot.
+                    bridge_rgb[0] <= portrait_color;
+                    for (b=1; b<4; b=b+1) begin
+                        bridge_profile[b] <= bridge_profile[b-1];
+                        bridge_rgb[b] <= bridge_rgb[b-1];
+                    end
+                end
             end
+            assign second_valid = bridge_valid[3];
+            assign second_user = bridge_user[3];
+            assign second_last = bridge_last[3];
+            assign second_profile = bridge_profile[3];
+            assign second_rgb = bridge_profile[3] == 2'd1 ? converted : bridge_rgb[3];
         end
-    end
-    wire [23:0] second_rgb = bridge_profile[3] == 2'd1 ? converted : bridge_rgb[3];
+    endgenerate
     wire [31:0] second_data = {2'b0,second_rgb[23:16],2'b0,second_rgb[15:8],2'b0,second_rgb[7:0],2'b0};
 
     // The second window sees completed portrait bands or pregraded chart RGB.
     // Its backpressure is independent of the first-window arithmetic pipeline.
-    wire [599:0] finish_taps;
+    wire [599:0] finish_taps, band_taps;
     wire [1:0] finish_profile;
     wire finish_valid, finish_user, finish_last;
-    wire finish_advance = !m_axis_tvalid || m_axis_tready;
+    reg raw_valid, raw_user, raw_last, raw_chart;
+    reg [23:0] raw_rgb;
+    wire raw_ready;
+    wire finish_advance = !raw_valid || raw_ready;
     matte_window5 #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT),
-                    .TAP_SPACING(2)) finish_window (
-        .aclk(aclk), .aresetn(aresetn), .profile(bridge_profile[3]),
-        .s_axis_tdata(second_data), .s_axis_tvalid(bridge_valid[3]),
-        .s_axis_tready(second_ready), .s_axis_tuser(bridge_user[3]), .s_axis_tlast(bridge_last[3]),
-        .m_taps(finish_taps), .m_valid(finish_valid), .m_ready(finish_advance),
+                    .TAP_SPACING(2), .CONTEXT_SPACING(3)) finish_window (
+        .aclk(aclk), .aresetn(aresetn), .profile(second_profile),
+        .s_axis_tdata(second_data), .s_axis_tvalid(second_valid),
+        .s_axis_tready(second_ready), .s_axis_tuser(second_user), .s_axis_tlast(second_last),
+        .m_taps(finish_taps), .m_context_taps(band_taps), .m_valid(finish_valid), .m_ready(finish_advance),
         .m_profile(finish_profile), .m_user(finish_user), .m_last(finish_last)
     );
 
     wire [23:0] normalized, chart_final, clean_band;
     matte_range_filter chart_smooth (.aclk(aclk), .advance(finish_advance),
                                      .taps(finish_taps), .rgb(normalized));
-    matte_chart #(.MATCH_PREVIEW_RGB(MATCH_PREVIEW_RGB)) chart_grade (.aclk(aclk), .advance(finish_advance),
+    matte_chart #(.MATCH_PREVIEW_RGB(MATCH_PREVIEW_RGB && !JPEG_BLOCKS),
+                  .NEUTRAL_ENDPOINTS(!JPEG_BLOCKS)) chart_grade (.aclk(aclk), .advance(finish_advance),
                              .rgb(normalized), .color(chart_final));
     matte_band_clean portrait_finish (.aclk(aclk), .advance(finish_advance),
-                                      .taps(finish_taps), .color(clean_band));
+                                      .taps(band_taps), .color(clean_band));
 
     // Chart smoothing and quantization consume five plus three enabled clocks.
-    // Delay the three-stage portrait result by the remaining five clocks.
-    reg [23:0] band_delay [0:4];
+    // Delay the seven-stage portrait median by one clock for alignment.
+    reg [23:0] band_delay;
     reg [7:0] end_valid, end_user, end_last, end_chart;
-    wire [23:0] result = end_chart[7] ? chart_final : band_delay[4];
-    integer n;
+    wire [23:0] result = end_chart[7] ? chart_final : band_delay;
     always @(posedge aclk) begin
         if (!aresetn) begin
             end_valid <= 0;
-            m_axis_tvalid <= 0;
-            m_axis_tuser <= 0;
-            m_axis_tlast <= 0;
+            raw_valid <= 0;
+            raw_user <= 0;
+            raw_last <= 0;
         end else if (finish_advance) begin
             end_valid <= {end_valid[6:0],finish_valid};
             end_user  <= {end_user[6:0],finish_user};
             end_last  <= {end_last[6:0],finish_last};
             end_chart <= {end_chart[6:0],(finish_profile == 2'd1)};
-            band_delay[0] <= clean_band;
-            for (n=1; n<5; n=n+1)
-                band_delay[n] <= band_delay[n-1];
-            m_axis_tvalid <= end_valid[7];
-            m_axis_tuser  <= end_user[7];
-            m_axis_tlast  <= end_last[7];
-            m_axis_tdata <= {2'b00,result[23:16],2'b00,result[15:8],2'b00,result[7:0],2'b00};
+            band_delay <= clean_band;
+            raw_valid <= end_valid[7];
+            raw_user  <= end_user[7];
+            raw_last  <= end_last[7];
+            raw_rgb <= result;
+            raw_chart <= end_chart[7];
         end
     end
+    wire [23:0] clean_rgb, output_rgb;
+    wire clean_ready, clean_valid, clean_chart, clean_user, clean_last;
+    generate
+        if (JPEG_BLOCKS) begin : chart_band_cleanup
+            // The decoded A3 center guide arrives before normalization and
+            // quantization. Delay it to the registered native palette output.
+            reg [23:0] guide_pipe [0:7];
+            reg [23:0] raw_guide;
+            integer i;
+            always @(posedge aclk) if (finish_advance) begin
+                guide_pipe[0] <= finish_taps[24*12 +: 24];
+                for (i=1; i<8; i=i+1)
+                    guide_pipe[i] <= guide_pipe[i-1];
+                raw_guide <= guide_pipe[7];
+            end
+            matte_chart_clean #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) cleanup (
+                .aclk(aclk), .aresetn(aresetn), .s_rgb(raw_rgb), .s_guide(raw_guide), .s_chart(raw_chart),
+                .s_valid(raw_valid), .s_ready(raw_ready), .s_user(raw_user), .s_last(raw_last),
+                .m_rgb(clean_rgb), .m_chart(clean_chart), .m_valid(clean_valid),
+                .m_ready(clean_ready), .m_user(clean_user), .m_last(clean_last)
+            );
+        end else begin : fast_chart_bypass
+            assign clean_rgb = raw_rgb;
+            assign clean_chart = raw_chart;
+            assign clean_valid = raw_valid;
+            assign clean_user = raw_user;
+            assign clean_last = raw_last;
+            assign raw_ready = clean_ready;
+        end
+    endgenerate
+    generate
+        if (JPEG_BLOCKS && MATCH_PREVIEW_RGB) begin : chart_final_jpeg
+            matte_jpeg_q100 #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) codec (
+                .aclk(aclk), .aresetn(aresetn), .s_rgb(clean_rgb),
+                .s_profile({1'b0,clean_chart}), .s_valid(clean_valid), .s_ready(clean_ready),
+                .s_user(clean_user), .s_last(clean_last), .m_rgb(output_rgb), .m_profile(),
+                .m_valid(m_axis_tvalid), .m_ready(m_axis_tready),
+                .m_user(m_axis_tuser), .m_last(m_axis_tlast)
+            );
+        end else begin : native_or_fast_output
+            assign clean_ready = m_axis_tready;
+            assign output_rgb = clean_rgb;
+            assign m_axis_tvalid = clean_valid;
+            assign m_axis_tuser = clean_user;
+            assign m_axis_tlast = clean_last;
+        end
+    endgenerate
+    assign m_axis_tdata = {2'b0,output_rgb[23:16],2'b0,output_rgb[15:8],2'b0,output_rgb[7:0],2'b0};
 endmodule
