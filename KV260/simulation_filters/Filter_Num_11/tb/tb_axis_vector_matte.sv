@@ -19,7 +19,7 @@ module tb_axis_vector_matte #(
     byte unsigned source [0:3*FRAME_PIXELS-1];
     string input_file, output_file;
     int width, height, pixels, input_fd, output_fd, bytes_read;
-    int sent, received, cycles, quiet_cycles, held_cycles;
+    int sent, received, cycles, quiet_cycles, held_cycles, next_progress;
     int seed, profile_number;
     bit source_held, sink_held, inject_stalls;
     logic [33:0] saved_output;
@@ -60,6 +60,7 @@ module tb_axis_vector_matte #(
 
         sent = 0;
         received = 0;
+        next_progress = 64 * width;
         cycles = 0;
         quiet_cycles = 0;
         held_cycles = 0;
@@ -111,6 +112,13 @@ module tb_axis_vector_matte #(
                 $fwrite(output_fd, "%c%c%c", m_axis_tdata[29:22], m_axis_tdata[19:12],
                     m_axis_tdata[9:2]);
                 received++;
+                if (received == width || received == next_progress || received == pixels) begin
+                    $display("RTL progress: %0d/%0d rows (%0d%%), %0d/%0d output pixels",
+                             received / width, height, 100 * received / pixels, received, pixels);
+                    $fflush();
+                    if (received == next_progress)
+                        next_progress += 64 * width;
+                end
             end
             if (received == pixels) quiet_cycles++;
             cycles++;

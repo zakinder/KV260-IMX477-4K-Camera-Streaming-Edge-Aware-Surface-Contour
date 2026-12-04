@@ -33,7 +33,7 @@ goto restore_directory
 
 :run
 >>"%log_path%" echo Running simulate.py with %python_cmd%.
-%python_cmd% -u simulate.py %* >>"%log_path%" 2>&1
+%python_cmd% -u run_logged.py %*
 set "run_status=%errorlevel%"
 
 :restore_directory

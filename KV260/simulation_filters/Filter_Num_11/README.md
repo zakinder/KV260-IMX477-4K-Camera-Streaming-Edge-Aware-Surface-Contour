@@ -45,7 +45,7 @@ The twelve original camera and chart JPEGs are bundled in [images/](images/). Th
 
 On Windows, open Command Prompt in this directory. Install NumPy and Pillow into your Python 3 environment. For example, use `python -m pip install numpy Pillow` if you start Python with `python`, or `py -3 -m pip install numpy Pillow` if you use the Python launcher. For Questa, the commands `vsim`, `vlog`, `vlib` and `vmap` must be on PATH. Verilator 5 also requires GNU Make and a C++20 compiler. The runner prints the input directory, output directory and selected simulator at startup.
 
-Both Windows launchers create `transcript.log` next to `run_img1_img12.cmd`. Each run replaces the previous log. It contains startup diagnostics, compiler and simulator output, and the exit status. If a run fails, open `Filter_Num_11\transcript.log` to see the error.
+Both Windows launchers create `transcript.log` next to `run_img1_img12.cmd`. Each run replaces the previous log. It contains startup diagnostics, compiler and simulator output, and the exit status. The window also displays live simulator output. Each frame reports the first completed row, every 64 rows, and the final row before the testbench checks the complete capture. If a run fails, open `Filter_Num_11\transcript.log` to see the error.
 
 | Command from the filter directory | Result |
 | --- | --- |
