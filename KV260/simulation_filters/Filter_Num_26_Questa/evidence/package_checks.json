@@ -1,0 +1,12 @@
+{
+  "scope": "SOFTWARE_ONLY",
+  "source_and_reference_files_unchanged": 24,
+  "baseline_golden_files_unchanged": 12,
+  "original_rom_files_unchanged": 4,
+  "texture_golden_files_verified": 12,
+  "python_syntax": "PASS",
+  "fresh_rtl_frames": 0,
+  "hdl_compile": "NOT_RUN",
+  "default_mode": "baseline",
+  "optional_mode": "dark_160_256"
+}

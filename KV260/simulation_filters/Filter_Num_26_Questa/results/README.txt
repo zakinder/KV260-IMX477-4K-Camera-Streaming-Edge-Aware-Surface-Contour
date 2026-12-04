@@ -1,0 +1,1 @@
+Fresh simulation BMP files PIC1_filtered.bmp through PIC12_filtered.bmp will appear here. No historical captures or golden images are preloaded here. See status.json for the current run and comparison.csv / golden_comparison.csv for scores.

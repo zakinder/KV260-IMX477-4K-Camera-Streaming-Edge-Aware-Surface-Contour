@@ -1,0 +1,29 @@
+{
+  "run_id": "run_20261204T184505_159901Z",
+  "started_utc": "2026-12-04T18:45:05.159918+00:00",
+  "status": "BLOCKED",
+  "requested": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "completed": [],
+  "simulator": "questa",
+  "seed": 401,
+  "no_stalls": false,
+  "check_stalls": false,
+  "golden_match": null,
+  "artwork_match": null,
+  "error": "Missing simulator commands on PATH (questa: vsim, vlog, vlib, vmap). For Questa, run from its command prompt or add its executable directory to PATH. Verilator 5 requires GNU Make and a C++20 compiler.",
+  "finished_utc": "2026-12-04T18:45:05.165987+00:00",
+  "exit_code": 3
+}
