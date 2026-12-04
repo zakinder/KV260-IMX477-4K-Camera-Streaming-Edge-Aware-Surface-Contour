@@ -2,7 +2,24 @@
 
 This SystemVerilog filter grades an RGB10 AXI4-Stream camera raster into flat color bands. It implements the visual treatment in Appendix A.4 of the KV260 Color Processing Filter Guide. The simulation uses the twelve original camera and chart JPEGs from [the pinned source revision](https://github.com/zakinder/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/tree/8f5f15ca82e8b3c5d09bb03bcb9828ff275461cb/KV260/simulation_filters/Filter_Num_1/images).
 
-**Reference result.** At 2048 × 1152, 8,016,222 of 28,311,552 output pixels matched the supplied JPEGs in all three decoded RGB channels. All twelve frames had at least one difference. All twelve delivered identical pixels with and without AXI backpressure. The [per-image measurements](results/comparison.csv) accompany the [full-resolution RTL captures](results/).
+**Reference result.** At 2048 × 1152, 10,900,971 of 28,311,552 output pixels matched all three decoded A.4 RGB channels (38.5036%). The [previous revision](https://github.com/zakinder/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/tree/45f1cfbab36676238ea3370713fb295b8699210b/KV260/simulation_filters/Filter_Num_11) matched 8,016,222 pixels (28.3143%). Every picture improved in both exact matches and mean absolute RGB error. Each still has at least one mismatch. All twelve captures were identical with and without AXI backpressure.
+
+| Image | Previous exact RGB | Revised exact RGB | Revised mean absolute error, 0–255 |
+| --- | ---: | ---: | ---: |
+| PIC1 | 40.791% | 52.968% | 4.6058 |
+| PIC2 | 16.246% | 24.045% | 8.0012 |
+| PIC3 | 7.843% | 18.944% | 9.2329 |
+| PIC4 | 18.759% | 26.018% | 9.1831 |
+| PIC5 | 18.895% | 41.490% | 7.0185 |
+| PIC6 | 5.635% | 20.993% | 10.8163 |
+| PIC7 | 21.213% | 29.899% | 9.0400 |
+| PIC8 | 11.659% | 18.908% | 11.2472 |
+| PIC9 | 3.369% | 29.134% | 6.8187 |
+| PIC10 | 3.377% | 7.582% | 15.0236 |
+| PIC11 | 96.998% | 97.068% | 0.0548 |
+| PIC12 | 94.987% | 94.994% | 0.0852 |
+
+[Full-resolution RTL captures](results/) · [Exact counts, RMSE, PSNR and maximum per-channel error](results/comparison.csv)
 
 ## Run the simulation
 
@@ -43,25 +60,39 @@ The general portrait profile was calibrated on PIC2–PIC10. The low-key profile
 
 1. `matte_denoise` smooths horizontally and vertically when every channel is within 20 codes of its stored neighbor. A larger difference starts a new region.
 2. `matte_window5` supplies a centered 5 × 5 neighborhood with replicated borders. The mean describes the local color. `matte_context` estimates broader color from the current and preceding pixels and rows.
-3. `matte_portrait` compares local and broad color, luma and channel differences, then emits one palette entry. The palette and decision thresholds are constants. The offline [calibration program](calibration/fit_portrait.py) uses k-means and a decision tree. Neither fitting nor JPEG decoding runs inside the hardware.
+3. `matte_portrait` compares local and broad RGB values, channel differences and luma. A registered decision tree selects an index into a constant RGB palette. Its register shares the existing chart pipeline alignment cycle.
 4. `matte_band_clean` picks the middle-brightness color in each of three rows and then across the rows, using nine already-graded colors from a 9 × 9 footprint. This removes isolated band changes while retaining colors from the palette.
 
-The A.4 portraits are rendered references. PIC1 traces to a separate rendered portrait, and PIC2–PIC10 to enlarged contact-sheet tiles. They can move contours and simplify hair, beard and fabric independently of the input colors. One example is PIC8 at zero-based (572, 560) and (596, 627). Each source location has a uniform 7 × 7 RGB (191, 196, 192) patch. The required center pixels are (211, 211, 209) and (23, 23, 23). A stationary 7 × 7 color lookup cannot produce both. The measured reference scores describe the calibration scenes. On a separate leave-one-portrait-out test, the general classifier before final band cleanup had a mean absolute RGB error of 25.01 levels across the withheld scenes.
+#### K-means++ calibration
+
+The [calibration program](calibration/fit_portrait.py) learns from aligned source and target pixels. For PIC1 it samples 140,000 pixels and requests 96 target clusters. For PIC2–PIC10 it samples 100,000 pixels per image and requests 192 clusters. Three fifths of the requested centers are seeded with the most frequent decoded target RGB values and held fixed. Weighted k-means++ initializes the remaining centers and weighted Lloyd iterations refine them. Each free center then takes an observed color from its cluster.
+
+The fitted cluster labels train a classifier on the camera's local and broad color features. Each leaf chooses an observed RGB representative that balances average channel error and exact matches. A cluster label can cover several leaf representatives. This build uses 244 distinct low-key representatives and 1,193 general representatives, with 1,421 distinct RGB entries in the combined palette. Calibration runs offline. The synthesizable filter uses only the incoming raster and the selected grade.
+
+To regenerate the checked-in portrait RTL, install NumPy, SciPy, Pillow, scikit-learn and threadpoolctl, and run the following from this directory. The verified environment used scikit-learn 1.8.0 and SciPy 1.17.0.
+
+```sh
+python calibration/fit_portrait.py ../Filter_Num_1/images Matte_Preview_12_JPEGs_2048x1152.zip
+```
+
+The scores above measure the supplied calibration scenes. A separate experiment refit the general classifier nine times, withholding a whole portrait on each fold. Before final band cleanup, average channel error on those withheld scenes increased from 24.54 to 25.57 and exact RGB agreement fell from 2.24% to 1.18%. This experiment used 35,000 training samples per included scene and 20,000 test pixels from each withheld scene. PIC1 has just one low-key reference.
+
+The rendered portrait references can change contours and suppress fine texture independently of input color. In PIC8, zero-based positions (593, 602) and (595, 604) present identical local and broad RGB values at each of the nine positions used by the final band cleanup. The target requires (115, 115, 115) at the first position and (43, 43, 43) at the second. Any deterministic clustering rule using those same features must give the same answer at both locations.
 
 ### Color charts
 
-The chart path reconstructs the measured treatment of PIC11 and PIC12. A centered, range-limited binomial luma prefilter selects a multiple-of-17 band and restores the center's chroma. A fixed-point RGB to YCbCr to RGB conversion models the intermediate preview's color rounding. A second 5 × 5 window samples every second pixel. Its weighted smoother excludes taps whose maximum RGB channel difference from the center exceeds 24. The output uses nine luma levels (40 to 232 in steps of 24), five chroma amplitudes (0 to 64 in steps of 16), and twelve 30-degree hue sectors. The deepest and brightest bands are neutral.
+The chart path reconstructs the measured treatment of PIC11 and PIC12. A centered, range-limited binomial luma prefilter selects a multiple-of-17 band and restores the center's chroma. A fixed-point RGB to YCbCr to RGB conversion models the intermediate preview's color rounding. A second 5 × 5 window samples every second pixel. Its weighted smoother excludes taps whose maximum RGB channel difference from the center exceeds 24. The output uses nine luma levels (40 to 232 in steps of 24), five chroma amplitudes (0 to 64 in steps of 16), and twelve 30-degree hue sectors. The deepest and brightest bands are neutral. The [endpoint calibration](calibration/calibrate_chart_endpoints.py) compared symmetric near-black and near-white cutoffs. For samples with channel spread at most two, the revised chart path assigns luma at or below 10 to the darkest band, and luma at or above 245 to the brightest. These cutoffs improved both charts.
 
-With `MATCH_PREVIEW_RGB=0`, the chart RTL reproduced 99.6001% and 99.5010% of the lossless PIC11 and PIC12 master pixels. The default output additionally accounts for JPEG color-conversion rounding. The JPEG forward/inverse block transform is outside the live RTL. Border and band-boundary differences remain visible in the exact comparison.
+With `MATCH_PREVIEW_RGB=0`, the chart RTL reproduced 99.6709% and 99.5079% of the lossless PIC11 and PIC12 master pixels. The default output additionally accounts for JPEG color-conversion rounding. The JPEG forward/inverse block transform is outside the live RTL. Border and band-boundary differences remain visible in the exact comparison.
 
 ## Verification and synthesis
 
-Yosys 0.52 mapped the default top for UltraScale+ and completed its structural check with zero errors. At 2048 × 1152 it estimated 6,869 logic cells and 5,109 flip-flops, with 14 DSP48E2, 14 RAMB18E2 and 12 RAMB36E2 primitives. To reproduce the mapping, run the following from the filter directory.
+Yosys 0.52 mapped the default top for UltraScale+ and completed its structural check with zero errors. At 2048 × 1152 it estimated 12,213 logic cells and 6,425 flip-flops, with 14 DSP48E2, 17 RAMB18E2 and 12 RAMB36E2 primitives. To reproduce the mapping, run the following from the filter directory.
 
 ```sh
 yosys -p 'read_verilog -sv -Irtl rtl/*.sv; synth_xilinx -family xcup -flatten -top axis_vector_matte -noiopad; check -assert; stat'
 ```
 
-Additional tests alternated the three profiles across consecutive frames and reset the DUT during a frame. All 10,080 checked transfers matched the independent model at five geometries, from 1 × 1 to 37 × 19. The full-resolution portrait captures also matched the independent software implementation pixel for pixel.
+Additional tests alternated the three profiles across consecutive frames and reset the DUT during a frame. All 14,778 checked transfers matched the independent model at 1 × 1, 9 × 13 and 37 × 19. Directed backpressure held output READY low for up to 237 clock cycles. The full-resolution portrait captures also matched the independent software implementation pixel for pixel.
 
 The 12-frame regression used Verilator 5.49 with Python 3.12.16, Pillow 13.0.0 and NumPy 2.3.5. It checked 2,359,296 output transfers per frame under both stall patterns. Questa/Windows execution and Vivado place-and-route on KV260 have not been verified. The synthesis result establishes a structural implementation. Clock frequency, device timing and live-camera throughput require a separate implementation run.

@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
 from sklearn.cluster import KMeans
-from sklearn.tree import DecisionTreeRegressor
+from sklearn.tree import DecisionTreeClassifier
 from threadpoolctl import threadpool_limits
 
 FEATURES = ("red", "green", "blue", "red_green", "green_blue", "red_blue", "luma")
@@ -87,76 +87,129 @@ def read_pair(inputs, references, number):
     return source, target
 
 
+
+def pack(rgb):
+    return rgb.astype(np.int32) @ np.array([65536, 256, 1], dtype=np.int32)
+
+
+def unpack(codes):
+    return ((codes[:, None] >> np.array([16, 8, 0])) & 255).astype(np.uint8)
+
+
 def palette(rgb, count):
-    # Balance the coverage of skin and neutrals with smaller colored objects.
-    bins, inverse, population = np.unique((rgb.astype(np.int32) // 8) @ [1024, 32, 1],
-                                          return_inverse=True, return_counts=True)
-    means = np.column_stack([np.bincount(inverse, weights=ch, minlength=len(bins)) / population
-                             for ch in rgb.T])
-    clusters = KMeans(n_clusters=count, n_init=3, random_state=12).fit(means, sample_weight=population ** .8)
-    centers = np.rint(clusters.cluster_centers_).astype(np.uint8)
-    # A JPEG plateau can have several neighboring RGB codes. Choose an observed
-    # representative so a flat region can match its decoded reference exactly.
-    membership = cKDTree(centers).query(rgb)[1]
-    for i in range(len(centers)):
-        points = rgb[membership == i]
-        nearby = points[np.max(np.abs(points.astype(int) - centers[i]), axis=1) <= 5]
-        if len(nearby):
-            centers[i] = most_frequent_color(nearby)
-    return centers
+    """Anchor frequent exact colors and fit Lloyd centers to the other tones."""
+    codes, population = np.unique(pack(rgb), return_counts=True)
+    unique = unpack(codes)
+    if len(codes) <= count:
+        return unique
+
+    # The same distance rule must distinguish neighboring JPEG plateau codes.
+    # Holding frequent exact colors fixed keeps them from collapsing together.
+    order = np.lexsort((codes, -population))
+    fixed = unique[order[:3 * count // 5]]
+    bins, inverse = np.unique((unique.astype(np.int32) // 4) @ [4096, 64, 1],
+                              return_inverse=True)
+    bin_pop = np.bincount(inverse, weights=population)
+    means = np.column_stack([np.bincount(inverse, weights=channel * population) / bin_pop
+                             for channel in unique.T])
+    distances = cKDTree(fixed).query(means)[0]
+    weights = bin_pop ** .78 * np.minimum(distances / 6, 1)
+    free_count = min(count - len(fixed), np.count_nonzero(weights))
+    if free_count == 0:
+        return fixed
+    initial = KMeans(n_clusters=free_count, init="k-means++", n_init=2, random_state=184)
+    initial.fit(means, sample_weight=weights)
+    centers = np.vstack([fixed, initial.cluster_centers_])
+    weights = population ** .85
+    for _ in range(4):
+        assignment = cKDTree(centers).query(unique)[1]
+        total = np.bincount(assignment, weights=weights, minlength=len(centers))
+        updated = np.column_stack([np.bincount(assignment, weights=channel * weights,
+                                               minlength=len(centers)) for channel in unique.T])
+        free = np.flatnonzero((np.arange(len(centers)) >= len(fixed)) & (total > 0))
+        centers[free] = updated[free] / total[free, None]
+
+    # Select an observed representative inside each free cluster. Pick stable
+    # plateau colors while retaining chromatic coverage throughout the gamut.
+    assignment = cKDTree(centers).query(unique)[1]
+    for k in range(len(fixed), len(centers)):
+        members = np.flatnonzero(assignment == k)
+        if len(members):
+            distance = np.linalg.norm(unique[members] - centers[k], axis=1)
+            merit = np.log1p(population[members]) - .1 * distance
+            centers[k] = unique[members[np.argmax(merit)]]
+    return np.unique(np.rint(centers).astype(np.uint8), axis=0)
 
 
-def most_frequent_color(pixels):
-    codes, counts = np.unique(pixels.astype(np.int32) @ [65536, 256, 1], return_counts=True)
-    code = int(codes[np.argmax(counts)])
-    return np.array((code >> 16, (code >> 8) & 255, code & 255), dtype=np.uint8)
+def leaf_representatives(model, deployed, augmented, target):
+    """Minimize channel absolute error plus an explicit penalty for unequal RGB."""
+    # Augmented samples have quarter weight. They provide a fallback in leaves
+    # that are rare in the unperturbed camera frames.
+    transfer = model.apply(deployed)
+    training = model.apply(augmented)
+    ids = np.concatenate((transfer, training))
+    weights = np.repeat([4, 1], len(target))
+    all_target = np.vstack((target, target))
+    order = np.argsort(ids, kind="stable")
+    sorted_ids = ids[order]
+    table = {}
+    levels = np.arange(256)
+    for group in np.split(order, np.flatnonzero(np.diff(sorted_ids)) + 1):
+        y, w = all_target[group], weights[group]
+        codes, membership = np.unique(pack(y), return_inverse=True)
+        population = np.bincount(membership, weights=w)
+        candidates = unpack(codes)
+
+        # Each channel's cumulative histogram evaluates absolute error at all
+        # 256 candidate values, so observed triples can be compared exactly.
+        hist = np.stack([np.bincount(channel, weights=w, minlength=256) for channel in y.T])
+        mass = hist.cumsum(axis=1)
+        moment = (hist * levels).cumsum(axis=1)
+        loss = 2 * (levels * mass - moment) + moment[:, -1, None] - w.sum() * levels
+        total_error = loss[np.arange(3), candidates].sum(axis=1) / 3
+        score = total_error - 45 * population
+        table[ids[group[0]]] = int(codes[np.argmin(score)])
+    return table
 
 
-def fit(inputs, references, numbers, leaf_limit, palette_size):
-    source_samples, target_samples = [], []
+def prepare_samples(inputs, references, numbers):
+    clean, perturbed, targets = [], [], []
     for number in numbers:
         source, target = read_pair(inputs, references, number)
         rng = np.random.default_rng(120 + number)
-        rows = rng.integers(0, source.shape[0], 70000)
-        cols = rng.integers(0, source.shape[1], 70000)
+        n = 140000 if number == 1 else 100000
+        rows = rng.integers(0, source.shape[0], n)
+        cols = rng.integers(0, source.shape[1], n)
         fine = local_frame(denoise(source))
         coarse = broad_color(fine)
-        local_features = features(fine[rows, cols])
-        sampled_broad = coarse[rows, cols // 8].astype(np.int16)
+        local = features(fine[rows, cols])
+        broad_rgb = coarse[rows, cols // 8].astype(np.int16)
+        broad = features(broad_rgb)
+        clean.append(np.column_stack((local, broad, local - broad)))
         if number != 1:
-            # Train the shared portrait grade across plausible changes in local
-            # illumination and cast. The deployed filter has no noise source.
-            perturbed = rng.random(len(rows)) < .8
-            exposure_shift = rng.normal(0, 12, (len(rows), 1)).round().astype(np.int16)
-            color_shift = rng.normal(0, 5.16, (len(rows), 3)).round().astype(np.int16)
-            sampled_broad[perturbed] = np.clip((sampled_broad + exposure_shift + color_shift)[perturbed], 0, 255)
-        broad_features = features(sampled_broad)
-        source_samples.append(np.column_stack((local_features, broad_features, local_features - broad_features)))
-        target_samples.append(target[rows, cols])
-    x = np.vstack(source_samples)
-    y = np.vstack(target_samples)
-    colors = palette(y, palette_size)
-    model = DecisionTreeRegressor(max_leaf_nodes=leaf_limit, max_depth=14,
-                                   min_samples_leaf=150, random_state=1)
-    model.fit(x, y, sample_weight=1 + np.clip((np.ptp(y, axis=1).astype(float) - 70) / 64, 0, 1))
-    leaves = model.apply(x)
-    order = np.argsort(leaves, kind="stable")
-    nearest = cKDTree(colors)
-    leaf_color = {}
-    for group in np.split(order, np.flatnonzero(np.diff(leaves[order])) + 1):
-        colors_at_leaf = y[group]
-        center = np.median(colors_at_leaf, axis=0)
-        chosen = colors[nearest.query(center)[1]]
-        # Prefer the most frequent decoded plateau color when it is near the
-        # conditional median and has support from several samples.
-        nearby = colors_at_leaf[np.max(np.abs(colors_at_leaf - center), axis=1) <= 12]
-        if len(nearby) > 10:
-            mode = most_frequent_color(nearby)
-            if np.count_nonzero(np.all(nearby == mode, axis=1)) >= max(3, len(group) * .005):
-                chosen = mode
-        leaf_color[leaves[group[0]]] = int(chosen.astype(int) @ [65536, 256, 1])
-    return model.tree_, leaf_color
+            mask = rng.random(n) < .8
+            light = rng.normal(0, 7.8, (n, 1)).round().astype(np.int16)
+            tint = rng.normal(0, 3.35, (n, 3)).round().astype(np.int16)
+            broad_rgb[mask] = np.clip((broad_rgb + light + tint)[mask], 0, 255)
+        broad = features(broad_rgb)
+        perturbed.append(np.column_stack((local, broad, local - broad)))
+        targets.append(target[rows, cols])
+    return np.vstack(clean), np.vstack(perturbed), np.vstack(targets)
 
+
+def fit(inputs, references, numbers, leaf_limit, palette_size, min_samples_leaf=60):
+    clean, augmented, target = prepare_samples(inputs, references, numbers)
+    return fit_samples(clean, augmented, target, leaf_limit, palette_size, min_samples_leaf)
+
+
+def fit_samples(clean, augmented, target, leaf_limit, palette_size, min_samples_leaf):
+    colors = palette(target, palette_size)
+    labels = cKDTree(colors).query(target)[1]
+    model = DecisionTreeClassifier(max_leaf_nodes=leaf_limit, max_depth=19,
+                                   min_samples_leaf=min_samples_leaf, random_state=1)
+    weights = 1 + np.clip((np.ptp(target, axis=1).astype(float) - 70) / 64, 0, 1)
+    model.fit(augmented, labels, sample_weight=weights)
+    return model.tree_, leaf_representatives(model, clean, augmented, target)
 
 def emit_tree(tree, colors, node=0):
     if node in colors:
@@ -170,36 +223,100 @@ def emit_tree(tree, colors, node=0):
     return feature, limit, left, right
 
 
-def sv_netlist(tree, name):
-    """Emit shared subtrees once, from leaves to root, without a runtime ROM."""
-    wires = []
-    emitted = {}
+def predicate(feature, limit):
+    if feature.startswith("relative_"):
+        width = 10
+    elif feature.removeprefix("broad_") in ("red_green", "green_blue", "red_blue"):
+        width = 9
+    else:
+        return f"{feature} <= 8'd{limit}"
+    sign = "-" if limit < 0 else ""
+    return f"{feature} <= {sign}{width}'sd{abs(limit)}"
 
-    def signal(node):
+
+def portrait_rtl(low, standard):
+    """Generate two stallable decision stages and a shared palette-code decoder."""
+    colors = set()
+
+    def collect(node):
         if isinstance(node, int):
-            return f"24'h{node:06x}"
-        if node not in emitted:
-            feature, limit, left, right = node
-            yes = signal(left)
-            no = signal(right)
-            if feature.startswith("relative_"):
-                threshold = ("-" if limit < 0 else "") + f"10'sd{abs(limit)}"
-            elif feature.removeprefix("broad_") in ("red_green", "green_blue", "red_blue"):
-                threshold = ("-" if limit < 0 else "") + f"9'sd{abs(limit)}"
-            else:
-                threshold = f"8'd{limit}"
-            label = f"{name}_band_{len(wires)}"
-            wires.append(f"    wire [23:0] {label} = ({feature} <= {threshold}) ? {yes} : {no};")
-            emitted[node] = label
-        return emitted[node]
+            colors.add(node)
+        else:
+            _, _, left, right = node
+            collect(left)
+            collect(right)
 
-    root = signal(tree)
-    return wires, root
+    collect(low)
+    collect(standard)
+    palette = {color: i for i, color in enumerate(sorted(colors))}
+    width = max(1, (len(palette) - 1).bit_length())
+    lines = [HEADER, "", "    // Stage 1 resolves the deeper subtrees to compact palette indices."]
+    lower_nodes = {}
+    upper_nodes = {}
+    registered_nodes = {}
+    registered_tests = {}
+
+    def code(color):
+        return f"{width}'d{palette[color]}"
+
+    def lower(node):
+        if isinstance(node, int):
+            return code(node)
+        if node not in lower_nodes:
+            feature, limit, left, right = node
+            yes, no = lower(left), lower(right)
+            name = f"subtree_{len(lower_nodes)}"
+            lines.append(f"    wire [{width-1}:0] {name} = ({predicate(feature, limit)}) ? {yes} : {no};")
+            lower_nodes[node] = name
+        return lower_nodes[node]
+
+    def register(source, name, size):
+        lines.append(f"    reg {size}{name};")
+        lines.append(f"    always @(posedge aclk) if (advance) {name} <= {source};")
+        return name
+
+    def upper(node, levels):
+        if isinstance(node, int):
+            return code(node)
+        if levels == 0:
+            if node not in registered_nodes:
+                source = lower(node)
+                registered_nodes[node] = register(source, source + "_q", f"[{width-1}:0] ")
+            return registered_nodes[node]
+
+        key = node, levels
+        if key not in upper_nodes:
+            feature, limit, left, right = node
+            test = predicate(feature, limit)
+            if test not in registered_tests:
+                name = f"test_{len(registered_tests)}_q"
+                registered_tests[test] = register(f"({test})", name, "")
+            yes, no = upper(left, levels-1), upper(right, levels-1)
+            name = f"upper_{len(upper_nodes)}"
+            lines.append(f"    wire [{width-1}:0] {name} = {registered_tests[test]} ? {yes} : {no};")
+            upper_nodes[key] = name
+        return upper_nodes[key]
+
+    # The last seven decision levels nearest each root consume registered
+    # predicate bits and registered lower subtree indices from the same pixel.
+    low_index = upper(low, 7)
+    standard_index = upper(standard, 7)
+    register("low_key", "low_key_q", "")
+    lines.extend(["", "    // Stage 2 selects the palette entry of the registered pixel.",
+                  f"    wire [{width-1}:0] index = low_key_q ? {low_index} : {standard_index};",
+                  "    reg [23:0] decoded;", "    always @* begin", "        case (index)"])
+    for color, index in palette.items():
+        lines.append(f"            {width}'d{index}: decoded = 24'h{color:06x};")
+    lines.extend(["            default: decoded = 24'h000000;", "        endcase", "    end",
+                  "    assign color = decoded;", "endmodule", ""])
+    return "\n".join(lines)
 
 
 HEADER = """// Generated by calibration/fit_portrait.py.
 // The two color maps depend only on the selected grade and smoothed RGB.
 module matte_portrait (
+    input  wire        aclk,
+    input  wire        advance,
     input  wire [23:0] rgb,
     input  wire [23:0] broad_rgb,
     input  wire        low_key,
@@ -238,13 +355,9 @@ def main():
     parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
     with threadpool_limits(limits=1):
-        low = emit_tree(*fit(args.inputs, args.references, [1], 96, 24))
-        standard = emit_tree(*fit(args.inputs, args.references, range(2, 11), 256, 64))
-    dim_wires, dim_color = sv_netlist(low, "dim")
-    std_wires, std_color = sv_netlist(standard, "std")
-    lines = [HEADER, "", *dim_wires, "", *std_wires, "",
-             f"    assign color = low_key ? {dim_color} : {std_color};", "endmodule", ""]
-    args.out.write_text("\n".join(lines))
+        low = emit_tree(*fit(args.inputs, args.references, [1], 1408, 96, 44))
+        standard = emit_tree(*fit(args.inputs, args.references, range(2, 11), 3072, 192, 60))
+    args.out.write_text(portrait_rtl(low, standard))
     print(f"Generated {args.out}")
 
 

@@ -26,7 +26,7 @@ module axis_vector_matte #(
     wire middle_ready;
     reg middle_valid, middle_user, middle_last;
     reg [1:0] middle_profile;
-    reg [31:0] middle_data;
+    reg [23:0] middle_chart_rgb;
     wire advance = !middle_valid || middle_ready;
 
     wire [31:0] denoised;
@@ -99,9 +99,9 @@ module axis_vector_matte #(
             broad_q <= broad_rgb;
             chart_q <= chart_color;
         end
-    matte_portrait portrait (.rgb(local_q), .broad_rgb(broad_q),
+    matte_portrait portrait (.aclk(aclk), .advance(advance),
+                             .rgb(local_q), .broad_rgb(broad_q),
                              .low_key(profile_pipe[3] == 2'd2), .color(portrait_color));
-    wire [23:0] rgb = (profile_pipe[3] == 2'd1) ? chart_q : portrait_color;
 
     // One clock enable holds all data and frame metadata under backpressure.
     // Payload registers need no reset. The valid bits reject their old contents.
@@ -124,7 +124,7 @@ module axis_vector_matte #(
             middle_user    <= sof_pipe[3];
             middle_last    <= eol_pipe[3];
             middle_profile <= profile_pipe[3];
-            middle_data    <= {2'b00,rgb[23:16],2'b00,rgb[15:8],2'b00,rgb[7:0],2'b00};
+            middle_chart_rgb <= chart_q;
         end
     end
     // Chart references pass through a JPEG color-space round trip between
@@ -136,10 +136,9 @@ module axis_vector_matte #(
     reg [23:0] bridge_rgb [0:3];
     wire bridge_advance = !bridge_valid[3] || second_ready;
     assign middle_ready = bridge_advance;
-    wire [23:0] middle_rgb = {middle_data[29:22],middle_data[19:12],middle_data[9:2]};
     wire [23:0] converted;
     matte_jpeg_color color_roundtrip (.aclk(aclk), .advance(bridge_advance),
-                                     .rgb(middle_rgb), .color(converted));
+                                     .rgb(middle_chart_rgb), .color(converted));
     integer b;
     always @(posedge aclk) begin
         if (!aresetn)
@@ -149,7 +148,9 @@ module axis_vector_matte #(
             bridge_user <= {bridge_user[2:0],middle_user};
             bridge_last <= {bridge_last[2:0],middle_last};
             bridge_profile[0] <= middle_profile;
-            bridge_rgb[0] <= middle_rgb;
+            // The classifier's registered subtree outputs belong to middle_valid.
+            // The bridge captures its decoded color when it consumes that slot.
+            bridge_rgb[0] <= portrait_color;
             for (b=1; b<4; b=b+1) begin
                 bridge_profile[b] <= bridge_profile[b-1];
                 bridge_rgb[b] <= bridge_rgb[b-1];

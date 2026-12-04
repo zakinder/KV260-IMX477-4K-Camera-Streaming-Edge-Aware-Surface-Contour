@@ -28,6 +28,7 @@ module matte_chart #(parameter bit MATCH_PREVIEW_RGB = 1'b1) (
 
     // Stage 1. Register the extrema and the luma-dependent grade.
     reg [23:0] rgb1;
+    reg near_black1, near_white1;
     reg [2:0] rising1, rising2;
     reg [7:0] lo1, hi1, tone1;
     reg [6:0] limit1;
@@ -41,6 +42,8 @@ module matte_chart #(parameter bit MATCH_PREVIEW_RGB = 1'b1) (
             lo1   <= lo_rg < b ? lo_rg : b;
             hi1   <= hi_rg > b ? hi_rg : b;
             tone1 <= tone;
+            near_black1 <= luma4 <= 10'd40;
+            near_white1 <= luma4 >= 10'd980;
             limit1 <= chroma_limit;
         end
 
@@ -68,7 +71,14 @@ module matte_chart #(parameter bit MATCH_PREVIEW_RGB = 1'b1) (
             rising2 <= rising1;
             span2 <= span;
             triple_span2 <= {2'b0,span} + {1'b0,span,1'b0};
-            tone2 <= tone1;
+            // Near-neutral JPEG plateaus reach the end bands slightly sooner.
+            // For max-min <= 2, use Y <= 10 or Y >= 245 as the endpoints.
+            if (span <= 8'd2 && near_black1)
+                tone2 <= 8'd40;
+            else if (span <= 8'd2 && near_white1)
+                tone2 <= 8'd232;
+            else
+                tone2 <= tone1;
             chroma2 <= raw_chroma < limit1 ? raw_chroma : limit1;
         end
 
