@@ -1,0 +1,90 @@
+{
+  "run_id": "run_20261204T195619_977687Z",
+  "started_utc": "2026-12-04T19:56:19.977742+00:00",
+  "status": "RUNNING",
+  "requested": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "completed": [
+    {
+      "pic": 1,
+      "file": "PIC1_filtered.bmp",
+      "sha256": "f64865745df7742b13c373a6a39c0fddcb38c9060fb6fd4a97be36c80d77f8d6",
+      "pixels": 2359296,
+      "artwork_exact_pct": "65.135871",
+      "artwork_mae": "1.373931",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 2,
+      "file": "PIC2_filtered.bmp",
+      "sha256": "6ecc09ed9b13e753227d64abf1fd467117af7f7efaf8c292f90808ca5afa7939",
+      "pixels": 2359296,
+      "artwork_exact_pct": "35.952589",
+      "artwork_mae": "3.439710",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 3,
+      "file": "PIC3_filtered.bmp",
+      "sha256": "868eb7dd8ff68c2ca553ae0b9571e588a6ef060421786d398374f1460076f0bf",
+      "pixels": 2359296,
+      "artwork_exact_pct": "29.967668",
+      "artwork_mae": "3.932440",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 4,
+      "file": "PIC4_filtered.bmp",
+      "sha256": "980a4ded90b72b3285ae54995d384e4cc3998681766ca8c84ff079fdb3c90219",
+      "pixels": 2359296,
+      "artwork_exact_pct": "33.316379",
+      "artwork_mae": "4.913153",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 5,
+      "file": "PIC5_filtered.bmp",
+      "sha256": "906b575f22b98ea7c30ddc8761532a2e2968542afbd97f3b6b8e0e6bf7862f3f",
+      "pixels": 2359296,
+      "artwork_exact_pct": "47.487937",
+      "artwork_mae": "3.769899",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 6,
+      "file": "PIC6_filtered.bmp",
+      "sha256": "46f3df5e351c93f4f73a131eb6dd04cfc1df368c63a03144dd7cfd1b1d6b819b",
+      "pixels": 2359296,
+      "artwork_exact_pct": "28.815079",
+      "artwork_mae": "4.707156",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    }
+  ],
+  "simulator": "questa",
+  "seed": 401,
+  "no_stalls": false,
+  "check_stalls": false,
+  "mode": "baseline",
+  "golden_match": null,
+  "artwork_match": null,
+  "build_directory": "build\\questa\\2048x1152\\run_20261204T195619_977687Z",
+  "current_picture": 7
+}

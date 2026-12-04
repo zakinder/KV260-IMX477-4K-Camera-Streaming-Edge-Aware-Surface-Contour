@@ -1,7 +1,7 @@
 {
   "run_id": "run_20261204T184707_786720Z",
   "started_utc": "2026-12-04T18:47:07.786761+00:00",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "requested": [
     1,
     2,
@@ -86,14 +86,65 @@
       "artwork_mae": "3.794363",
       "golden_exact_pct": "100.000000",
       "golden_mismatches": 0
+    },
+    {
+      "pic": 8,
+      "file": "PIC8_filtered.bmp",
+      "sha256": "e540678e1cb84109ca135015e17f0f6d3c5253c332ec5de3814ed5161006eddb",
+      "pixels": 2359296,
+      "artwork_exact_pct": "31.875822",
+      "artwork_mae": "4.853872",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 9,
+      "file": "PIC9_filtered.bmp",
+      "sha256": "30c06b70d557975f77d02a77292467ae487c22595aad6fe8117b643e394996d4",
+      "pixels": 2359296,
+      "artwork_exact_pct": "38.321304",
+      "artwork_mae": "3.013810",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 10,
+      "file": "PIC10_filtered.bmp",
+      "sha256": "e03d68d2e67e257fa8734a314dc0ee728771af412d9ca52e19345d61ed5494e8",
+      "pixels": 2359296,
+      "artwork_exact_pct": "14.530818",
+      "artwork_mae": "6.648981",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 11,
+      "file": "PIC11_filtered.bmp",
+      "sha256": "d024abedf101ec5193af747775299bf291d694996c86a42600abe42c9385b3e4",
+      "pixels": 2359296,
+      "artwork_exact_pct": "100.000000",
+      "artwork_mae": "0.000000",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 12,
+      "file": "PIC12_filtered.bmp",
+      "sha256": "483b159f3c8d241342d64b2d007109071c3ae4c91918bdb5733bb43c67139606",
+      "pixels": 2359296,
+      "artwork_exact_pct": "100.000000",
+      "artwork_mae": "0.000000",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
     }
   ],
   "simulator": "questa",
   "seed": 401,
   "no_stalls": false,
   "check_stalls": false,
-  "golden_match": null,
-  "artwork_match": null,
+  "golden_match": true,
+  "artwork_match": false,
   "build_directory": "build\\questa\\2048x1152\\run_20261204T184707_786720Z",
-  "current_picture": 8
+  "finished_utc": "2026-12-04T20:47:39.433169+00:00",
+  "exit_code": 0
 }

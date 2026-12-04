@@ -1,0 +1,8 @@
+BEGIN 1:matte_chart_clean:fast:work
+    chart_vote.tree[0].vote :  1:matte_chart_clean:fast:work
+    chart_vote.tree[1].vote :  1:matte_chart_clean:fast:work
+    chart_vote.tree[5].vote :  1:matte_chart_clean:fast:work
+    chart_vote.tree[2].vote :  1:matte_chart_clean:fast:work
+    chart_vote.tree[4].vote :  1:matte_chart_clean:fast:work
+    chart_vote.tree[3].vote :  1:matte_chart_clean:fast:work
+END 

@@ -1,0 +1,624 @@
+m255
+K4
+z2
+!s12c _opt
+Z0 !s99 nomlopt
+!s11f vlog 2024.1 2024.02, Feb  1 2024
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z1 dC:/Users/Ali/OneDrive/Documents/GitHub/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/KV260/simulation_filters/Filter_Num_26_Questa/build/questa/2048x1152/run_20261204T195619_977687Z
+T_opt
+!s110 1796414184
+VhOcVkC0;@fRTE=9VE[UeQ3
+04 20 4 work tb_axis_vector_matte fast 0
+=1-28d04394d850-6b131ae7-1ad-d9d0
+R0
+!s12f OEM100
+!s12b OEM100
+!s124 OEM100
+o-quiet -auto_acc_if_foreign -work work -g TEXTURE_AWARE=0 -g MATCH_PREVIEW_RGB=1 -g FRAME_WIDTH=2048 -g JPEG_BLOCKS=1 -g FRAME_HEIGHT=1152
+Z2 tCvgOpt 0
+n@_opt
+OL;O;2024.1;79
+vaxis_vector_matte
+Z3 2C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\axis_vector_matte.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_band_clean.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_binomial5.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart_clean.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart_pregrade.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_context.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_denoise.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_jpeg_color.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_jpeg_q100.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_portrait.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_portrait_vote.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_q100_vector.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_range_filter.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_scene_exposure.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_spatial_context.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_window5.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\tb\tb_axis_vector_matte.sv
+Z4 DXx6 sv_std 3 std 0 22 9oUSJO;AeEaW`l:M@^WG92
+Z5 !s110 1796414180
+!i10b 1
+!s100 N1I?^Fe2RFI^`5[Lz]L?m3
+I20n:Ql`F[iJAlGKNMX=Ic2
+S1
+R1
+Z6 w1796413495
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\axis_vector_matte.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\axis_vector_matte.sv
+!i122 0
+L0 4 333
+Z7 VDg1SIo80bB@j0V0VzS_@n1
+Z8 OL;L;2024.1;79
+r1
+!s85 0
+31
+Z9 !s108 1796414180.000000
+Z10 !s107 C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\tb\tb_axis_vector_matte.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_window5.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_spatial_context.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_scene_exposure.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_range_filter.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_q100_vector.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_portrait_vote.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_portrait.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_jpeg_q100.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_jpeg_color.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_denoise.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_context.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart_pregrade.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart_clean.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_binomial5.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_band_clean.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\axis_vector_matte.sv|
+Z11 !s90 -sv|-work|work|+incdir+C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl|+incdir+C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\tb|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\axis_vector_matte.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_band_clean.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_binomial5.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart_clean.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart_pregrade.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_context.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_denoise.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_jpeg_color.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_jpeg_q100.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_portrait.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_portrait_vote.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_q100_vector.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_range_filter.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_scene_exposure.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_spatial_context.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_window5.sv|C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\tb\tb_axis_vector_matte.sv|
+!i113 0
+Z12 o-sv -work work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+Z13 !s92 -sv -work work {+incdir+C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl} {+incdir+C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\tb} -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+R2
+vmatte_band_clean
+R3
+R4
+R5
+!i10b 1
+!s100 f<JAHEbQC6aQ2ElhbE1]]1
+IAV?l44f7OZWT>B6;0FH<61
+S1
+R1
+R6
+Z14 8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_band_clean.sv
+Z15 FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_band_clean.sv
+!i122 0
+L0 46 62
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_binomial5
+R3
+R4
+R5
+!i10b 1
+!s100 PZHjEG:ll=[K?flX>GAAc3
+I6Qel9L8YgDNUE4DQOl[`70
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_binomial5.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_binomial5.sv
+!i122 0
+L0 2 26
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_chart
+R3
+R4
+R5
+!i10b 1
+!s100 ^9EoOB4NdUM^aGg`ldM[l0
+IXCc:C<A;l^JVF;oB3ZfmR3
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart.sv
+!i122 0
+L0 3 139
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_chart_clean
+R3
+R4
+R5
+!i10b 1
+!s100 B2l`X5N`Y99ZJ0LIFfg7[2
+I@I[I15D=Zb^@>C3;;;]k20
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart_clean.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart_clean.sv
+!i122 0
+L0 3 159
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_chart_pregrade
+R3
+R4
+R5
+!i10b 1
+!s100 _FWmQo7U;ikM4>G5;I?IH0
+IkZ0OzSLQ2FE1K1Chi8SD00
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart_pregrade.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_chart_pregrade.sv
+!i122 0
+L0 3 45
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_context
+R3
+R4
+R5
+!i10b 1
+!s100 <F0fD6?:zd`fKgU6[Qd9N3
+IUY`G]EO:?RIKOO^85oMmZ1
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_context.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_context.sv
+!i122 0
+L0 5 83
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_denoise
+R3
+R4
+R5
+!i10b 1
+!s100 >N6_3[PFkLz`XmNFG>R1M3
+I976EF:D=__QKjfT_EeSLh0
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_denoise.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_denoise.sv
+!i122 0
+L0 4 116
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_jpeg_color
+R3
+R4
+R5
+!i10b 1
+!s100 @HG@jjaQgfg15<TiiJo`Z1
+I_Il0T4JfL:EIXeGHP8hNl2
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_jpeg_color.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_jpeg_color.sv
+!i122 0
+L0 4 62
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_jpeg_q100
+R3
+R4
+R5
+!i10b 1
+!s100 A3:Nh:zj_lV>:48aB6Ej41
+IkRMV8<l6f_@3el5FU0FMe1
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_jpeg_q100.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_jpeg_q100.sv
+!i122 0
+L0 5 232
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_median5
+R3
+R4
+R5
+!i10b 1
+!s100 nDUWczn[I3Qg_RTg::6PP1
+IAXD^RnElC?h]B59bLMIha1
+S1
+R1
+R6
+R14
+R15
+!i122 0
+L0 3 42
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_portrait
+R3
+R4
+Z16 !s110 1796414181
+!i10b 1
+!s100 RWR;C_SSfZ<8kdT8WR^Xe2
+IO:49UK3[<PWaXl_?A2Q@z0
+S1
+R1
+R6
+Z17 8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_portrait.sv
+Z18 FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_portrait.sv
+!i122 0
+L0 3 10302
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_portrait_colors
+R3
+R4
+R16
+!i10b 1
+!s100 S3CVHfWm6W`OHVbWdIHO23
+IFddf>VBJWLZ3jSoP?A9bS1
+S1
+R1
+R6
+R17
+R18
+!i122 0
+L0 10381 21
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_portrait_table_0
+R3
+R4
+R16
+!i10b 1
+!s100 _A?@7RA1Mj`:LU`b_8aKJ3
+ICFbnDLQU8omWCO0@CoN:^1
+S1
+R1
+R6
+R17
+R18
+!i122 0
+L0 10315 21
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_portrait_table_1
+R3
+R4
+R16
+!i10b 1
+!s100 n7jKCC@G7QX3dIIk7[3hj2
+I?:ZXZIcJQ^aB6eVhCeKF62
+S1
+R1
+R6
+R17
+R18
+!i122 0
+L0 10337 21
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_portrait_table_2
+R3
+R4
+R16
+!i10b 1
+!s100 OXaoJU<Po2okz`dLo3zeT1
+IS2a?JDIoi91TPm5L3bjGh1
+S1
+R1
+R6
+R17
+R18
+!i122 0
+L0 10359 21
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_portrait_vote
+R3
+R4
+R16
+!i10b 1
+!s100 TF7HHi0N^LdL103]cAHmm1
+I9EZ=33WU_j;@18NXIDklG3
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_portrait_vote.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_portrait_vote.sv
+!i122 0
+L0 4 67
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_q100_vector
+R3
+R4
+R16
+!i10b 1
+!s100 R1>=>1SRKhBoQC=FXLLVc3
+IVLSXPk?BJfz>b^D57Uc[<3
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_q100_vector.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_q100_vector.sv
+!i122 0
+L0 4 53
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_range_filter
+R3
+R4
+R16
+!i10b 1
+!s100 Vz=G[fi=j@UAP1;TRLLO<0
+I_lda:LGbMT@GI_nFA9YVa0
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_range_filter.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_range_filter.sv
+!i122 0
+L0 4 94
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_scene_exposure
+R3
+R4
+R16
+!i10b 1
+!s100 D7[`IV?<]BR1@9n`d<Q9=1
+Inl4nSXkNR93=5G@fG_RUL0
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_scene_exposure.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_scene_exposure.sv
+!i122 0
+L0 4 85
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_spatial_context
+R3
+R4
+R16
+!i10b 1
+!s100 1<8oFF^Um[^DzDnC=M`b03
+I48PSzgAoYM0YkKVI6Jma]0
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_spatial_context.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_spatial_context.sv
+!i122 0
+L0 4 133
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vmatte_window5
+R3
+R4
+R16
+!i10b 1
+!s100 7ZC`X@e[AMKdOW>bQjf<k3
+I[a^G8=06CIX[`=@[XzPDj2
+S1
+R1
+R6
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_window5.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\rtl\matte_window5.sv
+!i122 0
+L0 8 161
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
+vtb_axis_vector_matte
+R3
+R4
+R16
+!i10b 1
+!s100 S@^CSK:HK[?29;ZH?0c@02
+IkQ<<OYa:@klA:9[SGd[`Z1
+S1
+R1
+w1796413494
+8C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\tb\tb_axis_vector_matte.sv
+FC:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_26_Questa\tb\tb_axis_vector_matte.sv
+!i122 0
+L0 2 135
+R7
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 0
+R12
+R13
+R2
