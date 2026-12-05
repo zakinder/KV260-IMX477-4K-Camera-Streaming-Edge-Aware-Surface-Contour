@@ -78,6 +78,8 @@ def sources(suffix):
 
 
 def compile_design(name, tools, work, log):
+    # The gamma stage initializes its ROM with $readmemh during elaboration.
+    shutil.copyfile(ROOT / "rtl" / "image_balance" / "gamma_cartoon.hex", work / "gamma_cartoon.hex")
     vhdl = sources(".vhd")
     if name == "questa":
         run([tools["vlib"], "work"], work, log)

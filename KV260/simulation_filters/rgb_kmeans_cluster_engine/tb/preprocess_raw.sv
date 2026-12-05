@@ -11,7 +11,7 @@ module preprocess_raw #(
     bit rst_n, s_valid, s_sof, s_eol;
     logic [7:0] s_r, s_g, s_b, m_r, m_g, m_b;
     logic m_valid, m_sof, m_eol, m_eof;
-    rgb_precluster_pipeline #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT))
+    rgb_image_balance #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT))
         preprocess (.*);
 
     byte unsigned pixels [0:3*PIXELS-1];
@@ -74,7 +74,7 @@ module preprocess_raw #(
                 {s_r,s_g,s_b} = {pixels[3*p],pixels[3*p+1],pixels[3*p+2]};
                 @(negedge clk);
             end
-            blank(2*(FRAME_WIDTH+4)+1024);
+            blank(12*FRAME_WIDTH+8192);
         end
         if (frame_out != frames || position != 0)
             $fatal(1,"Received %0d complete frames and %0d extra pixels",frame_out,position);

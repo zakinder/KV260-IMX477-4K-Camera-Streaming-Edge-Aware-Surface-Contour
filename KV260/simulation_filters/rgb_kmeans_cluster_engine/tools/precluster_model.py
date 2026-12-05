@@ -1,4 +1,4 @@
-"""Reference for repeated still frames using the on-board precluster settings."""
+"""Reference for repeated still frames using the rgb_image_balance RTL defaults."""
 import numpy as np
 
 # Also allow running generate_palettes.py directly from its tools directory.
@@ -6,10 +6,20 @@ if __package__:
     from . import rgb_black_level_pedestal_removal_model as pedestal
     from . import rgb_bad_pixel_correction_noise_reduction_model as spatial
     from . import rgb_colour_balance_model as white_balance
+    from . import rgb_contrast_balance_histogram_model as contrast
+    from . import rgb_gamma_tone_curve_model as gamma
+    from . import rgb_local_contrast_model as local
+    from . import rgb_saturation_balance_model as saturation
+    from . import rgb_edge_preserving_smoothing_model as smoothing
 else:
     import rgb_black_level_pedestal_removal_model as pedestal
     import rgb_bad_pixel_correction_noise_reduction_model as spatial
     import rgb_colour_balance_model as white_balance
+    import rgb_contrast_balance_histogram_model as contrast
+    import rgb_gamma_tone_curve_model as gamma
+    import rgb_local_contrast_model as local
+    import rgb_saturation_balance_model as saturation
+    import rgb_edge_preserving_smoothing_model as smoothing
 
 
 FRAMES = 6
@@ -31,24 +41,35 @@ def exposure_gain(frame):
 
 
 def corrected_frame(rgb, frames=FRAMES):
-    """Predict the final accepted frame, including SOF latching and IIR history."""
-    black = pedestal.levels(rgb, link=True)
+    """Predict the captured frame for the image testbench's repeated-frame timing.
+
+    Histogram and gain solvers snapshot at SOF and apply frame N's
+    measurement at N+2. Tile means are solved at EOF during the bench's
+    vertical blank, so frame N+1 uses tiles measured in N.
+    """
+    if frames < 1:
+        raise ValueError("frames must be positive")
+    black = pedestal.levels(rgb, link=True)[0]
     filtered = {}
-    estimates = []
-    gr, gb, ae = ONE, ONE, ONE
+    history = []
+    gr, gb, ae, sat_gain = ONE, ONE, ONE, ONE
+    lo, hi = 0, 255
+    active_mean = np.full((local.TY, local.TX), 128, np.int32)
+    lut = gamma.curve("cartoon")
     for i in range(frames):
-        # Stage statistics finish during the following frame. At the next SOF
-        # the first estimate takes effect directly, then each IIR uses 1/4.
         if i >= 2:
-            r, b, exposure = estimates[i-2]
+            r, b, exposure, low, high, sat = history[i-2]
             if i == 2:
-                gr, gb, ae = r, b, exposure
+                gr, gb, ae, lo, hi, sat_gain = r, b, exposure, low, high, sat
             else:
-                gr += (r - gr) >> 2
-                gb += (b - gb) >> 2
-                if abs(exposure - ae) >= ae >> 5:
-                    ae += (exposure - ae) >> 2
-        level = 0 if i < 2 else black[0]
+                gr += (r-gr) >> 2
+                gb += (b-gb) >> 2
+                if abs(exposure-ae) >= ae >> 5:
+                    ae += (exposure-ae) >> 2
+                lo += (low-lo) >> 2
+                hi += (high-hi) >> 2
+                sat_gain += (sat-sat_gain) >> 2
+        level = 0 if i < 2 else black
         if level not in filtered:
             linear = pedestal.apply(rgb, [level]*3)[0] if level else rgb
             denoised = spatial.run(linear, strength=8)[0]
@@ -57,7 +78,13 @@ def corrected_frame(rgb, frames=FRAMES):
         denoised, r, b = filtered[level]
         # The CCM in the default profile is identity until sensor calibration.
         balanced = white_balance.apply(denoised, gr, ONE, gb)
+        exposed = white_balance.apply(balanced, ae, ae, ae)
+        offset, stretch = contrast.params(lo, hi, strength=8)
+        toned = lut[contrast.apply(exposed, offset, stretch)]
+        enhanced = local.apply(toned, active_mean)
         if i+1 == frames:
-            return white_balance.apply(balanced, ae, ae, ae)
-        estimates.append((r, b, exposure_gain(balanced)))
-    raise ValueError("frames must be positive")
+            return smoothing.run(saturation.apply(enhanced, sat_gain))
+        low, high = contrast.measure(exposed)
+        history.append((r, b, exposure_gain(balanced), low, high, saturation.estimate(enhanced)))
+        target = local.tile_means(toned)
+        active_mean = target if i == 0 else active_mean + ((target-active_mean) >> 1)

@@ -1,4 +1,4 @@
-// Shared stimulus/monitor for the five standalone stage benches. An empty
+// Shared stimulus/monitor for the standalone stage benches. An empty
 // IN_HEX uses a deterministic RGB pattern. Set it to an RRGGBB file for images.
 `timescale 1ns/1ps
 module rgb_stage_image_driver #(

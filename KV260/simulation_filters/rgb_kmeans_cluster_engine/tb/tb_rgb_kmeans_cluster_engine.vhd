@@ -15,12 +15,16 @@ entity tb_rgb_kmeans_cluster_engine is
         G_REFERENCE_FILE : string := "corrected.rgb";
         G_FRAMES         : positive := 6;
         G_PREPROCESSED_INPUT : boolean := false;
-        G_TEST_GAPS      : boolean := false
+        G_TEST_GAPS      : boolean := false;
+        G_PACKED_FRAMES  : boolean := false
     );
 end entity;
 
 architecture sim of tb_rgb_kmeans_cluster_engine is
     constant FRAME_PIXELS : positive := G_WIDTH * G_HEIGHT;
+    -- DPC and the bilateral passes drain rows after input EOF. On small
+    -- images the tile-map solver also needs time to finish its divisions.
+    constant FRAME_DRAIN : positive := 12 * G_WIDTH + 8192;
     constant CENTROIDS    : positive := 30;
     constant IDLE_ADDRESS : natural := 255;
     subtype word24 is std_logic_vector(23 downto 0);
@@ -134,7 +138,7 @@ architecture sim of tb_rgb_kmeans_cluster_engine is
 begin
     clk <= not clk after 5 ns;
 
-    dut : entity work.rgb_balanced_kmeans
+    dut : entity work.rgb_stream
         generic map (G_WIDTH => G_WIDTH, G_HEIGHT => G_HEIGHT,
                      G_PREPROCESSED_INPUT => G_PREPROCESSED_INPUT)
         port map (
@@ -169,7 +173,7 @@ begin
                 wait until falling_edge(clk);
                 exit when corrected_rgb.valid = '1';
                 probe_index := probe_index + 1;
-                assert probe_index < 4*G_WIDTH+128 report "Preprocessor failed to produce reset probe" severity failure;
+                assert probe_index < FRAME_DRAIN report "Preprocessor failed to produce reset probe" severity failure;
             end loop;
             wait until falling_edge(clk); -- classifier has accepted the probe
             pixel_in <= CHANNEL_ZERO;
@@ -226,12 +230,13 @@ begin
             assert endfile(src) report "Input exceeds configured geometry" severity failure;
             file_close(src);
             pixel_in <= CHANNEL_ZERO;
-            -- Drain the window's bottom border and leave time for gain updates on small frames.
-            for i in 1 to 2 * (G_WIDTH + 4) + 1024 loop
-                wait until falling_edge(clk);
-            end loop;
-            assert corrected_count = frame * FRAME_PIXELS report "Incomplete corrected frame" severity failure;
-            assert output_count = frame * FRAME_PIXELS report "Incomplete clustered frame" severity failure;
+            if not G_PACKED_FRAMES or frame = G_FRAMES then
+                for i in 1 to FRAME_DRAIN loop
+                    wait until falling_edge(clk);
+                end loop;
+                assert corrected_count = frame * FRAME_PIXELS report "Incomplete corrected frame" severity failure;
+                assert output_count = frame * FRAME_PIXELS report "Incomplete clustered frame" severity failure;
+            end if;
         end loop;
         report "PASS: verified " & integer'image(G_FRAMES) & " frame(s), " &
                integer'image(FRAME_PIXELS) & " corrected and clustered pixels in the captured frame";

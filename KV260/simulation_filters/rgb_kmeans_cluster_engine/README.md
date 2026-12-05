@@ -1,8 +1,8 @@
 # RGB K-means cluster engine
 
-The hardware top is `rgb_balanced_kmeans`. It conditions the incoming RGB stream before `rgb_kmeans_cluster_engine` compares a pixel with its 30 programmed centroids. For still-image simulation, the runner loads one palette per photograph and writes the clustered output to a BMP.
+The hardware and testbench DUT is `rgb_stream`. It instantiates `rgb_image_balance` followed by `rgb_kmeans_cluster_engine`. All ten image-balance stages process the incoming RGB stream before the engine compares each corrected pixel with its 30 programmed centroids. For still-image simulation, the runner loads one palette per photograph and writes the clustered output to a BMP.
 
-![PIC1 through PIC12, clustered from corrected RGB, with their programmed palettes](reference/PIC1_to_PIC12_cartoon_palettes.jpg)
+The existing contact sheet in `reference/` shows the earlier five-stage pipeline. Run the preview command below to view the current ten-stage results.
 
 ## Run on Windows
 
@@ -26,9 +26,23 @@ Full-size output is 2048 × 1152 for the included photos. The testbench repeats 
 | 3 | Automatic white balance | Estimate red and blue gain from near-gray pixels, with a gray-world fallback. Green is the reference. |
 | 4 | Colour-correction matrix | Identity coefficients preserve the white-balanced RGB values. No measured IMX477 matrix is supplied. |
 | 5 | Automatic digital exposure | Target a centre-weighted mean luma of 110 and limit gain using a highlight target of 235. |
-| 6 | K-means classification | Select the nearest programmed centroid in corrected RGB space. |
+| 6 | Histogram contrast | Use frame statistics to stretch contrast at half strength. |
+| 7 | Gamma / tone curve | Apply the supplied cartoon lookup table equally to R, G and B. |
+| 8 | Local contrast | Use a 16 × 8 grid of tile means to adjust local detail and brightness. |
+| 9 | Saturation balance | Adjust saturation automatically, with protection for dark and skin-tone regions. |
+| 10 | Edge-preserving smoothing | Run three 3×3 bilateral passes immediately before centroid comparison. |
 
-Set `G_WIDTH` and `G_HEIGHT` to the active raster. The VHDL wrapper takes RGB888 from bits 9:2 of each incoming 10-bit channel. It presents corrected RGB in the same bit positions to the engine and on the diagnostic output `corrected_rgb`. Valid can pause between pixels. SOF accompanies the first valid pixel and EOL the last valid pixel of each line. The spatial stage drains the bottom border, and the wrapper propagates the emitted pixel's markers and reconstructs raster coordinates. Digital gains latch on a frame boundary.
+Set `G_WIDTH` and `G_HEIGHT` to the active raster. The VHDL wrapper takes RGB888 from bits 9:2 of each incoming 10-bit channel. It presents corrected RGB in the same bit positions to the engine and on the diagnostic output `corrected_rgb`. Valid can pause between pixels. SOF accompanies the first valid pixel and EOL the last valid pixel of each line. Each stage forwards valid, SOF and EOL alongside its output pixel. The spatial filters replicate the image borders and drain the last row. EOF and raster coordinates are derived from the emitted stream after the last bilateral pass. Digital gains latch on a frame boundary.
+
+## RTL source layout
+
+| Path | Contents |
+| --- | --- |
+| `rtl/rgb_stream.vhd` | Top-level DUT, corrected-RGB diagnostic tap and centroid interface |
+| `rtl/image_balance/` | `rgb_image_balance.sv`, the ten processing modules, the shared window generator and gamma tables |
+| `rtl/clustering/` | K-means engine, distance lanes, square root, LUT remapping and VHDL packages |
+
+For Vivado, add `rtl/image_balance/gamma_cartoon.hex` as a memory initialization file so the gamma ROM can load it. The Python simulator launcher stages this file automatically.
 
 ## Palettes and verification
 

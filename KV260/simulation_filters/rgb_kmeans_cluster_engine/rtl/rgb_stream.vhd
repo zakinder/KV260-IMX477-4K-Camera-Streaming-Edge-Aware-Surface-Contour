@@ -4,7 +4,7 @@ use work.rgb_cluster_pkg.all;
 
 -- Mixed-language hardware top. The centroid interface is the engine's native
 -- interface. corrected_rgb exposes the exact pixel presented for comparison.
-entity rgb_balanced_kmeans is
+entity rgb_stream is
     generic (
         G_WIDTH  : positive := 2048;
         G_HEIGHT : positive := 1152;
@@ -23,8 +23,8 @@ entity rgb_balanced_kmeans is
     );
 end entity;
 
-architecture rtl of rgb_balanced_kmeans is
-    component rgb_precluster_pipeline is
+architecture rtl of rgb_stream is
+    component rgb_image_balance is
         generic (FRAME_WIDTH : integer := 2048; FRAME_HEIGHT : integer := 1152);
         port (
             clk, rst_n, s_valid, s_sof, s_eol : in std_logic;
@@ -56,7 +56,7 @@ begin
         signal x : natural range 0 to G_WIDTH-1;
         signal y : natural range 0 to G_HEIGHT-1;
     begin
-        isp : rgb_precluster_pipeline
+        isp : rgb_image_balance
             generic map (FRAME_WIDTH => G_WIDTH, FRAME_HEIGHT => G_HEIGHT)
             port map (
                 clk => clk, rst_n => rst_n,
