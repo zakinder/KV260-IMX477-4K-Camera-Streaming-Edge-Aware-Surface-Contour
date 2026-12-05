@@ -58,6 +58,20 @@ The result goes under `results/960x540/matte_six/eye_whites/surface_grade/`. For
 
 To generate the additional lookup table, run `python tools/fit_surface_palette.py balanced.bmp reference.webp rtl/matte/matte_palette.hex rtl/matte/matte_surface.hex` with an aligned image pair. The calibration excludes every fifth spatial tile. Simulations use the resulting table and the incoming camera pixels.
 
+### Multiscale surface bands
+
+Extract `PIC4_surface_bands_profile.zip` into this project directory. To use the multiscale selector with the six-tone palette and calibrated eyes, run
+
+```cmd
+run.cmd PIC4 --960x540 --matte-six --eye-whites --surface-bands
+```
+
+The capture is written under `results/960x540/matte_six/eye_whites/surface_bands/`. The selector compares a pixel's color with edge-limited RGB averages, broader regional averages, and the average horizontal luma change. This helps distinguish fine facial hair from a dark surface of similar color. Each output comes from the programmed 30-color palette. Configured eye surrounds and accepted scleral candidates retain their eye processing.
+
+For hardware, set `G_SURFACE_GRADE=2` with `G_MATTE_SIX=true`. Include the sixteen `surface_bands_00.hex` through `surface_bands_15.hex` initialization files in the hardware project. Separate ROM banks pipeline fifteen binary decisions at one pixel per clock. A 3×3 window then selects the middle-luminance color horizontally and vertically, suppressing isolated color fragments. Frame markers track the additional pipeline and line-buffer delay. Mode 1 selects the earlier surface grade. Mode 0 selects the original matte path.
+
+The ROMs can be regenerated from the matching balanced BMP, aligned artwork and palette with `python tools/fit_surface_bands.py balanced.bmp reference.webp rtl/matte/matte_palette.hex profile_dir`. Calibration uses scikit-learn and excludes every fifth 32×32 tile. Inference requires only incoming RGB, line history and initialized ROMs.
+
 ### Reproducing the PIC4 comparison
 
 Supply the original six-tone PIC4 artwork as the comparison reference. The checker resizes it to the captured raster and measures all pixels plus fixed face, hand and wall patches. From this directory, run:

@@ -1,11 +1,11 @@
 // Q8.4 separable raster averages. The RGB guide restarts at material edges.
 // The slower luma average supplies local brightness context to the grade ROM.
-module rgb_surface_palette_index #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2)) (
+module rgb_surface_guides #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2)) (
     input logic clk, valid, first_row,
     input logic [XW-1:0] x,
     input logic [23:0] rgb,
     input logic [7:0] luma,
-    output logic [4:0] slot
+    output wire [7:0] guide[4]
 );
     typedef logic [11:0] q4_t;
     typedef logic [7:0] rgb8_t;
@@ -22,12 +22,8 @@ module rgb_surface_palette_index #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2))
     function automatic bit edge_jump(input rgb8_t a,b);
         return int'(a)-int'(b)>12 || int'(b)-int'(a)>12;
     endfunction
-    function automatic int clip_bin(input int value, upper);
-        return value<0 ? 0 : (value>upper ? upper : value);
-    endfunction
-
     q4_t across[4],above[4],horizontal[4],vertical[4];
-    rgb8_t source[4],mid[4],guide[4];
+    rgb8_t source[4],mid[4];
     logic [2:0] edge_x,edge_y;
     assign {source[0],source[1],source[2],source[3]}={rgb,luma};
     for(genvar c=0;c<4;c++) begin : lane
@@ -46,6 +42,23 @@ module rgb_surface_palette_index #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2))
             line[x]<=vertical[c];
         end
     end
+endmodule
+
+// Q8.4 separable raster averages. The RGB guide restarts at material edges.
+// The slower luma average supplies local brightness context to the grade ROM.
+module rgb_surface_palette_index #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2)) (
+    input logic clk, valid, first_row,
+    input logic [XW-1:0] x,
+    input logic [23:0] rgb,
+    input logic [7:0] luma,
+    output logic [4:0] slot
+);
+    function automatic int clip_bin(input int value, upper);
+        return value<0 ? 0 : (value>upper ? upper : value);
+    endfunction
+
+    wire [7:0] guide[4];
+    rgb_surface_guides #(.WIDTH(WIDTH),.XW(XW)) guides (.clk,.valid,.first_row,.x,.rgb,.luma,.guide);
     logic [17:0] address;
     logic [4:0] table_rom[0:262143], lookup;
     initial $readmemh("matte_surface.hex",table_rom);

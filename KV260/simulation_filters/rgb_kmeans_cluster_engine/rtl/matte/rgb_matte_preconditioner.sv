@@ -201,12 +201,13 @@ module rgb_matte_preconditioner #(
     logic [23:0] base_rgb,eye_rgb;
     logic [4:0] surface_slot;
     logic [2:0] protect_eye;
-    if (SURFACE_GRADE != 0) begin : surface_grade
+    if (SURFACE_GRADE == 1) begin : surface_grade
         rgb_surface_palette_index #(.WIDTH(FRAME_WIDTH),.XW(XW)) spatial_index (
             .clk, .valid(v[2]), .first_row(row==0), .x(col), .rgb(rgb[2]), .luma(eye_y), .slot(surface_slot));
+    end else assign surface_slot=0;
+    if (SURFACE_GRADE != 0) begin
         always_ff @(posedge clk) protect_eye<={protect_eye[1:0],boxes[256] && (|eye_surround)};
     end else begin
-        assign surface_slot=0;
         assign protect_eye=0;
     end
     logic inside_eye,inside_glint;
@@ -245,9 +246,11 @@ module rgb_matte_preconditioner #(
     function automatic logic [9:0] channel_sum(input logic [23:0] rgb);
         return {2'b0,rgb[23:16]} + {2'b0,rgb[15:8]} + {2'b0,rgb[7:0]};
     endfunction
+    logic [23:0] matte_rgb;
+    logic [3:0] matte_tags;
     wire dark_glint = inside_glint && base_rgb[23:16]<=66 && base_rgb[15:8]<=66 && base_rgb[7:0]<=66;
     always_ff @(posedge clk)
-        {m_r,m_g,m_b} <= (inside_eye || dark_glint) && channel_sum(eye_rgb)>=channel_sum(base_rgb)+10'd32 ? eye_rgb : base_rgb;
+        matte_rgb <= (inside_eye || dark_glint) && channel_sum(eye_rgb)>=channel_sum(base_rgb)+10'd32 ? eye_rgb : base_rgb;
 
     wire end_frame = eol[2] && row == YW'(FRAME_HEIGHT-1);
     logic [3:0] tags, tags2, tags3, tags_q;
@@ -259,7 +262,7 @@ module rgb_matte_preconditioner #(
             tail <= '0;
             tags <= '0;
             tags2 <= '0; tags3 <= '0; tags_q <= '0;
-            {m_valid,m_sof,m_eol,m_eof} <= '0;
+            matte_tags <= '0;
         end else begin
             if (s_valid && s_sof) tail <= tail + 1'b1;
             if (v[2] && end_frame) head <= head + 1'b1;
@@ -267,8 +270,45 @@ module rgb_matte_preconditioner #(
             if (v[2] && eol[2]) row <= end_frame ? '0 : row + 1'b1;
             tags <= {v[2],sof[2],eol[2],end_frame};
             tags2 <= tags; tags3 <= tags2; tags_q <= tags3;
-            {m_valid,m_sof,m_eol,m_eof} <= tags_q;
+            matte_tags <= tags_q;
         end
+    end
+    if (SURFACE_GRADE == 2) begin : surface_bands
+        logic [4:0] band_slot;
+        rgb_surface_bands #(.WIDTH(FRAME_WIDTH),.XW(XW)) lookup (
+            .clk,.valid(v[2]),.first_row(row==0),.x(col),.rgb(rgb[2]),.luma(eye_y),.slot(band_slot));
+        logic preserve4, preserve5;
+        always_ff @(posedge clk) begin
+            preserve4<=protect_eye[2] || (candidate3 && eye_depth[0]);
+            preserve5<=preserve4;
+        end
+        // The palette decision arrives 15 clocks after the spatial tap.
+        // The existing eye RGB and sidebands arrive at clock 5.
+        logic [24:0] bypass[0:10];
+        logic [3:0] sideband[0:10];
+        assign bypass[0]={preserve5,matte_rgb};
+        assign sideband[0]=matte_tags;
+        for(genvar i=1;i<=10;i++) begin : align_pixel
+            always_ff @(posedge clk) bypass[i]<=bypass[i-1];
+            always_ff @(posedge clk or negedge rst_n)
+                if(!rst_n) sideband[i]<='0; else sideband[i]<=sideband[i-1];
+        end
+        logic [23:0] chosen;
+        logic keep_center;
+        logic [3:0] chosen_tags;
+        always_ff @(posedge clk) begin
+            chosen<=bypass[10][24] ? bypass[10][23:0] : palette[band_slot-1'b1];
+            keep_center<=bypass[10][24];
+        end
+        always_ff @(posedge clk or negedge rst_n)
+            if(!rst_n) chosen_tags<=0; else chosen_tags<=sideband[10];
+        rgb_band_median #(.WIDTH(FRAME_WIDTH),.HEIGHT(FRAME_HEIGHT)) finish_surface (
+            .clk,.rst_n,.s_valid(chosen_tags[3]),.s_sof(chosen_tags[2]),.s_eol(chosen_tags[1]),
+            .s_protect(keep_center),.s_rgb(chosen),.m_valid,.m_sof,.m_eol,.m_eof,
+            .m_rgb({m_r,m_g,m_b}));
+    end else begin
+        assign {m_r,m_g,m_b}=matte_rgb;
+        assign {m_valid,m_sof,m_eol,m_eof}=matte_tags;
     end
 endmodule
 
