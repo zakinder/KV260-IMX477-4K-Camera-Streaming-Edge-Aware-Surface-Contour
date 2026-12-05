@@ -19,6 +19,19 @@ Install Python, NumPy and Pillow (`py -3 -m pip install numpy "Pillow>=9.1"`). F
 
 `G_SAVE_IMAGE_BALANCE : boolean := true` in `tb/tb_rgb_kmeans_cluster_engine.vhd` controls capture of `corrected_rgb`, the output of stage 10 immediately before K-means. Both files contain the same final frame. `PICn_filtered.bmp` is the clustering result when the classifier runs. With `--no-clustering`, the launcher runs the standalone SystemVerilog image-balance bench, checks its sixth frame against the reference, and writes only `PICn_image_balance.bmp`. Existing clustered BMPs are left in place. Set the generic to `false` for clustering only, or override it for a single run with `--no-image-balance` or `--image-balance`. A clustering-only run leaves previously saved balance BMPs in place. Both streams are checked in either mode.
 
+Select one exact testbench raster with `--960x540`, `--1920x1080`, or `--2048x1152`.
+Both CMD launchers forward these flags. The runner resizes the input before computing the
+reference and running the RTL. Explicit sizes write BMPs and logs under
+`results/<width>x<height>/`. With no size flag, the runner keeps the input dimensions
+and the existing output location. The older `--max-width` preview option is separate.
+
+```cmd
+run.cmd --2048x1152
+run_img1_img12.cmd --960x540
+run_img1_img12.cmd --no-clustering --960x540
+run_img1_img12.cmd --no-image-balance --960x540
+```
+
 Full-size output is 2048 × 1152 for the included photos. The testbench repeats each photo six times so that the automatic stages can measure successive frames and apply their gains. It captures frame six. This is a still-image test procedure. Live hardware accepts successive camera frames. Logs are in the output directory's `logs/` folder.
 
 ## Pixel path

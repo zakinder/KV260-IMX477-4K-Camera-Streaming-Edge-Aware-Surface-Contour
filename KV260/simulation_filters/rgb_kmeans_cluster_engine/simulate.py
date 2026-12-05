@@ -149,13 +149,15 @@ def simulate(name, tools, size, frames, work, log, save_image_balance):
     run(command, work, log, pass_marker="RTL_FRAME_PASS")
 
 
-def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False):
+def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None):
     from tools.precluster_model import corrected_frame, FRAMES
     import numpy as np
 
     with Image.open(path) as source:
         frame = source.convert("RGB")
-    if max_width and frame.width > max_width:
+    if resolution and frame.size != resolution:
+        frame = frame.resize(resolution, Image.Resampling.LANCZOS)
+    elif max_width and frame.width > max_width:
         height = max(1, round(frame.height * max_width / frame.width))
         frame = frame.resize((max_width, height), Image.Resampling.LANCZOS)
     size = frame.size
@@ -207,14 +209,18 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("photo", nargs="?", help="PIC1..PIC12 or an input JPEG path")
     selection.add_argument("--image", help="one image name or path (default PIC1)")
     selection.add_argument("--all", action="store_true", help="run PIC1 through PIC12")
     parser.add_argument("--images-dir", type=Path, help="directory containing the twelve JPEGs")
     parser.add_argument("--simulator", choices=("auto", "questa", "nvc", "ghdl"), default="auto")
-    parser.add_argument("--max-width", type=int, help="resize only for a smaller preview run")
+    geometry = parser.add_mutually_exclusive_group()
+    for width, height in ((960, 540), (1920, 1080), (2048, 1152)):
+        geometry.add_argument(f"--{width}x{height}", dest="resolution", action="store_const",
+                              const=(width, height), help=f"simulate at exactly {width} x {height}")
+    geometry.add_argument("--max-width", type=int, help="resize only for a smaller preview run")
     parser.add_argument("--no-clustering", action="store_true",
                         help="simulate only rgb_image_balance and write its BMP")
     balance = parser.add_mutually_exclusive_group()
@@ -234,7 +240,10 @@ def main():
                       ROOT.parent / "Filter_Num_1" / "images")
         directory = next((p for p in candidates if p.is_dir()), candidates[0])
     results = ROOT / "results"
-    if args.max_width:
+    if args.resolution:
+        width, height = args.resolution
+        results /= f"{width}x{height}"
+    elif args.max_width:
         results /= f"preview_{args.max_width}"
     logs = results / "logs"
     logs.mkdir(parents=True, exist_ok=True)
@@ -257,7 +266,7 @@ def main():
                 for count, (stem, path) in enumerate(photos, 1):
                     say(f"[{count}/{len(photos)}] Simulating {stem}", log)
                     process_image(stem, path, args.max_width, simulator, tools, work, results, log,
-                                  Image, args.save_image_balance, args.no_clustering)
+                                  Image, args.save_image_balance, args.no_clustering, args.resolution)
             say(f"Completed {len(photos)} image(s).", log)
         except (OSError, ValueError, RuntimeError) as exc:
             say(f"ERROR: {exc}", log)
