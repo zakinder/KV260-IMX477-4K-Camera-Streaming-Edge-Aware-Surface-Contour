@@ -132,6 +132,9 @@ begin
     variable i, y, mean, lo, hi, ridge_floor, ridge_ceiling : integer;
     variable u, v, weight_neutral, shift, delta : integer;
     variable gp : integer;
+    variable sk : integer;  -- COLOR UPDATE (rev C) skin weight 0..16
+    variable u7, v7, yb, fv, fu, kk : integer;  -- COLOR UPDATE (rev D)
+    variable us, vs : integer;  -- COLOR UPDATE (rev E) luma-normalised chroma
     variable c7 : rgb_t;
   begin
     if rising_edge(aclk) then
@@ -213,22 +216,57 @@ begin
         -- preserves narrow dark strokes and modest highlights in dark regions.
         if valid(7)='1' then
           y := luma(color7); u := ctx(7).col.u; v := ctx(7).col.v;
-          weight_neutral := clamp(16-2*magnitude(u)-magnitude(v-6),0,16);
+          -- COLOR UPDATE (rev E): chroma relative to brightness, so shadow
+          -- skin is not mistaken for grey.
+          us := (u*128)/largest(y,32); vs := (v*128)/largest(y,32);
+          -- COLOR UPDATE (rev C): neutral centred on true grey (was G-B = 6).
+          weight_neutral := clamp(16-2*magnitude(us)-magnitude(vs),0,16);
+          if us > 4 and vs > 2 then weight_neutral := 0; end if;  -- rev E: warm hues
           weight_neutral := smallest(weight_neutral,clamp(28-magnitude(y-61),0,16));
           weight_neutral := smallest(weight_neutral,clamp(20-ctx(7).span,0,16));
-          neutral8 <= (61-y)*weight_neutral;
+          neutral8 <= ((61-y)*weight_neutral)/2;  -- rev E: half-strength
           ridge8 <= -smallest(36,(3*largest(0,ctx(7).dark-4)+1)/2)
                     + smallest(clamp(85-y,0,12),largest(0,ctx(7).light-3));
           -- COLOR UPDATE (rev B) gray protection: when the white-balanced
           -- input is near neutral, pull the graded colour 75% of the way to
           -- its own luma so the 21-term grade matrix cannot tint greys/whites.
-          gp := clamp(16-2*largest(magnitude(u),magnitude(v)),0,16);
+          -- rev C: protection now fades out at |u|,|v| = 16 (rev B: 8) so
+          -- beige / light-grey fabric and walls stay neutral.
+          gp := clamp(16-largest(magnitude(us),magnitude(vs)),0,16);
+          -- rev C skin protection: R > G > B with R-G and G-B both moderate.
+          -- Pull 25% toward luma to stop the grade matrix turning skin orange.
+          if us > 6 and vs > 4 and u < 96 and v < 112 then
+            sk := clamp(smallest(us-6, vs-4), 0, 16);
+          else
+            sk := 0;
+          end if;
           for ch in 0 to 2 loop
-            c7(ch) := color7(ch) + ((y-color7(ch))*gp*3)/64;
+            c7(ch) := color7(ch) + ((y-color7(ch))*(gp*3+sk))/64;
           end loop;
+          -- COLOR UPDATE (rev D) palette correction on the graded colour.
+          u7 := c7(0)-c7(1); v7 := c7(1)-c7(2);
+          yb := clamp(y-64,0,64);
+          if magnitude(u7) <= 20 and v7 > 6 then
+            -- highlight / mid-tone yellow cast removal
+            fv := clamp((96-v7)/2,0,16);
+            fu := clamp(2*(20-magnitude(u7)),0,16);
+            kk := (fv*fu)/16;
+            c7(2) := clamp(c7(2) + (v7*3*yb*kk)/4096,0,255);
+            if u7 < 0 then
+              c7(0) := clamp(c7(0) + ((-u7)*yb*kk)/2048,0,255);
+            end if;
+          elsif u7 > 20 and v7 > (3*u7)/5 then
+            -- skin / orange: bring G-B down toward 0.6*(R-G)
+            c7(2) := clamp(c7(2) + (v7-(3*u7)/5)/2,0,255);
+          end if;
           -- Band (posterise) gain was 14+3u (up to 52): it grew with R-G and
           -- blotched skin. Capped at 24 for smoother faces.
-          level8 <= y; color8 <= c7; gain8 <= clamp(12+u,8,24);
+          -- rev C: skin gets the smoothest band gain (8) to remove blotches.
+          if sk >= 8 then
+            level8 <= y; color8 <= c7; gain8 <= 8;
+          else
+            level8 <= y; color8 <= c7; gain8 <= clamp(12+u,8,24);
+          end if;
         end if;
         if valid(8)='1' then
           shift := (neutral8+4096+8)/16-256+ridge8;

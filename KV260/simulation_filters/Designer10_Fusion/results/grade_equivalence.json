@@ -1,0 +1,22 @@
+{
+  "stage": "Five-stage RGB8 color calibration after Filter_Num_3",
+  "method": "GHDL synthesis to Verilog, followed by Verilator simulation, checked against NumPy",
+  "cases": 16777216,
+  "rgb_mismatches": 0,
+  "stall_stability_mismatches": 0,
+  "marker_mismatches": 0,
+  "golden_sha256_rgb_order": {
+    "order": "RGB, red slowest, blue fastest, outputs saved as RGB triples",
+    "digest": "6d41d22a57b1633ee6731e654f3797f1654c44fc0931356bf9e5d699ba029e51"
+  },
+  "sources_sha256": {
+    "rtl/designer10_grade_axis.vhd": "df3e8abf2caf1e82052af91f68f0dc34045e4032aae94031b20bbc86da81d311",
+    "model/grade.py": "6a45c72c79cc98691a6afa1b124c7b9cd11fc7727f5d679978f7b5d23e632e17",
+    "sim/check_grade_exhaustive.py": "d236466c19c0d7a58c49eab76de8ccd4451368f918a4c9acc20f25c80972a40e",
+    "sim/grade_exhaustive.cpp": "d8263525068ff80bef824451d5ca8cc245f886f14205d400e010b80081da7fa9"
+  },
+  "ghdl": "GHDL 5.0.1 (Debian 5.0.1+dfsg-1+b1) [Dunoon edition]",
+  "verilator": "Verilator 5.032 2025-01-01 rev (Debian 5.032-1+b2)",
+  "last_test_line": "PASS synthesized designer10_grade_axis: 16777216/16777216 RGB8 colors match Python; user/last and stall checks passed.",
+  "rerun": "python sim/check_grade_exhaustive.py"
+}

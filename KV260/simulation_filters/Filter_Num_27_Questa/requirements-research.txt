@@ -1,0 +1,6 @@
+numpy>=1.26
+Pillow>=10
+scipy
+numba
+scikit-learn
+threadpoolctl

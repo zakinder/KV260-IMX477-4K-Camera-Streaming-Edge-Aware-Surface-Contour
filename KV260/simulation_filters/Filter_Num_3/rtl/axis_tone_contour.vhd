@@ -361,9 +361,10 @@ begin
         v_span := max_part - min_part;
         center_delay <= center_part;
         min_delay <= min_part;
-        -- Skin / orange hue sector (R >= G >= B, R > B) receives half the boost.
+        -- COLOR UPDATE (rev C): skin / orange hue sector (R >= G >= B, R > B)
+        -- receives a quarter of the boost (rev B: half) so faces stay natural.
         if center_part.r > center_part.b and center_part.r >= center_part.g and center_part.g >= center_part.b then
-          gain_delay <= 256 + VIBRANCE(v_span) / 2;
+          gain_delay <= 256 + VIBRANCE(v_span) / 4;
         else
           gain_delay <= 256 + VIBRANCE(v_span);
         end if;

@@ -1,0 +1,83 @@
+{
+  "simulator": "verilator",
+  "width": 2048,
+  "height": 1152,
+  "source": "PIC1_decoded_3.bmp",
+  "source_rgb_sha256": "3b568d1698d42b057781de0158772053bfb01d26b3378b4623a15f54f314988d",
+  "captured_base_rgb_sha256": "feb3ac0f664448efd41719ae08bfa730bdc3d6d741d1c37fd4483444422b27cb",
+  "captured_final_rgb_sha256": "4cc23c5f52bef28710f5d7eaa4892ac20589729beac32db5d34ab4556d2f6fdd",
+  "testbench": "meter then replay, check accepted stream markers/count and hold during stalls",
+  "stalls_requested": false,
+  "simulation_and_compile_wall_seconds": 68.755,
+  "base_vs_python_from_source": {
+    "exact_pixels": 2359296,
+    "different_pixels": 0,
+    "mae": 0.0,
+    "mse": 0.0,
+    "psnr_db": "infinity",
+    "worst_channel_error": 0,
+    "first_difference": null
+  },
+  "final_vs_python_from_source": {
+    "exact_pixels": 2359296,
+    "different_pixels": 0,
+    "mae": 0.0,
+    "mse": 0.0,
+    "psnr_db": "infinity",
+    "worst_channel_error": 0,
+    "first_difference": null
+  },
+  "base_vs_supplied_baseline": {
+    "exact_pixels": 2359296,
+    "different_pixels": 0,
+    "mae": 0.0,
+    "mse": 0.0,
+    "psnr_db": "infinity",
+    "worst_channel_error": 0,
+    "first_difference": null
+  },
+  "artwork_base": {
+    "exact_pixels": 24,
+    "different_pixels": 2359272,
+    "mae": 14.297977164939597,
+    "mse": 340.3620849891945,
+    "psnr_db": 22.811391854749836,
+    "worst_channel_error": 174,
+    "first_difference": {
+      "x": 0,
+      "y": 0,
+      "actual": [
+        50,
+        52,
+        54
+      ],
+      "expected": [
+        31,
+        32,
+        31
+      ]
+    }
+  },
+  "artwork_final": {
+    "exact_pixels": 239,
+    "different_pixels": 2359057,
+    "mae": 10.973840501573351,
+    "mse": 237.76267411973743,
+    "psnr_db": 24.369366842445498,
+    "worst_channel_error": 174,
+    "first_difference": {
+      "x": 0,
+      "y": 0,
+      "actual": [
+        38,
+        40,
+        42
+      ],
+      "expected": [
+        31,
+        32,
+        31
+      ]
+    }
+  }
+}

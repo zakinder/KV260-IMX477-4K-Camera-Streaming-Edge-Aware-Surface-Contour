@@ -43,8 +43,9 @@ architecture rtl of axis_scene_exposure is
   constant GRAY_MAX_CH   : natural := 235;
   constant GRAY_MAX_SPAN : natural := 48;
   constant MIN_GRAY      : positive := largest(1, SAMPLES/64);
-  constant WB_MIN        : natural := 205;  -- 0.80
-  constant WB_MAX        : natural := 358;  -- 1.40
+  -- COLOR UPDATE (rev C): wider white-balance range, full-strength correction.
+  constant WB_MIN        : natural := 179;  -- 0.70
+  constant WB_MAX        : natural := 410;  -- 1.60
   constant MAX_GAIN      : natural := 511;
 
   type gain_vector_t is array (0 to 2) of natural range 0 to MAX_GAIN;
@@ -179,10 +180,10 @@ begin
 
           when configure =>
             base := GAIN_CURVE(luma(mean_rgb));
-            -- 3/4-strength gray-world correction, clamped to 0.80 .. 1.40
-            wb(0) := clamp(UNITY+(3*(ratio(0)-UNITY))/4, WB_MIN, WB_MAX);
+            -- Full-strength gray-world correction, clamped to 0.70 .. 1.60
+            wb(0) := clamp(ratio(0), WB_MIN, WB_MAX);
             wb(1) := UNITY;
-            wb(2) := clamp(UNITY+(3*(ratio(1)-UNITY))/4, WB_MIN, WB_MAX);
+            wb(2) := clamp(ratio(1), WB_MIN, WB_MAX);
             for ch in 0 to 2 loop
               wb(ch) := (base*wb(ch)+UNITY/2)/UNITY;
             end loop;

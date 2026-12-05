@@ -1,0 +1,41 @@
+{
+  "simulators": [
+    "NVC 1.23.1",
+    "GHDL 5.0.1 LLVM"
+  ],
+  "checks": [
+    {
+      "case": "GHDL portrait center crop, two pairs",
+      "command": "python sim/run.py --sim ghdl --smoke",
+      "testbench_status": "FUSION_CAPTURE_OK pixels=9216 total_cycles=32571",
+      "input_rgb_sha256": "5ac659f283f68f0f5dfffd34faa4edc1d74e6d1e4fc6da962eda9efe60c49a52",
+      "base_rgb_sha256": "7489827ce17df4aaf8f2b094cca6021dd0e2161aa12107a26fbab79d1dc7ba16",
+      "final_rgb_sha256": "5916bfe8b3553d06d2648c934e6cb3c97e4a80100d7e6fb19eb69e6c96ecbb1d",
+      "pixels": 9216,
+      "base_different_pixels_from_source_only_python": 0,
+      "final_different_pixels_from_source_only_python": 0
+    },
+    {
+      "case": "NVC saturated blocks and random RGB, two pairs",
+      "command": "python sim/run.py --sim nvc --stalls --input sim/fixtures/saturation_and_noise.png",
+      "testbench_status": "FUSION_CAPTURE_OK pixels=9216 total_cycles=32571",
+      "input_rgb_sha256": "3258b2620d5d72fd66469b4dd22a5533741e021e6c85880d5dd40b6faa6dc8c7",
+      "base_rgb_sha256": "39ae32784146c7b59f10bc4add89a4772475649a4281422260513846e6f8488a",
+      "final_rgb_sha256": "16d2d5ec38c088e5d1da74ad044c0916abb2bd9d232ff2d8067bee065c147e73",
+      "pixels": 9216,
+      "base_different_pixels_from_source_only_python": 0,
+      "final_different_pixels_from_source_only_python": 0
+    },
+    {
+      "case": "NVC portrait center crop, explicitly selected one pair",
+      "command": "python sim/run.py --sim nvc --smoke --smooth-pairs 1",
+      "testbench_status": "FUSION_CAPTURE_OK pixels=9216 total_cycles=32492",
+      "input_rgb_sha256": "5ac659f283f68f0f5dfffd34faa4edc1d74e6d1e4fc6da962eda9efe60c49a52",
+      "base_rgb_sha256": "7489827ce17df4aaf8f2b094cca6021dd0e2161aa12107a26fbab79d1dc7ba16",
+      "final_rgb_sha256": "c1f21fca0f7e6e4fba5074c40018a4dd45815ae3f4dbaeb1a06413a12178a769",
+      "pixels": 9216,
+      "base_different_pixels_from_source_only_python": 0,
+      "final_different_pixels_from_source_only_python": 0
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+vlib work
+vcom -93 painterly_matte_pkg.vhd line_buffer_sdp_bram.vhd window_gen_nxn.vhd \
+         stage1_cross_median_3x3.vhd stage2_wb_ccm_tone.vhd recip_lut_rom.vhd \
+         joint_bilateral_5x5_core.vhd stage3_joint_bilateral_5x5.vhd \
+         stage4_matte_ycbcr_grade.vhd painterly_matte_filter_top.vhd \
+         tb_painterly_matte_filter_top.vhd

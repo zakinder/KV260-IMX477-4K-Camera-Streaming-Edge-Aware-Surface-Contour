@@ -1,0 +1,6 @@
+source_baseline,configuration,RGB_MAE,luma_SSIM,PSNR_dB,edge_F1
+top-level Filter_Num_3/results/PIC1_filtered.bmp,ungraded Filter 3,14.297977,0.9154477,22.81139,0.8482522
+top-level Filter_Num_3/results/PIC1_filtered.bmp,grade only; zero spatial pairs,11.009553,0.9207747,24.30552,0.8151742
+top-level Filter_Num_3/results/PIC1_filtered.bmp,grade then one H/V pair,10.985337,0.9311982,24.34788,0.8436597
+top-level Filter_Num_3/results/PIC1_filtered.bmp,grade then two H/V pairs (default),10.973841,0.9339801,24.36937,0.8509314
+top-level Filter_Num_3/results/PIC1_filtered.bmp,one H/V pair then grade,10.986909,0.929681,24.3409,0.8466884

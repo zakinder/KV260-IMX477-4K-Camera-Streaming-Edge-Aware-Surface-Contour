@@ -1,0 +1,56 @@
+{
+  "resolution": [
+    64,
+    48
+  ],
+  "meter_only": false,
+  "smooth_pairs": 2,
+  "frames": [
+    {
+      "applied_gain_q8": [
+        256,
+        256,
+        256
+      ],
+      "applied_lift": 0,
+      "different_base_pixels_if_self_metered": 3072,
+      "base_rgb_sha256": "652d0aad60a53727250d4e702d690af1f4df2b369905ec3318e8337a1d4f97b6",
+      "final_rgb_sha256": "6ccb823a4bad94a72e87af2b5b274275a3d7e8a096febcca9b0589b09ce18741"
+    },
+    {
+      "applied_gain_q8": [
+        86,
+        92,
+        97
+      ],
+      "applied_lift": 16,
+      "different_base_pixels_if_self_metered": 3072,
+      "base_rgb_sha256": "e057ca8f010ef06a5563cd5160a538c2d9bc5b33a655c3d76b265ade400b145c",
+      "final_rgb_sha256": "b3792e4e13e30da21acd17bb24c68c8c7595aa386ecb7fb96a3496712d21e42a"
+    },
+    {
+      "applied_gain_q8": [
+        301,
+        256,
+        242
+      ],
+      "applied_lift": 0,
+      "different_base_pixels_if_self_metered": 3072,
+      "base_rgb_sha256": "1d6d11f3e0c66412e176f3df75e93d23fa8e89fcfd9519a8a819af8ef965d6d0",
+      "final_rgb_sha256": "e92fa3e4794e7e2b3621bbd1dfc04bddfb93989f1ae7f2c4cc013983e500a43b"
+    }
+  ],
+  "accepted_and_checked": {
+    "inputs": 9216,
+    "base": 9216,
+    "final": 9216,
+    "bubbles": 1150,
+    "output_stalls": 3160,
+    "cycles": 20719
+  },
+  "mismatched_base_or_final_pixels": 0,
+  "marker_errors": 0,
+  "stability_violations": 0,
+  "numeric_std_metavalue_warnings": 1,
+  "warning_observation": "GHDL backtrace points to the combinational RGB10-to-integer packer at the first grade-valid assertion (48865 ns), before its first valid handshake at 48875 ns. The VCD shows settled first-pixel data 101110010010011010000110101000. Every accepted input, base and final pixel and marker passed."
+}

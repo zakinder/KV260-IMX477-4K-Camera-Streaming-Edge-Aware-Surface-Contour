@@ -1,0 +1,172 @@
+ghdl --synth --std=08 -gG_WIDTH=2048 -gG_HEIGHT=1152 --out=verilog designer10_fusion_axis
+rtl/base/axis_scene_exposure.vhd:181:31:note: found ROM "n1406", width: 9 bits, depth: 256
+            base := GAIN_CURVE(luma(mean_rgb));
+                              ^
+rtl/base/axis_designer_grade.vhd:179:24:note: found ROM "n7804", width: 10 bits, depth: 256
+          tone3 <= TONE(ctx(2).col.y);
+                       ^
+rtl/rev6/portrait_smooth_axis.vhd:337:12:note: found RAM "active_axis.history", width: 26 bits, depth: 2
+    signal history : history_t;
+           ^
+rtl/rev6/portrait_smooth_axis.vhd:337:12:note: found RAM "active_axis.history", width: 26 bits, depth: 4096
+    signal history : history_t;
+           ^
+rtl/base/axis_tone_contour.vhd:327:28:note: found ROM "n24084", width: 8 bits, depth: 256
+        curve_part <= CURVE(s1_y_center);
+                           ^
+rtl/base/axis_tone_contour.vhd:366:39:note: found ROM "n24245", width: 8 bits, depth: 256
+          gain_delay <= 256 + VIBRANCE(v_span) / 2;
+                                      ^
+rtl/base/axis_tone_contour.vhd:368:39:note: found ROM "n24257", width: 8 bits, depth: 256
+          gain_delay <= 256 + VIBRANCE(v_span);
+                                      ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n1.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n2.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n3.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n4.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n1.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n2.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n3.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n4.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n5.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n6.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n7.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n8.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n9.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n10.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n11.ram", width: 48 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n1.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n2.ram", width: 24 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:105:15:warning: unhandled attribute "ram_style" [-Wunhandled-attribute]
+    attribute ram_style of ram : signal is "ultra";
+              ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n1.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n2.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n3.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n4.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n5.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n6.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n7.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^
+rtl/base/axis_window5.vhd:102:12:note: found RAM "banks.n8.ram", width: 72 bits, depth: 2048
+    signal ram : ram_t;
+           ^

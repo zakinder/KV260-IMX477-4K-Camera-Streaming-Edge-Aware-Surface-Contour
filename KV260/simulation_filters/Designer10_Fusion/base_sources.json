@@ -1,0 +1,151 @@
+{
+  "commit": "13bdb1adea58c0442a24efe8999ed7eb7507e465",
+  "repository": "https://github.com/zakinder/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour",
+  "upstream_project": "KV260/simulation_filters/Filter_Num_3/",
+  "files": [
+    {
+      "path": "KV260/simulation_filters/Filter_Num_3/rtl/pic2_types.vhd",
+      "project": "rtl/base/pic2_types.vhd",
+      "git_blob": "75282f6737b95acdea1523b17e9a54cae7456603",
+      "shipped_sha256": "5ee0027d8d2c5d46bf52143245122119621c46a2c17d045005852d2bffd12530",
+      "local_changes": "None"
+    },
+    {
+      "path": "KV260/simulation_filters/Filter_Num_3/rtl/axis_window5.vhd",
+      "project": "rtl/base/axis_window5.vhd",
+      "git_blob": "2a8894455ec27874ac2087c79ff595e8bbfc1b8a",
+      "shipped_sha256": "fb1b27153d10dab17fa44eea853eb8dab067a9c2c91812b2a7020bec80334de9",
+      "local_changes": "None"
+    },
+    {
+      "path": "KV260/simulation_filters/Filter_Num_3/rtl/axis_surface_pass.vhd",
+      "project": "rtl/base/axis_surface_pass.vhd",
+      "git_blob": "0e080210534f083c1e695cb5ab48ef64920f7dd5",
+      "shipped_sha256": "842fd71b221ac02c8d734285c9f9bdb3f448f0b1ae01104835d01a317fb7b1c6",
+      "local_changes": "None"
+    },
+    {
+      "path": "KV260/simulation_filters/Filter_Num_3/rtl/axis_tone_contour.vhd",
+      "project": "rtl/base/axis_tone_contour.vhd",
+      "git_blob": "4cb1f527edb477859346bae47638656b9e503b96",
+      "shipped_sha256": "aec296bc7cb7194b7c4090f9e89a3b6bd427c11bf1cb3ac5feb8e5e35c519569",
+      "local_changes": "Saturate rounded VIBRANCE channels at 255 before RGB888 assignment, retaining nonnegative common-offset headroom."
+    },
+    {
+      "path": "KV260/simulation_filters/Filter_Num_3/rtl/axis_contour_finish.vhd",
+      "project": "rtl/base/axis_contour_finish.vhd",
+      "git_blob": "8e7d3030e678e93e65c4c8025e27b7444261f1f7",
+      "shipped_sha256": "bf860f187d1f7bc5c24260b0a9953f8b8f427fa7c374928314a1fc6594d5fde2",
+      "local_changes": "None"
+    },
+    {
+      "path": "KV260/simulation_filters/Filter_Num_3/rtl/pic2_filter_axis.vhd",
+      "project": "rtl/base/pic2_filter_axis.vhd",
+      "git_blob": "4cc7823bfd1ec3337a98600df963f4be1b061a83",
+      "shipped_sha256": "529d052b64be2e56216682cbde17a2bd3d74a64d54fb2e4ab5b853dd72514995",
+      "local_changes": "None"
+    },
+    {
+      "path": "KV260/simulation_filters/Filter_Num_3/rtl/axis_designer_view.vhd",
+      "project": "rtl/base/axis_designer_view.vhd",
+      "git_blob": "e93b16d2346e6cf42400e84681ac16f93fa9909a",
+      "shipped_sha256": "bdbd7fe338af9af930fcb630d6b567cee500c56607eab12377db23f6937d4876",
+      "local_changes": "None"
+    },
+    {
+      "path": "KV260/simulation_filters/Filter_Num_3/rtl/axis_designer_grade.vhd",
+      "project": "rtl/base/axis_designer_grade.vhd",
+      "git_blob": "10befb031cd81d2bdb911e8a0e2a6ca1c01fed43",
+      "shipped_sha256": "4524378f99c13793cdf46f33ad8d9d76dd0b6239cd1ea02a388509d73af299f7",
+      "local_changes": "None"
+    },
+    {
+      "path": "KV260/simulation_filters/Filter_Num_3/rtl/axis_designer_ink.vhd",
+      "project": "rtl/base/axis_designer_ink.vhd",
+      "git_blob": "0fe03e878ac4d86411bb12b78e83d82159b9a08e",
+      "shipped_sha256": "d69a280bf28b24eece016e228bfb68a4652c0e01094be87bc0808f874a1458f3",
+      "local_changes": "None"
+    },
+    {
+      "path": "KV260/simulation_filters/Filter_Num_3/rtl/axis_scene_exposure.vhd",
+      "project": "rtl/base/axis_scene_exposure.vhd",
+      "git_blob": "4b8041b5e62f71bd4d9988fc5ae3ac9e2c0730eb",
+      "shipped_sha256": "d8b537bdf825eae12c574be4834eb1384db6e7434dc96676ff237e48b0c72dd1",
+      "local_changes": "None"
+    },
+    {
+      "path": "KV260/simulation_filters/Filter_Num_3/rtl/designer_filter_axis.vhd",
+      "project": "rtl/base/designer_filter_axis.vhd",
+      "git_blob": "96e0fbba1953a7a6611d016b35eb6279b54152eb",
+      "shipped_sha256": "30ae297ebf30320207ae8b129eae835421766ea5b654dd2b07f124d6888fd820",
+      "local_changes": "None"
+    }
+  ],
+  "model": {
+    "file": "model/filter3_base.py",
+    "derived_from": [
+      {
+        "path": "KV260/simulation_filters/Filter_Num_3/tools/check_pixels.py",
+        "git_blob": "8ca5d0ed730fc0d31cc04d5a16307824beee3483"
+      },
+      {
+        "path": "KV260/simulation_filters/Filter_Num_3/tools/check_designer.py",
+        "git_blob": "6b334c75ee9236b8f4de0592169ed7183b496261"
+      }
+    ],
+    "updates": "Implements gray-qualified auto white balance, span and hue dependent vibrance, neutral protection, reduced band gain, and the local high-chroma saturation guard. Model accepts a decoded raster and optionally previous-frame metering settings."
+  },
+  "checks": {
+    "baseline_model_vs_published_capture": {
+      "input": "images/PIC1_decoded_3.bmp",
+      "source": "Decoded camera raster from repository testbench",
+      "reference": "reference/PIC1_filter3_baseline.bmp",
+      "reference_file_sha256": "21194fb50bc3286967bfe1e6860411ff606f00085575fabba6fa4e47d80f92ad",
+      "decoded_input_file_sha256": "1c340617163b85cb1bed92071abaa080ad0e9ac1315ebb9f7ba8b9cf86a8f9e3",
+      "decoded_input_RGB_sha256": "3b568d1698d42b057781de0158772053bfb01d26b3378b4623a15f54f314988d",
+      "output_RGB_sha256": "feb3ac0f664448efd41719ae08bfa730bdc3d6d741d1c37fd4483444422b27cb",
+      "reference_RGB_sha256": "feb3ac0f664448efd41719ae08bfa730bdc3d6d741d1c37fd4483444422b27cb",
+      "total_RGB_pixels": 2359296,
+      "different_RGB_pixels": 0,
+      "max_absolute_channel_error": 0,
+      "meter_gain_Q8": [
+        253,
+        256,
+        303
+      ],
+      "shadow_lift": 0,
+      "input_upstream_git_blob": "a967e43e1b65263e7fea504e628a8d5037a296d9",
+      "reference_upstream_git_blob": "97dd9d2c97bf723aff42d3855ac96f253dbd088a",
+      "largest_preclamp_relative_channel_on_PIC1": 51,
+      "PIC1_channels_saturated_by_local_guard": 0
+    },
+    "high_chroma_regression": {
+      "simulator": "GHDL (mcode), VHDL-2008",
+      "core": "axis_tone_contour",
+      "frame": "32x24, [0,0,255], G_SPACING=6, G_CHROMA_Q8=384",
+      "upstream_result": "Bound check failure on assignment to s3_rel_rgb.b at line 390",
+      "guarded_result": "All 768 RGB outputs matched [0,0,255] at 15995 ns"
+    },
+    "jpeg_input_to_decoder_capture": {
+      "file": "images/PIC1.jpg",
+      "sha256": "4f681b9c3fe6cbd18bcb11024d9c6339a8897872aa7022fb079271f73d928e14",
+      "simulator": "GHDL LLVM, VHDL-2008",
+      "input": "PIC1.jpg",
+      "output_sha256": "1c340617163b85cb1bed92071abaa080ad0e9ac1315ebb9f7ba8b9cf86a8f9e3",
+      "byte_identical_to": "images/PIC1_decoded_3.bmp",
+      "reproduce": "sim/jpeg/README.md"
+    }
+  },
+  "jpeg_decoder": {
+    "sim/jpeg/jpeg_reader_pkg.vhd": {
+      "upstream_path": "KV260/simulation_filters/Filter_Num_3/tb/jpeg_reader_pkg.vhd",
+      "git_blob": "c9861846f5556c1432228b16513153f68bd056cf",
+      "shipped_sha256": "6e57b3d4127353f5121501ecf80348b1364a1f20425bb7f316d5368bd0aefe3d"
+    },
+    "sim/jpeg/bmp_writer_pkg.vhd": {
+      "upstream_path": "KV260/simulation_filters/Filter_Num_3/tb/bmp_writer_pkg.vhd",
+      "git_blob": "6d214bc0c3801d7b98cac1939cdfe7620394ad9a",
+      "shipped_sha256": "100cbf4920e11fcc3a2732638b8122cfffc6b83e29c4aec341b15367dd626d81"
+    }
+  }
+}

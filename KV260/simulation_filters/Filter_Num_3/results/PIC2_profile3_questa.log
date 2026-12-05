@@ -1,5 +1,5 @@
 # vsim -onfinish stop -voptargs="+acc" work.tb_pic2 -gG_DECODED_BMP=build/PIC2_decoded_3.bmp -gG_DESIGNER_VIEW=true -gG_STALLS=true -gG_INPUT=images/PIC2.jpg -gG_WIDTH=2048 -gG_OUTPUT=results/PIC2_filtered.bmp -gG_HEIGHT=1152 -gG_PROFILE=3 
-# Start time: 17:33:13 on Dec 03,2026
+# Start time: 23:29:14 on Dec 04,2026
 # ** Note: (vsim-3812) Design is being optimized...
 # ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility.
 # Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
@@ -950,11 +950,11 @@
 #    Time: 0 ns  Iteration: 0  Region: /tb_pic2/portrait_view/dut/camera_filter/gen_surfaces(0)/surfaces/gen_unpack(0)
 # ** Note: JPEG decoded: images/PIC2.jpg (2048 x 1152)
 #    Time: 40 ns  Iteration: 0  Instance: /tb_pic2
-# ** Note: Meter mean RGB 57,59,45  gray samples 36432  AWB ratio Q8 264,332  Q8 gain 262,256,313  shadow lift 0
+# ** Note: Meter mean RGB 57,59,45  gray samples 36432  AWB ratio Q8 264,332  Q8 gain 264,256,332  shadow lift 0
 #    Time: 26542015 ns  Iteration: 0  Instance: /tb_pic2/portrait_view/dut/input_exposure
 # ** Note: Input frame 1 accepted: 2359296 pixels
 #    Time: 59894725 ns  Iteration: 0  Instance: /tb_pic2
-# ** Note: Meter mean RGB 57,59,45  gray samples 36432  AWB ratio Q8 264,332  Q8 gain 262,256,313  shadow lift 0
+# ** Note: Meter mean RGB 57,59,45  gray samples 36432  AWB ratio Q8 264,332  Q8 gain 264,256,332  shadow lift 0
 #    Time: 59894965 ns  Iteration: 0  Instance: /tb_pic2/portrait_view/dut/input_exposure
 # ** Note: Output frame 1: 2359296 pixels, 1152 EOL, 1 SOF; first/last cycles 2788574/6158904
 #    Time: 61589075 ns  Iteration: 0  Instance: /tb_pic2
@@ -966,8 +966,8 @@
 # 0
 # 1
 # Meter RGB [57, 59, 45], Q8 gains [256, 256, 256], shadow lift 0
-# Profile 3: 2,355,709 mismatched pixels / 2,359,296
-# At (0, 0) expected [83 97 84] and captured [70 78 66]
+# Profile 3: 2,357,707 mismatched pixels / 2,359,296
+# At (0, 0) expected [83 97 84] and captured [72 79 71]
 # child process exited abnormally
-# End time: 18:06:05 on Dec 03,2026, Elapsed time: 0:32:52
+# End time: 23:37:47 on Dec 04,2026, Elapsed time: 0:08:33
 # Errors: 0, Warnings: 451

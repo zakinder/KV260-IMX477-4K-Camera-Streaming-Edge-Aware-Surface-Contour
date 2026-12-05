@@ -1,0 +1,41 @@
+{
+  "simulator": "NVC 1.23.1, LLVM 18.1.3",
+  "testbench": "sim/tb_fusion.vhd",
+  "source_rgb_sha256": "3b568d1698d42b057781de0158772053bfb01d26b3378b4623a15f54f314988d",
+  "input_transactions_per_run": 4718592,
+  "width": 2048,
+  "height": 1152,
+  "sink_stalls": false,
+  "native_vhdl_runs": [
+    {
+      "rev6_pairs": 1,
+      "rerun": "python sim/run.py --sim nvc --smooth-pairs 1",
+      "capture_status": "FUSION_CAPTURE_OK pixels=2359296 total_cycles=4858750",
+      "pixels": 2359296,
+      "base_vs_python_mismatches": 0,
+      "base_vs_published_bitmap_mismatches": 0,
+      "final_vs_python_mismatches": 0,
+      "base_rgb_sha256": "feb3ac0f664448efd41719ae08bfa730bdc3d6d741d1c37fd4483444422b27cb",
+      "final_rgb_sha256": "b114d7039f4a74af5052b64281168edbc0baf2369b573b847fb920dc635a70e2",
+      "artwork_exact_pixels": 240,
+      "artwork_rgb_mae": 10.985337433991608,
+      "artwork_psnr_db": 24.347877683814893,
+      "wall_seconds": 437.329
+    },
+    {
+      "rev6_pairs": 2,
+      "rerun": "python sim/run.py --sim nvc --smooth-pairs 2",
+      "capture_status": "FUSION_CAPTURE_OK pixels=2359296 total_cycles=4860803",
+      "pixels": 2359296,
+      "base_vs_python_mismatches": 0,
+      "base_vs_published_bitmap_mismatches": 0,
+      "final_vs_python_mismatches": 0,
+      "base_rgb_sha256": "feb3ac0f664448efd41719ae08bfa730bdc3d6d741d1c37fd4483444422b27cb",
+      "final_rgb_sha256": "4cc23c5f52bef28710f5d7eaa4892ac20589729beac32db5d34ab4556d2f6fdd",
+      "artwork_exact_pixels": 239,
+      "artwork_rgb_mae": 10.973840501573351,
+      "artwork_psnr_db": 24.369366842445498,
+      "wall_seconds": 434.726
+    }
+  ]
+}

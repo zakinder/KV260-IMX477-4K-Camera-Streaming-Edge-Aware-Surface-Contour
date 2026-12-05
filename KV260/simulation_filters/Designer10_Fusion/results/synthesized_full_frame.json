@@ -1,0 +1,121 @@
+{
+  "project": "designer10_fusion_axis",
+  "simulator": "GHDL 5.0.1 LLVM, Verilator 5.032",
+  "design": {
+    "width": 2048,
+    "height": 1152,
+    "smoothing_pairs": 2,
+    "threshold_rgb_max": 16,
+    "source_file_count": 17,
+    "source_sha256": {
+      "rtl/base/pic2_types.vhd": "5ee0027d8d2c5d46bf52143245122119621c46a2c17d045005852d2bffd12530",
+      "rtl/base/axis_window5.vhd": "fb1b27153d10dab17fa44eea853eb8dab067a9c2c91812b2a7020bec80334de9",
+      "rtl/base/axis_surface_pass.vhd": "842fd71b221ac02c8d734285c9f9bdb3f448f0b1ae01104835d01a317fb7b1c6",
+      "rtl/base/axis_tone_contour.vhd": "aec296bc7cb7194b7c4090f9e89a3b6bd427c11bf1cb3ac5feb8e5e35c519569",
+      "rtl/base/axis_contour_finish.vhd": "bf860f187d1f7bc5c24260b0a9953f8b8f427fa7c374928314a1fc6594d5fde2",
+      "rtl/base/pic2_filter_axis.vhd": "529d052b64be2e56216682cbde17a2bd3d74a64d54fb2e4ab5b853dd72514995",
+      "rtl/base/axis_designer_view.vhd": "bdbd7fe338af9af930fcb630d6b567cee500c56607eab12377db23f6937d4876",
+      "rtl/base/axis_designer_grade.vhd": "4524378f99c13793cdf46f33ad8d9d76dd0b6239cd1ea02a388509d73af299f7",
+      "rtl/base/axis_designer_ink.vhd": "d69a280bf28b24eece016e228bfb68a4652c0e01094be87bc0808f874a1458f3",
+      "rtl/base/axis_scene_exposure.vhd": "d8b537bdf825eae12c574be4834eb1384db6e7434dc96676ff237e48b0c72dd1",
+      "rtl/base/designer_filter_axis.vhd": "30ae297ebf30320207ae8b129eae835421766ea5b654dd2b07f124d6888fd820",
+      "rtl/rev6/portrait_smooth_axis.vhd": "3068569b0de3048285f2a7bc9c47e83207453efd36d308737029768d15880b08",
+      "rtl/rev6/rev6_rgb_range_filter.vhd": "6d4af57e2fdb4ab5aaee7517b0338d505765b6c2736dfe82269715c46b7b4e1f",
+      "rtl/external/open_logic/olo_base_pkg_attribute.vhd": "02165e45b478cc367dc767c1b934419f2bad8f8cc27f2e43616d879bd07a162b",
+      "rtl/external/open_logic/olo_base_pl_stage.vhd": "5f10396193964a509af548f0870dfca6cd859f06a0a788414629e5ba60e8e518",
+      "rtl/designer10_grade_axis.vhd": "df3e8abf2caf1e82052af91f68f0dc34045e4032aae94031b20bbc86da81d311",
+      "rtl/designer10_fusion_axis.vhd": "e9f3cb34486dfd6594c967f5cbc8f9aeb0c8c123525d2e00d640572536987f24"
+    }
+  },
+  "reproduction_command": "python sim/run.py --sim verilator",
+  "synthesis": {
+    "vhdl_standard": 2008,
+    "digital_verilog_lines": 58954,
+    "netlist_sha256": "95d9adeca901bdd2f1a44610329d19befeb1bc22ce48403dfe7b60d0f48ce639",
+    "result": "GHDL synthesized entire VHDL hierarchy. Vendor ram_style attributes were ignored; no physical device mapping or timing."
+  },
+  "capture": {
+    "input_accepted": 4718592,
+    "baseline_accepted": 2359296,
+    "final_accepted": 2359296,
+    "clock_cycles": 4860803,
+    "protocol": "one metering frame then one replay, no added stalls; frame and line markers checked on every output, all channel padding checked",
+    "source": "project JPEG decoder RGB8 output for PIC1.jpg",
+    "input_rgb_sha256": "3b568d1698d42b057781de0158772053bfb01d26b3378b4623a15f54f314988d",
+    "baseline_rgb_sha256": "feb3ac0f664448efd41719ae08bfa730bdc3d6d741d1c37fd4483444422b27cb",
+    "final_rgb_sha256": "4cc23c5f52bef28710f5d7eaa4892ac20589729beac32db5d34ab4556d2f6fdd"
+  },
+  "full_frame_checks": {
+    "base_vs_python_from_source": {
+      "exact_pixels": 2359296,
+      "different_pixels": 0,
+      "mae": 0.0,
+      "mse": 0.0,
+      "psnr_db": "infinity",
+      "worst_channel_error": 0,
+      "first_difference": null
+    },
+    "final_vs_python_from_source": {
+      "exact_pixels": 2359296,
+      "different_pixels": 0,
+      "mae": 0.0,
+      "mse": 0.0,
+      "psnr_db": "infinity",
+      "worst_channel_error": 0,
+      "first_difference": null
+    },
+    "base_vs_supplied_baseline": {
+      "exact_pixels": 2359296,
+      "different_pixels": 0,
+      "mae": 0.0,
+      "mse": 0.0,
+      "psnr_db": "infinity",
+      "worst_channel_error": 0,
+      "first_difference": null
+    },
+    "artwork_base": {
+      "exact_pixels": 24,
+      "different_pixels": 2359272,
+      "mae": 14.297977164939597,
+      "mse": 340.3620849891945,
+      "psnr_db": 22.811391854749836,
+      "worst_channel_error": 174,
+      "first_difference": {
+        "x": 0,
+        "y": 0,
+        "actual": [
+          50,
+          52,
+          54
+        ],
+        "expected": [
+          31,
+          32,
+          31
+        ]
+      }
+    },
+    "artwork_final": {
+      "exact_pixels": 239,
+      "different_pixels": 2359057,
+      "mae": 10.973840501573351,
+      "mse": 237.76267411973743,
+      "psnr_db": 24.369366842445498,
+      "worst_channel_error": 174,
+      "first_difference": {
+        "x": 0,
+        "y": 0,
+        "actual": [
+          38,
+          40,
+          42
+        ],
+        "expected": [
+          31,
+          32,
+          31
+        ]
+      }
+    }
+  }
+}
