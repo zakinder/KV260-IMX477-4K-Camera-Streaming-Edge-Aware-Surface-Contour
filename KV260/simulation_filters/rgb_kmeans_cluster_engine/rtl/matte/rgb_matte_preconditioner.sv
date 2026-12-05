@@ -147,11 +147,14 @@ module rgb_matte_preconditioner #(
     // enabled curve tier; the lowest descriptor index wins ties.
     logic [2:0] curve_depth[4];
     logic [3:0] lower_third;
+    wire wide_lid;
+    if (SURFACE_GRADE < 2) assign wide_lid=1'b0;
     wire [1:0] shading_band[4];
+    wire [19:0] lobe_offsets[4];
     for (genvar i=0; i<4; i++) begin : curved_region
         rgb_eye_lobe_curve #(.RIM_ONE(RIM_ONE),.RIM_THREE(RIM_THREE)) aperture (
             .clk, .x(16'(col)), .y(16'(row)), .descriptor(curves[i*160+:160]),
-            .depth(curve_depth[i]), .lower_third(lower_third[i]), .shading_band(shading_band[i])
+            .depth(curve_depth[i]), .lower_third(lower_third[i]), .shading_band(shading_band[i]), .offsets(lobe_offsets[i]), .wide_lid
         );
     end
     logic [11:0] flags1,flags2,flags3;
@@ -291,8 +294,16 @@ module rgb_matte_preconditioner #(
         wire [1:0] eye_band = !boxes[256] ? 2'd0 :
                               (|near_lower_lid) ? 2'd2 : {1'b0, |near_eye};
         wire eye_entry_enabled;
+        // Use the lowest numbered lobe at the winning band priority.
+        logic [19:0] eye_offsets;
+        always_comb begin
+            eye_offsets = '0;
+            for (int i=3; i>=0; i--)
+                if (near_eye[i] && shading_band[i]==eye_band)
+                    eye_offsets = lobe_offsets[i];
+        end
         rgb_surface_bands #(.WIDTH(FRAME_WIDTH),.XW(XW),.DETAIL(SURFACE_GRADE==3)) lookup (
-            .clk,.valid(v[2]),.first_row(row==0),.x(col),.rgb(rgb[2]),.luma(eye_y),.eye_band,.eye_entry_enabled,.slot(band_slot));
+            .clk,.valid(v[2]),.first_row(row==0),.x(col),.rgb(rgb[2]),.luma(eye_y),.eye_band,.eye_offsets,.wide_lid,.eye_entry_enabled,.slot(band_slot));
         logic [2:0] in_eye_band;
         logic preserve4, preserve5;
         always_ff @(posedge clk) begin
@@ -412,7 +423,9 @@ module rgb_eye_lobe_curve #(
     input logic [159:0] descriptor,
     output logic [2:0] depth,
     output logic lower_third,
-    output wire [1:0] shading_band
+    output wire [1:0] shading_band,
+    input wire wide_lid,
+    output wire [19:0] offsets
 );
     typedef logic signed [18:0] coord_t;
     typedef logic signed [35:0] product_t;
@@ -447,9 +460,17 @@ module rgb_eye_lobe_curve #(
     wire below_rim = bottom <= (h>>>2);
     // Widen the lower band toward the iris to include the lower-lid shadow.
     // A height is at most 65535, so 3*h fits in signed coord_t.
-    wire coord_t margin = below_rim ? ((h + (h<<<1))>>>2) : (h>>>3);
+    wire coord_t three_quarters = (h + (h<<<1))>>>2;
+    wire coord_t reach = wide_lid ? three_quarters : (h>>>1);
+    wire coord_t margin = below_rim ? (wide_lid ? h : three_quarters) : (h>>>3);
     wire near_lobe = valid && xx>=mid_l-margin && xx<=mid_r+margin &&
-                     top>=-(h>>>2) && bottom>=-(h>>>1);
+                     top>=-(h>>>2) && bottom>=-reach;
+    function automatic logic [9:0] clip_offset(input coord_t value);
+        if (value < -19'sd512) return 10'h200;
+        if (value > 19'sd511) return 10'h1ff;
+        return value[9:0];
+    endfunction
+    assign offsets = {clip_offset(-bottom), clip_offset(xx-mid_l)};
     assign shading_band = !near_lobe ? 2'd0 : below_rim ? 2'd2 : 2'd1;
     always_ff @(posedge clk) begin
         height1<=h[16:0]; frac1<=f[16:0];

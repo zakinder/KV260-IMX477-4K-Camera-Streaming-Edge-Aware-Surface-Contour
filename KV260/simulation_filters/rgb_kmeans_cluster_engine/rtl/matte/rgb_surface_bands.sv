@@ -6,7 +6,8 @@ module rgb_surface_bands #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2), paramet
     input logic [7:0] luma,
     output logic [4:0] slot,
     input logic [1:0] eye_band,
-    output wire eye_entry_enabled
+    input logic [19:0] eye_offsets,
+    output wire wide_lid, eye_entry_enabled
 );
     wire [7:0] fast[4];
     rgb_surface_guides #(.WIDTH(WIDTH),.XW(XW)) fast_guide
@@ -71,9 +72,10 @@ module rgb_surface_bands #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2), paramet
     assign input_features[140+:10]=local_luma[2]-local_luma[3];
     if (DETAIL) begin : fine_selector
         rgb_surface_detail_tree #(.WIDTH(WIDTH),.XW(XW)) lookup
-            (.clk, .valid, .first_row, .x, .rgb, .base(input_features), .slot, .eye_band, .eye_entry_enabled);
+            (.clk, .valid, .first_row, .x, .rgb, .base(input_features), .slot, .eye_band, .eye_offsets, .wide_lid, .eye_entry_enabled);
     end else begin : band_selector
         assign eye_entry_enabled=1'b0;
+        assign wide_lid=1'b0;
         logic [21*10-1:0] features[0:DEPTH-1];
         assign features[0]=input_features;
         // One independent ROM read per level and clock. The fitted tree chooses an

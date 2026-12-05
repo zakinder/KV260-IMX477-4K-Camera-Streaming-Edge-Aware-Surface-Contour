@@ -7,10 +7,11 @@ module rgb_surface_detail_tree #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2)) (
     input logic [209:0] base,
     output logic [4:0] slot,
     input logic [1:0] eye_band,
-    output wire eye_entry_enabled
+    input logic [19:0] eye_offsets,
+    output wire wide_lid, eye_entry_enabled
 );
     localparam int DEPTH=20, ADDRESS_BITS=12, EYE_LEVEL=8, EYE_ADDRESS_BITS=8;
-    wire [449:0] inputs;
+    wire [469:0] inputs;
     assign inputs[209:0]=base;
     for (genvar c=0; c<3; c++) begin : relative_color
         wire signed [9:0] near_color=base[10*c+:10];
@@ -66,12 +67,14 @@ module rgb_surface_detail_tree #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2)) (
     assign inputs[430+:10]=difference(near_y,base[90+:8]);
 
     assign inputs[440+:10]={8'd0,eye_band};
+    assign inputs[450+:20]=eye_offsets;
 
-    logic [449:0] features[0:DEPTH-1];
+    logic [469:0] features[0:DEPTH-1];
     logic [27:0] node[0:DEPTH-1];
     // Bank 1 has only child pair 0. Its unused root pointer bit 25 enables
     // the appended eye pages. Both trees share one read port per level.
     assign eye_entry_enabled=node[0][25];
+    assign wide_lid=node[0][24];
     assign features[0]=inputs;
     for (genvar k=0; k<=DEPTH; k++) begin : level
         localparam int AW = k<ADDRESS_BITS ? k : ADDRESS_BITS;

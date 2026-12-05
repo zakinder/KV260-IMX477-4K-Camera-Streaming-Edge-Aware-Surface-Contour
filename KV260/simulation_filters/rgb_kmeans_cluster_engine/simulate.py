@@ -297,6 +297,9 @@ def native_eye_profile(source, size, profile, work):
 
     levels = range(detail.EYE_LEVEL, detail.DEPTH+1)
     rows = path.read_text(encoding="ascii").splitlines()
+    wide_lid = rows[:1] == ["contour-offsets-v1"]
+    if wide_lid:
+        rows = rows[1:]
     if len(rows) != len(levels):
         raise ValueError(f"Expected {len(levels)} eye pages in {path}")
     pages = {}
@@ -313,7 +316,7 @@ def native_eye_profile(source, size, profile, work):
     staged = Path(tempfile.mkdtemp(prefix="eye_shading_", dir=work))
     for name in (*MATTE_ROMS, *surface_roms(3)):
         shutil.copyfile(profile / name, staged / name)
-    for name, bank, fmt in detail.patched_eye_banks(profile, pages):
+    for name, bank, fmt in detail.patched_eye_banks(profile, pages, wide_lid):
         np.savetxt(staged / name, bank, fmt=fmt)
     return staged
 

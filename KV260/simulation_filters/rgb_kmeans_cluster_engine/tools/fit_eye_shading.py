@@ -13,7 +13,7 @@ from tools import surface_detail as detail
 from tools.matte_model import _apply_apertures, _cross_pass
 
 
-def fit_pages(source, balanced, reference, profile, output, *, pages_only=False):
+def fit_pages(source, balanced, reference, profile, output, *, pages_only=False, contour_offsets=False):
     with Image.open(balanced) as image:
         size = image.size
         rgb = np.asarray(image.convert("RGB"))
@@ -28,13 +28,15 @@ def fit_pages(source, balanced, reference, profile, output, *, pages_only=False)
         raise ValueError("Expected 30 RGB888 palette entries")
 
     spatial = _cross_pass(_cross_pass(rgb))
-    band = detail.eye_shading_band(spatial.shape[:2], curves)
+    band, offsets = detail.eye_shading_geometry(spatial.shape[:2], curves, contour_offsets)
     selected = band != 0
     # The preconditioner supplies its own neutral core. Give the rim and the
     # lower-lid transition greater weight when fitting their surface colors.
     tiers = _apply_apertures(spatial, spatial.copy(), colors, curves, warm, return_tiers=True)
     weights = (1.0 + (band == 2) + ((tiers >= 0) & (tiers < 2)))[selected]
     features = detail.detail_features(spatial, strands=True, eye_band=band)[selected]
+    if contour_offsets:
+        features = np.column_stack((features, offsets[selected]))
     target = target[selected]
     warmth = target[:, 0] - target[:, 2]
     estimator = DecisionTreeRegressor(max_depth=detail.DEPTH-detail.EYE_LEVEL,
@@ -54,6 +56,8 @@ def fit_pages(source, balanced, reference, profile, output, *, pages_only=False)
                        for level in range(detail.EYE_LEVEL, detail.DEPTH+1))
         output.parent.mkdir(parents=True, exist_ok=True)
         with output.open("x", encoding="ascii") as stream:
+            if contour_offsets:
+                stream.write("contour-offsets-v1\n")
             stream.write(data)
         return
 
@@ -64,7 +68,7 @@ def fit_pages(source, balanced, reference, profile, output, *, pages_only=False)
     with tempfile.TemporaryDirectory(dir=output.parent) as work:
         staged = Path(work) / "profile"
         shutil.copytree(profile, staged)
-        for name, bank, fmt in detail.patched_eye_banks(profile, pages):
+        for name, bank, fmt in detail.patched_eye_banks(profile, pages, contour_offsets):
             np.savetxt(staged / name, bank, fmt=fmt)
         staged.rename(output)
 
@@ -75,5 +79,6 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--pages-only", action="store_true",
                         help="write a new packed eye-page file instead of a complete profile")
+    parser.add_argument("--contour-offsets", action="store_true", help="include offsets from the tracked scleral contour")
     args = parser.parse_args()
-    fit_pages(args.input, args.balanced, args.reference, args.profile, args.output, pages_only=args.pages_only)
+    fit_pages(args.input, args.balanced, args.reference, args.profile, args.output, pages_only=args.pages_only, contour_offsets=args.contour_offsets)

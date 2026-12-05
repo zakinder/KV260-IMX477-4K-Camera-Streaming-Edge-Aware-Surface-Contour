@@ -13,6 +13,7 @@ ADDRESS_BITS = 12
 LEAF = 1 << 26
 # The root always uses child pair zero. Its unused pointer field can name an
 # optional local tree for pixels in a calibrated eye neighborhood.
+WIDE_LID = 1 << 24
 EYE_ENTRY = 1 << 25
 EYE_LEVEL = 8
 EYE_ADDRESS_BITS = 8
@@ -62,26 +63,38 @@ def detail_features(spatial, strands=False, eye_band=None):
     return np.dstack((original, guides)) if eye_band is None else np.dstack((original, guides, eye_band))
 
 
-def eye_shading_band(shape, apertures):
-    """Feature 44 is 0 outside the eyes, 1 near a lobe and 2 along its lower lid."""
+def eye_shading_geometry(shape, apertures, wide_lid=False):
+    """Return the winning band and its signed offsets from the middle-left and bottom landmarks."""
     y, x = np.ogrid[:shape[0], :shape[1]]
     band = np.zeros(shape, dtype=np.uint8)
+    offsets = np.zeros((*shape, 2), dtype=np.int16)
     for y0, y1, *knots, _cap in apertures:
         h = y1 - y0
         if h <= 0 or any(l > r for l, r in zip(knots[::2], knots[1::2])):
             continue
         lower = y >= y1 - (h >> 2)
-        margin = np.where(lower, (3 * h) >> 2, h >> 3)
-        near = ((y >= y0 - (h >> 2)) & (y <= y1 + (h >> 1))
+        margin = np.where(lower, h if wide_lid else (3 * h) >> 2, h >> 3)
+        reach = (3*h) >> 2 if wide_lid else h >> 1
+        near = ((y >= y0 - (h >> 2)) & (y <= y1 + reach)
                 & (x >= min(knots[2], knots[4]) - margin)
                 & (x <= max(knots[3], knots[5]) + margin))
-        band = np.maximum(band, np.where(near, 1 + lower.astype(np.uint8), 0))
-    return band
+        candidate = 1 + lower.astype(np.uint8)
+        take = near & (candidate > band)
+        np.copyto(offsets[..., 0], np.clip(x-min(knots[2], knots[4]), -512, 511), where=take, casting="unsafe")
+        np.copyto(offsets[..., 1], np.clip(y-y1, -512, 511), where=take, casting="unsafe")
+        np.copyto(band, candidate, where=take)
+    return band, offsets
+
+
+def eye_shading_band(shape, apertures):
+    return eye_shading_geometry(shape, apertures)[0]
 
 
 def classify_with_eye_mask(spatial, directory, eye_apertures=()):
-    band = eye_shading_band(spatial.shape[:2], eye_apertures)
-    inputs = detail_features(spatial, strands=True, eye_band=band)
+    root_word = int((Path(directory) / rom_name(0)).read_text().strip(), 16)
+    band, offsets = eye_shading_geometry(spatial.shape[:2], eye_apertures, bool(root_word & WIDE_LID))
+    geometry = np.dstack((band, offsets)) if root_word & WIDE_LID else band
+    inputs = detail_features(spatial, strands=True, eye_band=geometry)
     eye_pages = False
     in_eye = band != 0
     address = np.zeros(spatial.shape[:2], dtype=np.int32)
@@ -151,7 +164,7 @@ def decision_roms(tree, costs, first_level, bank_size):
         nodes = np.column_stack((tree.children_left[parents], tree.children_right[parents])).ravel()
 
 
-def patched_eye_banks(profile, pages):
+def patched_eye_banks(profile, pages, wide_lid=False):
     """Yield the root and detail banks with their calibrated eye pages installed."""
     # Keep the complete base tree when replacing or adding an eye page.
     for level in range(DEPTH+1):
@@ -163,7 +176,7 @@ def patched_eye_banks(profile, pages):
         if len(bank) != n + (eye_capacity(level) if had_pages else 0):
             raise ValueError(f"Invalid bank length in {path}")
         if level == 0:
-            bank[0] |= EYE_ENTRY
+            bank[0] = (int(bank[0]) & ~WIDE_LID) | EYE_ENTRY | (WIDE_LID if wide_lid else 0)
         elif level in pages:
             bank = np.concatenate((bank[:n], pages[level]))
         else:
