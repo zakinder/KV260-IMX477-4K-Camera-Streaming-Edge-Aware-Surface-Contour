@@ -267,14 +267,10 @@ end record;
     signal threshold_lms25       : integer;
     signal threshold_lms         : integer;
     
-    signal balanced_rgb : channel;
 begin
-    balance_input : entity work.cluster_colour_balance
-        port map (clk => clk, rst_l => rst_l, iRgb => iRgb, oRgb => balanced_rgb);
-
 process (clk) begin
     if rising_edge(clk) then
-        rgbSyncValid(0)  <= balanced_rgb.valid;
+        rgbSyncValid(0)  <= iRgb.valid;
         rgbSyncValid(1)  <= rgbSyncValid(0);
         rgbSyncValid(2)  <= rgbSyncValid(1);
         rgbSyncValid(3)  <= rgbSyncValid(2);
@@ -310,7 +306,7 @@ process (clk) begin
 end process;
 process (clk) begin
     if rising_edge(clk) then
-        rgbSyncEol(0)  <= balanced_rgb.eol;
+        rgbSyncEol(0)  <= iRgb.eol;
         rgbSyncEol(1)  <= rgbSyncEol(0);
         rgbSyncEol(2)  <= rgbSyncEol(1);
         rgbSyncEol(3)  <= rgbSyncEol(2);
@@ -346,7 +342,7 @@ process (clk) begin
 end process;
 process (clk) begin
     if rising_edge(clk) then
-        rgbSyncSof(0)  <= balanced_rgb.sof;
+        rgbSyncSof(0)  <= iRgb.sof;
         rgbSyncSof(1)  <= rgbSyncSof(0);
         rgbSyncSof(2)  <= rgbSyncSof(1);
         rgbSyncSof(3)  <= rgbSyncSof(2);
@@ -382,7 +378,7 @@ process (clk) begin
 end process;
 process (clk) begin
     if rising_edge(clk) then
-        rgbSyncEof(0)  <= balanced_rgb.eof;
+        rgbSyncEof(0)  <= iRgb.eof;
         rgbSyncEof(1)  <= rgbSyncEof(0);
         rgbSyncEof(2)  <= rgbSyncEof(1);
         rgbSyncEof(3)  <= rgbSyncEof(2);
@@ -425,7 +421,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold1);
 color_k2_clustering_inst: clustering_1k
 generic map(
@@ -436,7 +432,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold2);
 color_k3_clustering_inst: clustering_1k
 generic map(
@@ -447,7 +443,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold3);
 color_k4_clustering_inst: clustering_1k
 generic map(
@@ -458,7 +454,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold4);
 color_k5_clustering_inst: clustering_1k
 generic map(
@@ -469,7 +465,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold5);
 color_k6_clustering_inst: clustering_1k
 generic map(
@@ -480,7 +476,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold6);
 color_k7_clustering_inst: clustering_1k
 generic map(
@@ -491,7 +487,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold7);
 color_k8_clustering_inst: clustering_1k
 generic map(
@@ -502,7 +498,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold8);
 color_k9_clustering_inst: clustering_1k
 generic map(
@@ -513,7 +509,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold9);
 color_k10_clustering_inst: clustering_1k
 generic map(
@@ -524,7 +520,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold10);
 color_k11_clustering_inst: clustering_1k
 generic map(
@@ -535,7 +531,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold11);
 color_k12_clustering_inst: clustering_1k
 generic map(
@@ -546,7 +542,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold12);
 color_k13_clustering_inst: clustering_1k
 generic map(
@@ -557,7 +553,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold13);
 color_k14_clustering_inst: clustering_1k
 generic map(
@@ -568,7 +564,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold14);
 color_k15_clustering_inst: clustering_1k
 generic map(
@@ -579,7 +575,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold15);
 color_k16clustering_inst: clustering_1k
 generic map(
@@ -590,7 +586,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold16);
 color_k17_clustering_inst: clustering_1k
 generic map(
@@ -601,7 +597,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold17);
 color_k18_clustering_inst: clustering_1k
 generic map(
@@ -612,7 +608,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold18);
 color_k19_clustering_inst: clustering_1k
 generic map(
@@ -623,7 +619,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold19);
 color_k20_clustering_inst: clustering_1k
 generic map(
@@ -634,7 +630,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold20);
 color_k21_clustering_inst: clustering_1k
 generic map(
@@ -645,7 +641,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold21);
 color_k22_clustering_inst: clustering_1k
 generic map(
@@ -656,7 +652,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold22);
 color_k23_clustering_inst: clustering_1k
 generic map(
@@ -667,7 +663,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold23);
 color_k24_clustering_inst: clustering_1k
 generic map(
@@ -678,7 +674,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold24);
 color_k25_clustering_inst: clustering_1k
 generic map(
@@ -689,7 +685,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold25);
 color_k26_clustering_inst: clustering_1k
 generic map(
@@ -700,7 +696,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold26);
 color_k27_clustering_inst: clustering_1k
 generic map(
@@ -711,7 +707,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold27);
 color_k28_clustering_inst: clustering_1k
 generic map(
@@ -722,7 +718,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold28);
 color_k29_clustering_inst: clustering_1k
 generic map(
@@ -733,7 +729,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold29);
 color_k30_clustering_inst: clustering_1k
 generic map(
@@ -744,7 +740,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold30);
 color_k31_clustering_inst: clustering_1k
 generic map(
@@ -755,7 +751,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold31);
 color_k32_clustering_inst: clustering_1k
 generic map(
@@ -766,7 +762,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold32);
 color_k33_clustering_inst: clustering_1k
 generic map(
@@ -777,7 +773,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold33);
 color_k34_clustering_inst: clustering_1k
 generic map(
@@ -788,7 +784,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold34);
 color_k35_clustering_inst: clustering_1k
 generic map(
@@ -799,7 +795,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold35);
 color_k36_clustering_inst: clustering_1k
 generic map(
@@ -810,7 +806,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold36);
 color_k37_clustering_inst: clustering_1k
 generic map(
@@ -821,7 +817,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold37);
 color_k38clustering_inst: clustering_1k
 generic map(
@@ -832,7 +828,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold38);
 color_k39_clustering_inst: clustering_1k
 generic map(
@@ -843,7 +839,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold39);
 color_k40_clustering_inst: clustering_1k
 generic map(
@@ -854,7 +850,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold40);
 color_k41_clustering_inst: clustering_1k
 generic map(
@@ -865,7 +861,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold41);
 color_k42_clustering_inst: clustering_1k
 generic map(
@@ -876,7 +872,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold42);
 color_k43_clustering_inst: clustering_1k
 generic map(
@@ -887,7 +883,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold43);
 color_k44_clustering_inst: clustering_1k
 generic map(
@@ -898,7 +894,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold44);
 color_k45_clustering_inst: clustering_1k
 generic map(
@@ -909,7 +905,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold45);
 color_k46_clustering_inst: clustering_1k
 generic map(
@@ -920,7 +916,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold46);
 color_k47_clustering_inst: clustering_1k
 generic map(
@@ -931,7 +927,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold47);
 color_k48clustering_inst: clustering_1k
 generic map(
@@ -942,7 +938,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold48);
 color_k49_clustering_inst: clustering_1k
 generic map(
@@ -953,7 +949,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold49);
 color_k50_clustering_inst: clustering_1k
 generic map(
@@ -964,7 +960,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold50);
 color_k51_clustering_inst: clustering_1k
 generic map(
@@ -975,7 +971,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold51);
 color_k52_clustering_inst: clustering_1k
 generic map(
@@ -986,7 +982,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold52);
 color_k53_clustering_inst: clustering_1k
 generic map(
@@ -997,7 +993,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold53);
 color_k54_clustering_inst: clustering_1k
 generic map(
@@ -1008,7 +1004,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold54);
 color_k55_clustering_inst: clustering_1k
 generic map(
@@ -1019,7 +1015,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold55);
 color_k56_clustering_inst: clustering_1k
 generic map(
@@ -1030,7 +1026,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold56);
 color_k57_clustering_inst: clustering_1k
 generic map(
@@ -1041,7 +1037,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold57);
 color_k58clustering_inst: clustering_1k
 generic map(
@@ -1052,7 +1048,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold58);
 color_k59_clustering_inst: clustering_1k
 generic map(
@@ -1063,7 +1059,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold59);
 color_k60_clustering_inst: clustering_1k
 generic map(
@@ -1074,7 +1070,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold60);
 color_k61_clustering_inst: clustering_1k
 generic map(
@@ -1085,7 +1081,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold61);
 color_k62_clustering_inst: clustering_1k
 generic map(
@@ -1096,7 +1092,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold62);
 color_k63_clustering_inst: clustering_1k
 generic map(
@@ -1107,7 +1103,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold63);
 color_k64_clustering_inst: clustering_1k
 generic map(
@@ -1118,7 +1114,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold64);
 color_k65_clustering_inst: clustering_1k
 generic map(
@@ -1129,7 +1125,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold65);
 color_k66_clustering_inst: clustering_1k
 generic map(
@@ -1140,7 +1136,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold66);
 color_k67_clustering_inst: clustering_1k
 generic map(
@@ -1151,7 +1147,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold67);
 color_k68clustering_inst: clustering_1k
 generic map(
@@ -1162,7 +1158,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold68);
 color_k69_clustering_inst: clustering_1k
 generic map(
@@ -1173,7 +1169,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold69);
 color_k70_clustering_inst: clustering_1k
 generic map(
@@ -1184,7 +1180,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold70);
 color_k71_clustering_inst: clustering_1k
 generic map(
@@ -1195,7 +1191,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold71);
 color_k72_clustering_inst: clustering_1k
 generic map(
@@ -1206,7 +1202,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold72);
 color_k73_clustering_inst: clustering_1k
 generic map(
@@ -1217,7 +1213,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold73);
 color_k74_clustering_inst: clustering_1k
 generic map(
@@ -1228,7 +1224,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold74);
 color_k75_clustering_inst: clustering_1k
 generic map(
@@ -1239,7 +1235,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold75);
 color_k76_clustering_inst: clustering_1k
 generic map(
@@ -1250,7 +1246,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold76);
 color_k77_clustering_inst: clustering_1k
 generic map(
@@ -1261,7 +1257,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold77);
 color_k78clustering_inst: clustering_1k
 generic map(
@@ -1272,7 +1268,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold78);
 color_k79_clustering_inst: clustering_1k
 generic map(
@@ -1283,7 +1279,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold79);
 color_k80_clustering_inst: clustering_1k
 generic map(
@@ -1294,7 +1290,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold80);
 color_k81_clustering_inst: clustering_1k
 generic map(
@@ -1305,7 +1301,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold81);
 color_k82_clustering_inst: clustering_1k
 generic map(
@@ -1316,7 +1312,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold82);
 color_k83_clustering_inst: clustering_1k
 generic map(
@@ -1327,7 +1323,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold83);
 color_k84_clustering_inst: clustering_1k
 generic map(
@@ -1338,7 +1334,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold84);
 color_k85_clustering_inst: clustering_1k
 generic map(
@@ -1349,7 +1345,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold85);
 color_k86_clustering_inst: clustering_1k
 generic map(
@@ -1360,7 +1356,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold86);
 color_k87_clustering_inst: clustering_1k
 generic map(
@@ -1371,7 +1367,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold87);
 color_k88clustering_inst: clustering_1k
 generic map(
@@ -1382,7 +1378,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold88);
 color_k89_clustering_inst: clustering_1k
 generic map(
@@ -1393,7 +1389,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold89);
 color_k90_clustering_inst: clustering_1k
 generic map(
@@ -1404,7 +1400,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold90);
 color_k91_clustering_inst: clustering_1k
 generic map(
@@ -1415,7 +1411,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold91);
 color_k92_clustering_inst: clustering_1k
 generic map(
@@ -1426,7 +1422,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold92);
 color_k93_clustering_inst: clustering_1k
 generic map(
@@ -1437,7 +1433,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold93);
 color_k94_clustering_inst: clustering_1k
 generic map(
@@ -1448,7 +1444,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold94);
 color_k95_clustering_inst: clustering_1k
 generic map(
@@ -1459,7 +1455,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold95);
 color_k96_clustering_inst: clustering_1k
 generic map(
@@ -1470,7 +1466,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold96);
 color_k97_clustering_inst: clustering_1k
 generic map(
@@ -1481,7 +1477,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold97);
 color_k98clustering_inst: clustering_1k
 generic map(
@@ -1492,7 +1488,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold98);
 color_k99clustering_inst: clustering_1k
 generic map(
@@ -1503,7 +1499,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold99);
 color_k100clustering_inst: clustering_1k
 generic map(
@@ -1514,7 +1510,7 @@ generic map(
 port map(
     clk                => clk,
     rst_l              => rst_l,
-    iRgb               => balanced_rgb,
+    iRgb               => iRgb,
     threshold          => thr1.threshold100);
     
 process (clk) begin
@@ -1974,9 +1970,9 @@ process (clk) begin
 end process;
 
 
-oRgb.valid <= rgbSyncValid(27);
-oRgb.eol   <= rgbSyncEol(27);
-oRgb.sof   <= rgbSyncSof(27);
-oRgb.eof   <= rgbSyncEof(27);
+oRgb.valid <= rgbSyncValid(28);
+oRgb.eol   <= rgbSyncEol(28);
+oRgb.sof   <= rgbSyncSof(28);
+oRgb.eof   <= rgbSyncEof(28);
 
 end architecture;
