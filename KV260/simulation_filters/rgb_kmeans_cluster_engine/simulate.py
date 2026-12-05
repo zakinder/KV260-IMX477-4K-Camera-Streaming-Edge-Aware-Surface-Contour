@@ -19,8 +19,11 @@ MATTE_ROMS = ("matte_class_map.hex", "matte_palette.hex")
 
 
 def surface_roms(mode):
-    if mode == 2:
-        from tools.surface_bands import DEPTH, rom_name
+    if mode in (2, 3):
+        if mode == 3:
+            from tools.surface_detail import DEPTH, rom_name
+        else:
+            from tools.surface_bands import DEPTH, rom_name
         return tuple(rom_name(level) for level in range(DEPTH+1))
     return ("matte_surface.hex",) if mode else ()
 
@@ -367,6 +370,8 @@ def main():
     parser.add_argument("--matte-six", action="store_true",
                         help="apply the fixed six-skin-tone matte profile before clustering")
     grading = parser.add_mutually_exclusive_group()
+    grading.add_argument("--surface-detail", dest="surface_grade", action="store_const", const=3,
+                         help="use the compact fine-detail surface palette selector")
     grading.add_argument("--surface-bands", dest="surface_grade", action="store_const", const=2,
                          help="use the multiscale surface-band palette selector")
     grading.add_argument("--surface-grade", action="store_const", const=1, default=0, help="use the local surface palette profile")
@@ -396,7 +401,8 @@ def main():
         if missing:
             archive = "PIC4_PIC5_eye_regions_v2_profile.zip" if args.eye_whites else "PIC4_six_tone_matte_profile.zip"
             if args.surface_grade:
-                archive = "PIC4_surface_bands_v2_profile.zip" if args.surface_grade == 2 else "PIC4_surface_grade_profile.zip"
+                archive = {1: "PIC4_surface_grade_profile.zip", 2: "PIC4_surface_bands_v2_profile.zip",
+                           3: "PIC4_surface_detail_profile.zip"}[args.surface_grade]
             parser.error(f"Missing {', '.join(missing)}. Extract {archive} in the "
                          "rgb_kmeans_cluster_engine project folder. Profile files belong in rtl/matte/.")
     if args.no_clustering and args.save_image_balance is False:
@@ -419,7 +425,7 @@ def main():
     if args.eye_whites:
         results /= "eye_whites"
     if args.surface_grade:
-        results /= "surface_bands" if args.surface_grade == 2 else "surface_grade"
+        results /= {1: "surface_grade", 2: "surface_bands", 3: "surface_detail"}[args.surface_grade]
     logs = results / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     log_path = logs / (datetime.now().strftime("run_%Y%m%d_%H%M%S_%f") + ".log")

@@ -178,8 +178,11 @@ def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm
     elif eye_regions:
         _apply_sclera(spatial, rgb8, colors, eye_regions)
     if surface_grade:
-        if surface_grade == 2:
-            from tools.surface_bands import classify
+        if surface_grade in (2, 3):
+            if surface_grade == 3:
+                from tools.surface_detail import classify
+            else:
+                from tools.surface_bands import classify
             slots = classify(spatial, ROM_DIR)
         else:
             from tools.surface_palette import surface_address
@@ -198,7 +201,7 @@ def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm
             use &= ~(sclera & (luma>=34) & (luma<=95) & (np.abs(r-g)<=32)
                      & (np.abs(g-b)<=18) & (r-b<=44))
         rgb8[use] = colors[slots[use]-1]
-        if surface_grade == 2:
+        if surface_grade in (2, 3):
             from tools.surface_bands import median_bands
             rgb8 = median_bands(rgb8, use)
     return rgb8

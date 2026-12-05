@@ -72,6 +72,20 @@ For hardware, set `G_SURFACE_GRADE=2` with `G_MATTE_SIX=true`. Include the sixte
 
 The ROMs can be regenerated from the matching balanced BMP, aligned artwork and palette with `python tools/fit_surface_bands.py balanced.bmp reference.webp rtl/matte/matte_palette.hex profile_dir`. Calibration uses scikit-learn and excludes every fifth 32×32 tile. Inference requires only incoming RGB, line history and initialized ROMs.
 
+### Fine surface detail
+
+Extract `PIC4_surface_detail_profile.zip` in the project directory and run
+
+```cmd
+run.cmd PIC4 --960x540 --matte-six --eye-whites --surface-detail
+```
+
+The capture is written to `results/960x540/matte_six/eye_whites/surface_detail/PIC4_filtered.bmp`. The selector compares local luminance and chroma with the broader surface. During calibration, palette candidates are scored on RGB and on the red–green versus green–blue difference. That extra comparison helps separate a rosy accent from a brown skin band at similar brightness. The camera balance, six skin entries and eye processing use the existing matte profile.
+
+For hardware, select `G_MATTE_SIX=true` and `G_SURFACE_GRADE=3`, supply the matte palette on `centroid_lut_in` and include the 21 `surface_detail_00.hex` through `surface_detail_20.hex` files. Each decision stage reads one ROM bank. Each bank contains at most 4,096 words. An early leaf carries its palette slot through the remaining stages. The selector takes 20 clocks from the spatial tap and accepts one pixel per clock. The existing eye bypass is aligned to the same latency.
+
+Regenerate the decision ROMs with `python tools/fit_surface_bands.py --detail balanced.bmp reference.webp rtl/matte/matte_palette.hex profile_dir`. The fitter excludes the same 32×32 reference tiles as the earlier surface-band fit.
+
 ### Reproducing the PIC4 comparison
 
 Supply the original six-tone PIC4 artwork as the comparison reference. The checker resizes it to the captured raster and measures all pixels plus fixed face, hand and wall patches. From this directory, run:

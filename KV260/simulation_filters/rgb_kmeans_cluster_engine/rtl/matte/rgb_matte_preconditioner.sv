@@ -273,22 +273,23 @@ module rgb_matte_preconditioner #(
             matte_tags <= tags_q;
         end
     end
-    if (SURFACE_GRADE == 2) begin : surface_bands
+    if (SURFACE_GRADE >= 2) begin : surface_bands
+        localparam int ALIGN = (SURFACE_GRADE == 3 ? 20 : 15) - 5;
         logic [4:0] band_slot;
-        rgb_surface_bands #(.WIDTH(FRAME_WIDTH),.XW(XW)) lookup (
+        rgb_surface_bands #(.WIDTH(FRAME_WIDTH),.XW(XW),.DETAIL(SURFACE_GRADE==3)) lookup (
             .clk,.valid(v[2]),.first_row(row==0),.x(col),.rgb(rgb[2]),.luma(eye_y),.slot(band_slot));
         logic preserve4, preserve5;
         always_ff @(posedge clk) begin
             preserve4<=protect_eye[2] || (candidate3 && eye_depth[0]);
             preserve5<=preserve4;
         end
-        // The palette decision arrives 15 clocks after the spatial tap.
+        // Align the protected eye color with the selected tree depth.
         // The existing eye RGB and sidebands arrive at clock 5.
-        logic [24:0] bypass[0:10];
-        logic [3:0] sideband[0:10];
+        logic [24:0] bypass[0:ALIGN];
+        logic [3:0] sideband[0:ALIGN];
         assign bypass[0]={preserve5,matte_rgb};
         assign sideband[0]=matte_tags;
-        for(genvar i=1;i<=10;i++) begin : align_pixel
+        for(genvar i=1;i<=ALIGN;i++) begin : align_pixel
             always_ff @(posedge clk) bypass[i]<=bypass[i-1];
             always_ff @(posedge clk or negedge rst_n)
                 if(!rst_n) sideband[i]<='0; else sideband[i]<=sideband[i-1];
@@ -297,11 +298,11 @@ module rgb_matte_preconditioner #(
         logic keep_center;
         logic [3:0] chosen_tags;
         always_ff @(posedge clk) begin
-            chosen<=bypass[10][24] ? bypass[10][23:0] : palette[band_slot-1'b1];
-            keep_center<=bypass[10][24];
+            chosen<=bypass[ALIGN][24] ? bypass[ALIGN][23:0] : palette[band_slot-1'b1];
+            keep_center<=bypass[ALIGN][24];
         end
         always_ff @(posedge clk or negedge rst_n)
-            if(!rst_n) chosen_tags<=0; else chosen_tags<=sideband[10];
+            if(!rst_n) chosen_tags<=0; else chosen_tags<=sideband[ALIGN];
         rgb_band_median #(.WIDTH(FRAME_WIDTH),.HEIGHT(FRAME_HEIGHT)) finish_surface (
             .clk,.rst_n,.s_valid(chosen_tags[3]),.s_sof(chosen_tags[2]),.s_eol(chosen_tags[1]),
             .s_protect(keep_center),.s_rgb(chosen),.m_valid,.m_sof,.m_eol,.m_eof,

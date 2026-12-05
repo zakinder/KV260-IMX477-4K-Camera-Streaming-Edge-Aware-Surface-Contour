@@ -1,5 +1,5 @@
 // Broader source color and texture distinguish surfaces with similar local RGB.
-module rgb_surface_bands #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2)) (
+module rgb_surface_bands #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2), parameter bit DETAIL=0) (
     input logic clk, valid, first_row,
     input logic [XW-1:0] x,
     input logic [23:0] rgb,
@@ -53,41 +53,47 @@ module rgb_surface_bands #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2)) (
     assign group_rgb[5]={mean[7],mean[8],mean[9]};
 
     localparam int DEPTH=15;
-    logic [21*10-1:0] features[0:DEPTH-1];
+    wire [21*10-1:0] input_features;
     wire signed [9:0] local_luma[6];
     for(genvar j=0;j<6;j++) begin : color_features
         // Slots 12 through 14 retain the first profile's texture and luma deltas.
         localparam int BASE=(j<4 ? j*3 : j*3+3)*10;
         wire [7:0] r=group_rgb[j][23:16],g=group_rgb[j][15:8],b=group_rgb[j][7:0];
         assign local_luma[j]=brightness(r,g,b);
-        assign features[0][BASE+:10]=local_luma[j];
-        assign features[0][BASE+10+:10]=10'(int'(r)-int'(g));
-        assign features[0][BASE+20+:10]=10'(int'(g)-int'(b));
+        assign input_features[BASE+:10]=local_luma[j];
+        assign input_features[BASE+10+:10]=10'(int'(r)-int'(g));
+        assign input_features[BASE+20+:10]=10'(int'(g)-int'(b));
     end
-    assign features[0][120+:10]={2'b0,mean[6]};
-    assign features[0][130+:10]=local_luma[1]-local_luma[2];
-    assign features[0][140+:10]=local_luma[2]-local_luma[3];
-    // One independent ROM read per level and clock. The fitted tree chooses an
-    // existing palette slot. No coordinate or stored reference pixel is a feature.
-    logic [14:0] node[0:DEPTH-1];
-    logic [DEPTH-1:0] path[0:DEPTH];
-    assign path[0]='0;
-    for(genvar k=0;k<=DEPTH;k++) begin : level
-        localparam string FILE_NAME={"surface_bands_",8'(48+k/10),8'(48+k%10),".hex"};
-        localparam int WORD_WIDTH=(k==DEPTH) ? 5 : 15;
-        logic [WORD_WIDTH-1:0] rom[0:(1<<k)-1];
-        initial $readmemh(FILE_NAME,rom);
-        if(k==0) assign node[0]=rom[0];
-        else begin
-            wire [k-1:0] next_address=k'(path[k-1]<<1) |
-                k'($signed(features[k-1][10*node[k-1][14:10]+:10]) >
-                   $signed(node[k-1][9:0]^10'h200));
-            if(k==DEPTH) always_ff @(posedge clk) slot<=rom[next_address];
+    assign input_features[120+:10]={2'b0,mean[6]};
+    assign input_features[130+:10]=local_luma[1]-local_luma[2];
+    assign input_features[140+:10]=local_luma[2]-local_luma[3];
+    if (DETAIL) begin : fine_selector
+        rgb_surface_detail_tree lookup (.clk, .base(input_features), .slot);
+    end else begin : band_selector
+        logic [21*10-1:0] features[0:DEPTH-1];
+        assign features[0]=input_features;
+        // One independent ROM read per level and clock. The fitted tree chooses an
+        // existing palette slot. No coordinate or stored reference pixel is a feature.
+        logic [14:0] node[0:DEPTH-1];
+        logic [DEPTH-1:0] path[0:DEPTH];
+        assign path[0]='0;
+        for(genvar k=0;k<=DEPTH;k++) begin : level
+            localparam string FILE_NAME={"surface_bands_",8'(48+k/10),8'(48+k%10),".hex"};
+            localparam int WORD_WIDTH=(k==DEPTH) ? 5 : 15;
+            logic [WORD_WIDTH-1:0] rom[0:(1<<k)-1];
+            initial $readmemh(FILE_NAME,rom);
+            if(k==0) assign node[0]=rom[0];
             else begin
-                always_ff @(posedge clk) begin
-                    features[k]<=features[k-1];
-                    path[k]<=DEPTH'(next_address);
-                    node[k]<=rom[next_address];
+                wire [k-1:0] next_address=k'(path[k-1]<<1) |
+                    k'($signed(features[k-1][10*node[k-1][14:10]+:10]) >
+                       $signed(node[k-1][9:0]^10'h200));
+                if(k==DEPTH) always_ff @(posedge clk) slot<=rom[next_address];
+                else begin
+                    always_ff @(posedge clk) begin
+                        features[k]<=features[k-1];
+                        path[k]<=DEPTH'(next_address);
+                        node[k]<=rom[next_address];
+                    end
                 end
             end
         end

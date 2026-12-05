@@ -12,7 +12,7 @@ entity rgb_stream is
         G_PREPROCESSED_INPUT : boolean := false;
         G_PRESERVE_CAMERA_GAIN : integer range 0 to 1 := 0;
         G_MATTE_SIX : boolean := false;
-        G_SURFACE_GRADE : integer range 0 to 2 := 0
+        G_SURFACE_GRADE : integer range 0 to 3 := 0
     );
     port (
         clk, rst_n           : in std_logic;

@@ -25,7 +25,7 @@ entity tb_rgb_kmeans_cluster_engine is
         G_EYE_WHITES : boolean := false;
         G_EYE_CURVES : boolean := false;
         G_EYE_GLINTS : boolean := false;
-        G_SURFACE_GRADE : integer range 0 to 2 := 0
+        G_SURFACE_GRADE : integer range 0 to 3 := 0
     );
 end entity;
 

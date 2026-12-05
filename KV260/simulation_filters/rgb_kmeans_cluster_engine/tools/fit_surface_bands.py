@@ -42,6 +42,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("balanced", "reference", "palette", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--detail", action="store_true", help="fit the compact surface-detail ROMs")
     args = parser.parse_args()
     colors = [bytes.fromhex(line) for line in args.palette.read_text().splitlines()]
     if len(colors) != 30 or any(len(c) != 3 for c in colors):
@@ -49,4 +50,8 @@ if __name__ == "__main__":
     with Image.open(args.balanced) as src, Image.open(args.reference) as ref:
         frame = np.asarray(src.convert("RGB"))
         target = np.asarray(ref.convert("RGB").resize(src.size, Image.Resampling.LANCZOS))
-    fit(frame, target, np.array([list(c) for c in colors]), args.output)
+    if args.detail:
+        from fit_surface_detail import fit as fit_profile
+    else:
+        fit_profile = fit
+    fit_profile(frame, target, np.array([list(c) for c in colors]), args.output)
