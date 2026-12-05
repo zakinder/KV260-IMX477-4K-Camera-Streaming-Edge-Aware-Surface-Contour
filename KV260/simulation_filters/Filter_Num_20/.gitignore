@@ -1,0 +1,7 @@
+/build/*
+!/build/.gitkeep
+/results/*.partial
+/modelsim.ini
+/transcript
+/vsim.wlf
+__pycache__/
