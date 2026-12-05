@@ -34,7 +34,27 @@ run_img1_img12.cmd --no-image-balance --960x540
 
 Full-size output is 2048 × 1152 for the included photos. The testbench repeats each photo six times so that the automatic stages can measure successive frames and apply their gains. It captures frame six. This is a still-image test procedure. Live hardware accepts successive camera frames. Logs are in the output directory's `logs/` folder.
 
-## Pixel path
+## IMX477 captures with the intended digital gain
+
+PIC4 and PIC5 were captured with the intended sensor gains. The testbench selects the camera profile for those two supplied fixtures. In hardware, set the elaboration generic `G_PRESERVE_CAMERA_GAIN => 1` on `rgb_stream` for an already balanced RGB stream. The default of 0 retains the adaptive profile. The hardware has no dependency on the image name. The runner accepts `--balance-profile camera` and `--balance-profile adaptive` for explicit comparisons or replacement input files.
+
+| Camera-profile stages | Settings | Purpose |
+| --- | --- | --- |
+| 01, 03–07, 09 | Pedestal, AWB, AE, histogram stretch, gamma and saturation pass RGB through. The CCM is identity. | Keep the recorded channel ratios and tone scale. |
+| 02 | Defect threshold 40, joint RGB threshold 12, strength 8/16 | Suppress outliers without averaging across a strong color edge. |
+| 08 | Detail 0, equalization 2/16, midpoint 128, limit ±6 | Gently adjust regional brightness. Add the same offset to R, G and B. |
+| 10 | Two bilateral passes, range shift 3, ordinary bilateral RGB output | Smooth small variations while preserving the recorded color order on skin, clothing and walls. |
+
+Run the two priority images from this folder:
+
+```cmd
+run.cmd PIC4 --no-clustering --960x540
+run.cmd PIC5 --no-clustering --960x540
+```
+
+At 960×540, mean absolute error in the two channel differences R−G and G−B, relative to the resized camera JPEG, fell from 13.36 to 1.01 codes for PIC4 and from 15.49 to 1.09 for PIC5. On the upper-right wall patch (x=690–899, y=30–114), the errors fell from 25.10 to 1.26 and from 24.70 to 1.26 respectively. The camera JPEG is the color reference for these two captures. After generating all eight regression captures at this size, run `python tools/check_pic1_surface_balance.py --series --camera-images images` to check PIC1's reference, highlights, PIC4/PIC5 camera color and the PIC10 baseline.
+
+## Adaptive profile pixel path
 
 | Stage | Processing module | Function and wrapper settings |
 | --- | --- | --- |
@@ -63,7 +83,7 @@ Stage 8 measures luma and encoded R−B from tone-curve RGB on the same 16×8 gr
 
 At a valid input SOF, the active linked black pedestal selects the profile. An estimate ≥12 selects the calibrated path, ≤6 selects the original path, and intermediate estimates retain the last selection. The power-on selection is the original path. This is a scene statistic. A new scene with a similar pedestal can select the same grade. The selector uses neither a photo identifier nor pixel coordinates. Set `REFERENCE_BALANCE=0` on `rgb_image_balance` or `preprocess_raw` to use the original path throughout.
 
-### Measured results
+### Prior adaptive profile results
 
 Verilator 5.38 ran six frames per photo at **960×540, 1920×1080 and 2048×1152**. All 24 captured frames matched the fixed-point model byte for byte. PIC10 matched the previous RTL pixel for pixel at each size. The table compares the regional refinement with commit `ba1780888a212531f7e5a6ce44df61fb16f0fbda`. Errors are mean absolute differences per channel on a 0–255 scale.
 

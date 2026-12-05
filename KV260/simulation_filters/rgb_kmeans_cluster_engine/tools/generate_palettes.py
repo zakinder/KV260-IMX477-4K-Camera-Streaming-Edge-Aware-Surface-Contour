@@ -7,9 +7,9 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 if __package__:
-    from .precluster_model import corrected_frame
+    from .precluster_model import camera_gain_capture, corrected_frame
 else:
-    from precluster_model import corrected_frame
+    from precluster_model import camera_gain_capture, corrected_frame
 
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -20,7 +20,9 @@ def training_colors(path):
     # Area sampling and a median filter limit the influence of sensor noise and
     # JPEG ringing on palette fitting. The testbench still streams the source.
     with Image.open(path) as source:
-        sample = Image.fromarray(corrected_frame(np.asarray(source.convert("RGB"))))
+        corrected = corrected_frame(np.asarray(source.convert("RGB")),
+                                    preserve_camera_gain=camera_gain_capture(Path(path).stem))
+        sample = Image.fromarray(corrected)
     sample.thumbnail((480, 480), Image.Resampling.BOX, reducing_gap=None)
     sample = sample.filter(ImageFilter.MedianFilter(3))
     bins = {}

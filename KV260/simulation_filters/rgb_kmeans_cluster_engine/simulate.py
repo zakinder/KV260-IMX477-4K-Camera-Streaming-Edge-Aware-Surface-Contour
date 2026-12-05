@@ -103,15 +103,15 @@ def compile_design(name, tools, work, log, balance_only=False):
         run([tools["ghdl"], "-a", "--std=08", *vhdl], work, log)
 
 
-def preprocess_verilator(tools, size, frames, work, log):
-    # Compile once per geometry. The dimension generics size the line buffers.
+def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=False):
+    # Compile once per geometry and camera profile.
     width, height = size
-    build = work / f"preprocess_{width}x{height}"
+    build = work / f"preprocess_{width}x{height}_gain{int(preserve_camera_gain)}"
     binary = build / ("Vpreprocess_raw.exe" if sys.platform == "win32" else "Vpreprocess_raw")
     if not binary.is_file():
         run([tools["verilator"], "--binary", "--timing", "-Wno-fatal", "--Mdir", build,
              "--top-module", "preprocess_raw", f"-GFRAME_WIDTH={width}", f"-GFRAME_HEIGHT={height}",
-             *sources(".sv"), ROOT / "tb" / "preprocess_raw.sv"], work, log)
+             f"-GPRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}", *sources(".sv"), ROOT / "tb" / "preprocess_raw.sv"], work, log)
     out = work / "rtl_corrected.rgb"
     out.unlink(missing_ok=True)
     run([binary, f"+FRAMES={frames}", "+INPUT=input.rgb", "+OUTPUT=rtl_corrected.rgb"],
@@ -120,16 +120,17 @@ def preprocess_verilator(tools, size, frames, work, log):
         raise ValueError("Truncated preprocessor output")
 
 
-def simulate(name, tools, size, frames, work, log, save_image_balance):
+def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False):
     settings = [f"G_WIDTH={size[0]}", f"G_HEIGHT={size[1]}", "G_INPUT_FILE=input.rgb",
                 "G_OUTPUT_FILE=output.rgb", "G_PALETTE_FILE=palette.hex",
                 "G_REFERENCE_FILE=corrected.rgb", "G_BALANCE_OUTPUT_FILE=image_balance.rgb"]
+    settings.append(f"G_PRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}")
     if save_image_balance is not None:
         settings.append(f"G_SAVE_IMAGE_BALANCE={str(save_image_balance).lower()}")
     if name == "questa":
         settings.append(f"G_FRAMES={frames}")
     else:
-        preprocess_verilator(tools, size, frames, work, log)
+        preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain)
         settings[2] = "G_INPUT_FILE=rtl_corrected.rgb"
         settings.extend(["G_PREPROCESSED_INPUT=true", "G_FRAMES=1"])
     if name == "questa":
@@ -149,8 +150,8 @@ def simulate(name, tools, size, frames, work, log, save_image_balance):
     run(command, work, log, pass_marker="RTL_FRAME_PASS")
 
 
-def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None):
-    from tools.precluster_model import corrected_frame, FRAMES
+def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture"):
+    from tools.precluster_model import camera_gain_capture, corrected_frame, FRAMES
     import numpy as np
 
     with Image.open(path) as source:
@@ -162,7 +163,9 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
         frame = frame.resize((max_width, height), Image.Resampling.LANCZOS)
     size = frame.size
     (work / "input.rgb").write_bytes(frame.tobytes())
-    reference = corrected_frame(np.asarray(frame)).tobytes()
+    preserve_camera_gain = camera_gain_capture(stem) if balance_profile == "fixture" else balance_profile == "camera"
+    say(f"{stem} balance profile: {'camera gain' if preserve_camera_gain else 'adaptive'}", log)
+    reference = corrected_frame(np.asarray(frame), preserve_camera_gain=preserve_camera_gain).tobytes()
     frame.close()
     if balance_only:
         say(f"{path.name}: {size[0]} x {size[1]}, image balance only", log)
@@ -170,11 +173,11 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
         raw.unlink(missing_ok=True)
         if simulator == "questa":
             run([tools["vsim"], "-c", "-onfinish", "exit", f"-gFRAME_WIDTH={size[0]}",
-                 f"-gFRAME_HEIGHT={size[1]}", "work.preprocess_raw", f"+FRAMES={FRAMES}",
+                 f"-gFRAME_HEIGHT={size[1]}", f"-gPRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}", "work.preprocess_raw", f"+FRAMES={FRAMES}",
                  "-do", "onerror {quit -code 1}; run -all; quit -code 0"],
                 work, log, pass_marker="PREPROCESS_FRAME_PASS")
         else:
-            preprocess_verilator(tools, size, FRAMES, work, log)
+            preprocess_verilator(tools, size, FRAMES, work, log, preserve_camera_gain)
         if raw.read_bytes() != reference:
             raise ValueError(f"{stem} image-balance output differs from the reference")
         captures = [(raw, stem + "_image_balance.bmp")]
@@ -187,7 +190,7 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
         for capture in (clustered, balanced):
             capture.unlink(missing_ok=True)
         say(f"{path.name}: {size[0]} x {size[1]}, palette {palette.name}", log)
-        simulate(simulator, tools, size, FRAMES, work, log, save_image_balance)
+        simulate(simulator, tools, size, FRAMES, work, log, save_image_balance, preserve_camera_gain)
 
         captures = [(clustered, stem + "_filtered.bmp")]
         # With no command-line override, the VHDL generic controls capture.
@@ -221,6 +224,8 @@ def main():
         geometry.add_argument(f"--{width}x{height}", dest="resolution", action="store_const",
                               const=(width, height), help=f"simulate at exactly {width} x {height}")
     geometry.add_argument("--max-width", type=int, help="resize only for a smaller preview run")
+    parser.add_argument("--balance-profile", choices=("fixture", "camera", "adaptive"), default="fixture",
+                        help="use the supplied photo's capture profile or override it for this run")
     parser.add_argument("--no-clustering", action="store_true",
                         help="simulate only rgb_image_balance and write its BMP")
     balance = parser.add_mutually_exclusive_group()
@@ -266,7 +271,7 @@ def main():
                 for count, (stem, path) in enumerate(photos, 1):
                     say(f"[{count}/{len(photos)}] Simulating {stem}", log)
                     process_image(stem, path, args.max_width, simulator, tools, work, results, log,
-                                  Image, args.save_image_balance, args.no_clustering, args.resolution)
+                                  Image, args.save_image_balance, args.no_clustering, args.resolution, args.balance_profile)
             say(f"Completed {len(photos)} image(s).", log)
         except (OSError, ValueError, RuntimeError) as exc:
             say(f"ERROR: {exc}", log)

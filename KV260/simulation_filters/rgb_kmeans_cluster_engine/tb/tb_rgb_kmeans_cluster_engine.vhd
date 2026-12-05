@@ -18,7 +18,8 @@ entity tb_rgb_kmeans_cluster_engine is
         G_TEST_GAPS      : boolean := false;
         G_PACKED_FRAMES  : boolean := false;
         G_SAVE_IMAGE_BALANCE : boolean := true;
-        G_BALANCE_OUTPUT_FILE : string := "image_balance.rgb"
+        G_BALANCE_OUTPUT_FILE : string := "image_balance.rgb";
+        G_PRESERVE_CAMERA_GAIN : integer range 0 to 1 := 0
     );
 end entity;
 
@@ -143,7 +144,8 @@ begin
 
     dut : entity work.rgb_stream
         generic map (G_WIDTH => G_WIDTH, G_HEIGHT => G_HEIGHT,
-                     G_PREPROCESSED_INPUT => G_PREPROCESSED_INPUT)
+                     G_PREPROCESSED_INPUT => G_PREPROCESSED_INPUT,
+                     G_PRESERVE_CAMERA_GAIN => G_PRESERVE_CAMERA_GAIN)
         port map (
             clk => clk, rst_n => rst_n,
             rgb_streaming_pixels => pixel_in, pixel_out_rgb => pixel_out, corrected_rgb => corrected_rgb,

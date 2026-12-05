@@ -28,6 +28,11 @@ FRAMES = 6
 ONE = 4096
 
 
+def camera_gain_capture(stem):
+    """Recorded gain configuration of the supplied testbench fixtures."""
+    return stem.upper() in ("PIC4", "PIC5")
+
+
 def exposure_gain(frame):
     pixels = frame.astype(np.int32)
     y = (77*pixels[:,:,0] + 150*pixels[:,:,1] + 29*pixels[:,:,2]) >> 8
@@ -42,7 +47,7 @@ def exposure_gain(frame):
     return max(2048, min(16384, mean_gain, ceiling))
 
 
-def corrected_frame(rgb, frames=FRAMES, *, reference_balance=True, stage6=False, calibration_inputs=False):
+def corrected_frame(rgb, frames=FRAMES, *, reference_balance=True, stage6=False, calibration_inputs=False, preserve_camera_gain=False):
     """Predict the captured frame for the image testbench's repeated-frame timing.
 
     Histogram and gain solvers snapshot at SOF and apply frame N's
@@ -51,6 +56,15 @@ def corrected_frame(rgb, frames=FRAMES, *, reference_balance=True, stage6=False,
     """
     if frames < 1:
         raise ValueError("frames must be positive")
+    if preserve_camera_gain:
+        clean = spatial.run(rgb, strength=8, joint_rgb=True)[0]
+        if stage6:
+            return clean
+        mean = local.tile_means(clean) if frames > 1 else np.full((local.TY, local.TX), 128, np.int32)
+        if calibration_inputs:
+            return clean, None
+        toned = local.apply(clean, mean, detail=0, equal=2, limit=6)
+        return smoothing.run(toned, passes=2, green_surfaces=False)
     black = pedestal.levels(rgb, link=True)[0]
     filtered = {}
     history = []

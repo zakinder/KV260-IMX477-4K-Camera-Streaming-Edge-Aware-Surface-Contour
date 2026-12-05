@@ -82,15 +82,44 @@ def check_series(folder, size):
     return passed
 
 
+def check_camera_gains(results, inputs):
+    # The upper-right wall patch is common to the two 960x540 camera fixtures.
+    passed = True
+    for number in (4, 5):
+        stem = f"PIC{number}"
+        source = next((p for p in inputs.iterdir()
+                       if p.stem.upper() == stem and p.suffix.lower() in (".jpg", ".jpeg")), None)
+        if source is None:
+            raise FileNotFoundError(f"{stem} JPEG missing in {inputs}")
+        with Image.open(source) as photo, Image.open(results / f"{stem}_image_balance.bmp") as bmp:
+            if bmp.size != (960, 540):
+                raise ValueError("Camera-gain acceptance limits apply to the 960x540 captures.")
+            reference = photo.convert("RGB").resize(bmp.size, Image.Resampling.LANCZOS)
+            camera = np.asarray(reference, dtype=np.int16)
+            output = np.asarray(bmp.convert("RGB"), dtype=np.int16)
+        error = np.abs(np.diff(output, axis=2) - np.diff(camera, axis=2))
+        whole = error.mean()
+        wall = error[30:115, 690:900].mean()
+        ok = whole <= 2 and wall <= 2
+        print(f"{stem} mean channel-difference error {whole:.2f}, wall {wall:.2f}, limit 2.00",
+              "PASS" if ok else "FAIL")
+        passed &= ok
+    return passed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bmp", type=Path, nargs="?", default=DEFAULT)
     parser.add_argument("--reference", type=Path, default=REFERENCE)
     parser.add_argument("--series", action="store_true", help="also check PIC2-PIC7 highlights and PIC10 pixels")
+    parser.add_argument("--camera-images", type=Path, metavar="DIR",
+                        help="also compare PIC4/PIC5 color against camera JPEGs at 960x540")
     args = parser.parse_args()
     size, passed = check_pic1(args.bmp, args.reference)
     if args.series:
         passed &= check_series(args.bmp.parent, size)
+    if args.camera_images:
+        passed &= check_camera_gains(args.bmp.parent, args.camera_images)
     return 0 if passed else 1
 
 

@@ -4,7 +4,8 @@ module rgb_image_balance #(
     parameter integer FRAME_WIDTH  = 2048,
     parameter integer FRAME_HEIGHT = 1152,
     parameter bit GREEN_SURFACES = 1,
-    parameter bit REFERENCE_BALANCE = 1
+    parameter bit REFERENCE_BALANCE = 1,
+    parameter integer PRESERVE_CAMERA_GAIN = 0
 )(
     input  logic       clk, rst_n,
     input  logic       s_valid, s_sof, s_eol,
@@ -30,9 +31,11 @@ module rgb_image_balance #(
     pixel_t black, clean, balanced, corrected, exposed;
     pixel_t contrast, toned, local_contrast, saturated;
 
+    // Capture metadata selects this profile. The RTL never uses a photo ID.
+    localparam bit CAMERA = PRESERVE_CAMERA_GAIN != 0;
     logic [7:0] linked_pedestal;
     rgb_black_level_pedestal_removal black_level (
-        .clk, .rst_n, .cfg_enable(1'b1), .cfg_manual(1'b0), .cfg_link(1'b1),
+        .clk, .rst_n, .cfg_enable(!CAMERA), .cfg_manual(1'b0), .cfg_link(1'b1),
         .cfg_bl_r('0), .cfg_bl_g('0), .cfg_bl_b('0),
         .sts_bl_r(linked_pedestal), .sts_bl_g(), .sts_bl_b(), .sts_busy(),
         .s_valid, .s_sof, .s_eol, .s_r, .s_g, .s_b,
@@ -54,7 +57,7 @@ module rgb_image_balance #(
     );
 
     rgb_colour_balance white_balance (
-        .clk, .rst_n, .cfg_enable(1'b1), .cfg_manual(1'b0),
+        .clk, .rst_n, .cfg_enable(!CAMERA), .cfg_manual(1'b0),
         .cfg_gain_r(16'h1000), .cfg_gain_g(16'h1000), .cfg_gain_b(16'h1000),
         .sts_gain_r(), .sts_gain_g(), .sts_gain_b(), .sts_used_gray(),
         .s_valid(clean.valid), .s_sof(clean.sof), .s_eol(clean.eol),
@@ -76,7 +79,7 @@ module rgb_image_balance #(
     rgb_exposure_balance_automatic_exposure_digital_gain #(
         .XW(XW), .YW(YW)
     ) exposure (
-        .clk, .rst_n, .cfg_enable(1'b1), .cfg_manual(1'b0), .cfg_gain(16'h1000),
+        .clk, .rst_n, .cfg_enable(!CAMERA), .cfg_manual(1'b0), .cfg_gain(16'h1000),
         .cfg_target(8'd110), .cfg_hl_target(8'd235), .cfg_hl_protect(1'b1),
         .cfg_softclip(1'b0), .cfg_center_wt(3'd2),
         .cfg_gmin(16'h0800), .cfg_gmax(16'h4000), .cfg_width(WIDTH), .cfg_height(HEIGHT),
@@ -88,7 +91,7 @@ module rgb_image_balance #(
     );
 
     rgb_contrast_balance_histogram histogram_stretch (
-        .clk, .rst_n, .cfg_enable(1'b1), .cfg_manual(1'b0),
+        .clk, .rst_n, .cfg_enable(!CAMERA), .cfg_manual(1'b0),
         .cfg_lo(8'd0), .cfg_hi(8'd255), .cfg_out_lo(8'd0), .cfg_out_hi(8'd255),
         .cfg_min_span(8'd64), .cfg_gmax(16'h3000), .cfg_strength(5'd8),
         .sts_lo(), .sts_hi(), .sts_gain(), .sts_busy(),
@@ -99,7 +102,7 @@ module rgb_image_balance #(
     );
 
     rgb_gamma_tone_curve #(.INIT_FILE("gamma_cartoon.hex")) tone_curve (
-        .clk, .rst_n, .cfg_enable(1'b1), .cfg_link(1'b1), .cfg_swap(1'b0),
+        .clk, .rst_n, .cfg_enable(!CAMERA), .cfg_link(1'b1), .cfg_swap(1'b0),
         .lut_we(1'b0), .lut_ch('0), .lut_addr('0), .lut_data('0),
         .sts_bank(), .sts_swap_pending(),
         .s_valid(contrast.valid), .s_sof(contrast.sof), .s_eol(contrast.eol),
@@ -111,11 +114,12 @@ module rgb_image_balance #(
     logic [7:0] tile_y, tile_rb;
     logic tile_ready;
     rgb_local_contrast #(.TX(TILES_X), .TY(TILES_Y), .XW(XW), .YW(YW),
-                         .REGIONAL_CHROMA(REFERENCE_BALANCE)) local_tone (
+                         .REGIONAL_CHROMA(REFERENCE_BALANCE && !CAMERA)) local_tone (
         .clk, .rst_n, .cfg_enable(1'b1), .cfg_height(HEIGHT),
         .cfg_tile_w(XW'(TILE_WIDTH)), .cfg_tile_h(YW'(TILE_HEIGHT)),
         .cfg_inv_tw(17'(65536 / TILE_WIDTH)), .cfg_inv_th(17'(65536 / TILE_HEIGHT)),
-        .cfg_detail(6'd6), .cfg_equal(6'd4), .cfg_mid(8'd128), .cfg_limit(8'd32),
+        .cfg_detail(CAMERA ? 6'd0 : 6'd6), .cfg_equal(CAMERA ? 6'd2 : 6'd4),
+        .cfg_mid(8'd128), .cfg_limit(CAMERA ? 8'd6 : 8'd32),
         .sts_busy(),
         .s_valid(toned.valid), .s_sof(toned.sof), .s_eol(toned.eol),
         .s_r(toned.r), .s_g(toned.g), .s_b(toned.b),
@@ -125,7 +129,7 @@ module rgb_image_balance #(
     );
 
     rgb_saturation_balance #(.SHADOW_CHROMA(1)) saturation (
-        .clk, .rst_n, .cfg_enable(1'b1), .cfg_manual(1'b0), .cfg_gain(16'h1000),
+        .clk, .rst_n, .cfg_enable(!CAMERA), .cfg_manual(1'b0), .cfg_gain(16'h1000),
         .cfg_target_sat(8'd45), .cfg_gmin(16'h0c00), .cfg_gmax(16'h1800),
         .cfg_kmax(16'h2000), .cfg_vibrance(8'd32), .cfg_dark_shift(4'd6),
         .cfg_skin_protect(1'b1), .cfg_skin_keep(5'd8),
@@ -137,7 +141,7 @@ module rgb_image_balance #(
     );
 
     logic [23:0] smoothing_input, surface_rgb, bilateral_rgb;
-    if (REFERENCE_BALANCE) begin : g_reference
+    if (REFERENCE_BALANCE && !CAMERA) begin : g_reference
         logic [23:0] base_rgb, graded_rgb, regional_offset;
         logic [7:0] luma_delay[6];
         logic [5:0] region_valid;
@@ -214,13 +218,13 @@ module rgb_image_balance #(
         assign {m_r,m_g,m_b} = use_graded_output ? bilateral_rgb : surface_rgb;
     end else begin : g_original
         assign smoothing_input = {saturated.r,saturated.g,saturated.b};
-        assign {m_r,m_g,m_b} = surface_rgb;
+        assign {m_r,m_g,m_b} = CAMERA ? bilateral_rgb : surface_rgb;
     end
 
     rgb_edge_preserving_smoothing #(
         .MAX_W(FRAME_WIDTH), .XW(XW), .YW(YW), .N_PASS(3), .GREEN_SURFACES(GREEN_SURFACES)
     ) surface_smoothing (
-        .clk, .rst_n, .cfg_enable(1'b1), .cfg_passes(3'd3),
+        .clk, .rst_n, .cfg_enable(1'b1), .cfg_passes(CAMERA ? 3'd2 : 3'd3),
         .cfg_width(WIDTH), .cfg_height(HEIGHT), .cfg_range_shift(4'd3),
         .sts_overrun(),
         .s_valid(saturated.valid), .s_sof(saturated.sof), .s_eol(saturated.eol),

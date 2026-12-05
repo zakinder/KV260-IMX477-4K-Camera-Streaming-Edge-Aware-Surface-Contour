@@ -9,7 +9,8 @@ entity rgb_stream is
         G_WIDTH  : positive := 2048;
         G_HEIGHT : positive := 1152;
         -- File-based co-simulation feeds the output of the actual SV pipeline.
-        G_PREPROCESSED_INPUT : boolean := false
+        G_PREPROCESSED_INPUT : boolean := false;
+        G_PRESERVE_CAMERA_GAIN : integer range 0 to 1 := 0
     );
     port (
         clk, rst_n           : in std_logic;
@@ -25,7 +26,13 @@ end entity;
 
 architecture rtl of rgb_stream is
     component rgb_image_balance is
-        generic (FRAME_WIDTH : integer := 2048; FRAME_HEIGHT : integer := 1152);
+        generic (
+            FRAME_WIDTH : integer := 2048;
+            FRAME_HEIGHT : integer := 1152;
+            GREEN_SURFACES : bit := '1';
+            REFERENCE_BALANCE : bit := '1';
+            PRESERVE_CAMERA_GAIN : integer := 0
+        );
         port (
             clk, rst_n, s_valid, s_sof, s_eol : in std_logic;
             s_r, s_g, s_b : in std_logic_vector(7 downto 0);
@@ -59,7 +66,8 @@ begin
         signal y : raster_y;
     begin
         isp : rgb_image_balance
-            generic map (FRAME_WIDTH => G_WIDTH, FRAME_HEIGHT => G_HEIGHT)
+            generic map (FRAME_WIDTH => G_WIDTH, FRAME_HEIGHT => G_HEIGHT,
+                         PRESERVE_CAMERA_GAIN => G_PRESERVE_CAMERA_GAIN)
             port map (
                 clk => clk, rst_n => rst_n,
                 s_valid => rgb_streaming_pixels.valid, s_sof => rgb_streaming_pixels.sof,
