@@ -26,17 +26,19 @@ module preprocess_raw #(
         logic valid, sof, eol, eof;
         logic [7:0] r, g, b;
         integer out_fd, pos = 0, frame = 0;
-        bit eyes_enabled;
+        bit eyes_enabled, glints_enabled;
         logic [63:0] boxes [0:3];
-        // The high nibble is 0 (unused), 1 (active), or 3 (active with shade cap).
+        // Descriptor bits 160, 161 and 162 select active, shade cap and warm rim.
         logic [163:0] curves [0:3];
-        wire [3:0] curve_mask, curve_cap;
+        wire [3:0] curve_mask, curve_cap, warm_mask;
         for (genvar k=0; k<4; k++) begin
             assign curve_mask[k] = curves[k][160];
             assign curve_cap[k] = curves[k][161];
+            assign warm_mask[k] = curves[k][162];
         end
         initial begin
             eyes_enabled = $test$plusargs("EYE_WHITES");
+            glints_enabled = $test$plusargs("EYE_GLINTS");
             if (eyes_enabled) $readmemh("eye_regions.hex", boxes);
             else foreach (boxes[i]) boxes[i] = '0;
             if ($test$plusargs("EYE_CURVES")) $readmemh("eye_curves.hex", curves);
@@ -48,6 +50,7 @@ module preprocess_raw #(
             .cfg_eye_enable(eyes_enabled), .cfg_eye0_box(boxes[0]), .cfg_eye1_box(boxes[1]),
             .cfg_eye2_box(boxes[2]), .cfg_eye3_box(boxes[3]),
             .cfg_eye_curve_mask(curve_mask), .cfg_eye_curve_cap(curve_cap),
+            .cfg_eye_glint_enable(glints_enabled), .cfg_eye_warm_mask(warm_mask),
             .cfg_eye0_curve(curves[0][159:0]), .cfg_eye1_curve(curves[1][159:0]),
             .cfg_eye2_curve(curves[2][159:0]), .cfg_eye3_curve(curves[3][159:0]),
             .m_valid(valid), .m_sof(sof), .m_eol(eol), .m_eof(eof),

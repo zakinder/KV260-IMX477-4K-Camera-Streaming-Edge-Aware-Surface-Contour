@@ -79,7 +79,7 @@ def _lift_neutral(graded, colors, accept, level):
     graded[accept] = neutral[accept]
 
 
-def _apply_apertures(spatial, graded, colors, apertures):
+def _apply_apertures(spatial, graded, colors, apertures, warm_mask=0):
     """A tracked scleral lobe has four pairs of left/right lid landmarks.
 
     The first and last rows are inclusive. The other two lie at one-third
@@ -89,9 +89,11 @@ def _apply_apertures(spatial, graded, colors, apertures):
     rows, cols = np.ogrid[:h, :w]
     selected = np.full((h, w), -1, dtype=np.int8)
     shade_cap = np.zeros_like(selected)
+    warm_lobe = np.zeros_like(selected, dtype=bool)
+    lower_third = np.zeros_like(warm_lobe)
     feather1 = max(1, (w + 480) // 960)
     feather3 = max(1, (3*w + 480) // 960)
-    for y0, y1, *knots, cap in apertures:
+    for lane, (y0, y1, *knots, cap) in enumerate(apertures):
         height = y1 - y0
         if height <= 0:
             continue
@@ -112,6 +114,8 @@ def _apply_apertures(spatial, graded, colors, apertures):
         better = tier > selected
         selected[better] = tier[better]
         shade_cap[better] = cap
+        warm_lobe[better] = bool(warm_mask & (1 << lane))
+        np.copyto(lower_third, k == 2, where=better)
 
     r, g, b = np.moveaxis(spatial.astype(np.int32), 2, 0)
     y = (r + 2*g + b) >> 2
@@ -121,20 +125,56 @@ def _apply_apertures(spatial, graded, colors, apertures):
     level = 2 + (y >= 43).astype(np.int32) + (y >= 54) + (y >= 62)
     level -= rg >= 17
     level -= 2 - selected + shade_cap
-    _lift_neutral(graded, colors, accept, level)
+    level = np.clip(level, 0, 4)
+    level = np.where(warm_lobe & ~lower_third, np.minimum(level, 3), level)
+    warm_edge = warm_lobe & lower_third & (selected < 2) & (rg >= 12)
+    slots = np.where(warm_edge, np.array([24, 25, 26, 26, 26])[level],
+                     np.array([11, 12, 14, 15, 16])[level])
+    target = colors[slots]
+    accept &= target.sum(axis=2) >= graded.sum(axis=2) + 32
+    graded[accept] = target[accept]
+    return selected >= 0
 
 
-def matte_frame(rgb, eye_regions=(), eye_apertures=()):
+def _apply_catchlights(first, spatial, graded, colors, regions, sclera):
+    """Lift measured compact highlights within whole-iris tracking bounds."""
+    h, w = spatial.shape[:2]
+    y, x = np.ogrid[:h, :w]
+    spacing = max(1, (w+480)//960)
+    inside = np.zeros((h, w), bool)
+    for x0, y0, x1, y1 in regions:
+        inside |= (x>=x0) & (x<x1) & (y>=y0) & (y<y1)
+    green = first[...,1].astype(np.int16)
+    diag = [np.roll(green, (dy,dx), (0,1)) for dy,dx in ((1,1),(1,-1),(-1,1),(-1,-1))]
+    nw, ne, sw, se = diag
+    peak = (4*green >= nw+ne+sw+se+4) & (((green>nw)&(green>se)) | ((green>ne)&(green>sw)))
+    r,g,b = np.moveaxis(spatial.astype(np.int16), 2, 0)
+    luma = (r+2*g+b) >> 2
+    back = sum(np.roll(luma, i*spacing, axis=1) for i in (4,5,6,7)) >> 2
+    delta = luma-back
+    eligible = (inside & ~sclera & (x>=7*spacing) & (x<w-1) & (y>0) & (y<h-1) &
+                peak & (delta>=9) & (luma>=36) & (luma<=74) &
+                (np.ptp(spatial,axis=2)<=4) & (np.max(graded,axis=2)<=66))
+    slot = np.where(delta>=12, 14, np.where(delta>=10, 12, 11))
+    target = colors[slot]
+    eligible &= target.sum(axis=2) >= graded.sum(axis=2)+32
+    graded[eligible] = target[eligible]
+
+
+def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm_mask=0):
     """Predict the RGB888 input to the existing clustering engine."""
     grade, colors = _roms()
-    spatial = _cross_pass(_cross_pass(rgb))
+    first = _cross_pass(rgb)
+    spatial = _cross_pass(first)
     word = grade[_address(spatial)]
     skin = word >> 15 != 0
     rgb5 = (word[..., None] >> np.array([10, 5, 0])) & 31
     rgb8 = ((rgb5 << 3) | (rgb5 >> 2)).astype(np.uint8)
     rgb8[skin] = colors[(word[skin] & 7) - 1]
     if eye_apertures:
-        _apply_apertures(spatial, rgb8, colors, eye_apertures)
+        sclera = _apply_apertures(spatial, rgb8, colors, eye_apertures, eye_warm_mask)
+        if iris_regions:
+            _apply_catchlights(first, spatial, rgb8, colors, iris_regions, sclera)
     elif eye_regions:
         _apply_sclera(spatial, rgb8, colors, eye_regions)
     return rgb8

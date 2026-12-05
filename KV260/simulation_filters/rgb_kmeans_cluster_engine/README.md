@@ -29,7 +29,7 @@ Include `rtl/matte/matte_class_map.hex` and `rtl/matte/matte_palette.hex` as mem
 
 ### Eye-white correction for the six-tone profile
 
-Extract `PIC4_PIC5_refined_eye_regions_profile.zip` into the project directory, then run the same two commands.
+Extract `PIC4_PIC5_eye_regions_v2_profile.zip` into the project directory, then run the same two commands.
 
 ```cmd
 run.cmd PIC4 --960x540 --matte-six --eye-whites
@@ -42,7 +42,9 @@ PIC4 uses up to four calibrated contours. Each contour follows the visible scler
 
 For live use, supply current eye positions at the matte input's valid start of frame. The RTL samples the controls at that boundary. `cfg_eye_enable` enables correction. The four bits of `cfg_eye_curve_mask` select active contours, and corresponding bits of `cfg_eye_curve_cap` reduce highlight strength. Each 160-bit `cfg_eyeN_curve` contains ten 16-bit pixel coordinates, most significant first. The first two words specify the top and bottom row. Four left/right pairs specify horizontal bounds at equally spaced heights. All endpoints are inclusive. The RTL interpolates between those heights. With the curve mask zero, the existing `cfg_eyeN_box` ports accept left, top, exclusive right and exclusive bottom as four 16-bit words. Eye tracking or another upstream source must supply geometry for a moving subject.
 
-The private JSON sidecar retains the legacy `inputs` table of rectangles and adds an optional `apertures` table keyed by the source JPEG digest. Each contour record consists of the ten coordinates above followed by a 0 or 1 shade cap. A matching contour set takes precedence over rectangles. The runner scales coordinates from `calibration_size` to the selected raster and passes the same geometry to the RTL and the independent pixel model. The contour-capable hardware adds two pipeline clocks compared with the rectangular-only revision. Valid, SOF, EOL and EOF remain aligned in all modes.
+The private JSON sidecar retains the legacy `inputs` table of rectangles and adds an optional `apertures` table keyed by the source JPEG digest. Each contour record consists of the ten coordinates above, a 0 or 1 shade cap, and an optional 0 or 1 warm-rim flag. Each bit of `cfg_eye_warm_mask` enables two adjustments for its contour. The upper two-thirds cap the brightest neutral at palette slot 16. In the lower third, a source pixel near the rim with R−G of at least 12 can select a warm shade from slots 25–27. Omitting the flag sets it to zero. A matching contour set takes precedence over rectangles. The runner scales coordinates from `calibration_size` to the selected raster and passes the same geometry to the RTL and the independent pixel model. The contour-capable hardware adds two pipeline clocks compared with the rectangular-only revision. Valid, SOF, EOL and EOF remain aligned in all modes.
+
+An optional `irises` table maps the same JPEG digest to up to four half-open [left, top, right, bottom] iris boxes, using the calibration raster. The runner uses this table only when the image has active contours. In that mode, `cfg_eye_glint_enable` allows source highlights within the specified irises to select neutral colors from the current palette. The box ports carry the iris locations. A dark, near-neutral pixel must be brighter than its horizontal surroundings and form a local peak across opposing diagonal samples. The iris box limits the search. Omitting `irises` disables catchlight recovery.
 
 ### Reproducing the PIC4 comparison
 

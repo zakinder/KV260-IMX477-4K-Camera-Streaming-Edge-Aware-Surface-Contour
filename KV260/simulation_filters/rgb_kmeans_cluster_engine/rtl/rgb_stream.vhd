@@ -31,7 +31,9 @@ entity rgb_stream is
         -- coordinates (inclusive): y0, y1, then four left/right pairs.
         cfg_eye_curve_mask, cfg_eye_curve_cap : in std_logic_vector(3 downto 0) := (others => '0');
         cfg_eye0_curve, cfg_eye1_curve, cfg_eye2_curve, cfg_eye3_curve :
-            in std_logic_vector(159 downto 0) := (others => '0')
+            in std_logic_vector(159 downto 0) := (others => '0');
+        cfg_eye_glint_enable : in std_logic := '0';
+        cfg_eye_warm_mask : in std_logic_vector(3 downto 0) := (others => '0')
     );
 end entity;
 
@@ -61,7 +63,9 @@ architecture rtl of rgb_stream is
             m_valid, m_sof, m_eol, m_eof : out std_logic;
             m_r, m_g, m_b : out std_logic_vector(7 downto 0);
             cfg_eye_curve_mask, cfg_eye_curve_cap : in std_logic_vector(3 downto 0);
-            cfg_eye0_curve, cfg_eye1_curve, cfg_eye2_curve, cfg_eye3_curve : in std_logic_vector(159 downto 0)
+            cfg_eye0_curve, cfg_eye1_curve, cfg_eye2_curve, cfg_eye3_curve : in std_logic_vector(159 downto 0);
+            cfg_eye_glint_enable : in std_logic;
+            cfg_eye_warm_mask : in std_logic_vector(3 downto 0)
         );
     end component;
     signal corrected, classifier_in, clustered : channel;
@@ -134,6 +138,7 @@ begin
                 cfg_eye0_box => cfg_eye0_box, cfg_eye1_box => cfg_eye1_box,
                 cfg_eye2_box => cfg_eye2_box, cfg_eye3_box => cfg_eye3_box,
                 cfg_eye_curve_mask => cfg_eye_curve_mask, cfg_eye_curve_cap => cfg_eye_curve_cap,
+                cfg_eye_glint_enable => cfg_eye_glint_enable, cfg_eye_warm_mask => cfg_eye_warm_mask,
                 cfg_eye0_curve => cfg_eye0_curve, cfg_eye1_curve => cfg_eye1_curve,
                 cfg_eye2_curve => cfg_eye2_curve, cfg_eye3_curve => cfg_eye3_curve,
                 s_valid => corrected.valid, s_sof => corrected.sof,

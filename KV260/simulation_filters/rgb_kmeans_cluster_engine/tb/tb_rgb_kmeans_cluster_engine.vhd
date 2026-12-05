@@ -23,7 +23,8 @@ entity tb_rgb_kmeans_cluster_engine is
         G_MATTE_SIX : boolean := false;
         G_MATTE_REFERENCE_FILE : string := "matte.rgb";
         G_EYE_WHITES : boolean := false;
-        G_EYE_CURVES : boolean := false
+        G_EYE_CURVES : boolean := false;
+        G_EYE_GLINTS : boolean := false
     );
 end entity;
 
@@ -103,7 +104,7 @@ architecture sim of tb_rgb_kmeans_cluster_engine is
         return table;
     end function;
     constant curves : eye_curves := load_eye_curves;
-    signal curve_mask, curve_cap : std_logic_vector(3 downto 0);
+    signal curve_mask, curve_cap, warm_mask : std_logic_vector(3 downto 0);
 
     function unpack(word : word24) return rgb8 is
     begin
@@ -198,6 +199,7 @@ begin
     unpack_eye_controls : for i in curves'range generate
         curve_mask(i) <= curves(i)(160);
         curve_cap(i) <= curves(i)(161);
+        warm_mask(i) <= curves(i)(162);
     end generate;
 
     loader : entity work.rgb_frame_palette_builder
@@ -221,6 +223,7 @@ begin
             cfg_eye0_box => boxes(0), cfg_eye1_box => boxes(1),
             cfg_eye2_box => boxes(2), cfg_eye3_box => boxes(3),
             cfg_eye_curve_mask => curve_mask, cfg_eye_curve_cap => curve_cap,
+            cfg_eye_glint_enable => flag(G_EYE_GLINTS), cfg_eye_warm_mask => warm_mask,
             cfg_eye0_curve => curves(0)(159 downto 0), cfg_eye1_curve => curves(1)(159 downto 0),
             cfg_eye2_curve => curves(2)(159 downto 0), cfg_eye3_curve => curves(3)(159 downto 0),
             k_ind_w => write_addr, k_ind_r => read_addr
