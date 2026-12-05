@@ -46,6 +46,18 @@ The private JSON sidecar retains the legacy `inputs` table of rectangles and add
 
 An optional `irises` table maps the same JPEG digest to up to four half-open [left, top, right, bottom] iris boxes, using the calibration raster. The runner uses this table only when the image has active contours. In that mode, `cfg_eye_glint_enable` allows source highlights within the specified irises to select neutral colors from the current palette. The box ports carry the iris locations. A dark, near-neutral pixel must be brighter than its horizontal surroundings and form a local peak across opposing diagonal samples. The iris box limits the search. Omitting `irises` disables catchlight recovery.
 
+### Full-frame surface grade
+
+Extract `PIC4_surface_grade_profile.zip` into this project directory. To render the full-frame PIC4 refinement with six skin tones and the calibrated eyes, run
+
+```cmd
+run.cmd PIC4 --960x540 --matte-six --eye-whites --surface-grade
+```
+
+The result goes under `results/960x540/matte_six/eye_whites/surface_grade/`. For hardware, set `G_SURFACE_GRADE=1` with the matte branch enabled and include `matte_surface.hex` as an initialization file. The optional table has 262,144 five-bit entries. Each entry selects one of the existing 30 palette slots, with zero selecting the original grade. The grade uses edge-limited horizontal and vertical RGB averages and a slower luminance average. Two pixels with similar color can select different shades according to their brightness relative to the surrounding surface. The calibrated eye regions continue to use their dedicated processing.
+
+To generate the additional lookup table, run `python tools/fit_surface_palette.py balanced.bmp reference.webp rtl/matte/matte_palette.hex rtl/matte/matte_surface.hex` with an aligned image pair. The calibration excludes every fifth spatial tile. Simulations use the resulting table and the incoming camera pixels.
+
 ### Reproducing the PIC4 comparison
 
 Supply the original six-tone PIC4 artwork as the comparison reference. The checker resizes it to the captured raster and measures all pixels plus fixed face, hand and wall patches. From this directory, run:

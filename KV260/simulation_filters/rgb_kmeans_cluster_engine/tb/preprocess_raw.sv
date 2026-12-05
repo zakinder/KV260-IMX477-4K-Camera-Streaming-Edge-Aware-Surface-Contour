@@ -6,7 +6,8 @@ module preprocess_raw #(
     parameter int FRAME_HEIGHT = 1152,
     parameter bit REFERENCE_BALANCE = 1,
     parameter integer PRESERVE_CAMERA_GAIN = 0,
-    parameter bit MATTE_SIX = 0
+    parameter bit MATTE_SIX = 0,
+    parameter int SURFACE_GRADE = 0
 );
     localparam int PIXELS = FRAME_WIDTH * FRAME_HEIGHT;
     bit clk;
@@ -44,7 +45,7 @@ module preprocess_raw #(
             if ($test$plusargs("EYE_CURVES")) $readmemh("eye_curves.hex", curves);
             else foreach (curves[i]) curves[i] = '0;
         end
-        rgb_matte_preconditioner #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) matte (
+        rgb_matte_preconditioner #(.SURFACE_GRADE(SURFACE_GRADE), .FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) matte (
             .clk, .rst_n, .s_valid(m_valid), .s_sof(m_sof), .s_eol(m_eol), .s_eof(m_eof),
             .s_r(m_r), .s_g(m_g), .s_b(m_b),
             .cfg_eye_enable(eyes_enabled), .cfg_eye0_box(boxes[0]), .cfg_eye1_box(boxes[1]),

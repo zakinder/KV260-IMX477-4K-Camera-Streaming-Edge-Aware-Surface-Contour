@@ -161,7 +161,7 @@ def _apply_catchlights(first, spatial, graded, colors, regions, sclera):
     graded[eligible] = target[eligible]
 
 
-def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm_mask=0):
+def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm_mask=0, surface_grade=False):
     """Predict the RGB888 input to the existing clustering engine."""
     grade, colors = _roms()
     first = _cross_pass(rgb)
@@ -177,6 +177,23 @@ def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm
             _apply_catchlights(first, spatial, rgb8, colors, iris_regions, sclera)
     elif eye_regions:
         _apply_sclera(spatial, rgb8, colors, eye_regions)
+    if surface_grade:
+        from tools.surface_palette import surface_address
+        table = np.loadtxt(ROM_DIR / "matte_surface.hex", dtype=np.int32,
+                           converters=lambda value: int(value, 16))
+        slots = table[surface_address(spatial)]
+        use = slots != 0
+        yy, xx = np.ogrid[:use.shape[0], :use.shape[1]]
+        for x0, y0, x1, y1 in (iris_regions if eye_apertures else eye_regions):
+            dx, dy = (x1-x0)//2, (y1-y0)//2
+            use &= ~((xx>=x0-dx) & (xx<x1+dx) & (yy>=y0-dy) & (yy<y1+dy))
+        if eye_apertures:
+            # Keep all source-qualified scleral candidates on the eye grade.
+            r, g, b = spatial.astype(np.int32).transpose(2, 0, 1)
+            luma = (r+2*g+b) >> 2
+            use &= ~(sclera & (luma>=34) & (luma<=95) & (np.abs(r-g)<=32)
+                     & (np.abs(g-b)<=18) & (r-b<=44))
+        rgb8[use] = colors[slots[use]-1]
     return rgb8
 
 

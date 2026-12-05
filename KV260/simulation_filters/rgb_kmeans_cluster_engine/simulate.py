@@ -192,15 +192,15 @@ def compile_design(name, tools, work, log, balance_only=False):
         run([tools["ghdl"], "-a", "--std=08", *vhdl], work, log)
 
 
-def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=False, matte_six=False, eye_whites=False, eye_curves=False, eye_glints=False):
+def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=False, matte_six=False, eye_whites=False, eye_curves=False, eye_glints=False, surface_grade=False):
     # Compile once per geometry and camera profile.
     width, height = size
-    build = work / f"preprocess_{width}x{height}_gain{int(preserve_camera_gain)}_matte{int(matte_six)}"
+    build = work / f"preprocess_{width}x{height}_gain{int(preserve_camera_gain)}_matte{int(matte_six)}_surface{int(surface_grade)}"
     binary = build / ("Vpreprocess_raw.exe" if sys.platform == "win32" else "Vpreprocess_raw")
     if not binary.is_file():
         run([tools["verilator"], "--binary", "--timing", "-Wno-fatal", "--Mdir", build,
              "--top-module", "preprocess_raw", f"-GFRAME_WIDTH={width}", f"-GFRAME_HEIGHT={height}",
-             f"-GPRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}", f"-GMATTE_SIX={int(matte_six)}",
+             f"-GPRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}", f"-GMATTE_SIX={int(matte_six)}", f"-GSURFACE_GRADE={int(surface_grade)}",
              *sources(".sv"), ROOT / "tb" / "preprocess_raw.sv"], work, log)
     out = work / "rtl_corrected.rgb"
     out.unlink(missing_ok=True)
@@ -215,10 +215,10 @@ def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=Fa
         raise ValueError("Truncated preprocessor output")
 
 
-def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False, matte_six=False, eye_whites=False, eye_curves=False, eye_glints=False):
+def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False, matte_six=False, eye_whites=False, eye_curves=False, eye_glints=False, surface_grade=False):
     replay = name != "questa"
     if replay:
-        preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain, matte_six, eye_whites, eye_curves, eye_glints)
+        preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain, matte_six, eye_whites, eye_curves, eye_glints, surface_grade)
     input_name = "input.rgb"
     balance_output = "image_balance.rgb"
     if replay:
@@ -236,7 +236,7 @@ def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_
                 f"G_PRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}",
                 f"G_MATTE_SIX={str(matte_six).lower()}",
                 f"G_EYE_WHITES={str(eye_whites).lower()}",
-                f"G_EYE_CURVES={str(eye_curves).lower()}", f"G_EYE_GLINTS={str(eye_glints).lower()}"]
+                f"G_SURFACE_GRADE={int(surface_grade)}", f"G_EYE_CURVES={str(eye_curves).lower()}", f"G_EYE_GLINTS={str(eye_glints).lower()}"]
     if save_image_balance is not None:
         settings.append(f"G_SAVE_IMAGE_BALANCE={str(save_image_balance).lower()}")
     if replay:
@@ -262,7 +262,7 @@ def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_
         shutil.copyfile(work / "rtl_corrected.rgb", work / "image_balance.rgb")
 
 
-def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False, eye_whites=False):
+def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False, eye_whites=False, surface_grade=False):
     from tools.precluster_model import camera_gain_capture, corrected_frame, FRAMES
     import numpy as np
 
@@ -299,7 +299,7 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
         if matte_six:
             from tools.matte_model import matte_frame
             palette = MATTE_DIR / "matte_palette.hex"
-            for rom in MATTE_ROMS:
+            for rom in (MATTE_ROMS + (("matte_surface.hex",) if surface_grade else ())):
                 shutil.copyfile(MATTE_DIR / rom, work / rom)
             if eye_whites:
                 regions, apertures, irises, warm_mask = calibrated_eye_geometry(path, size)
@@ -309,7 +309,7 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
                 # the same coordinate ports can carry the optional iris bounds.
                 write_eye_regions(work, irises if apertures else regions, apertures, warm_mask)
             styled = matte_frame(corrected, eye_regions=regions, eye_apertures=apertures,
-                                 iris_regions=irises, eye_warm_mask=warm_mask)
+                                 iris_regions=irises, eye_warm_mask=warm_mask, surface_grade=surface_grade)
             (work / "matte.rgb").write_bytes(styled.tobytes())
         else:
             palette = ROOT / "palettes" / (stem + ".hex")
@@ -321,7 +321,7 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
             capture.unlink(missing_ok=True)
         say(f"{path.name}: {size[0]} x {size[1]}, palette {palette.name}", log)
         simulate(simulator, tools, size, FRAMES, work, log, save_image_balance, preserve_camera_gain, matte_six,
-                 bool(regions or apertures), bool(apertures), bool(irises))
+                 bool(regions or apertures), bool(apertures), bool(irises), surface_grade)
 
         captures = [(clustered, stem + "_filtered.bmp")]
         # With no command-line override, the VHDL generic controls capture.
@@ -359,6 +359,7 @@ def main():
                         help="use the supplied photo's capture profile or override it for this run")
     parser.add_argument("--matte-six", action="store_true",
                         help="apply the fixed six-skin-tone matte profile before clustering")
+    parser.add_argument("--surface-grade", action="store_true", help="use the local surface palette profile")
     parser.add_argument("--eye-whites", action="store_true",
                         help="lift sclera within the six-tone profile's calibrated eye regions")
     parser.add_argument("--no-clustering", action="store_true",
@@ -370,15 +371,21 @@ def main():
                          help="save only the clustered BMP")
     parser.set_defaults(save_image_balance=None)
     args = parser.parse_args()
+    if args.surface_grade and not args.matte_six:
+        parser.error("--surface-grade requires --matte-six")
     if args.eye_whites and not args.matte_six:
         parser.error("--eye-whites requires --matte-six")
     if args.matte_six and args.no_clustering:
         parser.error("--matte-six requires clustering")
     if args.matte_six:
         assets = (*MATTE_ROMS, "eye_regions.json") if args.eye_whites else MATTE_ROMS
+        if args.surface_grade:
+            assets = (*assets, "matte_surface.hex")
         missing = [name for name in assets if not (MATTE_DIR / name).is_file()]
         if missing:
             archive = "PIC4_PIC5_eye_regions_v2_profile.zip" if args.eye_whites else "PIC4_six_tone_matte_profile.zip"
+            if args.surface_grade:
+                archive = "PIC4_surface_grade_profile.zip"
             parser.error(f"Missing {', '.join(missing)}. Extract {archive} in the "
                          "rgb_kmeans_cluster_engine project folder. Profile files belong in rtl/matte/.")
     if args.no_clustering and args.save_image_balance is False:
@@ -400,6 +407,8 @@ def main():
         results /= "matte_six"
     if args.eye_whites:
         results /= "eye_whites"
+    if args.surface_grade:
+        results /= "surface_grade"
     logs = results / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     log_path = logs / (datetime.now().strftime("run_%Y%m%d_%H%M%S_%f") + ".log")
@@ -421,7 +430,7 @@ def main():
                 for count, (stem, path) in enumerate(photos, 1):
                     say(f"[{count}/{len(photos)}] Simulating {stem}", log)
                     process_image(stem, path, args.max_width, simulator, tools, work, results, log,
-                                  Image, args.save_image_balance, args.no_clustering, args.resolution, args.balance_profile, args.matte_six, args.eye_whites)
+                                  Image, args.save_image_balance, args.no_clustering, args.resolution, args.balance_profile, args.matte_six, args.eye_whites, args.surface_grade)
             say(f"Completed {len(photos)} image(s).", log)
         except (OSError, ValueError, RuntimeError) as exc:
             say(f"ERROR: {exc}", log)

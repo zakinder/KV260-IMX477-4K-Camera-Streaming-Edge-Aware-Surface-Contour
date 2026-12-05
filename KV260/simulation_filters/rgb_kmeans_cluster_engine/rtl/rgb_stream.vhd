@@ -11,7 +11,8 @@ entity rgb_stream is
         -- File-based co-simulation feeds the output of the actual SV pipeline.
         G_PREPROCESSED_INPUT : boolean := false;
         G_PRESERVE_CAMERA_GAIN : integer range 0 to 1 := 0;
-        G_MATTE_SIX : boolean := false
+        G_MATTE_SIX : boolean := false;
+        G_SURFACE_GRADE : integer range 0 to 1 := 0
     );
     port (
         clk, rst_n           : in std_logic;
@@ -54,7 +55,7 @@ architecture rtl of rgb_stream is
         );
     end component;
     component rgb_matte_preconditioner is
-        generic (FRAME_WIDTH : integer := 2048; FRAME_HEIGHT : integer := 1152);
+        generic (FRAME_WIDTH : integer := 2048; FRAME_HEIGHT : integer := 1152; SURFACE_GRADE : integer := 0);
         port (
             clk, rst_n, s_valid, s_sof, s_eol, s_eof : in std_logic;
             s_r, s_g, s_b : in std_logic_vector(7 downto 0);
@@ -131,7 +132,7 @@ begin
         signal y : raster_y;
     begin
         matte : rgb_matte_preconditioner
-            generic map (FRAME_WIDTH => G_WIDTH, FRAME_HEIGHT => G_HEIGHT)
+            generic map (FRAME_WIDTH => G_WIDTH, FRAME_HEIGHT => G_HEIGHT, SURFACE_GRADE => G_SURFACE_GRADE)
             port map (
                 clk => clk, rst_n => rst_n,
                 cfg_eye_enable => cfg_eye_enable,

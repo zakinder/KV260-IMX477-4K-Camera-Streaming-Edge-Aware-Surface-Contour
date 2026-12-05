@@ -5,7 +5,8 @@ module rgb_matte_preconditioner #(
     parameter int FRAME_WIDTH = 2048,
     parameter int FRAME_HEIGHT = 1152,
     parameter CLASS_MAP_FILE = "matte_class_map.hex",
-    parameter PALETTE_FILE = "matte_palette.hex"
+    parameter PALETTE_FILE = "matte_palette.hex",
+    parameter int SURFACE_GRADE = 0
 )(
     input  logic clk, rst_n,
     input  logic s_valid, s_sof, s_eol, s_eof,
@@ -87,12 +88,15 @@ module rgb_matte_preconditioner #(
     localparam int unsigned RIM_ONE = (FRAME_WIDTH+480)/960 > 0 ? (FRAME_WIDTH+480)/960 : 1;
     localparam int unsigned RIM_THREE = (3*FRAME_WIDTH+480)/960 > 0 ? (3*FRAME_WIDTH+480)/960 : 1;
     logic [2:0] lobe_depth[4];
-    logic [3:0] iris_box;
+    logic [3:0] iris_box, eye_surround;
     for (genvar i=0; i<4; i++) begin : eye_region
         wire [63:0] box=boxes[64*i+:64];
         wire coord_t x0=coord_t'({1'b0,box[63:48]}), y0=coord_t'({1'b0,box[47:32]});
         wire coord_t x1=coord_t'({1'b0,box[31:16]}), y1=coord_t'({1'b0,box[15:0]});
         wire coord_t x=coord_t'({1'b0,col}), y=coord_t'({1'b0,row});
+        assign eye_surround[i]=x1>x0 && y1>y0 &&
+            x>=x0-((x1-x0)>>>1) && x<x1+((x1-x0)>>>1) &&
+            y>=y0-((y1-y0)>>>1) && y<y1+((y1-y0)>>>1);
         assign iris_box[i]=(x>=x0 && x<x1 && y>=y0 && y<y1);
         wire coord_t skew=(x-((x0+x1) >>> 1)) >>> 2;
         coord_t dx,dy,corner_cut;
@@ -195,9 +199,21 @@ module rgb_matte_preconditioner #(
     wire [3:0] tone=shade3<=reduction ? 4'd0 : shade3-reduction;
     wire [4:0] r5=entry[14:10],g5=entry[9:5],b5=entry[4:0];
     logic [23:0] base_rgb,eye_rgb;
+    logic [4:0] surface_slot;
+    logic [2:0] protect_eye;
+    if (SURFACE_GRADE != 0) begin : surface_grade
+        rgb_surface_palette_index #(.WIDTH(FRAME_WIDTH),.XW(XW)) spatial_index (
+            .clk, .valid(v[2]), .first_row(row==0), .x(col), .rgb(rgb[2]), .luma(eye_y), .slot(surface_slot));
+        always_ff @(posedge clk) protect_eye<={protect_eye[1:0],boxes[256] && (|eye_surround)};
+    end else begin
+        assign surface_slot=0;
+        assign protect_eye=0;
+    end
     logic inside_eye,inside_glint;
     always_ff @(posedge clk) begin
-        if (entry[15]) base_rgb <= palette[{2'b00,entry[2:0]} - 5'd1];
+        if (surface_slot!=0 && !protect_eye[2] && !(candidate3 && eye_depth[0]))
+            base_rgb <= palette[surface_slot-1'b1];
+        else if (entry[15]) base_rgb <= palette[{2'b00,entry[2:0]} - 5'd1];
         else base_rgb <= {r5,r5[4:2],g5,g5[4:2],b5,b5[4:2]};
         inside_eye <= candidate3 && eye_depth[0];
         inside_glint <= peak3!=0 && !eye_depth[0];

@@ -24,7 +24,8 @@ entity tb_rgb_kmeans_cluster_engine is
         G_MATTE_REFERENCE_FILE : string := "matte.rgb";
         G_EYE_WHITES : boolean := false;
         G_EYE_CURVES : boolean := false;
-        G_EYE_GLINTS : boolean := false
+        G_EYE_GLINTS : boolean := false;
+        G_SURFACE_GRADE : integer range 0 to 1 := 0
     );
 end entity;
 
@@ -213,7 +214,7 @@ begin
         generic map (G_WIDTH => G_WIDTH, G_HEIGHT => G_HEIGHT,
                      G_PREPROCESSED_INPUT => G_PREPROCESSED_INPUT,
                      G_PRESERVE_CAMERA_GAIN => G_PRESERVE_CAMERA_GAIN,
-                     G_MATTE_SIX => G_MATTE_SIX)
+                     G_MATTE_SIX => G_MATTE_SIX, G_SURFACE_GRADE => G_SURFACE_GRADE)
         port map (
             clk => clk, rst_n => rst_n,
             rgb_streaming_pixels => pixel_in, pixel_out_rgb => pixel_out, corrected_rgb => corrected_rgb,
