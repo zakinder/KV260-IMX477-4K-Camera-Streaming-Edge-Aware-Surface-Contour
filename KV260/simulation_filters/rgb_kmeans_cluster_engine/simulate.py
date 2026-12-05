@@ -272,7 +272,7 @@ def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_
         shutil.copyfile(work / "rtl_corrected.rgb", work / "image_balance.rgb")
 
 
-def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False, eye_whites=False, surface_grade=False, profile_dir=MATTE_DIR):
+def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False, eye_whites=False, surface_grade=False, profile_dir=MATTE_DIR, fit_matte=False):
     from tools.precluster_model import camera_gain_capture, corrected_frame, FRAMES
     import numpy as np
 
@@ -308,6 +308,12 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
         regions, apertures, irises, warm_mask = [], [], [], 0
         if matte_six:
             from tools.matte_model import matte_frame
+            if fit_matte:
+                from tools.adaptive_matte import write_profile
+                profile_dir = work / ("adaptive_" + stem)
+                skin_colors = write_profile(corrected, profile_dir)
+                say(f"{stem}: fitted six skin slots " +
+                    " ".join(bytes(c).hex().upper() for c in skin_colors), log)
             palette = profile_dir / "matte_palette.hex"
             for rom in (MATTE_ROMS + surface_roms(surface_grade)):
                 shutil.copyfile(profile_dir / rom, work / rom)
@@ -370,6 +376,8 @@ def main():
     parser.add_argument("--matte-six", action="store_true",
                         help="apply the fixed six-skin-tone matte profile before clustering")
     parser.add_argument("--matte-profile-dir", type=Path, help="directory containing the matte ROMs and eye calibration")
+    parser.add_argument("--adaptive-matte", action="store_true",
+                        help="fit six skin and 24 scene colours per image, preserving the calibrated PIC4")
     grading = parser.add_mutually_exclusive_group()
     grading.add_argument("--surface-detail", dest="surface_grade", action="store_const", const=3,
                          help="use the compact fine-detail surface palette selector")
@@ -388,16 +396,21 @@ def main():
     parser.set_defaults(save_image_balance=None)
     parser.set_defaults(surface_grade=0)
     args = parser.parse_args()
+    if args.adaptive_matte:
+        if args.surface_grade or args.eye_whites:
+            parser.error("--adaptive-matte selects the eye and surface modes per image")
+        args.matte_six = True
     if args.matte_profile_dir and not args.matte_six:
         parser.error("--matte-profile-dir requires --matte-six")
-    profile_dir = (args.matte_profile_dir or MATTE_DIR).resolve()
+    default_profile = ROOT / "profiles" / "pic4_beard_edge" if args.adaptive_matte else MATTE_DIR
+    profile_dir = (args.matte_profile_dir or default_profile).resolve()
     if args.surface_grade and not args.matte_six:
         parser.error("surface grading requires --matte-six")
     if args.eye_whites and not args.matte_six:
         parser.error("--eye-whites requires --matte-six")
     if args.matte_six and args.no_clustering:
         parser.error("--matte-six requires clustering")
-    if args.matte_six:
+    if args.matte_six and not args.adaptive_matte:
         assets = (*MATTE_ROMS, "eye_regions.json") if args.eye_whites else MATTE_ROMS
         if args.surface_grade:
             assets = (*assets, *surface_roms(args.surface_grade))
@@ -432,7 +445,9 @@ def main():
         results /= "eye_whites"
     if args.surface_grade:
         results /= {1: "surface_grade", 2: "surface_bands", 3: "surface_detail"}[args.surface_grade]
-    if args.matte_profile_dir:
+    if args.adaptive_matte:
+        results /= "adaptive"
+    elif args.matte_profile_dir:
         results /= profile_dir.name
     logs = results / "logs"
     logs.mkdir(parents=True, exist_ok=True)
@@ -447,6 +462,15 @@ def main():
                 raise RuntimeError("Install dependencies with: python -m pip install Pillow numpy") from exc
             requests = [f"PIC{i}" for i in range(1, 13)] if args.all else [args.image or args.photo or "PIC1"]
             photos = [resolve_image(request, directory) for request in requests]
+            locked = set()
+            if args.adaptive_matte:
+                from tools.adaptive_matte import PIC4_SHA256
+                locked = {path for _, path in photos if hashlib.sha256(path.read_bytes()).hexdigest() == PIC4_SHA256}
+                if locked:
+                    required = (*MATTE_ROMS, "eye_regions.json", *surface_roms(3))
+                    if any(not (profile_dir / name).is_file() for name in required):
+                        raise ValueError(f"Extract PIC4_beard_edge_profile.zip in {ROOT}. "
+                                         f"The approved PIC4 profile is required at {profile_dir}.")
             simulator, tools = simulator_tools(args.simulator, args.no_clustering)
             with tempfile.TemporaryDirectory(prefix="rgb_kmeans_") as tmp:
                 work = Path(tmp)
@@ -454,8 +478,17 @@ def main():
                 compile_design(simulator, tools, work, log, args.no_clustering)
                 for count, (stem, path) in enumerate(photos, 1):
                     say(f"[{count}/{len(photos)}] Simulating {stem}", log)
+                    use_pic4 = path in locked
+                    balance_profile = args.balance_profile
+                    if use_pic4:
+                        say(f"{stem}: using the calibrated PIC4 beard-edge profile", log)
+                        if balance_profile == "fixture":
+                            balance_profile = "camera"
                     process_image(stem, path, args.max_width, simulator, tools, work, results, log,
-                                  Image, args.save_image_balance, args.no_clustering, args.resolution, args.balance_profile, args.matte_six, args.eye_whites, args.surface_grade, profile_dir)
+                                  Image, args.save_image_balance, args.no_clustering, args.resolution,
+                                  balance_profile, args.matte_six, args.eye_whites or use_pic4,
+                                  3 if use_pic4 else args.surface_grade, profile_dir,
+                                  fit_matte=args.adaptive_matte and not use_pic4)
             say(f"Completed {len(photos)} image(s).", log)
         except (OSError, ValueError, RuntimeError) as exc:
             say(f"ERROR: {exc}", log)

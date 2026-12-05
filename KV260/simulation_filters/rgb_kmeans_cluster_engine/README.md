@@ -4,6 +4,31 @@ The hardware and testbench DUT is `rgb_stream`. It instantiates `rgb_image_balan
 
 The checked-in image examples are from the preceding color profile. Run the balance-only command below to regenerate the refined outputs from this revision.
 
+## Per-image six-tone matte at 960×540
+
+Extract `PIC4_beard_edge_profile.zip` once in the project folder to install
+`profiles/pic4_beard_edge/`. From that folder run
+
+```powershell
+.\run_img1_img12.cmd --960x540 --adaptive-matte
+```
+
+The runner writes the filtered and balance BMPs to `results/960x540/matte_six/adaptive/`.
+The original PIC4 JPEG is selected by SHA-256 and uses its calibrated palette,
+eye regions and beard detail ROMs. With the default fixture balance setting it
+keeps the camera-gain path. A replacement JPEG named PIC4 gets a fresh matte fit.
+
+For each other image the testbench samples the balanced frame after the two
+edge-aware smoothing passes. It fits six shadow-to-highlight slots to warm
+samples and 24 centroids to the remaining scene colours. The skin gate uses
+colour evidence, so similarly coloured materials can share those bands.
+With little warm evidence it disables forced skin assignments. A narrow scene
+may use fewer than 30 output colours. The matte class ROM uses word `8000`
+to pass smoothed RGB into the classifier and `8001` through `8006` to select
+a skin slot. Both the matte stage and the centroid loader receive the same
+palette. Fitting runs on the host once per image. The existing fixed-profile
+commands remain available.
+
 ## PIC4 six-tone matte profile
 
 Extract the supplied `PIC4_six_tone_matte_profile.zip` in the project directory (`rgb_kmeans_cluster_engine`). It installs the two fitted coefficient files under `rtl/matte/`. Then run these two fixtures to reproduce the 960×540 comparison. The same ROMs process both photos. The camera-gain profile routes the diagnostic tap before the matte stage.

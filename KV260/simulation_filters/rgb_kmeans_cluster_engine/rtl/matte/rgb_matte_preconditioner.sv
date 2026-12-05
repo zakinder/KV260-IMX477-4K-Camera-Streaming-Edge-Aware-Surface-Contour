@@ -159,6 +159,8 @@ module rgb_matte_preconditioner #(
     logic [3:0] shade1,shade2,shade3;
     logic candidate1,candidate2,candidate3;
     logic [15:0] entry1,entry2,entry;
+    // Align the spatial search colour with its three-stage class ROM lookup.
+    logic [23:0] spatial1, spatial2, spatial3;
     always_ff @(posedge clk) begin
         warm_chroma<={warm_chroma[1:0],rg>=12};
         flags1<=curves[651:640]; flags2<=flags1; flags3<=flags2;
@@ -177,6 +179,7 @@ module rgb_matte_preconditioner #(
         shade2<=shade1; shade3<=shade2;
         if (v[2]) entry1<=class_map[address];
         entry2<=entry1; entry<=entry2;
+        spatial1<=rgb[2]; spatial2<=spatial1; spatial3<=spatial2;
     end
     logic [2:0] eye_depth;
     logic cap,warm_lobe,on_lower_lid;
@@ -214,6 +217,7 @@ module rgb_matte_preconditioner #(
     always_ff @(posedge clk) begin
         if (surface_slot!=0 && !protect_eye[2] && !(candidate3 && eye_depth[0]))
             base_rgb <= palette[surface_slot-1'b1];
+        else if (entry == 16'h8000) base_rgb <= spatial3;
         else if (entry[15]) base_rgb <= palette[{2'b00,entry[2:0]} - 5'd1];
         else base_rgb <= {r5,r5[4:2],g5,g5[4:2],b5,b5[4:2]};
         inside_eye <= candidate3 && eye_depth[0];

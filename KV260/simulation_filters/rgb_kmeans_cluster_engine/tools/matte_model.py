@@ -167,9 +167,11 @@ def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm
     first = _cross_pass(rgb)
     spatial = _cross_pass(first)
     word = grade[_address(spatial)]
-    skin = word >> 15 != 0
+    skin = word > 0x8000
     rgb5 = (word[..., None] >> np.array([10, 5, 0])) & 31
     rgb8 = ((rgb5 << 3) | (rgb5 >> 2)).astype(np.uint8)
+    passthrough = word == 0x8000
+    rgb8[passthrough] = spatial[passthrough]
     rgb8[skin] = colors[(word[skin] & 7) - 1]
     if eye_apertures:
         sclera = _apply_apertures(spatial, rgb8, colors, eye_apertures, eye_warm_mask)
