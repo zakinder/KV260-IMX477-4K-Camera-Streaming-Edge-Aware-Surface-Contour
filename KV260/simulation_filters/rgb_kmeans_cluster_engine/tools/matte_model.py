@@ -33,9 +33,9 @@ def _address(spatial):
 
 
 @lru_cache(maxsize=1)
-def _roms():
+def _roms(directory=ROM_DIR):
     def words(name):
-        return np.asarray([int(s, 16) for s in (ROM_DIR / name).read_text().split()], np.int32)
+        return np.asarray([int(s, 16) for s in (directory / name).read_text().split()], np.int32)
     palette = words("matte_palette.hex")
     colors = ((palette[:, None] >> np.array([16, 8, 0])) & 255).astype(np.uint8)
     return words("matte_class_map.hex"), colors
@@ -161,9 +161,9 @@ def _apply_catchlights(first, spatial, graded, colors, regions, sclera):
     graded[eligible] = target[eligible]
 
 
-def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm_mask=0, surface_grade=False):
+def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm_mask=0, surface_grade=False, rom_directory=ROM_DIR):
     """Predict the RGB888 input to the existing clustering engine."""
-    grade, colors = _roms()
+    grade, colors = _roms(rom_directory)
     first = _cross_pass(rgb)
     spatial = _cross_pass(first)
     word = grade[_address(spatial)]
@@ -183,10 +183,10 @@ def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm
                 from tools.surface_detail import classify
             else:
                 from tools.surface_bands import classify
-            slots = classify(spatial, ROM_DIR)
+            slots = classify(spatial, rom_directory)
         else:
             from tools.surface_palette import surface_address
-            table = np.loadtxt(ROM_DIR / "matte_surface.hex", dtype=np.int32,
+            table = np.loadtxt(rom_directory / "matte_surface.hex", dtype=np.int32,
                            converters=lambda value: int(value, 16))
             slots = table[surface_address(spatial)]
         use = slots != 0

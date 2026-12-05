@@ -94,6 +94,16 @@ python tools/fit_surface_bands.py --detail --strand-focus calibration/PIC4_chin_
 
 The optional grayscale mask increases the fitting weight of the selected material. The fitter emphasizes differences between light strands and their darker neighbors. It excludes the same 32×32 reference tiles from fitting and from the reference luminance average. The mask is used only for calibration. In live processing, incoming color and line history drive each palette decision. Omitting `--strand-focus` reproduces the earlier detail fitting procedure.
 
+### Lower-right beard detail
+
+Extract `PIC4_beard_edge_profile.zip` in the project directory and run
+
+```cmd
+run.cmd PIC4 --960x540 --matte-six --eye-whites --surface-detail --matte-profile-dir profiles/pic4_beard_edge
+```
+
+The profile supplies the six skin colors, a warm gray for strand tips, the eye calibration and the decision tables. The runner loads all matte assets from the selected directory. It saves this render under `results/960x540/matte_six/eye_whites/surface_detail/pic4_beard_edge/`. The existing 20-stage detail selector consumes the tables at its usual latency. To use these coefficients in hardware, load the profile's ROM files and supply its palette on `centroid_lut_in`.
+
 ### Reproducing the PIC4 comparison
 
 Supply the original six-tone PIC4 artwork as the comparison reference. The checker resizes it to the captured raster and measures all pixels plus fixed face, hand and wall patches. From this directory, run:

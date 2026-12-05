@@ -49,10 +49,10 @@ def resolve_image(request, directory):
     raise FileNotFoundError(f"No {stem} JPEG in {directory}")
 
 
-def calibrated_eye_geometry(image_path, size):
+def calibrated_eye_geometry(image_path, size, profile_dir=MATTE_DIR):
     # Bind static testbench annotations to the exact photo; a different frame
     # with the same PIC number can put these tiny regions on skin or eyelashes.
-    profile = json.loads((MATTE_DIR / "eye_regions.json").read_text(encoding="utf-8"))
+    profile = json.loads((profile_dir / "eye_regions.json").read_text(encoding="utf-8"))
     calibration = profile.get("calibration_size") if isinstance(profile, dict) else None
     if (not isinstance(calibration, list) or len(calibration) != 2
             or any(type(n) is not int or n < 1 for n in calibration)
@@ -272,7 +272,7 @@ def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_
         shutil.copyfile(work / "rtl_corrected.rgb", work / "image_balance.rgb")
 
 
-def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False, eye_whites=False, surface_grade=False):
+def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False, eye_whites=False, surface_grade=False, profile_dir=MATTE_DIR):
     from tools.precluster_model import camera_gain_capture, corrected_frame, FRAMES
     import numpy as np
 
@@ -308,18 +308,18 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
         regions, apertures, irises, warm_mask = [], [], [], 0
         if matte_six:
             from tools.matte_model import matte_frame
-            palette = MATTE_DIR / "matte_palette.hex"
+            palette = profile_dir / "matte_palette.hex"
             for rom in (MATTE_ROMS + surface_roms(surface_grade)):
-                shutil.copyfile(MATTE_DIR / rom, work / rom)
+                shutil.copyfile(profile_dir / rom, work / rom)
             if eye_whites:
-                regions, apertures, irises, warm_mask = calibrated_eye_geometry(path, size)
+                regions, apertures, irises, warm_mask = calibrated_eye_geometry(path, size, profile_dir)
                 say(f"{stem}: {len(regions)} sclera box(es), {len(apertures)} contour(s), "
                     f"{len(irises)} iris region(s), warm mask 0x{warm_mask:X}", log)
                 # Contour and box sclera modes are exclusive. In contour mode
                 # the same coordinate ports can carry the optional iris bounds.
                 write_eye_regions(work, irises if apertures else regions, apertures, warm_mask)
             styled = matte_frame(corrected, eye_regions=regions, eye_apertures=apertures,
-                                 iris_regions=irises, eye_warm_mask=warm_mask, surface_grade=surface_grade)
+                                 iris_regions=irises, eye_warm_mask=warm_mask, surface_grade=surface_grade, rom_directory=profile_dir)
             (work / "matte.rgb").write_bytes(styled.tobytes())
         else:
             palette = ROOT / "palettes" / (stem + ".hex")
@@ -369,6 +369,7 @@ def main():
                         help="use the supplied photo's capture profile or override it for this run")
     parser.add_argument("--matte-six", action="store_true",
                         help="apply the fixed six-skin-tone matte profile before clustering")
+    parser.add_argument("--matte-profile-dir", type=Path, help="directory containing the matte ROMs and eye calibration")
     grading = parser.add_mutually_exclusive_group()
     grading.add_argument("--surface-detail", dest="surface_grade", action="store_const", const=3,
                          help="use the compact fine-detail surface palette selector")
@@ -387,6 +388,9 @@ def main():
     parser.set_defaults(save_image_balance=None)
     parser.set_defaults(surface_grade=0)
     args = parser.parse_args()
+    if args.matte_profile_dir and not args.matte_six:
+        parser.error("--matte-profile-dir requires --matte-six")
+    profile_dir = (args.matte_profile_dir or MATTE_DIR).resolve()
     if args.surface_grade and not args.matte_six:
         parser.error("surface grading requires --matte-six")
     if args.eye_whites and not args.matte_six:
@@ -397,7 +401,9 @@ def main():
         assets = (*MATTE_ROMS, "eye_regions.json") if args.eye_whites else MATTE_ROMS
         if args.surface_grade:
             assets = (*assets, *surface_roms(args.surface_grade))
-        missing = [name for name in assets if not (MATTE_DIR / name).is_file()]
+        missing = [name for name in assets if not (profile_dir / name).is_file()]
+        if missing and args.matte_profile_dir:
+            parser.error(f"Missing {', '.join(missing)} in {profile_dir}")
         if missing:
             archive = "PIC4_PIC5_eye_regions_v2_profile.zip" if args.eye_whites else "PIC4_six_tone_matte_profile.zip"
             if args.surface_grade:
@@ -426,6 +432,8 @@ def main():
         results /= "eye_whites"
     if args.surface_grade:
         results /= {1: "surface_grade", 2: "surface_bands", 3: "surface_detail"}[args.surface_grade]
+    if args.matte_profile_dir:
+        results /= profile_dir.name
     logs = results / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     log_path = logs / (datetime.now().strftime("run_%Y%m%d_%H%M%S_%f") + ".log")
@@ -447,7 +455,7 @@ def main():
                 for count, (stem, path) in enumerate(photos, 1):
                     say(f"[{count}/{len(photos)}] Simulating {stem}", log)
                     process_image(stem, path, args.max_width, simulator, tools, work, results, log,
-                                  Image, args.save_image_balance, args.no_clustering, args.resolution, args.balance_profile, args.matte_six, args.eye_whites, args.surface_grade)
+                                  Image, args.save_image_balance, args.no_clustering, args.resolution, args.balance_profile, args.matte_six, args.eye_whites, args.surface_grade, profile_dir)
             say(f"Completed {len(photos)} image(s).", log)
         except (OSError, ValueError, RuntimeError) as exc:
             say(f"ERROR: {exc}", log)
