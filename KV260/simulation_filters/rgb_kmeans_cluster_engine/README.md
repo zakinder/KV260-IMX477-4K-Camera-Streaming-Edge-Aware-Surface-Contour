@@ -33,7 +33,7 @@ Full-size output is 2048 × 1152 for the included photos. The testbench repeats 
 | 6 | Histogram contrast | Use frame statistics to stretch contrast at half strength. |
 | 7 | Gamma / tone curve | Apply the supplied cartoon lookup table equally to R, G and B. |
 | 8 | Local contrast | Use a 16 × 8 grid of tile means to adjust local detail and brightness. |
-| 9 | Saturation balance | Adjust saturation automatically. In RGB888, stage 9 emits luma gray for incoming channel spans up to 24 and linearly restores chroma through span 40. This suppresses colored mottling on gray surfaces at any brightness and also desaturates genuine low-chroma colors. |
+| 9 | Saturation balance | Adjust saturation automatically, with protection for dark and skin-tone regions. |
 | 10 | Edge-preserving smoothing | Run three 3×3 bilateral passes immediately before centroid comparison. |
 
 Set `G_WIDTH` and `G_HEIGHT` to the active raster. The VHDL wrapper takes RGB888 from bits 9:2 of each incoming 10-bit channel. It presents corrected RGB in the same bit positions to the engine and on the diagnostic output `corrected_rgb`. Valid can pause between pixels. SOF accompanies the first valid pixel and EOL the last valid pixel of each line. Each stage forwards valid, SOF and EOL alongside its output pixel. The spatial filters replicate the image borders and drain the last row. EOF and raster coordinates are derived from the emitted stream after the last bilateral pass. Digital gains latch on a frame boundary.
