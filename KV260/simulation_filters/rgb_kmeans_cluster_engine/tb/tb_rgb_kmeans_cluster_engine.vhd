@@ -22,7 +22,8 @@ entity tb_rgb_kmeans_cluster_engine is
         G_PRESERVE_CAMERA_GAIN : integer range 0 to 1 := 0;
         G_MATTE_SIX : boolean := false;
         G_MATTE_REFERENCE_FILE : string := "matte.rgb";
-        G_EYE_WHITES : boolean := false
+        G_EYE_WHITES : boolean := false;
+        G_EYE_CURVES : boolean := false
     );
 end entity;
 
@@ -81,6 +82,28 @@ architecture sim of tb_rgb_kmeans_cluster_engine is
         return table;
     end function;
     constant boxes : eye_boxes := load_eye_boxes;
+
+    type eye_curves is array (0 to 3) of std_logic_vector(163 downto 0);
+    impure function load_eye_curves return eye_curves is
+        file src : text;
+        variable row : line;
+        variable table : eye_curves := (others => (others => '0'));
+        variable good : boolean;
+    begin
+        if G_EYE_CURVES then
+            file_open(src, "eye_curves.hex", read_mode);
+            for i in table'range loop
+                readline(src, row);
+                hread(row, table(i), good);
+                assert good and not is_x(table(i)) report "Invalid eye contour" severity failure;
+            end loop;
+            assert endfile(src) report "Expected four eye contour words" severity failure;
+            file_close(src);
+        end if;
+        return table;
+    end function;
+    constant curves : eye_curves := load_eye_curves;
+    signal curve_mask, curve_cap : std_logic_vector(3 downto 0);
 
     function unpack(word : word24) return rgb8 is
     begin
@@ -172,6 +195,10 @@ begin
     clk <= not clk after 5 ns;
 
     palette_word <= loaded_palette(palette_slot);
+    unpack_eye_controls : for i in curves'range generate
+        curve_mask(i) <= curves(i)(160);
+        curve_cap(i) <= curves(i)(161);
+    end generate;
 
     loader : entity work.rgb_frame_palette_builder
         port map (
@@ -193,6 +220,9 @@ begin
             cfg_eye_enable => flag(G_EYE_WHITES),
             cfg_eye0_box => boxes(0), cfg_eye1_box => boxes(1),
             cfg_eye2_box => boxes(2), cfg_eye3_box => boxes(3),
+            cfg_eye_curve_mask => curve_mask, cfg_eye_curve_cap => curve_cap,
+            cfg_eye0_curve => curves(0)(159 downto 0), cfg_eye1_curve => curves(1)(159 downto 0),
+            cfg_eye2_curve => curves(2)(159 downto 0), cfg_eye3_curve => curves(3)(159 downto 0),
             k_ind_w => write_addr, k_ind_r => read_addr
         );
 

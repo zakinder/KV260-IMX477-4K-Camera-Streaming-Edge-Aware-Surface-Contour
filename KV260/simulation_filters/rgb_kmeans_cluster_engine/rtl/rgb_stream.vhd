@@ -26,7 +26,12 @@ entity rgb_stream is
         -- 16-bit fields: x_min, y_min, x_end (exclusive), y_end (exclusive).
         cfg_eye_enable : in std_logic := '0';
         cfg_eye0_box, cfg_eye1_box, cfg_eye2_box, cfg_eye3_box :
-            in std_logic_vector(63 downto 0) := (others => '0')
+            in std_logic_vector(63 downto 0) := (others => '0');
+        -- Optional four-row eyelid contours. Each record contains ten RGB-raster
+        -- coordinates (inclusive): y0, y1, then four left/right pairs.
+        cfg_eye_curve_mask, cfg_eye_curve_cap : in std_logic_vector(3 downto 0) := (others => '0');
+        cfg_eye0_curve, cfg_eye1_curve, cfg_eye2_curve, cfg_eye3_curve :
+            in std_logic_vector(159 downto 0) := (others => '0')
     );
 end entity;
 
@@ -54,7 +59,9 @@ architecture rtl of rgb_stream is
             cfg_eye_enable : in std_logic;
             cfg_eye0_box, cfg_eye1_box, cfg_eye2_box, cfg_eye3_box : in std_logic_vector(63 downto 0);
             m_valid, m_sof, m_eol, m_eof : out std_logic;
-            m_r, m_g, m_b : out std_logic_vector(7 downto 0)
+            m_r, m_g, m_b : out std_logic_vector(7 downto 0);
+            cfg_eye_curve_mask, cfg_eye_curve_cap : in std_logic_vector(3 downto 0);
+            cfg_eye0_curve, cfg_eye1_curve, cfg_eye2_curve, cfg_eye3_curve : in std_logic_vector(159 downto 0)
         );
     end component;
     signal corrected, classifier_in, clustered : channel;
@@ -126,6 +133,9 @@ begin
                 cfg_eye_enable => cfg_eye_enable,
                 cfg_eye0_box => cfg_eye0_box, cfg_eye1_box => cfg_eye1_box,
                 cfg_eye2_box => cfg_eye2_box, cfg_eye3_box => cfg_eye3_box,
+                cfg_eye_curve_mask => cfg_eye_curve_mask, cfg_eye_curve_cap => cfg_eye_curve_cap,
+                cfg_eye0_curve => cfg_eye0_curve, cfg_eye1_curve => cfg_eye1_curve,
+                cfg_eye2_curve => cfg_eye2_curve, cfg_eye3_curve => cfg_eye3_curve,
                 s_valid => corrected.valid, s_sof => corrected.sof,
                 s_eol => corrected.eol, s_eof => corrected.eof,
                 s_r => corrected.red(9 downto 2), s_g => corrected.green(9 downto 2),

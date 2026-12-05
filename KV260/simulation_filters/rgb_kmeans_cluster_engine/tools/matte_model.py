@@ -69,13 +69,62 @@ def _apply_sclera(spatial, graded, colors, regions):
     level -= rg >= 14
     level -= margin < max(1, (3*w + 480) // 960)
     level -= margin < max(1, (w + 480) // 960)
+    _lift_neutral(graded, colors, accept, level)
+
+
+def _lift_neutral(graded, colors, accept, level):
     # The existing palette uses one-based neutral slots 12, 13, 15, 16, 17.
     neutral = colors[np.array([11, 12, 14, 15, 16])[np.clip(level, 0, 4)]]
     accept &= neutral.sum(axis=2) >= graded.sum(axis=2) + 32
     graded[accept] = neutral[accept]
 
 
-def matte_frame(rgb, eye_regions=()):
+def _apply_apertures(spatial, graded, colors, apertures):
+    """A tracked scleral lobe has four pairs of left/right lid landmarks.
+
+    The first and last rows are inclusive. The other two lie at one-third
+    and two-thirds of the height. Round each interpolated x to nearest pixel.
+    """
+    h, w = graded.shape[:2]
+    rows, cols = np.ogrid[:h, :w]
+    selected = np.full((h, w), -1, dtype=np.int8)
+    shade_cap = np.zeros_like(selected)
+    feather1 = max(1, (w + 480) // 960)
+    feather3 = max(1, (3*w + 480) // 960)
+    for y0, y1, *knots, cap in apertures:
+        height = y1 - y0
+        if height <= 0:
+            continue
+        edges = np.asarray(knots, dtype=np.int32).reshape(4, 2)
+        if np.any(edges[:, 1] < edges[:, 0]):
+            continue
+        step = np.clip(3*(rows-y0), 0, 3*height)
+        k = np.minimum(step // height, 2)
+        frac = step - k * height
+        left, right = [
+            (edge[k]*(height-frac) + edge[k+1]*frac + height//2) // height
+            for edge in edges.T
+        ]
+        margin = np.minimum(np.minimum(cols-left, right-cols),
+                            np.minimum(rows-y0, y1-rows))
+        tier = ((margin >= 0).astype(np.int8) + (margin >= feather1)
+                + (margin >= feather3)) - 1
+        better = tier > selected
+        selected[better] = tier[better]
+        shade_cap[better] = cap
+
+    r, g, b = np.moveaxis(spatial.astype(np.int32), 2, 0)
+    y = (r + 2*g + b) >> 2
+    rg = r - g
+    accept = ((selected >= 0) & (y >= 34) & (y <= 95)
+              & (np.abs(rg) <= 32) & (np.abs(g-b) <= 18) & (r-b <= 44))
+    level = 2 + (y >= 43).astype(np.int32) + (y >= 54) + (y >= 62)
+    level -= rg >= 17
+    level -= 2 - selected + shade_cap
+    _lift_neutral(graded, colors, accept, level)
+
+
+def matte_frame(rgb, eye_regions=(), eye_apertures=()):
     """Predict the RGB888 input to the existing clustering engine."""
     grade, colors = _roms()
     spatial = _cross_pass(_cross_pass(rgb))
@@ -84,7 +133,9 @@ def matte_frame(rgb, eye_regions=()):
     rgb5 = (word[..., None] >> np.array([10, 5, 0])) & 31
     rgb8 = ((rgb5 << 3) | (rgb5 >> 2)).astype(np.uint8)
     rgb8[skin] = colors[(word[skin] & 7) - 1]
-    if eye_regions:
+    if eye_apertures:
+        _apply_apertures(spatial, rgb8, colors, eye_apertures)
+    elif eye_regions:
         _apply_sclera(spatial, rgb8, colors, eye_regions)
     return rgb8
 

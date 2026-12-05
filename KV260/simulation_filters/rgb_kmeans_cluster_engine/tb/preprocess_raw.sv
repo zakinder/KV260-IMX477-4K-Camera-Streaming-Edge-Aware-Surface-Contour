@@ -28,16 +28,28 @@ module preprocess_raw #(
         integer out_fd, pos = 0, frame = 0;
         bit eyes_enabled;
         logic [63:0] boxes [0:3];
+        // The high nibble is 0 (unused), 1 (active), or 3 (active with shade cap).
+        logic [163:0] curves [0:3];
+        wire [3:0] curve_mask, curve_cap;
+        for (genvar k=0; k<4; k++) begin
+            assign curve_mask[k] = curves[k][160];
+            assign curve_cap[k] = curves[k][161];
+        end
         initial begin
             eyes_enabled = $test$plusargs("EYE_WHITES");
             if (eyes_enabled) $readmemh("eye_regions.hex", boxes);
             else foreach (boxes[i]) boxes[i] = '0;
+            if ($test$plusargs("EYE_CURVES")) $readmemh("eye_curves.hex", curves);
+            else foreach (curves[i]) curves[i] = '0;
         end
         rgb_matte_preconditioner #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) matte (
             .clk, .rst_n, .s_valid(m_valid), .s_sof(m_sof), .s_eol(m_eol), .s_eof(m_eof),
             .s_r(m_r), .s_g(m_g), .s_b(m_b),
             .cfg_eye_enable(eyes_enabled), .cfg_eye0_box(boxes[0]), .cfg_eye1_box(boxes[1]),
             .cfg_eye2_box(boxes[2]), .cfg_eye3_box(boxes[3]),
+            .cfg_eye_curve_mask(curve_mask), .cfg_eye_curve_cap(curve_cap),
+            .cfg_eye0_curve(curves[0][159:0]), .cfg_eye1_curve(curves[1][159:0]),
+            .cfg_eye2_curve(curves[2][159:0]), .cfg_eye3_curve(curves[3][159:0]),
             .m_valid(valid), .m_sof(sof), .m_eol(eol), .m_eof(eof),
             .m_r(r), .m_g(g), .m_b(b)
         );

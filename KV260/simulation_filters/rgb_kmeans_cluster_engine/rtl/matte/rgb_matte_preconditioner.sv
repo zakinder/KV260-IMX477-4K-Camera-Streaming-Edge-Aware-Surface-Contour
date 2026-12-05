@@ -13,7 +13,9 @@ module rgb_matte_preconditioner #(
     input  logic cfg_eye_enable,
     input  logic [63:0] cfg_eye0_box, cfg_eye1_box, cfg_eye2_box, cfg_eye3_box,
     output logic m_valid, m_sof, m_eol, m_eof,
-    output logic [7:0] m_r, m_g, m_b
+    output logic [7:0] m_r, m_g, m_b,
+    input logic [3:0] cfg_eye_curve_mask, cfg_eye_curve_cap,
+    input logic [159:0] cfg_eye0_curve, cfg_eye1_curve, cfg_eye2_curve, cfg_eye3_curve
 );
     logic [23:0] rgb[0:2];
     logic [2:0] v, sof, eol;
@@ -57,16 +59,22 @@ module rgb_matte_preconditioner #(
     // Extra entries for very small diagnostic rasters cover the fixed pipe delay.
     localparam int TAG_AW = (FRAME_HEIGHT >= 8 && FRAME_WIDTH >= 16) ? 1 : 5;
     logic [256:0] frame_boxes[1<<TAG_AW];
+    // Curves and boxes use the same input-SOF write and output-frame read tags.
+    logic [647:0] frame_curves[1<<TAG_AW];
     logic [TAG_AW-1:0] head, tail;
     always_ff @(posedge clk) begin
-        if (s_valid && s_sof)
+        if (s_valid && s_sof) begin
+            frame_curves[tail] <= {cfg_eye_curve_mask,cfg_eye_curve_cap,cfg_eye3_curve,cfg_eye2_curve,
+                                   cfg_eye1_curve,cfg_eye0_curve};
             frame_boxes[tail] <= {cfg_eye_enable,cfg_eye3_box,cfg_eye2_box,cfg_eye1_box,cfg_eye0_box};
+        end
     end
     // Keep head on this frame's entry until its last centre pixel. This also
     // makes the correct metadata available on the first centre pixel itself.
     logic [XW-1:0] col;
     logic [YW-1:0] row;
     wire [256:0] boxes = frame_boxes[head];
+    wire [647:0] curves = frame_curves[head];
     // A box encloses one visible lobe, with sloped upper/lower limits
     // clipped to its edges. The tapered transition zone softens the rim.
     typedef logic signed [18:0] coord_t;
@@ -92,36 +100,69 @@ module rgb_matte_preconditioner #(
         // One-hot thresholds combine overlapping lobes by maximum depth.
         assign lobe_depth[i]={depth>=coord_t'(RIM_THREE),depth>=coord_t'(RIM_ONE),depth>=0};
     end
-    wire [2:0] eye_depth = lobe_depth[0] | lobe_depth[1] | lobe_depth[2] | lobe_depth[3];
+    wire [2:0] box_depth = lobe_depth[0] | lobe_depth[1] | lobe_depth[2] | lobe_depth[3];
     function automatic logic [7:0] channel_diff(input logic [7:0] a,b);
         return (a>b) ? a-b : b-a;
     endfunction
     wire [7:0] eye_y = weighted_y[9:2];
     wire signed [9:0] rg=$signed({2'b00,red})-$signed({2'b00,green});
     wire signed [9:0] rb=$signed({2'b00,red})-$signed({2'b00,blue});
-    logic candidate;
-    logic [2:0] shade;
-    logic [15:0] entry;
-    always_ff @(posedge clk) begin
-        candidate <= boxes[256] && eye_y>=43 && eye_y<=91 &&
-                     channel_diff(red,green)<=19 && channel_diff(green,blue)<=9 && rb<=24;
-        // Neutral highlights get one extra level. Warm pixels get one less.
-        shade <= 3'd1 + 3'(eye_y>=48) + 3'(eye_y>=53) +
-                  3'(eye_y>=54 && rg<=3 && channel_diff(green,blue)<=3) - 3'(rg>=14);
-        if (v[2]) entry <= class_map[address];
+    // Geometry and colour decisions meet at stage 3. Select the deepest
+    // enabled curve tier; the lowest descriptor index wins ties.
+    logic [2:0] curve_depth[4];
+    for (genvar i=0; i<4; i++) begin : curved_region
+        rgb_eye_lobe_curve #(.RIM_ONE(RIM_ONE),.RIM_THREE(RIM_THREE)) aperture (
+            .clk, .x(16'(col)), .y(16'(row)), .descriptor(curves[i*160+:160]),
+            .depth(curve_depth[i])
+        );
     end
+    logic [7:0] flags1,flags2,flags3;
+    logic [2:0] box_depth2,box_depth3;
+    logic [3:0] shade1,shade2,shade3;
+    logic candidate1,candidate2,candidate3;
+    logic [15:0] entry1,entry2,entry;
+    always_ff @(posedge clk) begin
+        flags1<=curves[647:640]; flags2<=flags1; flags3<=flags2;
+        box_depth2<=box_depth; box_depth3<=box_depth2;
+        if (|curves[647:644]) begin
+            candidate1<=boxes[256] && eye_y>=34 && eye_y<=95 && channel_diff(red,green)<=32 &&
+                        channel_diff(green,blue)<=18 && rb<=44;
+            shade1<=4'd2 + 4'(eye_y>=43) + 4'(eye_y>=54) + 4'(eye_y>=62) - 4'(rg>=17);
+        end else begin
+            candidate1<=boxes[256] && eye_y>=43 && eye_y<=91 && channel_diff(red,green)<=19 &&
+                        channel_diff(green,blue)<=9 && rb<=24;
+            shade1<=4'd1 + 4'(eye_y>=48) + 4'(eye_y>=53) +
+                    4'(eye_y>=54 && rg<=3 && channel_diff(green,blue)<=3) - 4'(rg>=14);
+        end
+        candidate2<=candidate1; candidate3<=candidate2;
+        shade2<=shade1; shade3<=shade2;
+        if (v[2]) entry1<=class_map[address];
+        entry2<=entry1; entry<=entry2;
+    end
+    logic [2:0] eye_depth;
+    logic cap;
+    always_comb begin
+        eye_depth=box_depth3;
+        cap=0;
+        if (|flags3[7:4]) begin
+            eye_depth=0;
+            for (int i=0;i<4;i++) begin
+                if (flags3[4+i] && curve_depth[i]>eye_depth) begin
+                    eye_depth=curve_depth[i];
+                    cap=flags3[i];
+                end
+            end
+        end
+    end
+    wire [3:0] reduction=4'(!eye_depth[2])+4'(!eye_depth[1])+4'(cap);
+    wire [3:0] tone=shade3<=reduction ? 4'd0 : shade3-reduction;
     wire [4:0] r5=entry[14:10],g5=entry[9:5],b5=entry[4:0];
     logic [23:0] base_rgb,eye_rgb;
     logic inside_eye;
-    logic [2:0] tone;
-    always_comb begin
-        if (shade <= (3'(!eye_depth[2])+3'(!eye_depth[1]))) tone=0;
-        else tone=shade-3'(!eye_depth[2])-3'(!eye_depth[1]);
-    end
     always_ff @(posedge clk) begin
         if (entry[15]) base_rgb <= palette[{2'b00,entry[2:0]} - 5'd1];
         else base_rgb <= {r5,r5[4:2],g5,g5[4:2],b5,b5[4:2]};
-        inside_eye <= candidate && eye_depth[0];
+        inside_eye <= candidate3 && eye_depth[0];
         // Zero-based ROM entries for neutral shadow to soft scleral highlight.
         case (tone)
             0: eye_rgb <= palette[11];
@@ -138,7 +179,7 @@ module rgb_matte_preconditioner #(
         {m_r,m_g,m_b} <= inside_eye && channel_sum(eye_rgb)>=channel_sum(base_rgb)+10'd32 ? eye_rgb : base_rgb;
 
     wire end_frame = eol[2] && row == YW'(FRAME_HEIGHT-1);
-    logic [3:0] tags, tags_q;
+    logic [3:0] tags, tags2, tags3, tags_q;
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             row <= '0;
@@ -146,7 +187,7 @@ module rgb_matte_preconditioner #(
             head <= '0;
             tail <= '0;
             tags <= '0;
-            tags_q <= '0;
+            tags2 <= '0; tags3 <= '0; tags_q <= '0;
             {m_valid,m_sof,m_eol,m_eof} <= '0;
         end else begin
             if (s_valid && s_sof) tail <= tail + 1'b1;
@@ -154,7 +195,7 @@ module rgb_matte_preconditioner #(
             if (v[2]) col <= eol[2] ? '0 : col + 1'b1;
             if (v[2] && eol[2]) row <= end_frame ? '0 : row + 1'b1;
             tags <= {v[2],sof[2],eol[2],end_frame};
-            tags_q <= tags;
+            tags2 <= tags; tags3 <= tags2; tags_q <= tags3;
             {m_valid,m_sof,m_eol,m_eof} <= tags_q;
         end
     end
@@ -214,4 +255,66 @@ module rgb_matte_surface_pass #(
             {m_valid,m_sof,m_eol} <= tags;
         end
     end
+endmodule
+
+// Inclusive four-knot scleral aperture. Compute rounded row-interpolated
+// left/right edges by cross multiplication, with four pipelined products.
+module rgb_eye_lobe_curve #(
+    parameter int RIM_ONE=1, RIM_THREE=3
+)(
+    input logic clk,
+    input logic [15:0] x,y,
+    input logic [159:0] descriptor,
+    output logic [2:0] depth
+);
+    typedef logic signed [18:0] coord_t;
+    typedef logic signed [35:0] product_t;
+    wire [15:0] ymin=descriptor[159:144], ymax=descriptor[143:128];
+    wire [15:0] left[4], right[4];
+    logic [3:0] ordered;
+    for (genvar i=0; i<4; i++) begin : knots
+        assign left[i]=descriptor[127-32*i-:16];
+        assign right[i]=descriptor[111-32*i-:16];
+        assign ordered[i]=left[i]<=right[i];
+    end
+    wire coord_t yy=coord_t'({1'b0,y}), xx=coord_t'({1'b0,x});
+    wire coord_t h=coord_t'({1'b0,ymax})-coord_t'({1'b0,ymin});
+    wire coord_t top=yy-coord_t'({1'b0,ymin}), bottom=coord_t'({1'b0,ymax})-yy;
+    wire coord_t phase=top+(top<<<1);
+    wire [1:0] k=(phase>=h+h) ? 2'd2 : (phase>=h ? 2'd1 : 2'd0);
+    wire coord_t f=(k==2) ? phase-h-h : (k==1 ? phase-h : phase);
+    wire coord_t xl=coord_t'({1'b0,left[k]}), xr=coord_t'({1'b0,right[k]});
+    wire [1:0] next_k=k+2'd1;
+    logic signed [16:0] height1, frac1;
+    coord_t left_dx1,right_dx1,left_slope1,right_slope1;
+    logic [2:0] vertical1,vertical2,vertical3;
+    wire coord_t y_margin=(top<bottom)?top:bottom;
+    wire valid=(ymax>ymin) && (&ordered);
+    always_ff @(posedge clk) begin
+        height1<=h[16:0]; frac1<=f[16:0];
+        left_dx1<=xx-xl+19'sd1; right_dx1<=xr-xx;
+        left_slope1<=coord_t'({1'b0,left[next_k]})-xl;
+        right_slope1<=coord_t'({1'b0,right[next_k]})-xr;
+        vertical1<=valid ? {y_margin>=coord_t'(RIM_THREE),y_margin>=coord_t'(RIM_ONE),y_margin>=0} : 3'b0;
+    end
+    product_t left_base2,left_interp2,right_base2,right_interp2;
+    logic signed [16:0] height2;
+    always_ff @(posedge clk) begin
+        left_base2<=left_dx1*height1; left_interp2<=left_slope1*frac1;
+        right_base2<=right_dx1*height1; right_interp2<=right_slope1*frac1;
+        height2<=height1; vertical2<=vertical1;
+    end
+    product_t left_room,right_room,one_limit,three_limit;
+    wire product_t h2=product_t'(height2);
+    always_ff @(posedge clk) begin
+        // x>=round(left) iff (x+1)*H > numerator(left)+floor(H/2).
+        // On the right the analogous test is x*H <= numerator(right)+floor(H/2).
+        left_room<=left_base2-left_interp2-(h2>>>1)-36'sd1;
+        right_room<=right_base2+right_interp2+(h2>>>1);
+        one_limit<=h2*RIM_ONE; three_limit<=h2*RIM_THREE;
+        vertical3<=vertical2;
+    end
+    assign depth=vertical3 & {left_room>=three_limit && right_room>=three_limit,
+                              left_room>=one_limit && right_room>=one_limit,
+                              left_room>=0 && right_room>=0};
 endmodule

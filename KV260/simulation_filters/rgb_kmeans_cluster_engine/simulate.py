@@ -39,7 +39,7 @@ def resolve_image(request, directory):
     raise FileNotFoundError(f"No {stem} JPEG in {directory}")
 
 
-def calibrated_eye_regions(image_path, size):
+def calibrated_eye_geometry(image_path, size):
     # Bind static testbench annotations to the exact photo; a different frame
     # with the same PIC number can put these tiny regions on skin or eyelashes.
     profile = json.loads((MATTE_DIR / "eye_regions.json").read_text(encoding="utf-8"))
@@ -49,7 +49,16 @@ def calibrated_eye_regions(image_path, size):
             or not isinstance(profile.get("inputs"), dict)):
         raise ValueError("Invalid eye_regions.json calibration_size or inputs")
     ref_w, ref_h = calibration
-    boxes = profile["inputs"].get(hashlib.sha256(image_path.read_bytes()).hexdigest(), [])
+    key = hashlib.sha256(image_path.read_bytes()).hexdigest()
+    apertures = profile.get("apertures", {})
+    if not isinstance(apertures, dict):
+        raise ValueError("Invalid eye_regions.json apertures")
+    records = apertures.get(key, [])
+    if not isinstance(records, list) or len(records) > 4:
+        raise ValueError("Expected at most four eye contours")
+    if records:
+        return [], scale_eye_apertures(records, calibration, size)
+    boxes = profile["inputs"].get(key, [])
     if not isinstance(boxes, list) or len(boxes) > 4:
         raise ValueError("Expected at most four calibrated eye regions")
     width, height = size
@@ -62,13 +71,43 @@ def calibrated_eye_regions(image_path, size):
             raise ValueError("Eye region lies outside the calibration frame")
         regions.append((x0 * width // ref_w, y0 * height // ref_h,
                         (x1 * width + ref_w - 1) // ref_w, (y1 * height + ref_h - 1) // ref_h))
-    return regions
+    return regions, []
 
 
-def write_eye_regions(work, regions):
+def scale_eye_apertures(records, calibration, size):
+    ref_w, ref_h = calibration
+    width, height = size
+    if min(ref_w, ref_h) < 2 or max(width, height) > 65536:
+        raise ValueError("Unsupported eye contour raster")
+    # Map centre coordinates, including both outermost pixels, to the new grid.
+    def scale(value, src, dst):
+        return (value * (dst - 1) + (src - 1) // 2) // (src - 1)
+
+    apertures = []
+    for record in records:
+        if not isinstance(record, list) or len(record) != 11 or any(type(v) is not int for v in record):
+            raise ValueError("Eye contour requires ten integer coordinates and a 0/1 shade cap")
+        y0, y1, *xs, cap = record
+        if not 0 <= y0 < y1 < ref_h or cap not in (0, 1):
+            raise ValueError("Invalid eye contour height or shade cap")
+        if any(not 0 <= left <= right < ref_w for left, right in zip(xs[::2], xs[1::2])):
+            raise ValueError("Eye contour row crosses or leaves the calibration frame")
+        top, bottom = (scale(y, ref_h, height) for y in (y0, y1))
+        if bottom > top:
+            apertures.append((top, bottom, *(scale(x, ref_w, width) for x in xs), cap))
+    return apertures
+
+
+def write_eye_regions(work, regions, apertures=()):
     boxes = list(regions) + [(0, 0, 0, 0)] * (4 - len(regions))
     (work / "eye_regions.hex").write_text(
         "".join("".join(f"{coord:04X}" for coord in box) + "\n" for box in boxes), encoding="ascii")
+    if apertures:
+        # High nibble: bit 0 enables a slot, bit 1 selects the lower shade.
+        words = [f"{1 + 2 * row[-1]:X}" + "".join(f"{c:04X}" for c in row[:-1])
+                 for row in apertures]
+        words.extend(["0" * 41] * (4 - len(words)))
+        (work / "eye_curves.hex").write_text("\n".join(words) + "\n", encoding="ascii")
 
 
 def simulator_tools(choice, balance_only=False):
@@ -139,7 +178,7 @@ def compile_design(name, tools, work, log, balance_only=False):
         run([tools["ghdl"], "-a", "--std=08", *vhdl], work, log)
 
 
-def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=False, matte_six=False, eye_whites=False):
+def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=False, matte_six=False, eye_whites=False, eye_curves=False):
     # Compile once per geometry and camera profile.
     width, height = size
     build = work / f"preprocess_{width}x{height}_gain{int(preserve_camera_gain)}_matte{int(matte_six)}"
@@ -152,16 +191,18 @@ def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=Fa
     out = work / "rtl_corrected.rgb"
     out.unlink(missing_ok=True)
     options = ["+EYE_WHITES"] if eye_whites else []
+    if eye_curves:
+        options.append("+EYE_CURVES")
     run([binary, f"+FRAMES={frames}", "+INPUT=input.rgb", "+OUTPUT=rtl_corrected.rgb", *options],
         work, log, pass_marker="PREPROCESS_FRAME_PASS")
     if out.stat().st_size != width * height * 3:
         raise ValueError("Truncated preprocessor output")
 
 
-def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False, matte_six=False, eye_whites=False):
+def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False, matte_six=False, eye_whites=False, eye_curves=False):
     replay = name != "questa"
     if replay:
-        preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain, matte_six, eye_whites)
+        preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain, matte_six, eye_whites, eye_curves)
     input_name = "input.rgb"
     balance_output = "image_balance.rgb"
     if replay:
@@ -178,7 +219,8 @@ def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_
                 "G_REFERENCE_FILE=corrected.rgb", f"G_BALANCE_OUTPUT_FILE={balance_output}",
                 f"G_PRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}",
                 f"G_MATTE_SIX={str(matte_six).lower()}",
-                f"G_EYE_WHITES={str(eye_whites).lower()}"]
+                f"G_EYE_WHITES={str(eye_whites).lower()}",
+                f"G_EYE_CURVES={str(eye_curves).lower()}"]
     if save_image_balance is not None:
         settings.append(f"G_SAVE_IMAGE_BALANCE={str(save_image_balance).lower()}")
     if replay:
@@ -237,17 +279,18 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
             raise ValueError(f"{stem} image-balance output differs from the reference")
         captures = [(raw, stem + "_image_balance.bmp")]
     else:
-        regions = []
+        regions, apertures = [], []
         if matte_six:
             from tools.matte_model import matte_frame
             palette = MATTE_DIR / "matte_palette.hex"
             for rom in MATTE_ROMS:
                 shutil.copyfile(MATTE_DIR / rom, work / rom)
             if eye_whites:
-                regions = calibrated_eye_regions(path, size)
-                say(f"{stem}: {len(regions)} calibrated eye region(s)", log)
-                write_eye_regions(work, regions)
-            (work / "matte.rgb").write_bytes(matte_frame(corrected, eye_regions=regions).tobytes())
+                regions, apertures = calibrated_eye_geometry(path, size)
+                say(f"{stem}: {len(regions)} eye box(es), {len(apertures)} eye contour(s)", log)
+                write_eye_regions(work, regions, apertures)
+            styled = matte_frame(corrected, eye_regions=regions, eye_apertures=apertures)
+            (work / "matte.rgb").write_bytes(styled.tobytes())
         else:
             palette = ROOT / "palettes" / (stem + ".hex")
         shutil.copyfile(palette, work / "palette.hex")
@@ -257,7 +300,8 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
         for capture in (clustered, balanced):
             capture.unlink(missing_ok=True)
         say(f"{path.name}: {size[0]} x {size[1]}, palette {palette.name}", log)
-        simulate(simulator, tools, size, FRAMES, work, log, save_image_balance, preserve_camera_gain, matte_six, bool(regions))
+        simulate(simulator, tools, size, FRAMES, work, log, save_image_balance, preserve_camera_gain, matte_six,
+                 bool(regions or apertures), bool(apertures))
 
         captures = [(clustered, stem + "_filtered.bmp")]
         # With no command-line override, the VHDL generic controls capture.
@@ -314,8 +358,9 @@ def main():
         assets = (*MATTE_ROMS, "eye_regions.json") if args.eye_whites else MATTE_ROMS
         missing = [name for name in assets if not (MATTE_DIR / name).is_file()]
         if missing:
-            parser.error("Missing " + ", ".join(missing) + ". Extract the private six-tone profile ZIP "
-                         "in the rgb_kmeans_cluster_engine project folder; profile files belong in rtl/matte/.")
+            archive = "PIC4_PIC5_refined_eye_regions_profile.zip" if args.eye_whites else "PIC4_six_tone_matte_profile.zip"
+            parser.error(f"Missing {', '.join(missing)}. Extract {archive} in the "
+                         "rgb_kmeans_cluster_engine project folder. Profile files belong in rtl/matte/.")
     if args.no_clustering and args.save_image_balance is False:
         parser.error("--no-clustering and --no-image-balance disable both outputs")
     if args.max_width is not None and args.max_width < 1:

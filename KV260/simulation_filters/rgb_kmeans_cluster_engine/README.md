@@ -29,7 +29,7 @@ Include `rtl/matte/matte_class_map.hex` and `rtl/matte/matte_palette.hex` as mem
 
 ### Eye-white correction for the six-tone profile
 
-Extract `PIC4_PIC5_six_tone_eye_profile.zip` into the project directory, then run:
+Extract `PIC4_PIC5_refined_eye_regions_profile.zip` into the project directory, then run the same two commands.
 
 ```cmd
 run.cmd PIC4 --960x540 --matte-six --eye-whites
@@ -38,9 +38,11 @@ run.cmd PIC5 --960x540 --matte-six --eye-whites
 
 The ZIP contains the existing palette and grade plus the eye-region calibration for the two supplied photographs. The testbench identifies each calibration by the input JPEG's SHA-256 digest. A replacement image with different framing receives no correction until it has matching region metadata. Each run writes its captures under `results/960x540/matte_six/eye_whites/`. Running the earlier `--matte-six` command by itself reproduces the earlier matte output.
 
-The optional matte-stage correction lifts shadowed, low-chroma pixels within the visible white portions of the eyes. It uses existing neutral palette entries. The six skin slots and the upstream camera-balance settings are shared by both modes. For live use, the integrator supplies up to four rectangles covering visible sclera in the current pose. The RTL samples `cfg_eye_enable` and `cfg_eye0_box` through `cfg_eye3_box` at the matte input's valid start of frame. Each 64-bit box packs four unsigned 16-bit coordinates in order (left, top, right, bottom); right and bottom are exclusive. An empty box has zero area. With the feature disabled or no regions provided the matte branch follows the original mapping.
+PIC4 uses up to four calibrated contours. Each contour follows the visible sclera between the upper and lower lids and has its own highlight limit. PIC5 uses its existing rectangular calibration. The camera-balance tap, fixed palette and six skin entries work the same way in both cases.
 
-The revised matte stage adds one pipeline clock. Valid and frame markers follow the pixel at the same latency whether the eye correction is enabled or disabled. A synthetic test changes region metadata immediately after SOF and checks RGB, valid, SOF, EOL and EOF on successive frames with valid gaps.
+For live use, supply current eye positions at the matte input's valid start of frame. The RTL samples the controls at that boundary. `cfg_eye_enable` enables correction. The four bits of `cfg_eye_curve_mask` select active contours, and corresponding bits of `cfg_eye_curve_cap` reduce highlight strength. Each 160-bit `cfg_eyeN_curve` contains ten 16-bit pixel coordinates, most significant first. The first two words specify the top and bottom row. Four left/right pairs specify horizontal bounds at equally spaced heights. All endpoints are inclusive. The RTL interpolates between those heights. With the curve mask zero, the existing `cfg_eyeN_box` ports accept left, top, exclusive right and exclusive bottom as four 16-bit words. Eye tracking or another upstream source must supply geometry for a moving subject.
+
+The private JSON sidecar retains the legacy `inputs` table of rectangles and adds an optional `apertures` table keyed by the source JPEG digest. Each contour record consists of the ten coordinates above followed by a 0 or 1 shade cap. A matching contour set takes precedence over rectangles. The runner scales coordinates from `calibration_size` to the selected raster and passes the same geometry to the RTL and the independent pixel model. The contour-capable hardware adds two pipeline clocks compared with the rectangular-only revision. Valid, SOF, EOL and EOF remain aligned in all modes.
 
 ### Reproducing the PIC4 comparison
 
