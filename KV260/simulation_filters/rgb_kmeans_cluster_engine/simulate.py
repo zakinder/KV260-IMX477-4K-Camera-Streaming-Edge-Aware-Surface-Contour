@@ -65,8 +65,18 @@ def calibrated_eye_geometry(image_path, size, profile_dir=MATTE_DIR):
     records = apertures.get(key, [])
     if not isinstance(records, list) or len(records) > 4:
         raise ValueError("Expected at most four eye contours")
+    native = profile.get("native_apertures", {})
+    if not isinstance(native, dict) or not isinstance(native.get(key, {}), dict):
+        raise ValueError("Invalid native_apertures calibration")
+    raster = f"{size[0]}x{size[1]}"
+    contour_size = calibration
+    if raster in native.get(key, {}):
+        records = native[key][raster]
+        if not isinstance(records, list) or not 1 <= len(records) <= 4:
+            raise ValueError("Expected one to four native eye contours")
+        contour_size = size
     if records:
-        curves, warm_mask = scale_eye_apertures(records, calibration, size)
+        curves, warm_mask = scale_eye_apertures(records, contour_size, size)
         iris_table = profile.get("irises", {})
         if not isinstance(iris_table, dict):
             raise ValueError("Invalid eye_regions.json irises")

@@ -81,6 +81,8 @@ run.cmd PIC4 --960x540 --adaptive-matte
 
 PIC4 uses three scleral contours in `profiles/pic4_beard_edge/eye_regions.json`. Each contour defines a narrow region along the white and a wider region below the lid. Local luminance, chroma and neighboring samples select colors from the existing 30-slot palette in those regions. The protected core of the white and the iris highlight detector keep their original grading. Moving subjects require current contour coordinates.
 
+For PIC4 at 2048×1152, run `run.cmd PIC4 --2048x1152 --adaptive-matte`. The runner looks up native scleral landmarks by the input JPEG digest and output raster in the optional `native_apertures` table. These coordinates place the lower-lid shading at the full-resolution reference boundaries. Other rasters use the scaled contours. The iris boxes continue to use the profile calibration size.
+
 The detail ROM root uses bit 25 to enable eye shading. When set, banks 8 through 20 append a page with `2^min(level-8, 8)` words after the normal data. A pixel inside a calibrated region enters the first eye page at address zero, and subsequent child pointers are relative to each page. Feature 44 carries the region type (0 outside, 1 near the white, 2 at the lower lid). The same pipeline stages read the ordinary tree elsewhere. Profiles with bit 25 clear use the original ROM lengths.
 
 To calibrate a new profile from a registered image pair, pass the original input JPEG, its balanced capture, the reference artwork, the existing profile directory and a new output directory.
