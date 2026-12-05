@@ -117,7 +117,7 @@ module rgb_image_balance #(
         .m_r(local_contrast.r), .m_g(local_contrast.g), .m_b(local_contrast.b)
     );
 
-    rgb_saturation_balance saturation (
+    rgb_saturation_balance #(.NEUTRAL_CHROMA(1)) saturation (
         .clk, .rst_n, .cfg_enable(1'b1), .cfg_manual(1'b0), .cfg_gain(16'h1000),
         .cfg_target_sat(8'd45), .cfg_gmin(16'h0c00), .cfg_gmax(16'h1800),
         .cfg_kmax(16'h2000), .cfg_vibrance(8'd32), .cfg_dark_shift(4'd6),

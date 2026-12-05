@@ -27,7 +27,8 @@ module rgb_saturation_balance #(
     parameter int GF        = 12,
     parameter int GW        = 16,
     parameter int SUMW      = 40,
-    parameter int IIR_SHIFT = 2
+    parameter int IIR_SHIFT = 2,
+    parameter bit NEUTRAL_CHROMA = 0
 )(
     input  logic          clk,
     input  logic          rst_n,
@@ -138,7 +139,12 @@ module rgb_saturation_balance #(
     // Stage 1: vibrance + skin detect
     //------------------------------------------------------------------
     logic [DW-1:0] r1, g1, b1, y1; logic [GW+1:0] k1; logic skin1;
+    // RGB888 neutral gate. Align the Q0.4 retention factor with k1 and y1.
+    logic [4:0] chroma_keep1;
     always_ff @(posedge clk) begin
+        if (sat0 <= 24) chroma_keep1 <= 0;
+        else if (sat0 >= 40) chroma_keep1 <= 16;
+        else chroma_keep1 <= 5'(sat0 - 24);
         k1 <= G + ((cfg_vibrance * (MAXV - sat0)) >> 4);
         // skin: R > G > B, sat 20..140, R-G >= sat/4 (warm hue band)
         skin1 <= (s_r > s_g) && (s_g > s_b) && (sat0 >= 20) && (sat0 <= 140) && ((s_r - s_g) >= (sat0 >> 2));
@@ -155,7 +161,11 @@ module rgb_saturation_balance #(
         if (y1 < (1 << cfg_dark_shift)) e = (e * $signed({1'b0,y1})) >>> cfg_dark_shift;
         e = e + $signed({2'b0,ONE});
         if (e < 0) k = '0; else k = e[GW+1:0];
-        k2 <= (k > cfg_kmax) ? cfg_kmax : k[GW-1:0];
+        if (k > cfg_kmax) k = cfg_kmax;
+        if (NEUTRAL_CHROMA)
+            k2 <= GW'(((k * chroma_keep1) + 8) >> 4);
+        else
+            k2 <= k[GW-1:0];
         r2 <= r1; g2 <= g1; b2 <= b1; y2 <= y1;
     end
     //------------------------------------------------------------------

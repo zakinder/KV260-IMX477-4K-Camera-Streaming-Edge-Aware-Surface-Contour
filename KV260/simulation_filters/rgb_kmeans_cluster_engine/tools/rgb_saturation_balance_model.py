@@ -16,7 +16,7 @@ def estimate(a, target=45, minimum=3072, maximum=6144):
     return max(minimum, min(maximum, (target << 12)//max(1, mean)))
 
 
-def apply(a, gain, vibrance=32, dark_shift=6, skin_keep=8, maximum=8192):
+def apply(a, gain, vibrance=32, dark_shift=6, skin_keep=8, maximum=8192, neutral_chroma=False):
     rgb, y, span = luma_and_span(a)
     r, g, b = rgb[...,0], rgb[...,1], rgb[...,2]
     boost = gain + (vibrance*(255-span) >> 4) - 4096
@@ -24,5 +24,8 @@ def apply(a, gain, vibrance=32, dark_shift=6, skin_keep=8, maximum=8192):
     boost = np.where(skin, (boost*skin_keep) >> 4, boost)
     boost = np.where(y < (1 << dark_shift), (boost*y) >> dark_shift, boost)
     scale = np.clip(4096+boost, 0, maximum)
+    if neutral_chroma:
+        keep = np.clip(span - 24, 0, 16)
+        scale = (scale*keep + 8) >> 4
     chroma = ((rgb - y[...,None])*scale[...,None] + 2048) >> 12
     return np.clip(y[...,None] + chroma, 0, 255).astype(np.uint8)
