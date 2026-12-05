@@ -10,6 +10,8 @@ module rgb_matte_preconditioner #(
     input  logic clk, rst_n,
     input  logic s_valid, s_sof, s_eol, s_eof,
     input  logic [7:0] s_r, s_g, s_b,
+    input  logic cfg_eye_enable,
+    input  logic [63:0] cfg_eye0_box, cfg_eye1_box, cfg_eye2_box, cfg_eye3_box,
     output logic m_valid, m_sof, m_eol, m_eof,
     output logic [7:0] m_r, m_g, m_b
 );
@@ -46,32 +48,114 @@ module rgb_matte_preconditioner #(
         $readmemh(PALETTE_FILE, palette);
     end
 
-    logic [15:0] entry;
-    logic [4:0] r5,g5,b5;
-    assign {r5,g5,b5} = entry[14:0];
-    always_ff @(posedge clk) begin
-        if (v[2]) entry <= class_map[address];
-        if (entry[15])
-            {m_r,m_g,m_b} <= palette[{2'b00,entry[2:0]} - 5'd1];
-        else
-            {m_r,m_g,m_b} <= {r5,r5[4:2],g5,g5[4:2],b5,b5[4:2]};
-    end
-
-    // Reconstruct EOF in the window output domain. The two row buffers
-    // have a variable clock delay when pixel-valid gaps occur.
+    // Boxes describe visible scleral lobes in the incoming raster. Capture the
+    // external settings once per frame. The line windows may still be emitting
+    // the preceding frame when the next input SOF arrives.
+    localparam int XW = $clog2(FRAME_WIDTH+2);
     localparam int YW = $clog2(FRAME_HEIGHT+2);
+    // At supported video sizes the two windows delay SOF by less than one frame.
+    // Extra entries for very small diagnostic rasters cover the fixed pipe delay.
+    localparam int TAG_AW = (FRAME_HEIGHT >= 8 && FRAME_WIDTH >= 16) ? 1 : 5;
+    logic [256:0] frame_boxes[1<<TAG_AW];
+    logic [TAG_AW-1:0] head, tail;
+    always_ff @(posedge clk) begin
+        if (s_valid && s_sof)
+            frame_boxes[tail] <= {cfg_eye_enable,cfg_eye3_box,cfg_eye2_box,cfg_eye1_box,cfg_eye0_box};
+    end
+    // Keep head on this frame's entry until its last centre pixel. This also
+    // makes the correct metadata available on the first centre pixel itself.
+    logic [XW-1:0] col;
     logic [YW-1:0] row;
+    wire [256:0] boxes = frame_boxes[head];
+    // A box encloses one visible lobe, with sloped upper/lower limits
+    // clipped to its edges. The tapered transition zone softens the rim.
+    typedef logic signed [18:0] coord_t;
+    function automatic coord_t smaller(input coord_t a,b);
+        return a < b ? a : b;
+    endfunction
+    localparam int unsigned RIM_ONE = (FRAME_WIDTH+480)/960 > 0 ? (FRAME_WIDTH+480)/960 : 1;
+    localparam int unsigned RIM_THREE = (3*FRAME_WIDTH+480)/960 > 0 ? (3*FRAME_WIDTH+480)/960 : 1;
+    logic [2:0] lobe_depth[4];
+    for (genvar i=0; i<4; i++) begin : eye_region
+        wire [63:0] box=boxes[64*i+:64];
+        wire coord_t x0=coord_t'({1'b0,box[63:48]}), y0=coord_t'({1'b0,box[47:32]});
+        wire coord_t x1=coord_t'({1'b0,box[31:16]}), y1=coord_t'({1'b0,box[15:0]});
+        wire coord_t x=coord_t'({1'b0,col}), y=coord_t'({1'b0,row});
+        wire coord_t skew=(x-((x0+x1) >>> 1)) >>> 2;
+        coord_t dx,dy,corner_cut;
+        always_ff @(posedge clk) begin
+            dx <= smaller(x-x0,x1-1-x);
+            dy <= smaller(smaller(y-y0,y1-1-y),smaller(y-y0-skew,y1-1+skew-y));
+            corner_cut <= smaller(x1-x0,y1-y0) >>> 2;
+        end
+        wire coord_t depth=smaller(smaller(dx,dy),dx+dy-corner_cut);
+        // One-hot thresholds combine overlapping lobes by maximum depth.
+        assign lobe_depth[i]={depth>=coord_t'(RIM_THREE),depth>=coord_t'(RIM_ONE),depth>=0};
+    end
+    wire [2:0] eye_depth = lobe_depth[0] | lobe_depth[1] | lobe_depth[2] | lobe_depth[3];
+    function automatic logic [7:0] channel_diff(input logic [7:0] a,b);
+        return (a>b) ? a-b : b-a;
+    endfunction
+    wire [7:0] eye_y = weighted_y[9:2];
+    wire signed [9:0] rg=$signed({2'b00,red})-$signed({2'b00,green});
+    wire signed [9:0] rb=$signed({2'b00,red})-$signed({2'b00,blue});
+    logic candidate;
+    logic [2:0] shade;
+    logic [15:0] entry;
+    always_ff @(posedge clk) begin
+        candidate <= boxes[256] && eye_y>=43 && eye_y<=91 &&
+                     channel_diff(red,green)<=19 && channel_diff(green,blue)<=9 && rb<=24;
+        // Neutral highlights get one extra level. Warm pixels get one less.
+        shade <= 3'd1 + 3'(eye_y>=48) + 3'(eye_y>=53) +
+                  3'(eye_y>=54 && rg<=3 && channel_diff(green,blue)<=3) - 3'(rg>=14);
+        if (v[2]) entry <= class_map[address];
+    end
+    wire [4:0] r5=entry[14:10],g5=entry[9:5],b5=entry[4:0];
+    logic [23:0] base_rgb,eye_rgb;
+    logic inside_eye;
+    logic [2:0] tone;
+    always_comb begin
+        if (shade <= (3'(!eye_depth[2])+3'(!eye_depth[1]))) tone=0;
+        else tone=shade-3'(!eye_depth[2])-3'(!eye_depth[1]);
+    end
+    always_ff @(posedge clk) begin
+        if (entry[15]) base_rgb <= palette[{2'b00,entry[2:0]} - 5'd1];
+        else base_rgb <= {r5,r5[4:2],g5,g5[4:2],b5,b5[4:2]};
+        inside_eye <= candidate && eye_depth[0];
+        // Zero-based ROM entries for neutral shadow to soft scleral highlight.
+        case (tone)
+            0: eye_rgb <= palette[11];
+            1: eye_rgb <= palette[12];
+            2: eye_rgb <= palette[14];
+            3: eye_rgb <= palette[15];
+            default: eye_rgb <= palette[16];
+        endcase
+    end
+    function automatic logic [9:0] channel_sum(input logic [23:0] rgb);
+        return {2'b0,rgb[23:16]} + {2'b0,rgb[15:8]} + {2'b0,rgb[7:0]};
+    endfunction
+    always_ff @(posedge clk)
+        {m_r,m_g,m_b} <= inside_eye && channel_sum(eye_rgb)>=channel_sum(base_rgb)+10'd32 ? eye_rgb : base_rgb;
+
     wire end_frame = eol[2] && row == YW'(FRAME_HEIGHT-1);
-    logic [3:0] tags;
+    logic [3:0] tags, tags_q;
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             row <= '0;
+            col <= '0;
+            head <= '0;
+            tail <= '0;
             tags <= '0;
+            tags_q <= '0;
             {m_valid,m_sof,m_eol,m_eof} <= '0;
         end else begin
+            if (s_valid && s_sof) tail <= tail + 1'b1;
+            if (v[2] && end_frame) head <= head + 1'b1;
+            if (v[2]) col <= eol[2] ? '0 : col + 1'b1;
             if (v[2] && eol[2]) row <= end_frame ? '0 : row + 1'b1;
             tags <= {v[2],sof[2],eol[2],end_frame};
-            {m_valid,m_sof,m_eol,m_eof} <= tags;
+            tags_q <= tags;
+            {m_valid,m_sof,m_eol,m_eof} <= tags_q;
         end
     end
 endmodule

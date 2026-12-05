@@ -21,7 +21,8 @@ entity tb_rgb_kmeans_cluster_engine is
         G_BALANCE_OUTPUT_FILE : string := "image_balance.rgb";
         G_PRESERVE_CAMERA_GAIN : integer range 0 to 1 := 0;
         G_MATTE_SIX : boolean := false;
-        G_MATTE_REFERENCE_FILE : string := "matte.rgb"
+        G_MATTE_REFERENCE_FILE : string := "matte.rgb";
+        G_EYE_WHITES : boolean := false
     );
 end entity;
 
@@ -58,6 +59,28 @@ architecture sim of tb_rgb_kmeans_cluster_engine is
         assert endfile(src) report "Expected exactly 30 palette entries" severity failure;
         return table;
     end function;
+
+    type eye_boxes is array (0 to 3) of std_logic_vector(63 downto 0);
+
+    impure function load_eye_boxes return eye_boxes is
+        file src : text;
+        variable row : line;
+        variable table : eye_boxes := (others => (others => '0'));
+        variable good : boolean;
+    begin
+        if G_EYE_WHITES then
+            file_open(src, "eye_regions.hex", read_mode);
+            for i in table'range loop
+                readline(src, row);
+                hread(row, table(i), good);
+                assert good and not is_x(table(i)) report "Invalid eye region" severity failure;
+            end loop;
+            assert endfile(src) report "Expected four eye region words" severity failure;
+            file_close(src);
+        end if;
+        return table;
+    end function;
+    constant boxes : eye_boxes := load_eye_boxes;
 
     function unpack(word : word24) return rgb8 is
     begin
@@ -167,6 +190,9 @@ begin
             rgb_streaming_pixels => pixel_in, pixel_out_rgb => pixel_out, corrected_rgb => corrected_rgb,
             centroid_lut_select => 16, -- direct RGB from active bank 2
             centroid_lut_in => lut_in, centroid_lut_out => lut_out,
+            cfg_eye_enable => flag(G_EYE_WHITES),
+            cfg_eye0_box => boxes(0), cfg_eye1_box => boxes(1),
+            cfg_eye2_box => boxes(2), cfg_eye3_box => boxes(3),
             k_ind_w => write_addr, k_ind_r => read_addr
         );
 

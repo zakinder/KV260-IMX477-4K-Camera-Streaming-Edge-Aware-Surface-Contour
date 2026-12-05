@@ -2,6 +2,8 @@
 
 import argparse
 from datetime import datetime
+import hashlib
+import json
 from pathlib import Path
 import re
 import shutil
@@ -35,6 +37,38 @@ def resolve_image(request, directory):
         if photo.stem.upper() == stem and photo.suffix.lower() in (".jpg", ".jpeg"):
             return stem, photo
     raise FileNotFoundError(f"No {stem} JPEG in {directory}")
+
+
+def calibrated_eye_regions(image_path, size):
+    # Bind static testbench annotations to the exact photo; a different frame
+    # with the same PIC number can put these tiny regions on skin or eyelashes.
+    profile = json.loads((MATTE_DIR / "eye_regions.json").read_text(encoding="utf-8"))
+    calibration = profile.get("calibration_size") if isinstance(profile, dict) else None
+    if (not isinstance(calibration, list) or len(calibration) != 2
+            or any(type(n) is not int or n < 1 for n in calibration)
+            or not isinstance(profile.get("inputs"), dict)):
+        raise ValueError("Invalid eye_regions.json calibration_size or inputs")
+    ref_w, ref_h = calibration
+    boxes = profile["inputs"].get(hashlib.sha256(image_path.read_bytes()).hexdigest(), [])
+    if not isinstance(boxes, list) or len(boxes) > 4:
+        raise ValueError("Expected at most four calibrated eye regions")
+    width, height = size
+    regions = []
+    for box in boxes:
+        if not isinstance(box, list) or len(box) != 4 or any(type(c) is not int for c in box):
+            raise ValueError("Eye region must contain four integer coordinates")
+        x0, y0, x1, y1 = box
+        if not (0 <= x0 < x1 <= ref_w and 0 <= y0 < y1 <= ref_h):
+            raise ValueError("Eye region lies outside the calibration frame")
+        regions.append((x0 * width // ref_w, y0 * height // ref_h,
+                        (x1 * width + ref_w - 1) // ref_w, (y1 * height + ref_h - 1) // ref_h))
+    return regions
+
+
+def write_eye_regions(work, regions):
+    boxes = list(regions) + [(0, 0, 0, 0)] * (4 - len(regions))
+    (work / "eye_regions.hex").write_text(
+        "".join("".join(f"{coord:04X}" for coord in box) + "\n" for box in boxes), encoding="ascii")
 
 
 def simulator_tools(choice, balance_only=False):
@@ -105,7 +139,7 @@ def compile_design(name, tools, work, log, balance_only=False):
         run([tools["ghdl"], "-a", "--std=08", *vhdl], work, log)
 
 
-def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=False, matte_six=False):
+def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=False, matte_six=False, eye_whites=False):
     # Compile once per geometry and camera profile.
     width, height = size
     build = work / f"preprocess_{width}x{height}_gain{int(preserve_camera_gain)}_matte{int(matte_six)}"
@@ -117,16 +151,17 @@ def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=Fa
              *sources(".sv"), ROOT / "tb" / "preprocess_raw.sv"], work, log)
     out = work / "rtl_corrected.rgb"
     out.unlink(missing_ok=True)
-    run([binary, f"+FRAMES={frames}", "+INPUT=input.rgb", "+OUTPUT=rtl_corrected.rgb"],
+    options = ["+EYE_WHITES"] if eye_whites else []
+    run([binary, f"+FRAMES={frames}", "+INPUT=input.rgb", "+OUTPUT=rtl_corrected.rgb", *options],
         work, log, pass_marker="PREPROCESS_FRAME_PASS")
     if out.stat().st_size != width * height * 3:
         raise ValueError("Truncated preprocessor output")
 
 
-def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False, matte_six=False):
+def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False, matte_six=False, eye_whites=False):
     replay = name != "questa"
     if replay:
-        preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain, matte_six)
+        preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain, matte_six, eye_whites)
     input_name = "input.rgb"
     balance_output = "image_balance.rgb"
     if replay:
@@ -142,7 +177,8 @@ def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_
                 "G_OUTPUT_FILE=output.rgb", "G_PALETTE_FILE=palette.hex",
                 "G_REFERENCE_FILE=corrected.rgb", f"G_BALANCE_OUTPUT_FILE={balance_output}",
                 f"G_PRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}",
-                f"G_MATTE_SIX={str(matte_six).lower()}"]
+                f"G_MATTE_SIX={str(matte_six).lower()}",
+                f"G_EYE_WHITES={str(eye_whites).lower()}"]
     if save_image_balance is not None:
         settings.append(f"G_SAVE_IMAGE_BALANCE={str(save_image_balance).lower()}")
     if replay:
@@ -168,7 +204,7 @@ def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_
         shutil.copyfile(work / "rtl_corrected.rgb", work / "image_balance.rgb")
 
 
-def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False):
+def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False, eye_whites=False):
     from tools.precluster_model import camera_gain_capture, corrected_frame, FRAMES
     import numpy as np
 
@@ -201,12 +237,17 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
             raise ValueError(f"{stem} image-balance output differs from the reference")
         captures = [(raw, stem + "_image_balance.bmp")]
     else:
+        regions = []
         if matte_six:
             from tools.matte_model import matte_frame
             palette = MATTE_DIR / "matte_palette.hex"
             for rom in MATTE_ROMS:
                 shutil.copyfile(MATTE_DIR / rom, work / rom)
-            (work / "matte.rgb").write_bytes(matte_frame(corrected).tobytes())
+            if eye_whites:
+                regions = calibrated_eye_regions(path, size)
+                say(f"{stem}: {len(regions)} calibrated eye region(s)", log)
+                write_eye_regions(work, regions)
+            (work / "matte.rgb").write_bytes(matte_frame(corrected, eye_regions=regions).tobytes())
         else:
             palette = ROOT / "palettes" / (stem + ".hex")
         shutil.copyfile(palette, work / "palette.hex")
@@ -216,7 +257,7 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
         for capture in (clustered, balanced):
             capture.unlink(missing_ok=True)
         say(f"{path.name}: {size[0]} x {size[1]}, palette {palette.name}", log)
-        simulate(simulator, tools, size, FRAMES, work, log, save_image_balance, preserve_camera_gain, matte_six)
+        simulate(simulator, tools, size, FRAMES, work, log, save_image_balance, preserve_camera_gain, matte_six, bool(regions))
 
         captures = [(clustered, stem + "_filtered.bmp")]
         # With no command-line override, the VHDL generic controls capture.
@@ -254,6 +295,8 @@ def main():
                         help="use the supplied photo's capture profile or override it for this run")
     parser.add_argument("--matte-six", action="store_true",
                         help="apply the fixed six-skin-tone matte profile before clustering")
+    parser.add_argument("--eye-whites", action="store_true",
+                        help="lift sclera within the six-tone profile's calibrated eye regions")
     parser.add_argument("--no-clustering", action="store_true",
                         help="simulate only rgb_image_balance and write its BMP")
     balance = parser.add_mutually_exclusive_group()
@@ -263,13 +306,16 @@ def main():
                          help="save only the clustered BMP")
     parser.set_defaults(save_image_balance=None)
     args = parser.parse_args()
+    if args.eye_whites and not args.matte_six:
+        parser.error("--eye-whites requires --matte-six")
     if args.matte_six and args.no_clustering:
         parser.error("--matte-six requires clustering")
     if args.matte_six:
-        missing = [name for name in MATTE_ROMS if not (MATTE_DIR / name).is_file()]
+        assets = (*MATTE_ROMS, "eye_regions.json") if args.eye_whites else MATTE_ROMS
+        missing = [name for name in assets if not (MATTE_DIR / name).is_file()]
         if missing:
             parser.error("Missing " + ", ".join(missing) + ". Extract the private six-tone profile ZIP "
-                         "in the rgb_kmeans_cluster_engine project folder; both HEX files belong in rtl/matte/.")
+                         "in the rgb_kmeans_cluster_engine project folder; profile files belong in rtl/matte/.")
     if args.no_clustering and args.save_image_balance is False:
         parser.error("--no-clustering and --no-image-balance disable both outputs")
     if args.max_width is not None and args.max_width < 1:
@@ -287,6 +333,8 @@ def main():
         results /= f"preview_{args.max_width}"
     if args.matte_six:
         results /= "matte_six"
+    if args.eye_whites:
+        results /= "eye_whites"
     logs = results / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     log_path = logs / (datetime.now().strftime("run_%Y%m%d_%H%M%S_%f") + ".log")
@@ -308,7 +356,7 @@ def main():
                 for count, (stem, path) in enumerate(photos, 1):
                     say(f"[{count}/{len(photos)}] Simulating {stem}", log)
                     process_image(stem, path, args.max_width, simulator, tools, work, results, log,
-                                  Image, args.save_image_balance, args.no_clustering, args.resolution, args.balance_profile, args.matte_six)
+                                  Image, args.save_image_balance, args.no_clustering, args.resolution, args.balance_profile, args.matte_six, args.eye_whites)
             say(f"Completed {len(photos)} image(s).", log)
         except (OSError, ValueError, RuntimeError) as exc:
             say(f"ERROR: {exc}", log)

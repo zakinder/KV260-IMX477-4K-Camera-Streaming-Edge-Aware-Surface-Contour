@@ -26,9 +26,18 @@ module preprocess_raw #(
         logic valid, sof, eol, eof;
         logic [7:0] r, g, b;
         integer out_fd, pos = 0, frame = 0;
+        bit eyes_enabled;
+        logic [63:0] boxes [0:3];
+        initial begin
+            eyes_enabled = $test$plusargs("EYE_WHITES");
+            if (eyes_enabled) $readmemh("eye_regions.hex", boxes);
+            else foreach (boxes[i]) boxes[i] = '0;
+        end
         rgb_matte_preconditioner #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) matte (
             .clk, .rst_n, .s_valid(m_valid), .s_sof(m_sof), .s_eol(m_eol), .s_eof(m_eof),
             .s_r(m_r), .s_g(m_g), .s_b(m_b),
+            .cfg_eye_enable(eyes_enabled), .cfg_eye0_box(boxes[0]), .cfg_eye1_box(boxes[1]),
+            .cfg_eye2_box(boxes[2]), .cfg_eye3_box(boxes[3]),
             .m_valid(valid), .m_sof(sof), .m_eol(eol), .m_eof(eof),
             .m_r(r), .m_g(g), .m_b(b)
         );

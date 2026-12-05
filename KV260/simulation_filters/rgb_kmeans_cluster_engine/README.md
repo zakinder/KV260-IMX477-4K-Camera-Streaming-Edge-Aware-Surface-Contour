@@ -27,6 +27,21 @@ Slots 1 through 6 hold the skin entries in order from deep shadow to highlight. 
 
 Include `rtl/matte/matte_class_map.hex` and `rtl/matte/matte_palette.hex` as memory initialization files when enabling this profile. The 32,768 × 16 grade ROM uses 64 KiB of coefficients. The palette supplied to the classifier must match the 30-word palette used by the matte stage. On a live stream, drain the classifier, hold the palette source stable, set `centroid_lut_select=16` and let the loader finish before admitting the next frame. Bank 2 changes during individual writes. The loader repeats the final write and asserts `palette_ready` when the table is installed.
 
+### Eye-white correction for the six-tone profile
+
+Extract `PIC4_PIC5_six_tone_eye_profile.zip` into the project directory, then run:
+
+```cmd
+run.cmd PIC4 --960x540 --matte-six --eye-whites
+run.cmd PIC5 --960x540 --matte-six --eye-whites
+```
+
+The ZIP contains the existing palette and grade plus the eye-region calibration for the two supplied photographs. The testbench identifies each calibration by the input JPEG's SHA-256 digest. A replacement image with different framing receives no correction until it has matching region metadata. Each run writes its captures under `results/960x540/matte_six/eye_whites/`. Running the earlier `--matte-six` command by itself reproduces the earlier matte output.
+
+The optional matte-stage correction lifts shadowed, low-chroma pixels within the visible white portions of the eyes. It uses existing neutral palette entries. The six skin slots and the upstream camera-balance settings are shared by both modes. For live use, the integrator supplies up to four rectangles covering visible sclera in the current pose. The RTL samples `cfg_eye_enable` and `cfg_eye0_box` through `cfg_eye3_box` at the matte input's valid start of frame. Each 64-bit box packs four unsigned 16-bit coordinates in order (left, top, right, bottom); right and bottom are exclusive. An empty box has zero area. With the feature disabled or no regions provided the matte branch follows the original mapping.
+
+The revised matte stage adds one pipeline clock. Valid and frame markers follow the pixel at the same latency whether the eye correction is enabled or disabled. A synthetic test changes region metadata immediately after SOF and checks RGB, valid, SOF, EOL and EOF on successive frames with valid gaps.
+
 ### Reproducing the PIC4 comparison
 
 Supply the original six-tone PIC4 artwork as the comparison reference. The checker resizes it to the captured raster and measures all pixels plus fixed face, hand and wall patches. From this directory, run:
