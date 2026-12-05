@@ -1,0 +1,203 @@
+Filter_Num_11 started Fri 12/04/2026  1:17:39.68 
+Checking python for NumPy and Pillow.
+Running simulate.py with python.
+Input JPEGs (12): C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\images
+Output directory: C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\results
+RTL simulator: questa
+QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+vmap work C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\build\questa\2048x1152\work 
+Modifying modelsim.ini
+QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+Start time: 01:17:40 on Dec 04,2026
+vlog -sv -work work "+incdir+C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl" C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\axis_vector_matte.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_band_clean.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_binomial5.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_chart.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_chart_clean.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_chart_pregrade.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_context.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_denoise.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_jpeg_color.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_jpeg_q100.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_portrait.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_q100_vector.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_range_filter.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_scene_exposure.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_spatial_context.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\rtl\matte_window5.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_11\tb\tb_axis_vector_matte.sv 
+-- Compiling module axis_vector_matte
+-- Compiling module matte_median5
+-- Compiling module matte_band_clean
+-- Compiling module matte_binomial5
+-- Compiling module matte_chart
+-- Compiling module matte_chart_clean
+-- Compiling module matte_chart_pregrade
+-- Compiling module matte_context
+-- Compiling module matte_denoise
+-- Compiling module matte_jpeg_color
+-- Compiling module matte_jpeg_q100
+-- Compiling module matte_portrait
+-- Compiling module matte_portrait_table_0
+-- Compiling module matte_portrait_table_1
+-- Compiling module matte_portrait_table_2
+-- Compiling module matte_portrait_colors
+-- Compiling module matte_q100_vector
+-- Compiling module matte_range_filter
+-- Compiling module matte_scene_exposure
+-- Compiling module matte_spatial_context
+-- Compiling module matte_window5
+-- Compiling module tb_axis_vector_matte
+
+Top level modules:
+	tb_axis_vector_matte
+End time: 01:17:41 on Dec 04,2026, Elapsed time: 0:00:01
+Errors: 0, Warnings: 0
+PIC1  2048x1152  profile=low-key  stalls=True
+Reading pref.tcl
+
+# 2024.1
+
+# vsim -c -modelsimini build/questa/2048x1152/modelsim.ini -onfinish exit -l build/questa/2048x1152/transcript.log -wlf build/questa/2048x1152/vsim.wlf work.tb_axis_vector_matte "+INPUT=build/frame_cip4lyhf/input.rgb" "+OUTPUT=build/frame_cip4lyhf/output.rgb" "+WIDTH=2048" "+HEIGHT=1152" "+PROFILE=2" "+SEED=401" -do "onerror {quit -f -code 1}; run -all; quit -f -code 0" -gMATCH_PREVIEW_RGB=1 -gFRAME_WIDTH=2048 -gJPEG_BLOCKS=1 -gFRAME_HEIGHT=1152 
+# Start time: 01:17:42 on Dec 04,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_axis_vector_matte(fast)
+# onerror {quit -f -code 1}
+#  Warning: onerror command for use within macro
+#  run -all
+# RTL PASS  2048x1152  input=2359296 output=2359296 cycles=3450449 output_stalls=785205
+# ** Note: $finish    : C:/Users/Ali/OneDrive/Documents/GitHub/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/KV260/simulation_filters/Filter_Num_11/tb/tb_axis_vector_matte.sv(124)
+#    Time: 6900905 ns  Iteration: 1  Instance: /tb_axis_vector_matte
+# End time: 01:24:31 on Dec 04,2026, Elapsed time: 0:06:49
+# Errors: 0, Warnings: 0
+PIC1: 1472986/2359296 RGB pixels exact (62.433285%), MAE 2.054879, PSNR 28.595458 dB
+PIC2  2048x1152  profile=portrait  stalls=True
+Reading pref.tcl
+
+# 2024.1
+
+# vsim -c -modelsimini build/questa/2048x1152/modelsim.ini -onfinish exit -l build/questa/2048x1152/transcript.log -wlf build/questa/2048x1152/vsim.wlf work.tb_axis_vector_matte "+INPUT=build/frame_4alg6c6z/input.rgb" "+OUTPUT=build/frame_4alg6c6z/output.rgb" "+WIDTH=2048" "+HEIGHT=1152" "+PROFILE=0" "+SEED=401" -do "onerror {quit -f -code 1}; run -all; quit -f -code 0" -gMATCH_PREVIEW_RGB=1 -gFRAME_WIDTH=2048 -gJPEG_BLOCKS=1 -gFRAME_HEIGHT=1152 
+# Start time: 01:24:32 on Dec 04,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt2
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_axis_vector_matte(fast)
+# onerror {quit -f -code 1}
+#  Warning: onerror command for use within macro
+#  run -all
+# RTL PASS  2048x1152  input=2359296 output=2359296 cycles=3450449 output_stalls=785205
+# ** Note: $finish    : C:/Users/Ali/OneDrive/Documents/GitHub/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/KV260/simulation_filters/Filter_Num_11/tb/tb_axis_vector_matte.sv(124)
+#    Time: 6900905 ns  Iteration: 1  Instance: /tb_axis_vector_matte
+# End time: 01:31:21 on Dec 04,2026, Elapsed time: 0:06:49
+# Errors: 0, Warnings: 0
+PIC2: 832543/2359296 RGB pixels exact (35.287772%), MAE 3.654928, PSNR 29.094145 dB
+PIC3  2048x1152  profile=portrait  stalls=True
+Reading pref.tcl
+
+# 2024.1
+
+# vsim -c -modelsimini build/questa/2048x1152/modelsim.ini -onfinish exit -l build/questa/2048x1152/transcript.log -wlf build/questa/2048x1152/vsim.wlf work.tb_axis_vector_matte "+INPUT=build/frame_qngd2b7k/input.rgb" "+OUTPUT=build/frame_qngd2b7k/output.rgb" "+WIDTH=2048" "+HEIGHT=1152" "+PROFILE=0" "+SEED=401" -do "onerror {quit -f -code 1}; run -all; quit -f -code 0" -gMATCH_PREVIEW_RGB=1 -gFRAME_WIDTH=2048 -gJPEG_BLOCKS=1 -gFRAME_HEIGHT=1152 
+# Start time: 01:31:23 on Dec 04,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt2
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_axis_vector_matte(fast)
+# onerror {quit -f -code 1}
+#  Warning: onerror command for use within macro
+#  run -all
+# RTL PASS  2048x1152  input=2359296 output=2359296 cycles=3450449 output_stalls=785205
+# ** Note: $finish    : C:/Users/Ali/OneDrive/Documents/GitHub/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/KV260/simulation_filters/Filter_Num_11/tb/tb_axis_vector_matte.sv(124)
+#    Time: 6900905 ns  Iteration: 1  Instance: /tb_axis_vector_matte
+# End time: 01:38:49 on Dec 04,2026, Elapsed time: 0:07:26
+# Errors: 0, Warnings: 0
+PIC3: 684775/2359296 RGB pixels exact (29.024548%), MAE 4.366776, PSNR 27.914889 dB
+PIC4  2048x1152  profile=portrait  stalls=True
+Reading pref.tcl
+
+# 2024.1
+
+# vsim -c -modelsimini build/questa/2048x1152/modelsim.ini -onfinish exit -l build/questa/2048x1152/transcript.log -wlf build/questa/2048x1152/vsim.wlf work.tb_axis_vector_matte "+INPUT=build/frame_vsh3gs08/input.rgb" "+OUTPUT=build/frame_vsh3gs08/output.rgb" "+WIDTH=2048" "+HEIGHT=1152" "+PROFILE=0" "+SEED=401" -do "onerror {quit -f -code 1}; run -all; quit -f -code 0" -gMATCH_PREVIEW_RGB=1 -gFRAME_WIDTH=2048 -gJPEG_BLOCKS=1 -gFRAME_HEIGHT=1152 
+# Start time: 01:38:50 on Dec 04,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt2
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_axis_vector_matte(fast)
+# onerror {quit -f -code 1}
+#  Warning: onerror command for use within macro
+#  run -all
+# RTL PASS  2048x1152  input=2359296 output=2359296 cycles=3450449 output_stalls=785205
+# ** Note: $finish    : C:/Users/Ali/OneDrive/Documents/GitHub/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/KV260/simulation_filters/Filter_Num_11/tb/tb_axis_vector_matte.sv(124)
+#    Time: 6900905 ns  Iteration: 1  Instance: /tb_axis_vector_matte
+# End time: 01:47:04 on Dec 04,2026, Elapsed time: 0:08:14
+# Errors: 0, Warnings: 0
+PIC4: 771450/2359296 RGB pixels exact (32.698313%), MAE 5.300602, PSNR 26.776862 dB
+PIC5  2048x1152  profile=portrait  stalls=True
+Reading pref.tcl
+
+# 2024.1
+
+# vsim -c -modelsimini build/questa/2048x1152/modelsim.ini -onfinish exit -l build/questa/2048x1152/transcript.log -wlf build/questa/2048x1152/vsim.wlf work.tb_axis_vector_matte "+INPUT=build/frame_97ssr7ot/input.rgb" "+OUTPUT=build/frame_97ssr7ot/output.rgb" "+WIDTH=2048" "+HEIGHT=1152" "+PROFILE=0" "+SEED=401" -do "onerror {quit -f -code 1}; run -all; quit -f -code 0" -gMATCH_PREVIEW_RGB=1 -gFRAME_WIDTH=2048 -gJPEG_BLOCKS=1 -gFRAME_HEIGHT=1152 
+# Start time: 01:47:06 on Dec 04,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt2
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_axis_vector_matte(fast)
+# onerror {quit -f -code 1}
+#  Warning: onerror command for use within macro
+#  run -all
+U/I: Unexpected EOF on RPC channel sock00000000103CEB00
+U/I: Unexpected EOF on RPC channel sock00000000103CED80
+^C
