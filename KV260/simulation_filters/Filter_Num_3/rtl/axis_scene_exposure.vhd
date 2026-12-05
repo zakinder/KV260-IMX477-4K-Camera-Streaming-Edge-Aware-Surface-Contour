@@ -71,6 +71,8 @@ architecture rtl of axis_scene_exposure is
   signal gray_count : natural range 0 to SAMPLES := 0;
   signal mean_rgb : rgb_t := (others=>0);
   signal gain_q8 : gain_vector_t := (others=>UNITY);
+  -- COLOR UPDATE (rev F): exposure-only gain, used to fade WB in shadows
+  signal base_q8 : natural range 0 to 1023 := UNITY;
   signal frame_lift, pixel_lift : natural range 0 to 20 := 0;
   signal x : natural range 0 to G_WIDTH-1 := 0;
   signal y : natural range 0 to G_HEIGHT-1 := 0;
@@ -188,7 +190,7 @@ begin
               wb(ch) := (base*wb(ch)+UNITY/2)/UNITY;
             end loop;
             lift := (UNITY-base+5)/10;
-            gain_q8 <= wb; frame_lift <= lift;
+            gain_q8 <= wb; frame_lift <= lift; base_q8 <= base;
             gray_sum <= (others=>0); gray_count <= 0;
             -- synthesis translate_off
             report "Meter mean RGB " & integer'image(mean_rgb(0)) & "," & integer'image(mean_rgb(1)) & "," & integer'image(mean_rgb(2)) &
@@ -205,6 +207,7 @@ begin
 
   scale : process(aclk)
     variable c : rgb_t;
+    variable wy, g : integer;  -- rev F
   begin
     if rising_edge(aclk) then
       if aresetn='0' then
@@ -215,7 +218,12 @@ begin
         valid1 <= valid0;
         if accept='1' and drop_beat='0' then
           c := unpack(to_integer(unsigned(s_axis_tdata)));
-          for ch in c'range loop products(ch) <= c(ch)*gain_q8(ch); end loop;
+          -- rev F: WB strength 50% at Y<=32 .. 100% at Y>=128
+          wy := 48 + clamp(luma(c)-32,0,96)/2;  -- 48..96 (/96)
+          for ch in c'range loop
+            g := base_q8 + ((gain_q8(ch)-base_q8)*wy)/96;
+            products(ch) <= c(ch)*g;
+          end loop;
           pixel_lift <= largest(0,frame_lift-(luma(c)+4)/8);
           sof0 <= s_axis_tuser; eol0 <= s_axis_tlast;
         end if;

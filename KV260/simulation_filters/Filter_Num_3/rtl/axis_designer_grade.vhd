@@ -259,6 +259,9 @@ begin
             -- skin / orange: bring G-B down toward 0.6*(R-G)
             c7(2) := clamp(c7(2) + (v7-(3*u7)/5)/2,0,255);
           end if;
+          -- COLOR UPDATE (rev G): cancel the grade matrix's constant blue
+          -- bias (+12/64ths of B) in deep shadows: -10 at Y=0 .. 0 at Y>=96.
+          c7(2) := clamp(c7(2) - (clamp(96-y,0,96)*10)/96,0,255);
           -- Band (posterise) gain was 14+3u (up to 52): it grew with R-G and
           -- blotched skin. Capped at 24 for smoother faces.
           -- rev C: skin gets the smoothest band gain (8) to remove blotches.

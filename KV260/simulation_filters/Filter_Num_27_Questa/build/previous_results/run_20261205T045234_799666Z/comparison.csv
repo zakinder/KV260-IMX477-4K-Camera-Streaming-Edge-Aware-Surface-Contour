@@ -1,0 +1,3 @@
+picture,profile,pixels,exact_pixels,different_pixels,exact_percent,rgb8_mae,rgb8_rmse,psnr_db,max_channel_error
+PIC10,portrait,2359296,343393,2015903,14.554893,6.641274,15.125698,24.536495,213
+ALL_COMPLETED,,2359296,343393,2015903,14.554893,6.641274,15.125698,24.536495,213

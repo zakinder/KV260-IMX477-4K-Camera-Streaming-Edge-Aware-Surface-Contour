@@ -1,18 +1,49 @@
 {
-  "run_id": "run_20261205T032336_047208Z",
-  "started_utc": "2026-12-05T03:23:36.047278+00:00",
-  "status": "COMPLETED",
+  "run_id": "run_20261205T045234_799666Z",
+  "started_utc": "2026-12-05T04:52:34.799708+00:00",
+  "status": "RUNNING",
   "requested": [
-    10
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
   ],
   "completed": [
     {
-      "pic": 10,
-      "file": "PIC10_filtered.bmp",
-      "sha256": "230e0c244b1c33ce7cee5dcabc82f331746e535a61f2554e646e7c6904764a53",
+      "pic": 1,
+      "file": "PIC1_filtered.bmp",
+      "sha256": "c231774e440cf9faf06a73ea4d7429ab4624370e6ce051f1d7030d2468bb411d",
       "pixels": 2359296,
-      "artwork_exact_pct": "14.554893",
-      "artwork_mae": "6.641274",
+      "artwork_exact_pct": "65.148799",
+      "artwork_mae": "1.369143",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 2,
+      "file": "PIC2_filtered.bmp",
+      "sha256": "06cea95822272a7803b797000174def036441633d6c6b08af5d6e9eb4e361730",
+      "pixels": 2359296,
+      "artwork_exact_pct": "35.985396",
+      "artwork_mae": "3.434112",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 3,
+      "file": "PIC3_filtered.bmp",
+      "sha256": "b55c06675c875a1f67394c4a63abbb83b3c0a569401526b9300ba68a60ffd94b",
+      "pixels": 2359296,
+      "artwork_exact_pct": "29.988141",
+      "artwork_mae": "3.925721",
       "golden_exact_pct": "100.000000",
       "golden_mismatches": 0
     }
@@ -20,14 +51,10 @@
   "simulator": "questa",
   "seed": 401,
   "no_stalls": false,
-  "check_stalls": true,
+  "check_stalls": false,
   "mode": "reconstruction",
-  "golden_match": true,
-  "artwork_match": false,
-  "build_directory": "build\\questa\\2048x1152_reconstruct\\run_20261205T032336_047208Z",
-  "traces": {
-    "PIC10": "results/traces/run_20261205T032336_047208Z/PIC10"
-  },
-  "finished_utc": "2026-12-05T03:47:53.372468+00:00",
-  "exit_code": 0
+  "golden_match": null,
+  "artwork_match": null,
+  "build_directory": "build\\questa\\2048x1152_reconstruct\\run_20261205T045234_799666Z",
+  "current_picture": 4
 }
