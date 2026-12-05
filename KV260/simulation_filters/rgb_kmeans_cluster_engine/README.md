@@ -60,15 +60,15 @@ To generate the additional lookup table, run `python tools/fit_surface_palette.p
 
 ### Multiscale surface bands
 
-Extract `PIC4_surface_bands_profile.zip` into this project directory. To use the multiscale selector with the six-tone palette and calibrated eyes, run
+Extract `PIC4_surface_bands_v2_profile.zip` into this project directory. To use the multiscale selector with the six-tone palette and calibrated eyes, run
 
 ```cmd
 run.cmd PIC4 --960x540 --matte-six --eye-whites --surface-bands
 ```
 
-The capture is written under `results/960x540/matte_six/eye_whites/surface_bands/`. The selector compares a pixel's color with edge-limited RGB averages, broader regional averages, and the average horizontal luma change. This helps distinguish fine facial hair from a dark surface of similar color. Each output comes from the programmed 30-color palette. Configured eye surrounds and accepted scleral candidates retain their eye processing.
+The capture is written under `results/960x540/matte_six/eye_whites/surface_bands/`. The selector compares a pixel's color with edge-limited RGB averages, broader regional averages, and the average horizontal luma change. It also compares color along the current scan line with color over a wider area of preceding rows. These six additional luminance and chroma features share the existing fifteen decision stages. This helps distinguish fine facial hair from a dark surface of similar color. Each output comes from the programmed 30-color palette. Configured eye surrounds and accepted scleral candidates retain their eye processing.
 
-For hardware, set `G_SURFACE_GRADE=2` with `G_MATTE_SIX=true`. Include the sixteen `surface_bands_00.hex` through `surface_bands_15.hex` initialization files in the hardware project. Separate ROM banks pipeline fifteen binary decisions at one pixel per clock. A 3×3 window then selects the middle-luminance color horizontally and vertically, suppressing isolated color fragments. Frame markers track the additional pipeline and line-buffer delay. Mode 1 selects the earlier surface grade. Mode 0 selects the original matte path.
+For hardware, set `G_SURFACE_GRADE=2` with `G_MATTE_SIX=true`. Include the sixteen `surface_bands_00.hex` through `surface_bands_15.hex` initialization files in the hardware project. Separate ROM banks pipeline fifteen binary decisions at one pixel per clock. An internal word uses bits 14–10 for the feature selector and bits 9–0 for the biased threshold. Earlier surface-band ROMs remain compatible because their selector indices and thresholds retain their original meaning. A 3×3 window then selects the middle-luminance color horizontally and vertically, suppressing isolated color fragments. Frame markers track the additional pipeline and line-buffer delay. Mode 1 selects the earlier surface grade. Mode 0 selects the original matte path.
 
 The ROMs can be regenerated from the matching balanced BMP, aligned artwork and palette with `python tools/fit_surface_bands.py balanced.bmp reference.webp rtl/matte/matte_palette.hex profile_dir`. Calibration uses scikit-learn and excludes every fifth 32×32 tile. Inference requires only incoming RGB, line history and initialized ROMs.
 

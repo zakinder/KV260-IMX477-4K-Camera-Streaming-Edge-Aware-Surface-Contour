@@ -396,7 +396,7 @@ def main():
         if missing:
             archive = "PIC4_PIC5_eye_regions_v2_profile.zip" if args.eye_whites else "PIC4_six_tone_matte_profile.zip"
             if args.surface_grade:
-                archive = "PIC4_surface_bands_profile.zip" if args.surface_grade == 2 else "PIC4_surface_grade_profile.zip"
+                archive = "PIC4_surface_bands_v2_profile.zip" if args.surface_grade == 2 else "PIC4_surface_grade_profile.zip"
             parser.error(f"Missing {', '.join(missing)}. Extract {archive} in the "
                          "rgb_kmeans_cluster_engine project folder. Profile files belong in rtl/matte/.")
     if args.no_clustering and args.save_image_balance is False:

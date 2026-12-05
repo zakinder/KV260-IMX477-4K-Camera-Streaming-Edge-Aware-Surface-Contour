@@ -15,17 +15,20 @@ def rom_name(level):
     return f"surface_bands_{level:02d}.hex"
 
 
+def _average_axis(samples, axis, shift):
+    rows = np.swapaxes(samples, 0, axis)
+    result = np.empty_like(rows)
+    state = rows[0] * 16
+    result[0] = rows[0]
+    for i in range(1, len(rows)):
+        state += (rows[i] * 16 - state) >> shift
+        result[i] = (state + 8) >> 4
+    return np.swapaxes(result, 0, axis)
+
+
 def _average(samples, shift):
-    for axis in (1, 0):
-        rows = np.swapaxes(samples, 0, axis)
-        result = np.empty_like(rows)
-        state = rows[0]*16
-        result[0] = rows[0]
-        for i in range(1, len(rows)):
-            state += (rows[i]*16-state) >> shift
-            result[i] = (state+8) >> 4
-        samples = np.swapaxes(result, 0, axis)
-    return samples
+    horizontal = _average_axis(samples, 1, shift)
+    return _average_axis(horizontal, 0, shift)
 
 
 def _channels(rgb):
@@ -40,10 +43,13 @@ def features(spatial):
     fast = np.dstack((rgb, y))
     fast = _channels(_smooth_axis(_smooth_axis(fast, 1), 0)[:, :, :3])
     medium = _channels(_average(rgb, 3))
-    broad = _channels(_average(rgb, 5))
+    horizontal = _average_axis(rgb, 1, 5)
+    broad = _channels(_average_axis(horizontal, 0, 5))
+    surround = _channels(_average(rgb, 7))
     texture = _average(np.abs(np.diff(y, axis=1, prepend=y[:, :1])), 3)
     return np.stack([*fast, *source, *medium, *broad, texture,
-                     y-medium[0], medium[0]-broad[0]], axis=-1)
+                     y-medium[0], medium[0]-broad[0],
+                     *_channels(horizontal), *surround], axis=-1)
 
 
 def classify(spatial, rom_directory):

@@ -15,7 +15,7 @@ def fit(balanced, target, palette, output):
     train = ~holdout_mask(balanced.shape[:2])
     inputs = features(_cross_pass(_cross_pass(balanced)))[train]
     colors = target[train].astype(np.int16)
-    estimator = DecisionTreeRegressor(max_depth=DEPTH, min_samples_leaf=75, random_state=1)
+    estimator = DecisionTreeRegressor(max_depth=DEPTH, min_samples_leaf=16, random_state=1)
     estimator.fit(inputs, colors)
     tree = estimator.tree_
     leaves = estimator.apply(inputs)
