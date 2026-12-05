@@ -27,7 +27,8 @@ module rgb_saturation_balance #(
     parameter int GF        = 12,
     parameter int GW        = 16,
     parameter int SUMW      = 40,
-    parameter int IIR_SHIFT = 2
+    parameter int IIR_SHIFT = 2,
+    parameter bit SHADOW_CHROMA = 0
 )(
     input  logic          clk,
     input  logic          rst_n,
@@ -138,7 +139,15 @@ module rgb_saturation_balance #(
     // Stage 1: vibrance + skin detect
     //------------------------------------------------------------------
     logic [DW-1:0] r1, g1, b1, y1; logic [GW+1:0] k1; logic skin1;
+    // RGB888 profile. Q6 retains 1/4 chroma in near-neutral shadows.
+    // Either increasing luma or increasing colour span restores full gain.
+    logic [6:0] keep1;
     always_ff @(posedge clk) begin
+        int unsigned by_luma, by_span, keep;
+        by_luma = y0 > 64 ? 16 + (int'(unsigned'(y0)) - 64) : 16;
+        by_span = sat0 > 16 ? 16 + 2 * (int'(unsigned'(sat0)) - 16) : 16;
+        keep = by_luma > by_span ? by_luma : by_span;
+        keep1 <= keep > 64 ? 7'd64 : keep[6:0];
         k1 <= G + ((cfg_vibrance * (MAXV - sat0)) >> 4);
         // skin: R > G > B, sat 20..140, R-G >= sat/4 (warm hue band)
         skin1 <= (s_r > s_g) && (s_g > s_b) && (sat0 >= 20) && (sat0 <= 140) && ((s_r - s_g) >= (sat0 >> 2));
@@ -155,7 +164,11 @@ module rgb_saturation_balance #(
         if (y1 < (1 << cfg_dark_shift)) e = (e * $signed({1'b0,y1})) >>> cfg_dark_shift;
         e = e + $signed({2'b0,ONE});
         if (e < 0) k = '0; else k = e[GW+1:0];
-        k2 <= (k > cfg_kmax) ? cfg_kmax : k[GW-1:0];
+        if (k > cfg_kmax) k = cfg_kmax;
+        if (SHADOW_CHROMA)
+            k2 <= ((k * keep1) + 32'd32) >> 6;
+        else
+            k2 <= k[GW-1:0];
         r2 <= r1; g2 <= g1; b2 <= b1; y2 <= y1;
     end
     //------------------------------------------------------------------

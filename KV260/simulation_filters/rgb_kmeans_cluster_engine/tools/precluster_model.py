@@ -83,7 +83,7 @@ def corrected_frame(rgb, frames=FRAMES):
         toned = lut[contrast.apply(exposed, offset, stretch)]
         enhanced = local.apply(toned, active_mean)
         if i+1 == frames:
-            return smoothing.run(saturation.apply(enhanced, sat_gain))
+            return smoothing.run(saturation.apply(enhanced, sat_gain, shadow_chroma=True))
         low, high = contrast.measure(exposed)
         history.append((r, b, exposure_gain(balanced), low, high, saturation.estimate(enhanced)))
         target = local.tile_means(toned)
