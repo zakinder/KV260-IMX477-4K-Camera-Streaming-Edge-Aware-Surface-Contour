@@ -149,3 +149,23 @@ def decision_roms(tree, costs, first_level, bank_size):
         words[branches] = ((feature >> 5) << 27) | (np.arange(len(parents)) << 15) | ((feature & 31) << 10) | threshold
         yield level, words
         nodes = np.column_stack((tree.children_left[parents], tree.children_right[parents])).ravel()
+
+
+def patched_eye_banks(profile, pages):
+    """Yield the root and detail banks with their calibrated eye pages installed."""
+    # Keep the complete base tree when replacing or adding an eye page.
+    for level in range(DEPTH+1):
+        path = profile / rom_name(level)
+        bank = np.loadtxt(path, dtype=np.int32, ndmin=1, converters=lambda word: int(word, 16))
+        if level == 0:
+            had_pages = bool(int(bank[0]) & EYE_ENTRY)
+        n = capacity(level)
+        if len(bank) != n + (eye_capacity(level) if had_pages else 0):
+            raise ValueError(f"Invalid bank length in {path}")
+        if level == 0:
+            bank[0] |= EYE_ENTRY
+        elif level in pages:
+            bank = np.concatenate((bank[:n], pages[level]))
+        else:
+            continue
+        yield path.name, bank, "%02X" if level == DEPTH else "%07X"

@@ -282,6 +282,42 @@ def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_
         shutil.copyfile(work / "rtl_corrected.rgb", work / "image_balance.rgb")
 
 
+def native_eye_profile(source, size, profile, work):
+    """Stage the eye-page calibration for this JPEG and raster, if supplied."""
+    from tools import surface_detail as detail
+    import numpy as np
+
+    raster = profile / "eye_shading" / f"{size[0]}x{size[1]}"
+    if not raster.is_dir():
+        return profile
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    path = raster / (digest + ".hex")
+    if not path.is_file():
+        return profile
+
+    levels = range(detail.EYE_LEVEL, detail.DEPTH+1)
+    rows = path.read_text(encoding="ascii").splitlines()
+    if len(rows) != len(levels):
+        raise ValueError(f"Expected {len(levels)} eye pages in {path}")
+    pages = {}
+    for level, row in zip(levels, rows):
+        words = [int(word, 16) for word in row.split()]
+        if len(words) != detail.eye_capacity(level):
+            raise ValueError(f"Unexpected size for eye page {level} in {path}")
+        if any(word < 0 or word >= 1 << 28 for word in words):
+            raise ValueError(f"Invalid eye page word at level {level} in {path}")
+        if level == detail.DEPTH and any(not 1 <= slot <= 30 for slot in words):
+            raise ValueError(f"Invalid eye page palette slot in {path}")
+        pages[level] = words
+
+    staged = Path(tempfile.mkdtemp(prefix="eye_shading_", dir=work))
+    for name in (*MATTE_ROMS, *surface_roms(3)):
+        shutil.copyfile(profile / name, staged / name)
+    for name, bank, fmt in detail.patched_eye_banks(profile, pages):
+        np.savetxt(staged / name, bank, fmt=fmt)
+    return staged
+
+
 def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False, eye_whites=False, surface_grade=False, profile_dir=MATTE_DIR, fit_matte=False):
     from tools.precluster_model import camera_gain_capture, corrected_frame, FRAMES
     import numpy as np
@@ -324,9 +360,6 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
                 skin_colors = write_profile(corrected, profile_dir)
                 say(f"{stem}: fitted six skin slots " +
                     " ".join(bytes(c).hex().upper() for c in skin_colors), log)
-            palette = profile_dir / "matte_palette.hex"
-            for rom in (MATTE_ROMS + surface_roms(surface_grade)):
-                shutil.copyfile(profile_dir / rom, work / rom)
             if eye_whites:
                 regions, apertures, irises, warm_mask = calibrated_eye_geometry(path, size, profile_dir)
                 say(f"{stem}: {len(regions)} sclera box(es), {len(apertures)} contour(s), "
@@ -334,6 +367,11 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
                 # Contour and box sclera modes are exclusive. In contour mode
                 # the same coordinate ports can carry the optional iris bounds.
                 write_eye_regions(work, irises if apertures else regions, apertures, warm_mask)
+            if apertures and surface_grade == 3:
+                profile_dir = native_eye_profile(path, size, profile_dir, work)
+            palette = profile_dir / "matte_palette.hex"
+            for rom in (MATTE_ROMS + surface_roms(surface_grade)):
+                shutil.copyfile(profile_dir / rom, work / rom)
             styled = matte_frame(corrected, eye_regions=regions, eye_apertures=apertures,
                                  iris_regions=irises, eye_warm_mask=warm_mask, surface_grade=surface_grade, rom_directory=profile_dir)
             (work / "matte.rgb").write_bytes(styled.tobytes())

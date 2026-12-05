@@ -83,6 +83,10 @@ PIC4 uses three scleral contours in `profiles/pic4_beard_edge/eye_regions.json`.
 
 For PIC4 at 2048×1152, run `run.cmd PIC4 --2048x1152 --adaptive-matte`. The runner looks up native scleral landmarks by the input JPEG digest and output raster in the optional `native_apertures` table. These coordinates place the lower-lid shading at the full-resolution reference boundaries. Other rasters use the scaled contours. The iris boxes continue to use the profile calibration size.
 
+PIC4 also has an eye-shading calibration fitted to its 2048×1152 balanced capture. At this resolution the surface-detail tree uses full-resolution samples to select the shadows below the lids and the colors at the eye-white rims. All colors come from the same 30-entry palette, including the original six skin tones.
+
+With active eye contours and surface-detail mode enabled, the runner looks for `eye_shading/<width>x<height>/<input JPEG SHA-256>.hex` inside the profile. It loads those pages into temporary ROM banks for both the RTL and the comparison model. A missing calibration uses the profile's default banks. The file has one line of hexadecimal words for each stage from 8 through 20, in ascending address order. To generate this file from a registered image pair, use the calibration command below with `--pages-only` and a new output filename in place of the output directory.
+
 The detail ROM root uses bit 25 to enable eye shading. When set, banks 8 through 20 append a page with `2^min(level-8, 8)` words after the normal data. A pixel inside a calibrated region enters the first eye page at address zero, and subsequent child pointers are relative to each page. Feature 44 carries the region type (0 outside, 1 near the white, 2 at the lower lid). The same pipeline stages read the ordinary tree elsewhere. Profiles with bit 25 clear use the original ROM lengths.
 
 To calibrate a new profile from a registered image pair, pass the original input JPEG, its balanced capture, the reference artwork, the existing profile directory and a new output directory.

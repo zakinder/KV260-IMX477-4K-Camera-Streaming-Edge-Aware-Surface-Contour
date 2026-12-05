@@ -13,7 +13,7 @@ from tools import surface_detail as detail
 from tools.matte_model import _apply_apertures, _cross_pass
 
 
-def fit_pages(source, balanced, reference, profile, output):
+def fit_pages(source, balanced, reference, profile, output, *, pages_only=False):
     with Image.open(balanced) as image:
         size = image.size
         rgb = np.asarray(image.convert("RGB"))
@@ -48,23 +48,14 @@ def fit_pages(source, balanced, reference, profile, output):
         costs.append(np.bincount(leaves, weights*error, minlength=tree.node_count))
     pages = dict(detail.decision_roms(tree, np.stack(costs, axis=1), detail.EYE_LEVEL, detail.eye_capacity))
 
-    # Keep the complete base tree when replacing or adding an eye page.
-    updates = []
-    for level in range(detail.DEPTH+1):
-        path = profile / detail.rom_name(level)
-        bank = np.loadtxt(path, dtype=np.int32, ndmin=1, converters=lambda word: int(word, 16))
-        if level == 0:
-            had_pages = bool(int(bank[0]) & detail.EYE_ENTRY)
-        n = detail.capacity(level)
-        if len(bank) != n + (detail.eye_capacity(level) if had_pages else 0):
-            raise ValueError(f"Invalid bank length in {path}")
-        if level == 0:
-            bank[0] |= detail.EYE_ENTRY
-        elif level in pages:
-            bank = np.concatenate((bank[:n], pages[level]))
-        else:
-            continue
-        updates.append((path.name, bank, "%02X" if level == detail.DEPTH else "%07X"))
+    if pages_only:
+        # A line per stage keeps the ROM page sizes explicitly checkable on load.
+        data = "".join(" ".join(f"{word:X}" for word in pages[level]) + "\n"
+                       for level in range(detail.EYE_LEVEL, detail.DEPTH+1))
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open("x", encoding="ascii") as stream:
+            stream.write(data)
+        return
 
     output = output.resolve()
     if output.exists() or profile.resolve() in output.parents:
@@ -73,7 +64,7 @@ def fit_pages(source, balanced, reference, profile, output):
     with tempfile.TemporaryDirectory(dir=output.parent) as work:
         staged = Path(work) / "profile"
         shutil.copytree(profile, staged)
-        for name, bank, fmt in updates:
+        for name, bank, fmt in detail.patched_eye_banks(profile, pages):
             np.savetxt(staged / name, bank, fmt=fmt)
         staged.rename(output)
 
@@ -82,5 +73,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("input", "balanced", "reference", "profile", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--pages-only", action="store_true",
+                        help="write a new packed eye-page file instead of a complete profile")
     args = parser.parse_args()
-    fit_pages(args.input, args.balanced, args.reference, args.profile, args.output)
+    fit_pages(args.input, args.balanced, args.reference, args.profile, args.output, pages_only=args.pages_only)
