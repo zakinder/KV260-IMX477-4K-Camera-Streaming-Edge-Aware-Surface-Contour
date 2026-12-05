@@ -1,7 +1,7 @@
 {
   "run_id": "run_20261205T045234_799666Z",
   "started_utc": "2026-12-05T04:52:34.799708+00:00",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "requested": [
     1,
     2,
@@ -66,6 +66,76 @@
       "artwork_mae": "3.763718",
       "golden_exact_pct": "100.000000",
       "golden_mismatches": 0
+    },
+    {
+      "pic": 6,
+      "file": "PIC6_filtered.bmp",
+      "sha256": "a09377cd4dd88cf46dc51a777f41cf3119725e502dc6d401c2de03ccf49e4050",
+      "pixels": 2359296,
+      "artwork_exact_pct": "28.828812",
+      "artwork_mae": "4.697077",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 7,
+      "file": "PIC7_filtered.bmp",
+      "sha256": "e58fb0e959df3279aa7e1deb514a4121d4727f6fed2476fb7dc23c2eb5c49671",
+      "pixels": 2359296,
+      "artwork_exact_pct": "36.966239",
+      "artwork_mae": "3.789343",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 8,
+      "file": "PIC8_filtered.bmp",
+      "sha256": "39b88f79f620a870ec863263ecdfb6ce03f4b1d2681d27575c9a5f91ccb5f96a",
+      "pixels": 2359296,
+      "artwork_exact_pct": "31.892437",
+      "artwork_mae": "4.849392",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 9,
+      "file": "PIC9_filtered.bmp",
+      "sha256": "211e3c6fe0b920fa974a3d682c74e5d7b42ecc23d470454406351c6c52310305",
+      "pixels": 2359296,
+      "artwork_exact_pct": "38.343853",
+      "artwork_mae": "3.010601",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 10,
+      "file": "PIC10_filtered.bmp",
+      "sha256": "230e0c244b1c33ce7cee5dcabc82f331746e535a61f2554e646e7c6904764a53",
+      "pixels": 2359296,
+      "artwork_exact_pct": "14.554893",
+      "artwork_mae": "6.641274",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 11,
+      "file": "PIC11_filtered.bmp",
+      "sha256": "d024abedf101ec5193af747775299bf291d694996c86a42600abe42c9385b3e4",
+      "pixels": 2359296,
+      "artwork_exact_pct": "100.000000",
+      "artwork_mae": "0.000000",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 12,
+      "file": "PIC12_filtered.bmp",
+      "sha256": "483b159f3c8d241342d64b2d007109071c3ae4c91918bdb5733bb43c67139606",
+      "pixels": 2359296,
+      "artwork_exact_pct": "100.000000",
+      "artwork_mae": "0.000000",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
     }
   ],
   "simulator": "questa",
@@ -73,8 +143,9 @@
   "no_stalls": false,
   "check_stalls": false,
   "mode": "reconstruction",
-  "golden_match": null,
-  "artwork_match": null,
+  "golden_match": true,
+  "artwork_match": false,
   "build_directory": "build\\questa\\2048x1152_reconstruct\\run_20261205T045234_799666Z",
-  "current_picture": 6
+  "finished_utc": "2026-12-05T07:44:04.892844+00:00",
+  "exit_code": 0
 }

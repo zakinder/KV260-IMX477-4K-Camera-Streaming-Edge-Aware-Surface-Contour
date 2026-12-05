@@ -224,7 +224,8 @@ begin
           if us > 4 and vs > 2 then weight_neutral := 0; end if;  -- rev E: warm hues
           weight_neutral := smallest(weight_neutral,clamp(28-magnitude(y-61),0,16));
           weight_neutral := smallest(weight_neutral,clamp(20-ctx(7).span,0,16));
-          neutral8 <= ((61-y)*weight_neutral)/2;  -- rev E: half-strength
+          -- COLOR UPDATE (rev H): quarter-strength shadow compression
+          neutral8 <= ((61-y)*weight_neutral)/4;
           ridge8 <= -smallest(36,(3*largest(0,ctx(7).dark-4)+1)/2)
                     + smallest(clamp(85-y,0,12),largest(0,ctx(7).light-3));
           -- COLOR UPDATE (rev B) gray protection: when the white-balanced
@@ -268,7 +269,9 @@ begin
           if sk >= 8 then
             level8 <= y; color8 <= c7; gain8 <= 8;
           else
-            level8 <= y; color8 <= c7; gain8 <= clamp(12+u,8,24);
+            -- rev H: minimum band gain in shadows, faded in over Y 96..128
+            level8 <= y; color8 <= c7;
+            gain8 <= 8 + ((clamp(12+u,8,24)-8)*clamp(y-96,0,32))/32;
           end if;
         end if;
         if valid(8)='1' then
