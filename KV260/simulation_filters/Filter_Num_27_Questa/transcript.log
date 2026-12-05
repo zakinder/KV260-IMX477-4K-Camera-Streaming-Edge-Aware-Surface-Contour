@@ -1,3 +1,240 @@
 Filter_Num_26_Questa started Fri 12/04/2026 23:52:33.36 
 Checking python for NumPy and Pillow.
 Running simulate.py with python.
+Previous generated results archived: C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\build\previous_results\run_20261205T045234_799666Z
+Simulator: questa
+QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+vmap -c 
+Copying C:/questasim64_2024.1/win64/../modelsim.ini to modelsim.ini
+QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+vmap work C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\build\questa\2048x1152_reconstruct\run_20261205T045234_799666Z\work 
+Modifying modelsim.ini
+QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+Start time: 23:52:35 on Dec 04,2026
+vlog -sv -work work "+incdir+C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl" "+incdir+C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\tb" C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\axis_vector_matte.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_band_clean.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_binomial5.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_chart.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_chart_clean.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_chart_pregrade.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_context.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_denoise.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_jpeg_color.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_jpeg_q100.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_portrait.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_portrait_vote.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_q100_vector.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_range_filter.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_scene_exposure.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_spatial_context.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\rtl\matte_window5.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\Filter_Num_27_Questa\tb\tb_axis_vector_matte.sv 
+-- Compiling module axis_vector_matte
+-- Compiling module matte_median5
+-- Compiling module matte_band_clean
+-- Compiling module matte_binomial5
+-- Compiling module matte_chart
+-- Compiling module matte_chart_clean
+-- Compiling module matte_chart_pregrade
+-- Compiling module matte_context
+-- Compiling module matte_denoise
+-- Compiling module matte_jpeg_color
+-- Compiling module matte_jpeg_q100
+-- Compiling module matte_portrait
+-- Compiling module matte_portrait_table_0
+-- Compiling module matte_portrait_table_1
+-- Compiling module matte_portrait_table_2
+-- Compiling module matte_portrait_colors
+-- Compiling module matte_portrait_vote
+-- Compiling module matte_q100_vector
+-- Compiling module matte_range_filter
+-- Compiling module matte_scene_exposure
+-- Compiling module matte_spatial_context
+-- Compiling module matte_window5
+-- Compiling module tb_axis_vector_matte
+
+Top level modules:
+	tb_axis_vector_matte
+End time: 23:52:36 on Dec 04,2026, Elapsed time: 0:00:01
+Errors: 0, Warnings: 0
+
+===== PIC1 (1/12) =====
+PIC1  2048x1152  profile=low-key  stalls=True
+Reading pref.tcl
+
+# 2024.1
+
+# vsim -c -modelsimini build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/modelsim.ini -onfinish exit -l build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/PIC1_transcript.log -wlf build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/PIC1_vsim.wlf work.tb_axis_vector_matte "+INPUT=build/frame_59rupys9/input.rgb" "+OUTPUT=build/frame_59rupys9/output.rgb" "+WIDTH=2048" "+HEIGHT=1152" "+PROFILE=2" "+SEED=401" -do "do sim/run.do" -gPORTRAIT_RECONSTRUCT=1 -gTEXTURE_AWARE=0 -gMATCH_PREVIEW_RGB=1 -gFRAME_WIDTH=2048 -gJPEG_BLOCKS=1 -gFRAME_HEIGHT=1152 
+# Start time: 23:52:37 on Dec 04,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_axis_vector_matte(fast)
+# do sim/run.do
+# RTL progress: 1/1152 rows (0%), 2048/2359296 output pixels
+# RTL progress: 64/1152 rows (5%), 131072/2359296 output pixels
+# RTL progress: 128/1152 rows (11%), 262144/2359296 output pixels
+# RTL progress: 192/1152 rows (16%), 393216/2359296 output pixels
+# RTL progress: 256/1152 rows (22%), 524288/2359296 output pixels
+# RTL progress: 320/1152 rows (27%), 655360/2359296 output pixels
+# RTL progress: 384/1152 rows (33%), 786432/2359296 output pixels
+# RTL progress: 448/1152 rows (38%), 917504/2359296 output pixels
+# RTL progress: 512/1152 rows (44%), 1048576/2359296 output pixels
+# RTL progress: 576/1152 rows (50%), 1179648/2359296 output pixels
+# RTL progress: 640/1152 rows (55%), 1310720/2359296 output pixels
+# RTL progress: 704/1152 rows (61%), 1441792/2359296 output pixels
+# RTL progress: 768/1152 rows (66%), 1572864/2359296 output pixels
+# RTL progress: 832/1152 rows (72%), 1703936/2359296 output pixels
+# RTL progress: 896/1152 rows (77%), 1835008/2359296 output pixels
+# RTL progress: 960/1152 rows (83%), 1966080/2359296 output pixels
+# RTL progress: 1024/1152 rows (88%), 2097152/2359296 output pixels
+# RTL progress: 1088/1152 rows (94%), 2228224/2359296 output pixels
+# RTL progress: 1152/1152 rows (100%), 2359296/2359296 output pixels
+# RTL PASS  2048x1152  input=2359296 output=2359296 cycles=3407690 output_stalls=784733
+# ** Note: $finish    : C:/Users/Ali/OneDrive/Documents/GitHub/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/KV260/simulation_filters/Filter_Num_27_Questa/tb/tb_axis_vector_matte.sv(183)
+#    Time: 6815387 ns  Iteration: 1  Instance: /tb_axis_vector_matte
+# End time: 00:04:07 on Dec 05,2026, Elapsed time: 0:11:30
+# Errors: 0, Warnings: 0
+PIC1: actual vs artwork 65.148799% exact, MAE 1.369143; actual vs golden 100.000000% exact
+
+===== PIC2 (2/12) =====
+PIC2  2048x1152  profile=portrait  stalls=True
+Reading pref.tcl
+
+# 2024.1
+
+# vsim -c -modelsimini build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/modelsim.ini -onfinish exit -l build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/PIC2_transcript.log -wlf build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/PIC2_vsim.wlf work.tb_axis_vector_matte "+INPUT=build/frame_1p0625uj/input.rgb" "+OUTPUT=build/frame_1p0625uj/output.rgb" "+WIDTH=2048" "+HEIGHT=1152" "+PROFILE=0" "+SEED=401" -do "do sim/run.do" -gPORTRAIT_RECONSTRUCT=1 -gTEXTURE_AWARE=0 -gMATCH_PREVIEW_RGB=1 -gFRAME_WIDTH=2048 -gJPEG_BLOCKS=1 -gFRAME_HEIGHT=1152 
+# Start time: 00:04:10 on Dec 05,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_axis_vector_matte(fast)
+# do sim/run.do
+# RTL progress: 1/1152 rows (0%), 2048/2359296 output pixels
+# RTL progress: 64/1152 rows (5%), 131072/2359296 output pixels
+# RTL progress: 128/1152 rows (11%), 262144/2359296 output pixels
+# RTL progress: 192/1152 rows (16%), 393216/2359296 output pixels
+# RTL progress: 256/1152 rows (22%), 524288/2359296 output pixels
+# RTL progress: 320/1152 rows (27%), 655360/2359296 output pixels
+# RTL progress: 384/1152 rows (33%), 786432/2359296 output pixels
+# RTL progress: 448/1152 rows (38%), 917504/2359296 output pixels
+# RTL progress: 512/1152 rows (44%), 1048576/2359296 output pixels
+# RTL progress: 576/1152 rows (50%), 1179648/2359296 output pixels
+# RTL progress: 640/1152 rows (55%), 1310720/2359296 output pixels
+# RTL progress: 704/1152 rows (61%), 1441792/2359296 output pixels
+# RTL progress: 768/1152 rows (66%), 1572864/2359296 output pixels
+# RTL progress: 832/1152 rows (72%), 1703936/2359296 output pixels
+# RTL progress: 896/1152 rows (77%), 1835008/2359296 output pixels
+# RTL progress: 960/1152 rows (83%), 1966080/2359296 output pixels
+# RTL progress: 1024/1152 rows (88%), 2097152/2359296 output pixels
+# RTL progress: 1088/1152 rows (94%), 2228224/2359296 output pixels
+# RTL progress: 1152/1152 rows (100%), 2359296/2359296 output pixels
+# RTL PASS  2048x1152  input=2359296 output=2359296 cycles=3407690 output_stalls=784733
+# ** Note: $finish    : C:/Users/Ali/OneDrive/Documents/GitHub/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/KV260/simulation_filters/Filter_Num_27_Questa/tb/tb_axis_vector_matte.sv(183)
+#    Time: 6815387 ns  Iteration: 1  Instance: /tb_axis_vector_matte
+# End time: 00:16:55 on Dec 05,2026, Elapsed time: 0:12:45
+# Errors: 0, Warnings: 0
+PIC2: actual vs artwork 35.985396% exact, MAE 3.434112; actual vs golden 100.000000% exact
+
+===== PIC3 (3/12) =====
+PIC3  2048x1152  profile=portrait  stalls=True
+Reading pref.tcl
+
+# 2024.1
+
+# vsim -c -modelsimini build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/modelsim.ini -onfinish exit -l build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/PIC3_transcript.log -wlf build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/PIC3_vsim.wlf work.tb_axis_vector_matte "+INPUT=build/frame_mzaemc8l/input.rgb" "+OUTPUT=build/frame_mzaemc8l/output.rgb" "+WIDTH=2048" "+HEIGHT=1152" "+PROFILE=0" "+SEED=401" -do "do sim/run.do" -gPORTRAIT_RECONSTRUCT=1 -gTEXTURE_AWARE=0 -gMATCH_PREVIEW_RGB=1 -gFRAME_WIDTH=2048 -gJPEG_BLOCKS=1 -gFRAME_HEIGHT=1152 
+# Start time: 00:16:59 on Dec 05,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_axis_vector_matte(fast)
+# do sim/run.do
+# RTL progress: 1/1152 rows (0%), 2048/2359296 output pixels
+# RTL progress: 64/1152 rows (5%), 131072/2359296 output pixels
+# RTL progress: 128/1152 rows (11%), 262144/2359296 output pixels
+# RTL progress: 192/1152 rows (16%), 393216/2359296 output pixels
+# RTL progress: 256/1152 rows (22%), 524288/2359296 output pixels
+# RTL progress: 320/1152 rows (27%), 655360/2359296 output pixels
+# RTL progress: 384/1152 rows (33%), 786432/2359296 output pixels
+# RTL progress: 448/1152 rows (38%), 917504/2359296 output pixels
+# RTL progress: 512/1152 rows (44%), 1048576/2359296 output pixels
+# RTL progress: 576/1152 rows (50%), 1179648/2359296 output pixels
+# RTL progress: 640/1152 rows (55%), 1310720/2359296 output pixels
+# RTL progress: 704/1152 rows (61%), 1441792/2359296 output pixels
+# RTL progress: 768/1152 rows (66%), 1572864/2359296 output pixels
+# RTL progress: 832/1152 rows (72%), 1703936/2359296 output pixels
+# RTL progress: 896/1152 rows (77%), 1835008/2359296 output pixels
+# RTL progress: 960/1152 rows (83%), 1966080/2359296 output pixels
+# RTL progress: 1024/1152 rows (88%), 2097152/2359296 output pixels
+# RTL progress: 1088/1152 rows (94%), 2228224/2359296 output pixels
+# RTL progress: 1152/1152 rows (100%), 2359296/2359296 output pixels
+# RTL PASS  2048x1152  input=2359296 output=2359296 cycles=3407690 output_stalls=784733
+# ** Note: $finish    : C:/Users/Ali/OneDrive/Documents/GitHub/KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour/KV260/simulation_filters/Filter_Num_27_Questa/tb/tb_axis_vector_matte.sv(183)
+#    Time: 6815387 ns  Iteration: 1  Instance: /tb_axis_vector_matte
+# End time: 00:30:46 on Dec 05,2026, Elapsed time: 0:13:47
+# Errors: 0, Warnings: 0
+PIC3: actual vs artwork 29.988141% exact, MAE 3.925721; actual vs golden 100.000000% exact
+
+===== PIC4 (4/12) =====
+PIC4  2048x1152  profile=portrait  stalls=True
+Reading pref.tcl
+
+# 2024.1
+
+# vsim -c -modelsimini build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/modelsim.ini -onfinish exit -l build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/PIC4_transcript.log -wlf build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/PIC4_vsim.wlf work.tb_axis_vector_matte "+INPUT=build/frame_a87q_3ke/input.rgb" "+OUTPUT=build/frame_a87q_3ke/output.rgb" "+WIDTH=2048" "+HEIGHT=1152" "+PROFILE=0" "+SEED=401" -do "do sim/run.do" -gPORTRAIT_RECONSTRUCT=1 -gTEXTURE_AWARE=0 -gMATCH_PREVIEW_RGB=1 -gFRAME_WIDTH=2048 -gJPEG_BLOCKS=1 -gFRAME_HEIGHT=1152 
+# Start time: 00:30:50 on Dec 05,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.tb_axis_vector_matte(fast)
+# do sim/run.do
+# RTL progress: 1/1152 rows (0%), 2048/2359296 output pixels
+# RTL progress: 64/1152 rows (5%), 131072/2359296 output pixels
+# RTL progress: 128/1152 rows (11%), 262144/2359296 output pixels
+# RTL progress: 192/1152 rows (16%), 393216/2359296 output pixels
+# RTL progress: 256/1152 rows (22%), 524288/2359296 output pixels
+# RTL progress: 320/1152 rows (27%), 655360/2359296 output pixels
+# RTL progress: 384/1152 rows (33%), 786432/2359296 output pixels
+# RTL progress: 448/1152 rows (38%), 917504/2359296 output pixels
+# RTL progress: 512/1152 rows (44%), 1048576/2359296 output pixels
+# RTL progress: 576/1152 rows (50%), 1179648/2359296 output pixels
+# RTL progress: 640/1152 rows (55%), 1310720/2359296 output pixels
+# RTL progress: 704/1152 rows (61%), 1441792/2359296 output pixels
+# RTL progress: 768/1152 rows (66%), 1572864/2359296 output pixels

@@ -1,0 +1,17 @@
+# vsim -c -modelsimini build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/modelsim.ini -onfinish exit -l build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/PIC6_transcript.log -wlf build/questa/2048x1152_reconstruct/run_20261205T045234_799666Z/PIC6_vsim.wlf work.tb_axis_vector_matte "+INPUT=build/frame_mhmr6gpe/input.rgb" "+OUTPUT=build/frame_mhmr6gpe/output.rgb" "+WIDTH=2048" "+HEIGHT=1152" "+PROFILE=0" "+SEED=401" -do "do sim/run.do" -gPORTRAIT_RECONSTRUCT=1 -gTEXTURE_AWARE=0 -gMATCH_PREVIEW_RGB=1 -gFRAME_WIDTH=2048 -gJPEG_BLOCKS=1 -gFRAME_HEIGHT=1152 
+# Start time: 00:57:26 on Dec 05,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //

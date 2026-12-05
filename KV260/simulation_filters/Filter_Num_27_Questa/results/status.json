@@ -46,6 +46,26 @@
       "artwork_mae": "3.925721",
       "golden_exact_pct": "100.000000",
       "golden_mismatches": 0
+    },
+    {
+      "pic": 4,
+      "file": "PIC4_filtered.bmp",
+      "sha256": "d7b4a581f960a431f8542240e5c87eff1180a2427c070adbd452c9b4a6950f6c",
+      "pixels": 2359296,
+      "artwork_exact_pct": "33.334774",
+      "artwork_mae": "4.906248",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
+    },
+    {
+      "pic": 5,
+      "file": "PIC5_filtered.bmp",
+      "sha256": "a2e5b8475161f952fbd3b4d667c89cc22fd0c4a7a2e0d6da599e78bb61c79dbd",
+      "pixels": 2359296,
+      "artwork_exact_pct": "47.502730",
+      "artwork_mae": "3.763718",
+      "golden_exact_pct": "100.000000",
+      "golden_mismatches": 0
     }
   ],
   "simulator": "questa",
@@ -56,5 +76,5 @@
   "golden_match": null,
   "artwork_match": null,
   "build_directory": "build\\questa\\2048x1152_reconstruct\\run_20261205T045234_799666Z",
-  "current_picture": 4
+  "current_picture": 6
 }
