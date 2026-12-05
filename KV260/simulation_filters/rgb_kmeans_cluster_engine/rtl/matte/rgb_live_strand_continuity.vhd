@@ -1,0 +1,145 @@
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.rgb_cluster_pkg.all;
+use work.rgb_live_matte_pkg.all;
+
+-- A muted bright fibre may lean two pixels between rows. Describe each completed
+-- row using transverse ridges; match these to the present pixel without looking
+-- ahead in the incoming video or feeding enhanced pixels back into the detector.
+entity rgb_live_strand_continuity is
+    generic (WIDTH : positive);
+    port (clk, rst_n : in std_logic; base : in channel; raw_rgb : in rgb8;
+          base_family : in natural range 0 to 7;
+          styled : out channel; style_family : out natural range 0 to 7);
+end entity;
+
+architecture rtl of rgb_live_strand_continuity is
+    type ridge_t is record
+        peak, flank : byte_value;
+    end record;
+    type ridge_array is array (natural range <>) of ridge_t;
+    type descriptor is record
+        ridges : ridge_array(0 to 2);
+        dense_rows : std_logic_vector(5 downto 0);
+        hits : natural range 0 to 32;
+    end record;
+    type line_t is array (0 to WIDTH-1) of descriptor;
+    signal line : line_t;
+    signal prior, pending : descriptor;
+    signal write_valid : boolean;
+    signal write_x : natural range 0 to WIDTH-1;
+    type color_history is array (1 to 8) of rgb8;
+    type density_delay is array (1 to 19) of std_logic_vector(5 downto 0);
+    signal raw_history : color_history;
+    signal ridge_history : ridge_array(1 to 17);
+    signal densities : density_delay;
+    signal seeds, starts : std_logic_vector(31 downto 0);
+    signal hit_count, run_count : natural range 0 to 32;
+
+    signal p0,p1,p2 : channel;
+    signal raw0,raw1,raw2 : rgb8;
+    signal family0,family1,family2 : natural range 0 to 7;
+    signal track1 : integer range -510 to 255;
+    signal context1, weight2 : natural range 0 to 16;
+    signal y2,base_y2,gain2 : byte_value;
+
+    function weight(v : integer) return natural is
+    begin
+        return maximum(0,minimum(16,v));
+    end;
+    function bit_count(b : std_logic) return natural is
+    begin
+        if b='1' then return 1; end if;
+        return 0;
+    end;
+begin
+    process(clk)
+        variable center : rgb8;
+        variable ridge : ridge_t;
+        variable y, rg, gb, best, votes, hits, runs, query_y, lift : integer;
+        variable seed, edge_start, dense : std_logic;
+        variable color : rgb8;
+        variable packed : std_logic_vector(23 downto 0);
+    begin
+        if rising_edge(clk) then
+            if rst_n='0' then
+                p0 <= CHANNEL_ZERO; p1 <= CHANNEL_ZERO; p2 <= CHANNEL_ZERO;
+                styled <= CHANNEL_ZERO; style_family <= 0;
+                seeds <= (others=>'0'); starts <= (others=>'0');
+                hit_count <= 0; run_count <= 0; write_valid <= false;
+            else
+                if write_valid then line(write_x) <= pending; end if;
+                write_valid <= false;
+                p0 <= base;
+                if base.valid='1' then
+                    prior <= line(base.xcnt);
+                    raw0 <= raw_rgb; family0 <= base_family;
+                end if;
+                p1 <= p0; family1 <= family0; raw1 <= raw0;
+                if p0.valid='1' then
+                    y := luma(raw0);
+                    center := raw_history(4);
+                    ridge.peak := luma(center);
+                    ridge.flank := maximum(luma(raw_history(8)),y);
+                    rg := center(0)-center(1); gb := center(1)-center(2);
+                    seed := '0';
+                    if ridge.peak>=ridge.flank+5 and rg>=4 and rg<=24 and
+                       gb>=2 and gb<=14 and ridge.peak>=45 and ridge.peak<=112 then seed := '1'; end if;
+                    edge_start := seed and not seeds(0);
+                    hits := hit_count + bit_count(seed) - bit_count(seeds(31));
+                    runs := run_count + bit_count(edge_start) - bit_count(starts(31));
+                    hit_count <= hits; run_count <= runs;
+                    seeds <= seeds(30 downto 0) & seed; starts <= starts(30 downto 0) & edge_start;
+                    dense := '0';
+                    if hits>=3 and runs>=2 then dense := '1'; end if;
+
+                    raw_history <= raw0 & raw_history(1 to 7);
+                    ridge_history <= ridge & ridge_history(1 to 16);
+                    densities <= prior.dense_rows & densities(1 to 18);
+                    -- The newest seed is centred at x-4. Its 32-wide strip
+                    -- spans x-35..x-4, centred at the write address x-19.
+                    if p0.xcnt>=40 then
+                        pending.ridges <= (ridge_history(17),ridge_history(15),ridge_history(13));
+                        pending.hits <= hits;
+                        pending.dense_rows <= densities(19)(4 downto 0) & dense;
+                        write_x <= p0.xcnt-19; write_valid <= true;
+                    end if;
+
+                    -- min(peak,current)-flank penalizes jumping into a dark gap.
+                    best := -255;
+                    for j in prior.ridges'range loop
+                        best := maximum(best,minimum(prior.ridges(j).peak,y)-prior.ridges(j).flank);
+                    end loop;
+                    track1 <= best;
+                    votes := 0;
+                    for j in prior.dense_rows'range loop votes := votes+bit_count(prior.dense_rows(j)); end loop;
+                    context1 <= weight(minimum((votes-1)*6,(prior.hits+1)*3));
+                end if;
+                p2 <= p1; family2 <= family1; raw2 <= raw1;
+                if p1.valid='1' then
+                    y := luma(raw1); rg := raw1(0)-raw1(1); gb := raw1(1)-raw1(2);
+                    query_y := luma(unpack(p1.red(9 downto 2)&p1.green(9 downto 2)&p1.blue(9 downto 2)));
+                    y2 <= y; base_y2 <= query_y;
+                    gain2 <= maximum(0,minimum(184,2*y+maximum(-8,minimum(20,track1))+20)-query_y);
+                    weight2 <= 0;
+                    if p1.xcnt>=21 and p1.xcnt<WIDTH-19 and p1.ycnt>=6 and family1<=1 and
+                       rg>=2 and rg<=26 and gb>=1 and gb<=16 and y>=38 and y<=108 then
+                        weight2 <= weight(minimum(context1,minimum(2*(track1+8),4*(y/6+3-rg))));
+                    end if;
+                end if;
+
+                styled <= p2; style_family <= family2;
+                lift := (weight2*gain2)/16;
+                if p2.valid='1' and lift>=8 then
+                    for k in color'range loop
+                        color(k) := maximum(0,minimum(255,base_y2+lift+(raw2(k)-y2)/4));
+                    end loop;
+                    packed := pack(color);
+                    styled.red <= packed(23 downto 16)&"00"; styled.green <= packed(15 downto 8)&"00";
+                    styled.blue <= packed(7 downto 0)&"00"; style_family <= 1;
+                end if;
+            end if;
+        end if;
+    end process;
+end architecture;

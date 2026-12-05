@@ -38,6 +38,10 @@ architecture rtl of rgb_live_highlights is
     signal eye_mix, strand_mix : weight;
     signal eye_gain, strand_gain, base_y : byte_value;
 
+    signal highlighted : channel;
+    signal highlighted_family : natural range 0 to 7;
+    signal aligned_raw : rgb8;
+
     function limit_weight(value : integer) return weight is
     begin
         return maximum(0,minimum(16,value));
@@ -60,8 +64,8 @@ begin
                 s0.pixel <= CHANNEL_ZERO;
                 s1.pixel <= CHANNEL_ZERO;
                 s2.pixel <= CHANNEL_ZERO;
-                styled <= CHANNEL_ZERO;
-                style_family <= 0;
+                highlighted <= CHANNEL_ZERO;
+                highlighted_family <= 0;
             else
                 s0.pixel <= base;
                 if base.valid='1' then
@@ -119,8 +123,9 @@ begin
                     strand_gain <= maximum(0,minimum(185,2*y+minimum(24,relief)+10)-base_luma);
                 end if;
 
-                styled <= s2.pixel;
-                style_family <= s2.family_id;
+                aligned_raw <= s2.raw;
+                highlighted <= s2.pixel;
+                highlighted_family <= s2.family_id;
                 if s2.pixel.valid='1' and s2.pixel.xcnt>=10 and s2.pixel.ycnt>=4 then
                     lift := maximum(eye_mix*eye_gain,strand_mix*strand_gain)/16;
                     rg := s2.raw(0)-s2.raw(1);
@@ -130,13 +135,17 @@ begin
                             color(k) := minimum(255,maximum(0,base_y+lift+(s2.raw(k)-s2.y)/4));
                         end loop;
                         packed := pack(color);
-                        styled.red <= packed(23 downto 16) & "00";
-                        styled.green <= packed(15 downto 8) & "00";
-                        styled.blue <= packed(7 downto 0) & "00";
-                        style_family <= 1;
+                        highlighted.red <= packed(23 downto 16) & "00";
+                        highlighted.green <= packed(15 downto 8) & "00";
+                        highlighted.blue <= packed(7 downto 0) & "00";
+                        highlighted_family <= 1;
                     end if;
                 end if;
             end if;
         end if;
     end process;
+    strands : entity work.rgb_live_strand_continuity
+        generic map (WIDTH => WIDTH)
+        port map (clk => clk, rst_n => rst_n, base => highlighted, raw_rgb => aligned_raw,
+                  base_family => highlighted_family, styled => styled, style_family => style_family);
 end architecture;

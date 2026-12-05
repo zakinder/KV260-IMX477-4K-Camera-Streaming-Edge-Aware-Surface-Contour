@@ -29,6 +29,12 @@ The live branch requires no matte ROM, image identifier, eye coordinates or host
   the smoothed base grade. Each valid pixel carries its timing through the added
   four clocks. The first four rows and first ten columns use the base grade while
   the neighbourhood fills.
+* `rgb_live_strand_continuity` follows a bright ridge vertically or up to two pixels
+  diagonally from the preceding row. A 32-pixel strip must contain repeated light
+  crests in multiple recent rows. The current balanced luminance limits the lift
+  when the ridge crosses a dark gap. The pass uses the same learned neutral ramp
+  and adds four clocks. Its descriptor RAM uses one word per column. In the first
+  six rows and at incomplete horizontal windows this pass emits its input.
 * The builder sends 30 RGB888 words through `centroid_lut_in` at addresses 60 down to 31.
   Slots 1–6 cover skin, 7–18 cover neutrals and 19–30 cover six chromatic families.
   Each populated bin uses its mean RGB. Bins with fewer than four samples use their style seed.

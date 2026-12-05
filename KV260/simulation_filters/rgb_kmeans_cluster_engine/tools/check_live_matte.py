@@ -98,6 +98,45 @@ def highlight_queries(raw, width, graded, families):
     return graded, families
 
 
+def strand_queries(raw, width, graded, families):
+    """Compare the present sample with three nearby crests in the prior row."""
+    rgb = np.frombuffer(raw, np.uint8).reshape(-1, width, 3).astype(np.int32)
+    height = len(rgb)
+    if width <= 40 or height <= 6:
+        return graded, families
+    y = luma(rgb.reshape(-1, 3)).reshape(height, width)
+    rg = rgb[:, :, 0] - rgb[:, :, 1]
+    gb = rgb[:, :, 1] - rgb[:, :, 2]
+    flank = np.maximum(np.roll(y, 4, axis=1), np.roll(y, -4, axis=1))
+    seed = ((y >= flank+5) & (rg >= 4) & (rg <= 24) & (gb >= 2) & (gb <= 14)
+            & (y >= 45) & (y <= 112))
+    start = seed & ~np.roll(seed, 1, axis=1)
+    # Only complete windows are applied below. Discard all wrapped borders.
+    hits = sum(np.roll(seed, dx, axis=1).astype(np.int32) for dx in range(-15, 17))
+    runs = sum(np.roll(start, dx, axis=1).astype(np.int32) for dx in range(-15, 17))
+    dense = (hits >= 3) & (runs >= 2)
+    votes = sum(np.roll(dense, dy, axis=0).astype(np.int32) for dy in range(1, 7))
+    track = np.maximum.reduce([
+        np.minimum(y, np.roll(y, (1, dx), axis=(0, 1))) -
+        np.roll(flank, (1, dx), axis=(0, 1)) for dx in (-2, 0, 2)
+    ])
+    weight = np.clip(np.minimum.reduce([(votes-1)*6, (np.roll(hits, 1, axis=0)+1)*3,
+                                        2*(track+8), 4*(y//6+3-rg)]), 0, 16)
+    family = families.reshape(height, width)
+    base_y = luma(graded).reshape(height, width)
+    target = np.minimum(184, 2*y + np.clip(track, -8, 20) + 20)
+    lift = weight*np.maximum(0, target-base_y)//16
+    use = ((lift >= 8) & (family <= 1) & (rg >= 2) & (rg <= 26) & (gb >= 1)
+           & (gb <= 16) & (y >= 38) & (y <= 108))
+    use[:6] = False
+    use[:, :21] = False
+    use[:, -19:] = False
+    tint = np.trunc((rgb-y[:, :, None])/4).astype(np.int32)
+    graded.reshape(height, width, 3)[use] = np.clip((base_y+lift)[:, :, None]+tint, 0, 255)[use]
+    family[use] = 1
+    return graded, families
+
+
 def learn(raw, width):
     rgb,family = features(raw,width)
     samples = rgb[::16]
@@ -121,6 +160,7 @@ def check(previous, current, width, words, output):
     if not np.array_equal(palette,observed):
         raise ValueError("Live LUT readback differs from the preceding frame's learned centroids")
     graded,family = highlight_queries(current, width, *features(current,width))
+    graded,family = strand_queries(current, width, graded, family)
     expected = np.empty_like(graded,dtype=np.uint8)
     for f in range(8):
         first,end = [(0,6),(6,18)][f] if f < 2 else (18+2*(f-2),20+2*(f-2))
