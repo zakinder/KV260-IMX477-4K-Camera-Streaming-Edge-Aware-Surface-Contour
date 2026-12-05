@@ -1,0 +1,99 @@
+Simulation log: C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\results\logs\run_20261205_052356_617493.log
+Compiling for questa...
+$ C:\questasim64_2024.1\win64\vlib.EXE work
+$ C:\questasim64_2024.1\win64\vlog.EXE -sv -work work C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_black_level_pedestal_removal.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_window3x3.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_bad_pixel_correction_noise_reduction.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_colour_balance.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_colour_correction_colour_matrix.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_exposure_balance_automatic_exposure_digital_gain.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_contrast_balance_histogram.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_gamma_tone_curve.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_local_contrast.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_saturation_balance.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_edge_preserving_smoothing.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_image_balance.sv
+QuestaSim-64 vlog 2024.1 Compiler 2024.02 Feb  1 2024
+Start time: 05:23:57 on Dec 05,2026
+vlog -sv -work work C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_black_level_pedestal_removal.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_window3x3.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_bad_pixel_correction_noise_reduction.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_colour_balance.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_colour_correction_colour_matrix.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_exposure_balance_automatic_exposure_digital_gain.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_contrast_balance_histogram.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_gamma_tone_curve.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_local_contrast.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_saturation_balance.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_edge_preserving_smoothing.sv C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_image_balance.sv
+-- Compiling module rgb_black_level_pedestal_removal
+-- Compiling module rgb_window3x3
+-- Compiling module rgb_bad_pixel_correction_noise_reduction
+-- Compiling module rgb_colour_balance
+-- Compiling module rgb_colour_correction_colour_matrix
+** Warning: C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_colour_correction_colour_matrix.sv(37): (vlog-13314) Defaulting port 'cfg_c' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+** Warning: C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_colour_correction_colour_matrix.sv(38): (vlog-13314) Defaulting port 'cfg_o' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+-- Compiling module rgb_exposure_balance_automatic_exposure_digital_gain
+-- Compiling module rgb_contrast_balance_histogram
+-- Compiling module rgb_gamma_tone_curve
+-- Compiling module rgb_local_contrast
+-- Compiling module rgb_saturation_balance
+-- Compiling module rgb_edge_preserving_smoothing
+-- Compiling module rgb_bilateral3x3_pass
+-- Compiling module rgb_image_balance
+
+Top level modules:
+        rgb_image_balance
+End time: 05:23:57 on Dec 05,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 2
+$ C:\questasim64_2024.1\win64\vcom.EXE -2008 -work work C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\clustering\rgb_cluster_pkg.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\clustering\rgb_k_range_lut_pkg.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\clustering\square_root.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\clustering\dynamic_lut_remap.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\clustering\rgb_cluster_core.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\clustering\rgb_kmeans_cluster_engine.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\rgb_stream.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\tb\tb_rgb_kmeans_cluster_engine.vhd
+QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+Start time: 05:23:58 on Dec 05,2026
+vcom -2008 -work work C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\clustering\rgb_cluster_pkg.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\clustering\rgb_k_range_lut_pkg.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\clustering\square_root.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\clustering\dynamic_lut_remap.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\clustering\rgb_cluster_core.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\clustering\rgb_kmeans_cluster_engine.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\rgb_stream.vhd C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\tb\tb_rgb_kmeans_cluster_engine.vhd
+-- Loading package STANDARD
+-- Loading package TEXTIO
+-- Loading package std_logic_1164
+-- Loading package NUMERIC_STD
+-- Compiling package rgb_cluster_pkg
+-- Compiling package body rgb_cluster_pkg
+-- Loading package rgb_cluster_pkg
+-- Loading package rgb_cluster_pkg
+-- Compiling package rgb_k_range_lut_pkg
+-- Compiling entity square_root
+-- Compiling architecture square_root_pipe_rtl of square_root
+-- Loading package rgb_k_range_lut_pkg
+-- Compiling entity dynamic_lut_remap
+-- Compiling architecture rtl of dynamic_lut_remap
+-- Compiling entity rgb_cluster_core
+-- Compiling architecture arch of rgb_cluster_core
+-- Loading entity square_root
+-- Compiling entity rgb_kmeans_cluster_engine
+-- Compiling architecture arch of rgb_kmeans_cluster_engine
+-- Loading entity dynamic_lut_remap
+-- Loading entity rgb_cluster_core
+-- Compiling entity rgb_stream
+-- Compiling architecture rtl of rgb_stream
+-- Loading entity rgb_kmeans_cluster_engine
+-- Loading package ENV
+-- Compiling entity tb_rgb_kmeans_cluster_engine
+-- Compiling architecture sim of tb_rgb_kmeans_cluster_engine
+-- Loading entity rgb_stream
+** Warning: C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\tb\tb_rgb_kmeans_cluster_engine.vhd(137): (vcom-14439) Nonresolved signal 'corrected_count' may have multiple sources.
+  Drivers:
+    C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\tb\tb_rgb_kmeans_cluster_engine.vhd(258):Conditional signal assignment line__258
+** Warning: C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\tb\tb_rgb_kmeans_cluster_engine.vhd(137): (vcom-14439) Nonresolved signal 'output_count' may have multiple sources.
+  Drivers:
+    C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\tb\tb_rgb_kmeans_cluster_engine.vhd(259):Conditional signal assignment line__259
+End time: 05:23:58 on Dec 05,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 2
+[1/12] Simulating PIC1
+PIC1.JPG: 2048 x 1152, palette PIC1.hex
+$ C:\questasim64_2024.1\win64\vsim.EXE -c -onfinish exit -gG_WIDTH=2048 -gG_HEIGHT=1152 -gG_INPUT_FILE=input.rgb -gG_OUTPUT_FILE=output.rgb -gG_PALETTE_FILE=palette.hex -gG_REFERENCE_FILE=corrected.rgb -gG_BALANCE_OUTPUT_FILE=image_balance.rgb -gG_FRAMES=6 work.tb_rgb_kmeans_cluster_engine -do "onerror {quit -code 1}; onbreak {quit -code 1}; set BreakOnAssertion 2; run -all; quit -code 0"
+Reading pref.tcl
+
+# 2024.1
+
+# vsim -c -onfinish exit work.tb_rgb_kmeans_cluster_engine -do "onerror {quit -code 1}; onbreak {quit -code 1}; set BreakOnAssertion 2; run -all; quit -code 0" -gG_FRAMES=6 -gG_REFERENCE_FILE=corrected.rgb -gG_PALETTE_FILE=palette.hex -gG_INPUT_FILE=input.rgb -gG_OUTPUT_FILE=output.rgb -gG_WIDTH=2048 -gG_BALANCE_OUTPUT_FILE=image_balance.rgb -gG_HEIGHT=1152
+# Start time: 05:24:09 on Dec 05,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# ** Error (suppressible): C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_gamma_tone_curve.sv(78): (vopt-7061) Variable 'lr' driven in an always_ff block, may not be driven by any other process. See C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_gamma_tone_curve.sv(51).
+# ** Error (suppressible): C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_gamma_tone_curve.sv(79): (vopt-7061) Variable 'lg' driven in an always_ff block, may not be driven by any other process. See C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_gamma_tone_curve.sv(53).
+# ** Error (suppressible): C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_gamma_tone_curve.sv(80): (vopt-7061) Variable 'lb' driven in an always_ff block, may not be driven by any other process. See C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_gamma_tone_curve.sv(54).
+# ** Error (suppressible): C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_gamma_tone_curve.sv(90): (vopt-7061) Variable 'lr2' driven in an always_ff block, may not be driven by any other process. See C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_gamma_tone_curve.sv(52).
+# ** Error (suppressible): C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_gamma_tone_curve.sv(90): (vopt-7061) Variable 'lr3' driven in an always_ff block, may not be driven by any other process. See C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\image_balance\rgb_gamma_tone_curve.sv(52).
+# Optimization failed
+# ** Error: (vopt-2064) Compiler back-end code generation process terminated with code 12.
+# ** Error: C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\rgb_stream.vhd(80): (vopt-1030) Subprogram "advance" signal formal "x" bounds do not match those of actual.
+# ** Error: C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\rgb_stream.vhd(80): (vopt-1030) Subprogram "advance" signal formal "y" bounds do not match those of actual.
+# ** Error: C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\rgb_stream.vhd(99): (vopt-1030) Subprogram "advance" signal formal "x" bounds do not match those of actual.
+# ** Error: C:\Users\Ali\OneDrive\Documents\GitHub\KV260-IMX477-4K-Camera-Streaming-Edge-Aware-Surface-Contour\KV260\simulation_filters\rgb_kmeans_cluster_engine\rtl\rgb_stream.vhd(99): (vopt-1030) Subprogram "advance" signal formal "y" bounds do not match those of actual.
+# ** Note: Vopt Compiler exiting
+# ** Error: (vopt-2064) Compiler back-end code generation process terminated with code 2.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=11, Warnings=0.
+# Error loading design
+Error loading design
+# End time: 05:24:11 on Dec 05,2026, Elapsed time: 0:00:02
+# Errors: 11, Warnings: 0
+ERROR: vsim.EXE exited with code 12
+Press any key to continue . . .
