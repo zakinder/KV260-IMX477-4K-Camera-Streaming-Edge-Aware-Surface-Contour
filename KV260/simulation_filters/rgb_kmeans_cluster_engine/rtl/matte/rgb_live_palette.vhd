@@ -16,6 +16,7 @@ architecture rtl of rgb_live_palette is
     signal line : line_t;
     signal left : rgb8;
     signal pixel : channel;
+    signal raw_rgb : rgb8;
     signal pixel_family : natural range 0 to 7;
     constant MAX_SAMPLES : positive := (WIDTH*HEIGHT+15)/16;
     subtype accum is natural range 0 to MAX_SAMPLES*255;
@@ -51,6 +52,7 @@ begin
             if rst_n = '1' and source.valid = '1' then
                 x := source.xcnt;
                 c := unpack(source.red(9 downto 2) & source.green(9 downto 2) & source.blue(9 downto 2));
+                raw_rgb <= c;
                 v := c; h := c;
                 if source.ycnt > 0 and close_color(c,line(x)) then v := line(x); end if;
                 if x > 0 and close_color(c,left) then h := left; end if;
@@ -65,7 +67,10 @@ begin
             end if;
         end if;
     end process;
-    styled <= pixel; color_family <= pixel_family;
+    highlights : entity work.rgb_live_highlights
+        generic map (WIDTH => WIDTH)
+        port map (clk => clk, rst_n => rst_n, base => pixel, raw_rgb => raw_rgb,
+                  base_family => pixel_family, styled => styled, style_family => color_family);
     k_ind_w <= 61-slot when state=publish else 255;
     centroid_lut_in <= pack(quotient);
 

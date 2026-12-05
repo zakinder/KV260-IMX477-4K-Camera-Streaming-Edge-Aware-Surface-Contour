@@ -21,6 +21,14 @@ The live branch requires no matte ROM, image identifier, eye coordinates or host
 * `rgb_live_palette` smooths colour-compatible left and upper neighbours using one line of history.
   A shared chroma classifier and tone curve grade the balanced pixels. Every sixteenth valid pixel
   contributes to a luminance or hue bin. At EOF the builder snapshots RGB sums and counts.
+* `rgb_live_highlights` uses four rows of balanced luminance and short horizontal taps
+  to refine the pixel sent to the classifier. A supported, low-chroma highlight next
+  to a dark rim can recover a scleral crescent. A local peak or valley across a row
+  can recover a narrow light strand in dark texture. Both responses select colours
+  from the existing neutral ramp. The six skin centroids are still learned from
+  the smoothed base grade. Each valid pixel carries its timing through the added
+  four clocks. The first four rows and first ten columns use the base grade while
+  the neighbourhood fills.
 * The builder sends 30 RGB888 words through `centroid_lut_in` at addresses 60 down to 31.
   Slots 1–6 cover skin, 7–18 cover neutrals and 19–30 cover six chromatic families.
   Each populated bin uses its mean RGB. Bins with fewer than four samples use their style seed.

@@ -52,6 +52,52 @@ def features(raw, width):
     return np.clip(graded,0,255),family
 
 
+def highlight_queries(raw, width, graded, families):
+    """Apply detail only to search queries. Learn the LUT from the base grade."""
+    rgb = np.frombuffer(raw, np.uint8).reshape(-1, width, 3).astype(np.int32)
+    height = rgb.shape[0]
+    if width <= 10 or height <= 4:
+        return graded, families
+    y = luma(rgb.reshape(-1, 3)).reshape(height, width)
+    center = y[4:, 10:]
+    # All planes below refer to the same accepted raster position.
+    west4, west10 = y[4:, 6:-4], y[4:, :-10]
+    upper, upper5, upper10 = y[:-4, 10:], y[:-4, 5:-5], y[:-4, :-10]
+    taps = [west4, west10, upper, upper5, upper10]
+    floor = np.minimum.reduce(taps)
+    span = np.maximum.reduce(taps) - floor
+    support = np.minimum(center, np.maximum(y[4:, 9:-1], y[3:-1, 10:]))
+    relief = np.maximum(0, support - floor)
+
+    def reversal(a, b, c):
+        return np.maximum(np.minimum(a-b, c-b), np.minimum(b-a, b-c))
+
+    turn = np.maximum(reversal(center, west4, west10), reversal(upper, upper5, upper10))
+    source = rgb[4:, 10:]
+    rg = source[:, :, 0] - source[:, :, 1]
+    gb = source[:, :, 1] - source[:, :, 2]
+    eye_weight = np.clip(np.minimum.reduce([
+        2*(relief-11), 2*(48-floor), 2*(center-38), 2*(96-center), 2*(22-rg), 3*(10-gb)
+    ]), 0, 16)
+    strand_weight = np.clip(np.minimum.reduce([
+        3*(relief-3), 3*(turn-1), 60-span, 4*(rg-2), 4*gb,
+        2*(80-floor), 2*(104-center), 2*(25-rg), 2*(38-np.ptp(source, axis=2))
+    ]), 0, 16)
+    eye_target = np.minimum(170, 2*support + np.minimum(32, relief))
+    strand_target = np.minimum(185, 2*center + np.minimum(24, relief) + 10)
+    base_y = luma(graded).reshape(height, width)[4:, 10:]
+    lift = np.maximum(eye_weight*np.maximum(0, eye_target-base_y),
+                      strand_weight*np.maximum(0, strand_target-base_y)) // 16
+    family = families.reshape(height, width)[4:, 10:]
+    use = (center >= 44) & (((family == 1) & (lift >= 8)) |
+                            ((family == 0) & (lift >= 24) & (rg <= center//6 + 6)))
+    tint = np.trunc((source-center[:, :, None])/4).astype(np.int32)
+    detail = np.clip((base_y + lift)[:, :, None] + tint, 0, 255)
+    family[use] = 1
+    graded.reshape(height, width, 3)[4:, 10:][use] = detail[use]
+    return graded, families
+
+
 def learn(raw, width):
     rgb,family = features(raw,width)
     samples = rgb[::16]
@@ -74,7 +120,7 @@ def check(previous, current, width, words, output):
     observed = np.array([list(bytes.fromhex(w)) for w in words])
     if not np.array_equal(palette,observed):
         raise ValueError("Live LUT readback differs from the preceding frame's learned centroids")
-    graded,family = features(current,width)
+    graded,family = highlight_queries(current, width, *features(current,width))
     expected = np.empty_like(graded,dtype=np.uint8)
     for f in range(8):
         first,end = [(0,6),(6,18)][f] if f < 2 else (18+2*(f-2),20+2*(f-2))
