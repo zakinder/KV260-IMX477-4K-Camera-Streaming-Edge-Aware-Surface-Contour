@@ -43,15 +43,24 @@ if __name__ == "__main__":
     for name in ("balanced", "reference", "palette", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--detail", action="store_true", help="fit the compact surface-detail ROMs")
+    parser.add_argument("--strand-focus", type=Path, metavar="MASK",
+                        help="fit strand-sensitive detail features using a grayscale calibration mask")
     args = parser.parse_args()
+    if args.strand_focus and not args.detail:
+        parser.error("--strand-focus requires --detail")
     colors = [bytes.fromhex(line) for line in args.palette.read_text().splitlines()]
     if len(colors) != 30 or any(len(c) != 3 for c in colors):
         parser.error("Expected 30 RGB888 palette entries")
     with Image.open(args.balanced) as src, Image.open(args.reference) as ref:
         frame = np.asarray(src.convert("RGB"))
         target = np.asarray(ref.convert("RGB").resize(src.size, Image.Resampling.LANCZOS))
+    palette = np.array([list(c) for c in colors])
     if args.detail:
-        from fit_surface_detail import fit as fit_profile
+        from fit_surface_detail import fit as fit_detail
+        focus = None
+        if args.strand_focus:
+            with Image.open(args.strand_focus) as mask:
+                focus = np.asarray(mask.convert("L"))
+        fit_detail(frame, target, palette, args.output, focus)
     else:
-        fit_profile = fit
-    fit_profile(frame, target, np.array([list(c) for c in colors]), args.output)
+        fit(frame, target, palette, args.output)

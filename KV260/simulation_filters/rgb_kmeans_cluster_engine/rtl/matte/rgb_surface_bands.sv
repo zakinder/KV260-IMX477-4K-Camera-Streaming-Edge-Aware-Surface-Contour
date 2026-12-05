@@ -68,7 +68,8 @@ module rgb_surface_bands #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2), paramet
     assign input_features[130+:10]=local_luma[1]-local_luma[2];
     assign input_features[140+:10]=local_luma[2]-local_luma[3];
     if (DETAIL) begin : fine_selector
-        rgb_surface_detail_tree lookup (.clk, .base(input_features), .slot);
+        rgb_surface_detail_tree #(.WIDTH(WIDTH),.XW(XW)) lookup
+            (.clk, .valid, .first_row, .x, .rgb, .base(input_features), .slot);
     end else begin : band_selector
         logic [21*10-1:0] features[0:DEPTH-1];
         assign features[0]=input_features;

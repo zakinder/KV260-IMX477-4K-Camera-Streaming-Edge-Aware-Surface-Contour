@@ -74,7 +74,7 @@ The ROMs can be regenerated from the matching balanced BMP, aligned artwork and 
 
 ### Fine surface detail
 
-Extract `PIC4_surface_detail_profile.zip` in the project directory and run
+Extract `PIC4_chin_strands_profile.zip` in the project directory and run
 
 ```cmd
 run.cmd PIC4 --960x540 --matte-six --eye-whites --surface-detail
@@ -84,7 +84,15 @@ The capture is written to `results/960x540/matte_six/eye_whites/surface_detail/P
 
 For hardware, select `G_MATTE_SIX=true` and `G_SURFACE_GRADE=3`, supply the matte palette on `centroid_lut_in` and include the 21 `surface_detail_00.hex` through `surface_detail_20.hex` files. Each decision stage reads one ROM bank. Each bank contains at most 4,096 words. An early leaf carries its palette slot through the remaining stages. The selector takes 20 clocks from the spatial tap and accepts one pixel per clock. The existing eye bypass is aligned to the same latency.
 
-Regenerate the decision ROMs with `python tools/fit_surface_bands.py --detail balanced.bmp reference.webp rtl/matte/matte_palette.hex profile_dir`. The fitter excludes the same 32×32 reference tiles as the earlier surface-band fit.
+The strand-sensitive profile compares luminance on opposite sides of a sample along four directions using the previous five lines and four columns. This helps distinguish a narrow light strand from a uniformly bright patch. Bit 27 of an internal ROM word extends the feature selector. The previous detail ROMs have this bit clear and retain their original selections and pipeline latency.
+
+To refit this profile at its calibration size, run
+
+```cmd
+python tools/fit_surface_bands.py --detail --strand-focus calibration/PIC4_chin_focus_960x540.png balanced.bmp reference.webp rtl/matte/matte_palette.hex profile_dir
+```
+
+The optional grayscale mask increases the fitting weight of the selected material. The fitter emphasizes differences between light strands and their darker neighbors. It excludes the same 32×32 reference tiles from fitting and from the reference luminance average. The mask is used only for calibration. In live processing, incoming color and line history drive each palette decision. Omitting `--strand-focus` reproduces the earlier detail fitting procedure.
 
 ### Reproducing the PIC4 comparison
 
