@@ -108,7 +108,10 @@ module rgb_image_balance #(
         .m_r(toned.r), .m_g(toned.g), .m_b(toned.b)
     );
 
-    rgb_local_contrast #(.TX(TILES_X), .TY(TILES_Y), .XW(XW), .YW(YW)) local_tone (
+    logic [7:0] tile_y, tile_rb;
+    logic tile_ready;
+    rgb_local_contrast #(.TX(TILES_X), .TY(TILES_Y), .XW(XW), .YW(YW),
+                         .REGIONAL_CHROMA(REFERENCE_BALANCE)) local_tone (
         .clk, .rst_n, .cfg_enable(1'b1), .cfg_height(HEIGHT),
         .cfg_tile_w(XW'(TILE_WIDTH)), .cfg_tile_h(YW'(TILE_HEIGHT)),
         .cfg_inv_tw(17'(65536 / TILE_WIDTH)), .cfg_inv_th(17'(65536 / TILE_HEIGHT)),
@@ -117,7 +120,8 @@ module rgb_image_balance #(
         .s_valid(toned.valid), .s_sof(toned.sof), .s_eol(toned.eol),
         .s_r(toned.r), .s_g(toned.g), .s_b(toned.b),
         .m_valid(local_contrast.valid), .m_sof(local_contrast.sof), .m_eol(local_contrast.eol),
-        .m_r(local_contrast.r), .m_g(local_contrast.g), .m_b(local_contrast.b)
+        .m_r(local_contrast.r), .m_g(local_contrast.g), .m_b(local_contrast.b),
+        .tile_y_s4(tile_y), .tile_rb_s4(tile_rb), .tile_ready_s4(tile_ready)
     );
 
     rgb_saturation_balance #(.SHADOW_CHROMA(1)) saturation (
@@ -134,9 +138,36 @@ module rgb_image_balance #(
 
     logic [23:0] smoothing_input, surface_rgb, bilateral_rgb;
     if (REFERENCE_BALANCE) begin : g_reference
-        logic [23:0] graded_rgb;
+        logic [23:0] base_rgb, graded_rgb, regional_offset;
+        logic [7:0] luma_delay[6];
+        logic [5:0] region_valid;
+        // Gamma (2 clocks) and tile interpolation (4) put the two local
+        // measurements alongside the delayed luminance of the same pixel.
+        always_ff @(posedge clk) begin
+            logic [15:0] y;
+            y = 16'd77*contrast.r + 16'd150*contrast.g + 16'd29*contrast.b + 16'd128;
+            luma_delay[0] <= y[15:8];
+            for (int i=1; i<6; i++) luma_delay[i] <= luma_delay[i-1];
+        end
+        always_ff @(posedge clk or negedge rst_n) begin
+            if (!rst_n) region_valid <= '0;
+            else region_valid <= {region_valid[4:0],tile_ready};
+        end
+        // R-B is stored with a 128 bias. Cover [-16,+48] in eight
+        // intervals, clamping only the coordinate at the endpoints.
+        wire [8:0] rb_pos = tile_rb <= 112 ? 9'd0 : tile_rb >= 176 ? 9'd128 :
+                            (({1'b0,tile_rb} - 9'd112) << 1);
+        rgb_tetrahedral_lut #(.NX(17), .NY(17), .NZ(9),
+                              .INIT_FILE("regional_balance.hex")) regional_transfer (
+            .clk, .s_x({1'b0,luma_delay[5]}), .s_y({1'b0,tile_y}),
+            .s_z(rb_pos), .m_offset(regional_offset)
+        );
         rgb_reference_grade grade (
-            .clk, .s_r(contrast.r), .s_g(contrast.g), .s_b(contrast.b), .m_rgb(graded_rgb)
+            .clk, .s_r(contrast.r), .s_g(contrast.g), .s_b(contrast.b), .m_rgb(base_rgb)
+        );
+        rgb_add_offset regional_color (
+            .s_rgb(base_rgb), .s_offset(region_valid[5] ? regional_offset : 24'h808080),
+            .m_rgb(graded_rgb)
         );
 
         // Select once per input SOF from stage 1's linked black estimate.

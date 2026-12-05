@@ -7,18 +7,25 @@ from PIL import Image
 TX, TY = 16, 8
 def regs(W, H):
     tw, th = -(-W//TX), -(-H//TY); return tw, th, 65536//tw, 65536//th
-def tile_means(a):
-    """Measure the same fixed-point 16×8 tile grid as the RTL."""
-    h, w = a.shape[:2]
+def scalar_tile_means(values):
+    """Measure a single component on the RTL tile grid."""
+    h, w = values.shape
     _, _, inv_w, inv_h = regs(w, h)
     x = np.minimum((np.arange(w)*inv_w) >> 16, TX-1)
     y = np.minimum((np.arange(h)*inv_h) >> 16, TY-1)
     index = (TX*y[:, None] + x).ravel()
-    rgb = a.astype(np.int32)
-    luma = (77*rgb[...,0] + 150*rgb[...,1] + 29*rgb[...,2]) >> 8
     counts = np.bincount(index, minlength=TX*TY)
-    sums = np.bincount(index, weights=luma.ravel(), minlength=TX*TY).astype(np.int64)
+    sums = np.bincount(index, weights=values.ravel(), minlength=TX*TY).astype(np.int64)
     return (sums // np.maximum(counts, 1)).reshape(TY, TX).astype(np.int32)
+
+
+def tile_means(a):
+    rgb = a.astype(np.int32)
+    return scalar_tile_means((77*rgb[...,0] + 150*rgb[...,1] + 29*rgb[...,2]) >> 8)
+
+
+def warmth_means(a):
+    return scalar_tile_means(np.clip(128 + a[...,0].astype(np.int16) - a[...,2], 0, 255))
 
 
 def grid_coords(length, tile_extent, inverse, tile_count):
@@ -30,13 +37,16 @@ def grid_coords(length, tile_extent, inverse, tile_count):
     return left, right, fraction
 
 
-def apply(a, mean, detail=6, equal=4, mid=128, limit=32):
-    h, w = a.shape[:2]
+def interpolate(mean, h, w):
     tw, th, inv_w, inv_h = regs(w, h)
     x0, x1, fx = grid_coords(w, tw, inv_w, TX)
     y0, y1, fy = grid_coords(h, th, inv_h, TY)
     rows = mean[:,x0]*(256-fx) + mean[:,x1]*fx
-    local = (rows[y0]*(256-fy[:,None]) + rows[y1]*fy[:,None] + 32768) >> 16
+    return (rows[y0]*(256-fy[:,None]) + rows[y1]*fy[:,None] + 32768) >> 16
+
+
+def apply(a, mean, detail=6, equal=4, mid=128, limit=32):
+    local = interpolate(mean, *a.shape[:2])
     rgb = a.astype(np.int32)
     luma = (77*rgb[...,0] + 150*rgb[...,1] + 29*rgb[...,2]) >> 8
     delta = (((luma-local)*detail) >> 4) + (((mid-local)*equal) >> 4)

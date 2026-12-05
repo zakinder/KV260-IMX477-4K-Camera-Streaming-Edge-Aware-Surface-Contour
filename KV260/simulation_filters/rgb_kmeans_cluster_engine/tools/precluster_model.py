@@ -42,7 +42,7 @@ def exposure_gain(frame):
     return max(2048, min(16384, mean_gain, ceiling))
 
 
-def corrected_frame(rgb, frames=FRAMES, *, reference_balance=True, stage6=False):
+def corrected_frame(rgb, frames=FRAMES, *, reference_balance=True, stage6=False, calibration_inputs=False):
     """Predict the captured frame for the image testbench's repeated-frame timing.
 
     Histogram and gain solvers snapshot at SOF and apply frame N's
@@ -57,6 +57,7 @@ def corrected_frame(rgb, frames=FRAMES, *, reference_balance=True, stage6=False)
     gr, gb, ae, sat_gain = ONE, ONE, ONE, ONE
     lo, hi = 0, 255
     active_mean = np.full((local.TY, local.TX), 128, np.int32)
+    active_warmth = active_mean.copy()
     lut = gamma.curve("cartoon")
     for i in range(frames):
         if i >= 2:
@@ -84,12 +85,16 @@ def corrected_frame(rgb, frames=FRAMES, *, reference_balance=True, stage6=False)
         offset, stretch = contrast.params(lo, hi, strength=8)
         stretched = contrast.apply(exposed, offset, stretch)
         if i+1 == frames:
+            if calibration_inputs or (reference_balance and level >= 12 and not stage6):
+                region = None
+                if i > 0:
+                    region = (local.interpolate(active_mean, *rgb.shape[:2]),
+                              local.interpolate(active_warmth, *rgb.shape[:2]))
+                if calibration_inputs:
+                    return stretched, region
+                return smoothing.run(reference_grade.apply(stretched, region), green_surfaces=False)
             if stage6:
                 return stretched
-            # After reset, repeated still frames cross the entry threshold or
-            # stay on the original curve. Alternating scenes are tested in RTL.
-            if reference_balance and level >= 12:
-                return smoothing.run(reference_grade.apply(stretched), green_surfaces=False)
         toned = lut[stretched]
         enhanced = local.apply(toned, active_mean)
         if i+1 == frames:
@@ -98,3 +103,6 @@ def corrected_frame(rgb, frames=FRAMES, *, reference_balance=True, stage6=False)
         history.append((r, b, exposure_gain(balanced), low, high, saturation.estimate(enhanced)))
         target = local.tile_means(toned)
         active_mean = target if i == 0 else active_mean + ((target-active_mean) >> 1)
+        if reference_balance or calibration_inputs:
+            warm = local.warmth_means(toned)
+            active_warmth = warm if i == 0 else active_warmth + ((warm-active_warmth) >> 1)

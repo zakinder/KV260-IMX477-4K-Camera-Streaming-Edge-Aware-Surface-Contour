@@ -11,11 +11,11 @@ DEFAULT = ROOT / "results/960x540/PIC1_image_balance.bmp"
 REFERENCE = ROOT / "reference/PIC1_reference_balanced_2048x1152.bmp"
 # Center X/Y, radii in the original 960x540 annotation, allowed mean RGB error.
 REGIONS = (
-    ("Temple", 472,117,17,43, 13), ("Forehead", 700,141,43,34, 8),
-    ("Chin", 672,477,28,30, 11), ("Mouth shadow", 575,419,49,49, 9),
-    ("Nose highlight", 661,275,12,22, 7), ("Cheek", 520,310,28,30, 9),
-    ("Wall", 881,224,53,150, 4), ("Chair", 120,385,50,30, 11),
-    ("Jacket", 355,480,38,17, 9), ("Behind chair", 120,100,72,42, 6),
+    ("Temple", 472,117,17,43, 9.8), ("Forehead", 700,141,43,34, 5.6),
+    ("Chin", 672,477,28,30, 5.7), ("Mouth shadow", 575,419,49,49, 6.0),
+    ("Nose highlight", 661,275,12,22, 4.2), ("Cheek", 520,310,28,30, 6.5),
+    ("Wall", 881,224,53,150, 1.7), ("Chair", 120,385,50,30, 3.3),
+    ("Jacket", 355,480,38,17, 6.8), ("Behind chair", 120,100,72,42, 3.6),
 )
 # SHA-256 over top-down RGB888, measured in the parent RTL before calibration.
 PIC10_BASELINE = {
@@ -37,18 +37,24 @@ def check_pic1(capture, reference):
     yy, xx = np.ogrid[:h, :w]
     error = np.mean(np.abs(actual - expected), axis=2)
     holdout = (3*(yy*1152//h//64) + xx*2048//w//64) % 5 == 0
-    passed = error.mean() <= 8 and error[holdout].mean() <= 9
+    passed = error.mean() <= 5.6 and error[holdout].mean() <= 5.9
     print(f"PIC1 {w}x{h}: mean RGB error {error.mean():.2f}, holdout {error[holdout].mean():.2f}")
     for name, x, y, rx, ry, limit in REGIONS:
         mask = ((xx*960/w-x)/rx)**2 + ((yy*540/h-y)/ry)**2 < 1
         mae = error[mask].mean()
         ok = mae <= limit
-        message = f"{name:16s} RGB error {mae:5.2f}  limit {limit:2d}"
+        message = f"{name:16s} RGB error {mae:5.2f}  limit {limit:3.1f}"
         if name in ("Chin", "Forehead"):
             gray = (np.ptp(actual[mask], axis=1) <= 6).mean()
             goal = (np.ptp(expected[mask], axis=1) <= 6).mean()
-            ok &= abs(gray-goal) <= 0.08
+            ok &= abs(gray-goal) <= 0.05
             message += f"  near-gray {gray:.1%}  target {goal:.1%}"
+        if name == "Chin":
+            weights = np.array([77, 150, 29], dtype=np.int32)
+            y = np.median(actual[mask] @ weights) / 256
+            target_y = np.median(expected[mask] @ weights) / 256
+            ok &= abs(y-target_y) <= 3.5
+            message += f"  median luma {y:.1f}  target {target_y:.1f}"
         print(message, "PASS" if ok else "FAIL")
         passed &= ok
     return size, passed

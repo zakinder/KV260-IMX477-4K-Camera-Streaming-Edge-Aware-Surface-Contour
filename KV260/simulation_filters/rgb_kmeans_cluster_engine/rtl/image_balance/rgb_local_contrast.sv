@@ -34,7 +34,8 @@ module rgb_local_contrast #(
     parameter int XW = 13,
     parameter int YW = 13,
     parameter int SW = 32,                 // tile sum width
-    parameter int IIR_SHIFT = 1
+    parameter int IIR_SHIFT = 1,
+    parameter bit REGIONAL_CHROMA = 0
 )(
     input  logic          clk,
     input  logic          rst_n,
@@ -55,7 +56,10 @@ module rgb_local_contrast #(
     input  logic          s_valid, s_sof, s_eol,
     input  logic [DW-1:0] s_r, s_g, s_b,
     output logic          m_valid, m_sof, m_eol,
-    output logic [DW-1:0] m_r, m_g, m_b
+    output logic [DW-1:0] m_r, m_g, m_b,
+    // Bilinearly interpolated measurements at stage 4 (two clocks before RGB).
+    output logic [DW-1:0] tile_y_s4, tile_rb_s4,
+    output logic          tile_ready_s4
 );
     localparam int NT  = TX * TY;
     localparam int TXW = TX < 2 ? 1 : $clog2(TX);
@@ -92,7 +96,6 @@ module rgb_local_contrast #(
     wire [TYW-1:0] sty = TYW'(clampi(px_y >> 16, TY-1));
     wire [TW-1:0] sti = TW'(sty * TX + stx);
 
-    logic [SW-1:0] tsum [2][NT];
     logic [23:0] tcnt [2][NT];
     logic [NT-1:0] present [2];
     logic write_bank, mean_bank;
@@ -104,7 +107,6 @@ module rgb_local_contrast #(
 
     always_ff @(posedge clk) begin
         if (s_valid) begin
-            tsum[write_bank][sti] <= present[write_bank][sti] ? tsum[write_bank][sti] + luma : SW'(luma);
             tcnt[write_bank][sti] <= present[write_bank][sti] ? tcnt[write_bank][sti] + 1'b1 : 24'd1;
         end
     end
@@ -122,60 +124,49 @@ module rgb_local_contrast #(
 
     // A scan writes an inactive estimate bank. Each accepted SOF captures
     // the last complete estimate, so late solver updates cannot tear a frame.
-    logic [DW-1:0] estimates [2][NT];
-    logic [DW-1:0] mean_act [NT];
     logic first_upd;
-    logic [SW-1:0] num, quo; logic [24:0] rem; logic [23:0] den;
-    logic [5:0]    cnt;
-
-    task automatic load_div(input logic [TW-1:0] i);
-        num <= present[!write_bank][i] ? tsum[!write_bank][i] : '0;
-        den <= present[!write_bank][i] ? tcnt[!write_bank][i] : 24'd1;
-        rem <= '0; quo <= '0; cnt <= 6'(SW);
-    endtask
-
+    logic [5:0] cnt;
+    logic [23:0] den;
+    wire load_div = st == S_DIV && cnt == 0;
+    wire shift_div = st == S_DIV && cnt != 0;
+    wire save_mean = shift_div && cnt == 1;
+    wire publish = s_valid && s_sof && !first_upd;
+    wire scan_present = present[!write_bank][ti];
+    wire accum_present = present[write_bank][sti];
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             st <= S_IDLE; ti <= '0; first_upd <= 1'b1; mean_bank <= 1'b0;
-            num <= '0; quo <= '0; rem <= '0; den <= '0; cnt <= '0;
-        end else begin
-            case (st)
-              S_IDLE: if (frame_end) begin ti <= '0; st <= S_DIV; end
-              S_DIV:  begin
-                          if (cnt == 0) load_div(ti);      // first cycle: load
-                          else begin
-                              logic [24:0] r2; logic [SW-1:0] q2;
-                              r2 = {rem[23:0], num[SW-1]};
-                              if (r2 >= {1'b0,den}) begin rem <= r2 - {1'b0,den}; q2 = {quo[SW-2:0],1'b1}; end
-                              else                  begin rem <= r2;              q2 = {quo[SW-2:0],1'b0}; end
-                              num <= num << 1; quo <= q2; cnt <= cnt - 1'b1;
-                              if (cnt == 1) begin
-                                  logic [DW-1:0] mv; logic signed [DW+1:0] d;
-                                  mv = (q2 > MAXV) ? DW'(MAXV) : q2[DW-1:0];
-                                  d  = $signed({2'b0,mv}) - $signed({2'b0,estimates[!mean_bank][ti]});
-                                  estimates[mean_bank][ti] <= first_upd ? mv
-                                      : DW'($signed({2'b0,estimates[!mean_bank][ti]}) + (d >>> IIR_SHIFT));
-                                  st <= S_NEXT;
-                              end
-                          end
-                      end
-              S_NEXT: begin
-                          cnt <= '0;
-                          if (ti == NT-1) begin ti <= '0; st <= S_IDLE; first_upd <= 1'b0; mean_bank <= !mean_bank; end
-                          else begin ti <= ti + 1'b1; st <= S_DIV; end
-                      end
-            endcase
-        end
+            den <= '0; cnt <= '0;
+        end else case (st)
+            S_IDLE: if (frame_end) begin ti <= '0; st <= S_DIV; end
+            S_DIV: if (load_div) begin
+                den <= scan_present ? tcnt[!write_bank][ti] : 24'd1;
+                cnt <= 6'(SW);
+            end else begin
+                cnt <= cnt - 1'b1;
+                if (save_mean) st <= S_NEXT;
+            end
+            S_NEXT: begin
+                cnt <= '0;
+                if (ti == NT-1) begin
+                    ti <= '0; st <= S_IDLE; first_upd <= 1'b0; mean_bank <= !mean_bank;
+                end else begin ti <= ti + 1'b1; st <= S_DIV; end
+            end
+            default: st <= S_IDLE;
+        endcase
     end
-    assign sts_busy = (st != S_IDLE);
+    assign sts_busy = st != S_IDLE;
 
+    logic frame_ready;
+    logic [3:0] ready_pipe;
     always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            for (int i = 0; i < NT; i++) mean_act[i] <= DW'(128);
-        end else if (s_valid && s_sof && !first_upd) begin
-            for (int i = 0; i < NT; i++) mean_act[i] <= estimates[!mean_bank][i];
+        if (!rst_n) begin frame_ready <= 1'b0; ready_pipe <= '0; end
+        else begin
+            if (s_valid && s_sof) frame_ready <= !first_upd;
+            ready_pipe <= {ready_pipe[2:0], (s_valid && s_sof) ? !first_upd : frame_ready};
         end
     end
+    assign tile_ready_s4 = ready_pipe[3];
 
     //------------------------------------------------------------------
     // Apply: stage 1 - interpolation coordinates (tile-centre grid)
@@ -199,34 +190,43 @@ module rgb_local_contrast #(
         else begin iy0 <= TYW'(iyi); iy1 <= TYW'(iyi+1); fy <= uy[15:8]; end
         p1r <= s_r; p1g <= s_g; p1b <= s_b; l1 <= luma;
     end
-    // stage 2 - fetch 4 tile means
-    logic [DW-1:0] m00, m01, m10, m11, p2r, p2g, p2b, l2; logic [7:0] fx2, fy2;
-    always_ff @(posedge clk) begin
-        m00 <= mean_act[iy0 * TX + ix0]; m01 <= mean_act[iy0 * TX + ix1];
-        m10 <= mean_act[iy1 * TX + ix0]; m11 <= mean_act[iy1 * TX + ix1];
-        fx2 <= fx; fy2 <= fy; p2r <= p1r; p2g <= p1g; p2b <= p1b; l2 <= l1;
+    // Share the bank selection, pixel counts, divider schedule and tile
+    // coordinates; each component retains its own sums and frozen mean map.
+    logic [DW-1:0] warm_sample;
+    if (REGIONAL_CHROMA) begin : g_warm_sample
+        wire signed [DW+1:0] biased = $signed({2'b00,s_r}) - $signed({2'b00,s_b}) +
+                                      $signed((DW+2)'(1 << (DW-1)));
+        assign warm_sample = biased < 0 ? '0 : biased > MAXV ? {DW{1'b1}} : biased[DW-1:0];
+    end else assign warm_sample = '0;
+
+    localparam int LANES = REGIONAL_CHROMA ? 2 : 1;
+    logic [DW-1:0] means_s4[LANES];
+    for (genvar c=0; c<LANES; c++) begin : g_mean
+        rgb_tile_mean_lane #(.DW(DW), .SW(SW), .NT(NT), .TW(TW), .IIR_SHIFT(IIR_SHIFT)) lane (
+            .clk, .rst_n, .s_valid, .sample(c == 0 ? luma : warm_sample),
+            .write_bank, .mean_bank, .sti, .ti, .accum_present, .scan_present,
+            .load_div, .shift_div, .save_mean, .den, .first_upd, .publish,
+            .i00(TW'(iy0*TX+ix0)), .i01(TW'(iy0*TX+ix1)),
+            .i10(TW'(iy1*TX+ix0)), .i11(TW'(iy1*TX+ix1)), .fx, .fy,
+            .mean_s4(means_s4[c])
+        );
     end
-    // stage 3 - horizontal interpolation
-    logic [DW+8:0] top, bot; logic [7:0] fy3; logic [DW-1:0] p3r, p3g, p3b, l3;
+    assign tile_y_s4 = means_s4[0];
+    if (REGIONAL_CHROMA) assign tile_rb_s4 = means_s4[1];
+    else assign tile_rb_s4 = DW'(128);
+
+    logic [DW-1:0] p2r, p2g, p2b, l2, p3r, p3g, p3b, l3, p4r, p4g, p4b, l4;
     always_ff @(posedge clk) begin
-        top <= m00 * (9'd256 - fx2) + m01 * fx2;
-        bot <= m10 * (9'd256 - fx2) + m11 * fx2;
-        fy3 <= fy2; p3r <= p2r; p3g <= p2g; p3b <= p2b; l3 <= l2;
-    end
-    // stage 4 - vertical interpolation -> local mean
-    logic [DW-1:0] lm, p4r, p4g, p4b, l4;
-    always_ff @(posedge clk) begin
-        logic [DW+17:0] t;
-        t = top * (9'd256 - fy3) + bot * fy3 + (1 << 15);
-        lm <= t[DW+15:16];
-        p4r <= p3r; p4g <= p3g; p4b <= p3b; l4 <= l3;
+        {p2r,p2g,p2b,l2} <= {p1r,p1g,p1b,l1};
+        {p3r,p3g,p3b,l3} <= {p2r,p2g,p2b,l2};
+        {p4r,p4g,p4b,l4} <= {p3r,p3g,p3b,l3};
     end
     // stage 5 - delta
     logic signed [DW+1:0] dl; logic [DW-1:0] p5r, p5g, p5b;
     always_ff @(posedge clk) begin
         logic signed [DW+8:0] det, eq, s;
-        det = (($signed({1'b0,l4}) - $signed({1'b0,lm})) * $signed({1'b0,cfg_detail})) >>> 4;
-        eq  = (($signed({1'b0,cfg_mid}) - $signed({1'b0,lm})) * $signed({1'b0,cfg_equal})) >>> 4;
+        det = (($signed({1'b0,l4}) - $signed({1'b0,tile_y_s4})) * $signed({1'b0,cfg_detail})) >>> 4;
+        eq  = (($signed({1'b0,cfg_mid}) - $signed({1'b0,tile_y_s4})) * $signed({1'b0,cfg_equal})) >>> 4;
         s   = det + eq;
         if (s >  $signed({1'b0,cfg_limit})) s =  $signed({1'b0,cfg_limit});
         if (s < -$signed({1'b0,cfg_limit})) s = -$signed({1'b0,cfg_limit});
@@ -252,4 +252,74 @@ module rgb_local_contrast #(
             en <= {en[4:0], cfg_enable};
         end
     assign m_valid = v[5]; assign m_sof = sf[5]; assign m_eol = el[5];
+endmodule
+
+// One scalar statistic on the shared tile grid. The original luma lane and
+// the optional encoded R-B lane complete divisions on precisely the same clock.
+module rgb_tile_mean_lane #(
+    parameter int DW=8, SW=32, NT=128, TW=7, IIR_SHIFT=1
+)(
+    input logic clk, rst_n, s_valid,
+    input logic [DW-1:0] sample,
+    input logic write_bank, mean_bank,
+    input logic [TW-1:0] sti, ti,
+    input logic accum_present, scan_present, load_div, shift_div, save_mean,
+    input logic [23:0] den,
+    input logic first_upd, publish,
+    input logic [TW-1:0] i00, i01, i10, i11,
+    input logic [7:0] fx, fy,
+    output logic [DW-1:0] mean_s4
+);
+    logic [SW-1:0] sums[2][NT], numerator, quotient;
+    logic [24:0] remainder;
+    logic [DW-1:0] estimates[2][NT], active[NT];
+    always_ff @(posedge clk) begin
+        if (s_valid)
+            sums[write_bank][sti] <= accum_present ? sums[write_bank][sti] + sample : SW'(sample);
+        if (load_div) begin
+            numerator <= scan_present ? sums[!write_bank][ti] : '0;
+            quotient <= '0;
+            remainder <= '0;
+        end else if (shift_div) begin
+            logic [24:0] next_rem;
+            logic [SW-1:0] next_q;
+            logic [DW-1:0] measured;
+            logic signed [DW+1:0] difference;
+            next_rem = {remainder[23:0],numerator[SW-1]};
+            next_q = quotient << 1;
+            if (next_rem >= {1'b0,den}) begin
+                next_rem = next_rem - {1'b0,den};
+                next_q[0] = 1'b1;
+            end
+            numerator <= numerator << 1;
+            quotient <= next_q;
+            remainder <= next_rem;
+            if (save_mean) begin
+                measured = next_q > (1<<DW)-1 ? {DW{1'b1}} : DW'(next_q);
+                difference = $signed({2'b00,measured}) - $signed({2'b00,estimates[!mean_bank][ti]});
+                estimates[mean_bank][ti] <= first_upd ? measured :
+                    DW'($signed({2'b00,estimates[!mean_bank][ti]}) + (difference >>> IIR_SHIFT));
+            end
+        end
+    end
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) for (int i=0; i<NT; i++) active[i] <= DW'(128);
+        else if (publish) for (int i=0; i<NT; i++) active[i] <= estimates[!mean_bank][i];
+    end
+
+    logic [DW-1:0] m00, m01, m10, m11;
+    logic [7:0] fx2, fy2, fy3;
+    logic [DW+8:0] top, bottom;
+    always_ff @(posedge clk) begin
+        logic [DW+17:0] total;
+        m00 <= active[i00]; m01 <= active[i01];
+        m10 <= active[i10]; m11 <= active[i11];
+        fx2 <= fx; fy2 <= fy;
+        top <= m00*(9'd256-fx2) + m01*fx2;
+        bottom <= m10*(9'd256-fx2) + m11*fx2;
+        fy3 <= fy2;
+        total = top*(9'd256-fy3) + bottom*fy3 + (1<<15);
+        mean_s4 <= total[DW+15:16];
+    end
 endmodule

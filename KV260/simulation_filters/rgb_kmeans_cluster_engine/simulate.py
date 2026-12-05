@@ -84,7 +84,7 @@ def sources(suffix):
 
 
 def compile_design(name, tools, work, log, balance_only=False):
-    for rom in ("gamma_cartoon.hex", "reference_balance.hex"):
+    for rom in ("gamma_cartoon.hex", "reference_balance.hex", "regional_balance.hex"):
         shutil.copyfile(ROOT / "rtl" / "image_balance" / rom, work / rom)
     if balance_only:
         if name == "questa":

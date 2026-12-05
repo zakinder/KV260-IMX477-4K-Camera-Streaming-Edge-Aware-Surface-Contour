@@ -11,7 +11,8 @@ module tb_rgb_local_contrast #(
     rgb_local_contrast dut(.clk,.rst_n,.cfg_enable(1'b1),
         .cfg_tile_w(13'(TWD)),.cfg_tile_h(13'(THD)),.cfg_height(13'(H)),.cfg_inv_tw(17'(65536/TWD)),.cfg_inv_th(17'(65536/THD)),
         .cfg_detail(6'd6),.cfg_equal(6'd4),.cfg_mid(8'd128),.cfg_limit(8'd32),.sts_busy(busy),
-        .s_valid,.s_sof,.s_eol,.s_r,.s_g,.s_b,.m_valid,.m_sof,.m_eol,.m_r,.m_g,.m_b);
+        .s_valid,.s_sof,.s_eol,.s_r,.s_g,.s_b,.m_valid,.m_sof,.m_eol,.m_r,.m_g,.m_b,
+        .tile_y_s4(),.tile_rb_s4(),.tile_ready_s4());
 
     rgb_stage_image_driver #(
         .W(W), .H(H), .NF(NF), .HBLANK(HBLANK), .VBLANK(VBLANK),

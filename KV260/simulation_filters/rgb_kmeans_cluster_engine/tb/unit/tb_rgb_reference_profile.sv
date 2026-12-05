@@ -11,7 +11,7 @@ module tb_rgb_reference_profile;
 
     bit expected[FRAMES], active;
     int written, at_smoother, emitted, smooth_frame, output_frame;
-    int entries, exits, retained_high, retained_low;
+    int entries, exits, retained_high, retained_low, cold_pixels, regional_changes;
 
     always @(posedge clk) begin
         if (rst_n) begin
@@ -27,6 +27,16 @@ module tb_rgb_reference_profile;
                 expected[written++] = active;
             end
             if (dut.saturated.valid) begin
+                if (!dut.g_reference.region_valid[5]) begin
+                    if (dut.g_reference.graded_rgb !== dut.g_reference.base_rgb)
+                        $fatal(1, "Applied a regional correction before a map was available");
+                    cold_pixels++;
+                end else if (dut.g_reference.graded_rgb != dut.g_reference.base_rgb) regional_changes++;
+                for (int c=0; c<3; c++) begin
+                    int difference;
+                    difference = int'(dut.g_reference.graded_rgb[8*c +: 8]) - int'(dut.g_reference.base_rgb[8*c +: 8]);
+                    if (difference < -24 || difference > 24) $fatal(1, "Unbounded regional correction");
+                end
                 smooth_frame = at_smoother / PIXELS;
                 if (smooth_frame >= written ||
                     dut.saturated.sof !== (at_smoother % PIXELS == 0) ||
@@ -76,7 +86,8 @@ module tb_rgb_reference_profile;
         {s_valid,s_sof,s_eol} = '0;
         repeat (12*W+256) @(negedge clk);
         if (written != FRAMES || emitted != FRAMES*PIXELS || at_smoother != emitted ||
-            entries < 2 || exits < 2 || retained_high == 0 || retained_low == 0)
+            entries < 2 || exits < 2 || retained_high == 0 || retained_low == 0 ||
+            cold_pixels == 0 || regional_changes == 0)
             $fatal(1, "Incomplete transition coverage: in=%0d pixels=%0d entries=%0d exits=%0d held=%0d/%0d",
                    written, emitted, entries, exits, retained_high, retained_low);
         $display("REFERENCE_PROFILE_PASS: %0d frames, %0d entries, %0d exits", written, entries, exits);

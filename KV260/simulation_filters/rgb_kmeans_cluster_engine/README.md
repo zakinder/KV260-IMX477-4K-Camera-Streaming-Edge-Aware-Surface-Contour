@@ -1,8 +1,8 @@
 # RGB K-means cluster engine
 
-The hardware and testbench DUT is `rgb_stream`. It instantiates `rgb_image_balance` followed by `rgb_kmeans_cluster_engine`. The balance wrapper uses ten processing stages. Frames with a raised black pedestal can use a calibrated RGB transfer in parallel with stages 7–9 before the final bilateral smoothing. The engine compares each corrected pixel with its 30 programmed centroids. For still-image simulation, the runner loads one palette per photograph and writes the final image-balance and clustering outputs to separate 24-bit BMPs.
+The hardware and testbench DUT is `rgb_stream`. It instantiates `rgb_image_balance` followed by `rgb_kmeans_cluster_engine`. The balance wrapper uses ten processing stages. Frames with a raised black pedestal can use a calibrated RGB transfer and a regional correction in parallel with stages 7–9 before the final bilateral smoothing. The engine compares each corrected pixel with its 30 programmed centroids. For still-image simulation, the runner loads one palette per photograph and writes the final image-balance and clustering outputs to separate 24-bit BMPs.
 
-The current results include the [PIC1 comparison](reference/PIC1_balance_comparison.jpg) and the [PIC1–PIC7 and PIC10 contact sheet](reference/PIC1_PIC7_PIC10_balance_comparison.jpg).
+The checked-in image examples are from the preceding color profile. Run the balance-only command below to regenerate the refined outputs from this revision.
 
 ## Run on Windows
 
@@ -45,7 +45,7 @@ Full-size output is 2048 × 1152 for the included photos. The testbench repeats 
 | 05 | `rgb_exposure_balance_automatic_exposure_digital_gain` | Target center-weighted mean luma 110 and highlight level 235. Bound gain to 0.5–4×. |
 | 06 | `rgb_contrast_balance_histogram` | Stretch using the frame histogram at 8/16 strength, minimum span 64, maximum stretch 3×. Its RGB output feeds both tone paths. |
 | 07 | `rgb_gamma_tone_curve` | Apply the linked cartoon tone curve on the original path. |
-| 08 | `rgb_local_contrast` | Adjust local contrast on a 16×8 grid on the original path. Detail 6, equalization 4, midpoint 128, adjustment limit 32. |
+| 08 | `rgb_local_contrast` | Adjust local contrast on a 16×8 grid on the original path. Detail 6, equalization 4, midpoint 128, adjustment limit 32. The reference path also reads interpolated tile luma and red-minus-blue color. |
 | 09 | `rgb_saturation_balance` | On the original path target saturation 45 with gains 0.75–1.5×, shadow-chroma taper and skin protection. The alternative reference grade replaces the combined output of stages 07–09. |
 | 10 | `rgb_edge_preserving_smoothing` | Run three 3×3 bilateral passes, range shift 3. Send the ordinary bilateral RGB for reference-graded frames. On the original path, `GREEN_SURFACES` enables the existing local channel-order correction. |
 
@@ -55,62 +55,59 @@ Set `G_WIDTH` and `G_HEIGHT` to the active raster. The VHDL wrapper takes RGB888
 
 PIC1's previous output lost weak color along the forehead and chin and drove the bright nose nearly white. Moving the calibration tap to the histogram-stage output preserves channel differences before the original tone curve, local contrast and shadow saturation act on them. The final three bilateral filters still smooth noise. The reference path takes their RGB directly so that warm chair and jacket colors in the approved BMP survive the surface correction.
 
-`rgb_reference_grade.sv` uses 17 luminance knots and nine knots on each of the R−G and G−B axes. It interpolates four neighboring RGB residuals with integer weights, adds them to the source and saturates to RGB888. The 1,377 entries in `reference_balance.hex` occupy 4,131 bytes of coefficient data. The pipelined transfer accepts one pixel per clock and matches the 12-clock latency of stages 07–09. Those original stages continue to collect statistics on every frame.
+The base transfer in `rgb_reference_grade.sv` has 17 luminance knots and nine knots on each of the R−G and G−B axes. A second table corrects the base result using current pixel luma, neighborhood luma and neighborhood R−B. It can lift the chin shadow while keeping a chair or jacket of similar pixel brightness a different color. Each regional channel correction is bounded to ±24 RGB codes. Both paths feed the existing three bilateral passes.
+
+Stage 8 measures luma and encoded R−B from tone-curve RGB on the same 16×8 grid. Both statistics share pixel counts, bank selection, division timing and tile coordinates. Only complete maps are published at valid SOF. Interpolation between tile centers produces a smooth correction across tile boundaries. The base transfer operates alone until a complete map is available. A rapid scene change can briefly use the preceding scene's map.
+
+`rgb_tetrahedral_lut.sv` implements the six-clock interpolation shared by both tables. `reference_balance.hex` has 1,377 RGB entries and `regional_balance.hex` has 2,601. Together they contain 11,934 bytes of coefficients. The two lookups run in parallel at one pixel per clock. Their RGB output still aligns with the 12-clock stages 07–09 path, including pixel-valid gaps.
 
 At a valid input SOF, the active linked black pedestal selects the profile. An estimate ≥12 selects the calibrated path, ≤6 selects the original path, and intermediate estimates retain the last selection. The power-on selection is the original path. This is a scene statistic. A new scene with a similar pedestal can select the same grade. The selector uses neither a photo identifier nor pixel coordinates. Set `REFERENCE_BALANCE=0` on `rgb_image_balance` or `preprocess_raw` to use the original path throughout.
 
 ### Measured results
 
-Verilator 5.38 ran six frames per photo at **960×540, 1920×1080 and 2048×1152**. All 24 captured sixth frames matched the fixed-point model byte for byte. PIC10 also matched the unmodified RTL pixel for pixel at each size. The baseline was commit `00df4be585f136745621e7f39cfd6a4c87367a88`. The target BMP is a separately rendered image. The calibration matches color and tone with a residual difference in fine detail and shadows.
+Verilator 5.38 ran six frames per photo at **960×540, 1920×1080 and 2048×1152**. All 24 captured frames matched the fixed-point model byte for byte. PIC10 matched the previous RTL pixel for pixel at each size. The table compares the regional refinement with commit `ba1780888a212531f7e5a6ce44df61fb16f0fbda`. Errors are mean absolute differences per channel on a 0–255 scale.
 
-| PIC1 measure at 2048×1152 | Previous RTL | Updated RTL | Approved BMP |
-| --- | ---: | ---: | ---: |
-| Mean absolute RGB error, codes per channel | 22.39 | 6.49 | 0 |
-| Mean RGB error on tiles excluded from fitting | 22.51 | 6.91 | 0 |
-| Near-gray pixels in marked forehead region | 26.4% | 0.0% | 0.0% |
-| Near-gray pixels in marked chin region | 89.6% | 11.4% | 13.0% |
-| Median luma in marked nose highlight | 222 | 159 | 159 |
-| Near-gray pixels across the frame | 43.0% | 10.5% | 11.0% |
+| PIC1 at 2048×1152 | Previous RTL | Refined RTL |
+| --- | ---: | ---: |
+| Whole-frame RGB error | 6.49 | 4.96 |
+| RGB error on tiles excluded from both fits | 6.91 | 5.30 |
+| Temple and hairline RGB error | 10.36 | 9.03 |
+| Forehead RGB error | 5.46 | 5.01 |
+| Chin RGB error | 8.84 | 4.79 |
+| Chair RGB error | 7.53 | 2.16 |
+| Behind-chair RGB error | 3.68 | 1.68 |
+| Jacket RGB error | 6.70 | 5.92 |
 
-Near-gray means the largest and smallest RGB channels differ by at most six codes. The next table measures pixels with any channel at 250 or above. The reduction captures the highlight problem on these fixtures. PIC2–PIC7 have no separate approved targets. The contact sheet shows their face, wall, chair and clothing colors for visual review.
+The marked chin's median luma moved from 52.1 to 58.1 against 60.5 in the reference. The refined forehead measured 85.6 against 85.8. The largest measured difference remains in the temple crop, where the approved image has finer individual hair strands.
 
-| Photo | Linked pedestal at 2048×1152 | Previous near-clipped pixels | Updated near-clipped pixels |
-| --- | ---: | ---: | ---: |
-| PIC1 | 17 | 4.46% | <0.01% |
-| PIC2 | 21 | 4.07% | 0.05% |
-| PIC3 | 15 | 5.64% | <0.01% |
-| PIC4 | 20 | 0.54% | <0.01% |
-| PIC5 | 21 | 0.51% | <0.01% |
-| PIC6 | 22 | 7.12% | 0.92% |
-| PIC7 | 24 | 2.99% | <0.01% |
-| PIC10 | 0 | 7.64% | 7.64% |
+PIC2–PIC7 have no individual approved reference images. Their outputs were checked against the integer model, reviewed side by side and measured for near-clipped highlights. The proportion of full-frame pixels with any RGB channel ≥250 was below 0.01% on PIC3, PIC4, PIC5 and PIC7. On PIC2 it measured 0.042%, on PIC6 it measured 0.821%, and PIC10 retained 7.641%.
 
-The image-balance captures for these eight photos are in `results/2048x1152/` and `results/960x540/`. To regenerate PIC1 and check it against the approved reference, run
+The runner writes each refined capture to `results/<width>x<height>/` when an explicit size is selected. To regenerate PIC1 and check it against the approved reference, run
 
 ```cmd
 run.cmd --no-clustering --2048x1152
 python tools/check_pic1_surface_balance.py results/2048x1152/PIC1_image_balance.bmp
 ```
 
-Add `--series` to the checker to verify the other seven captures in the same directory, including PIC10 against its previous RGB hash. The checker accepts all three testbench sizes. On PIC1 it checks the full frame, withheld tiles and ten marked or representative regions.
+Run `run_img1_img12.cmd --no-clustering --2048x1152` before adding `--series` to the checker. It then verifies the other seven captures in the same directory, including PIC10 against its previous RGB hash. The checker accepts all three testbench sizes. On PIC1 it checks the full frame, withheld tiles and ten marked or representative regions.
 
-The offline fitter uses the input JPEG and the approved BMP. It withholds a fifth of the 64×64 spatial tiles, weights the marked face regions, and regularizes the fit toward neighboring colors and the identity transfer in sparsely sampled cells. To reproduce the shipped ROM, install SciPy and run
+The offline fitter starts with the prior color fit and jointly estimates a bounded update to those coefficients and the regional table. It withholds a fifth of the 64×64 spatial tiles from both steps, weights the marked regions, and regularizes neighboring coefficients. To reproduce both ROMs, install SciPy and run
 
 ```cmd
-python tools/fit_reference_grade.py images/PIC1.JPG reference/PIC1_reference_balanced_2048x1152.bmp reference_balance_refit.hex
+python tools/fit_reference_grade.py images/PIC1.JPG reference/PIC1_reference_balanced_2048x1152.bmp reference_balance_refit.hex --regional-output regional_balance_refit.hex
 ```
 
-`tb/unit/tb_rgb_reference_grade.sv` checks the transfer over the entire RGB888 input space. `tb/unit/tb_rgb_reference_profile.sv` exercises transitions in both directions, valid gaps and overlapping frames. All ten standalone stage benches passed their raster and stream checks at 96×64 for six frames. The RGB888 sweep matched the model CRC across 16,777,216 colors. The profile bench checked 140 frames with four entries and three exits. KV260 synthesis, timing and live-camera measurements remain unverified.
+All ten standalone stage benches passed their raster and stream checks at 96×64 for six frames. `tb_rgb_reference_grade` checked 16,777,216 inputs for each table against the integer-model CRC. `tb_rgb_regional_tiles` checked both interpolated map components through startup, scene changes and valid gaps. `tb_rgb_reference_profile` checked profile switching and the regional correction bound over 140 streaming frames. KV260 synthesis, timing and live-camera behavior remain unverified.
 
 ## RTL source layout
 
 | Path | Contents |
 | --- | --- |
 | `rtl/rgb_stream.vhd` | Top-level DUT, corrected-RGB diagnostic tap and centroid interface |
-| `rtl/image_balance/` | `rgb_image_balance.sv`, the ten processing stages, shared window generator, reference grade and its ROM |
+| `rtl/image_balance/` | `rgb_image_balance.sv`, the ten processing stages, shared window generator, reference grade and RGB transfer tables |
 | `rtl/clustering/` | K-means engine, distance lanes, square root, LUT remapping and VHDL packages |
 
-For Vivado, include `rtl/image_balance/gamma_cartoon.hex` and `rtl/image_balance/reference_balance.hex` as memory initialization files. The simulator launcher stages both in the working directory.
+For Vivado, include `gamma_cartoon.hex`, `reference_balance.hex` and `regional_balance.hex` from `rtl/image_balance/` as memory initialization files. The simulator launcher stages all three in the working directory.
 
 ## Palettes and verification
 
