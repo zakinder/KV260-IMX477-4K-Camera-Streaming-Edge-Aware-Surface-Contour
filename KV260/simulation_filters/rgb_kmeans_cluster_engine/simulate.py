@@ -469,8 +469,8 @@ def main():
                 if locked:
                     required = (*MATTE_ROMS, "eye_regions.json", *surface_roms(3))
                     if any(not (profile_dir / name).is_file() for name in required):
-                        raise ValueError(f"Extract PIC4_beard_edge_profile.zip in {ROOT}. "
-                                         f"The approved PIC4 profile is required at {profile_dir}.")
+                        raise ValueError(f"Incomplete PIC4 beard-edge profile at {profile_dir}. "
+                                         "The repository includes the complete profile in profiles/pic4_beard_edge/.")
             simulator, tools = simulator_tools(args.simulator, args.no_clustering)
             with tempfile.TemporaryDirectory(prefix="rgb_kmeans_") as tmp:
                 work = Path(tmp)

@@ -6,8 +6,8 @@ The checked-in image examples are from the preceding color profile. Run the bala
 
 ## Per-image six-tone matte at 960×540
 
-Extract `PIC4_beard_edge_profile.zip` once in the project folder to install
-`profiles/pic4_beard_edge/`. From that folder run
+The approved PIC4 profile is included in `profiles/pic4_beard_edge/`.
+From the `rgb_kmeans_cluster_engine` folder run
 
 ```powershell
 .\run_img1_img12.cmd --960x540 --adaptive-matte
@@ -67,7 +67,7 @@ PIC4 uses up to four calibrated contours. Each contour follows the visible scler
 
 For live use, supply current eye positions at the matte input's valid start of frame. The RTL samples the controls at that boundary. `cfg_eye_enable` enables correction. The four bits of `cfg_eye_curve_mask` select active contours, and corresponding bits of `cfg_eye_curve_cap` reduce highlight strength. Each 160-bit `cfg_eyeN_curve` contains ten 16-bit pixel coordinates, most significant first. The first two words specify the top and bottom row. Four left/right pairs specify horizontal bounds at equally spaced heights. All endpoints are inclusive. The RTL interpolates between those heights. With the curve mask zero, the existing `cfg_eyeN_box` ports accept left, top, exclusive right and exclusive bottom as four 16-bit words. Eye tracking or another upstream source must supply geometry for a moving subject.
 
-The private JSON sidecar retains the legacy `inputs` table of rectangles and adds an optional `apertures` table keyed by the source JPEG digest. Each contour record consists of the ten coordinates above, a 0 or 1 shade cap, and an optional 0 or 1 warm-rim flag. Each bit of `cfg_eye_warm_mask` enables two adjustments for its contour. The upper two-thirds cap the brightest neutral at palette slot 16. In the lower third, a source pixel near the rim with R−G of at least 12 can select a warm shade from slots 25–27. Omitting the flag sets it to zero. A matching contour set takes precedence over rectangles. The runner scales coordinates from `calibration_size` to the selected raster and passes the same geometry to the RTL and the independent pixel model. The contour-capable hardware adds two pipeline clocks compared with the rectangular-only revision. Valid, SOF, EOL and EOF remain aligned in all modes.
+The eye calibration JSON retains the legacy `inputs` table of rectangles and adds an optional `apertures` table keyed by the source JPEG digest. Each contour record consists of the ten coordinates above, a 0 or 1 shade cap, and an optional 0 or 1 warm-rim flag. Each bit of `cfg_eye_warm_mask` enables two adjustments for its contour. The upper two-thirds cap the brightest neutral at palette slot 16. In the lower third, a source pixel near the rim with R−G of at least 12 can select a warm shade from slots 25–27. Omitting the flag sets it to zero. A matching contour set takes precedence over rectangles. The runner scales coordinates from `calibration_size` to the selected raster and passes the same geometry to the RTL and the independent pixel model. The contour-capable hardware adds two pipeline clocks compared with the rectangular-only revision. Valid, SOF, EOL and EOF remain aligned in all modes.
 
 An optional `irises` table maps the same JPEG digest to up to four half-open [left, top, right, bottom] iris boxes, using the calibration raster. The runner uses this table only when the image has active contours. In that mode, `cfg_eye_glint_enable` allows source highlights within the specified irises to select neutral colors from the current palette. The box ports carry the iris locations. A dark, near-neutral pixel must be brighter than its horizontal surroundings and form a local peak across opposing diagonal samples. The iris box limits the search. Omitting `irises` disables catchlight recovery.
 
@@ -121,7 +121,7 @@ The optional grayscale mask increases the fitting weight of the selected materia
 
 ### Lower-right beard detail
 
-Extract `PIC4_beard_edge_profile.zip` in the project directory and run
+From the project directory, run with the checked-in beard-edge profile
 
 ```cmd
 run.cmd PIC4 --960x540 --matte-six --eye-whites --surface-detail --matte-profile-dir profiles/pic4_beard_edge
