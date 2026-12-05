@@ -108,10 +108,12 @@ def preprocess_verilator(tools, size, frames, work, log):
         raise ValueError("Truncated preprocessor output")
 
 
-def simulate(name, tools, size, frames, work, log):
+def simulate(name, tools, size, frames, work, log, save_image_balance):
     settings = [f"G_WIDTH={size[0]}", f"G_HEIGHT={size[1]}", "G_INPUT_FILE=input.rgb",
                 "G_OUTPUT_FILE=output.rgb", "G_PALETTE_FILE=palette.hex",
-                "G_REFERENCE_FILE=corrected.rgb"]
+                "G_REFERENCE_FILE=corrected.rgb", "G_BALANCE_OUTPUT_FILE=image_balance.rgb"]
+    if save_image_balance is not None:
+        settings.append(f"G_SAVE_IMAGE_BALANCE={str(save_image_balance).lower()}")
     if name == "questa":
         settings.append(f"G_FRAMES={frames}")
     else:
@@ -135,7 +137,7 @@ def simulate(name, tools, size, frames, work, log):
     run(command, work, log, pass_marker="RTL_FRAME_PASS")
 
 
-def process_image(stem, path, max_width, simulator, tools, work, results, log, Image):
+def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance):
     from tools.precluster_model import corrected_frame, FRAMES
     import numpy as np
 
@@ -150,25 +152,30 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
     (work / "input.rgb").write_bytes(frame.tobytes())
     (work / "corrected.rgb").write_bytes(corrected_frame(np.asarray(frame)).tobytes())
     frame.close()
-    raw = work / "output.rgb"
-    raw.unlink(missing_ok=True)
+    clustered = work / "output.rgb"
+    balanced = work / "image_balance.rgb"
+    for capture in (clustered, balanced):
+        capture.unlink(missing_ok=True)
     say(f"{path.name}: {size[0]} x {size[1]}, palette {palette.name}", log)
-    simulate(simulator, tools, size, FRAMES, work, log)
-    data = raw.read_bytes()
+    simulate(simulator, tools, size, FRAMES, work, log, save_image_balance)
+
+    captures = [(clustered, stem + "_filtered.bmp")]
+    # With no command-line override, the VHDL generic controls capture.
+    if save_image_balance is True or (save_image_balance is None and balanced.exists()):
+        captures.append((balanced, stem + "_image_balance.bmp"))
+
     expected = size[0] * size[1] * 3
-    if len(data) != expected:
-        raise ValueError(f"{stem} capture has {len(data)} bytes, expected {expected}")
-    output = results / (stem + "_filtered.bmp")
-    # Publish only a complete checked frame, even if a rerun is interrupted.
-    with tempfile.NamedTemporaryFile(dir=results, suffix=".bmp", delete=False) as tmp:
-        pending = Path(tmp.name)
-    try:
-        with Image.frombytes("RGB", size, data) as image:
-            image.save(pending, format="BMP")
-        pending.replace(output)
-    finally:
-        pending.unlink(missing_ok=True)
-    say(f"Wrote {output}", log)
+    with tempfile.TemporaryDirectory(dir=results) as pending:
+        for raw, filename in captures:
+            data = raw.read_bytes()
+            if len(data) != expected:
+                raise ValueError(f"{raw.name} has {len(data)} bytes, expected {expected}")
+            with Image.frombytes("RGB", size, data) as image:
+                image.save(Path(pending) / filename, format="BMP")
+        for _, filename in captures:
+            output = results / filename
+            (Path(pending) / filename).replace(output)
+            say(f"Wrote {output}", log)
 
 
 def main():
@@ -180,6 +187,12 @@ def main():
     parser.add_argument("--images-dir", type=Path, help="directory containing the twelve JPEGs")
     parser.add_argument("--simulator", choices=("auto", "questa", "nvc", "ghdl"), default="auto")
     parser.add_argument("--max-width", type=int, help="resize only for a smaller preview run")
+    balance = parser.add_mutually_exclusive_group()
+    balance.add_argument("--image-balance", dest="save_image_balance", action="store_true",
+                         help="save the corrected frame alongside the clustered BMP")
+    balance.add_argument("--no-image-balance", dest="save_image_balance", action="store_false",
+                         help="save only the clustered BMP")
+    parser.set_defaults(save_image_balance=None)
     args = parser.parse_args()
     if args.max_width is not None and args.max_width < 1:
         parser.error("--max-width must be positive")
@@ -211,7 +224,8 @@ def main():
                 compile_design(simulator, tools, work, log)
                 for count, (stem, path) in enumerate(photos, 1):
                     say(f"[{count}/{len(photos)}] Simulating {stem}", log)
-                    process_image(stem, path, args.max_width, simulator, tools, work, results, log, Image)
+                    process_image(stem, path, args.max_width, simulator, tools, work, results, log,
+                                  Image, args.save_image_balance)
             say(f"Completed {len(photos)} image(s).", log)
         except (OSError, ValueError, RuntimeError) as exc:
             say(f"ERROR: {exc}", log)

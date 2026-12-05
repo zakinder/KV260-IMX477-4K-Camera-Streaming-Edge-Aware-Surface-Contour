@@ -1,19 +1,22 @@
 # RGB K-means cluster engine
 
-The hardware and testbench DUT is `rgb_stream`. It instantiates `rgb_image_balance` followed by `rgb_kmeans_cluster_engine`. All ten image-balance stages process the incoming RGB stream before the engine compares each corrected pixel with its 30 programmed centroids. For still-image simulation, the runner loads one palette per photograph and writes the clustered output to a BMP.
+The hardware and testbench DUT is `rgb_stream`. It instantiates `rgb_image_balance` followed by `rgb_kmeans_cluster_engine`. All ten image-balance stages process the incoming RGB stream before the engine compares each corrected pixel with its 30 programmed centroids. For still-image simulation, the runner loads one palette per photograph and writes the final image-balance and clustering outputs to separate 24-bit BMPs.
 
 The existing contact sheet in `reference/` shows the earlier five-stage pipeline. Run the preview command below to view the current ten-stage results.
 
 ## Run on Windows
 
-Install Python, NumPy and Pillow (`py -3 -m pip install numpy "Pillow>=9.1"`). For a native mixed-language run, use Questa or a mixed-language ModelSim installation with `vsim`, `vlib`, `vlog` and `vcom` on PATH. From this folder:
+Install Python, NumPy and Pillow (`py -3 -m pip install numpy "Pillow>=9.1"`). For a native mixed-language run, use Questa or a mixed-language ModelSim installation with `vsim`, `vlib`, `vlog` and `vcom` on PATH. Run these commands from this folder.
 
 | Run | Command | Output |
 | --- | --- | --- |
-| PIC1, full size | `run.cmd` | `results/PIC1_filtered.bmp` |
-| One other image | `run.cmd images\PIC4.JPG` | `results/PIC4_filtered.bmp` |
-| All twelve, full size | `run_img1_img12.cmd` | `results/PIC1_filtered.bmp` through `PIC12_filtered.bmp` |
+| PIC1, full size | `run.cmd` | `results/PIC1_image_balance.bmp` and `results/PIC1_filtered.bmp` |
+| One other image | `run.cmd images\PIC4.JPG` | `results/PIC4_image_balance.bmp` and `results/PIC4_filtered.bmp` |
+| All twelve, full size | `run_img1_img12.cmd` | 12 image-balance BMPs and 12 clustered BMPs in `results/` |
+| All twelve, clustering only | `run_img1_img12.cmd --no-image-balance` | 12 clustered BMPs in `results/` |
 | All twelve, quick preview | `run_img1_img12.cmd --max-width 256` | `results/preview_256/` |
+
+`G_SAVE_IMAGE_BALANCE : boolean := true` in `tb/tb_rgb_kmeans_cluster_engine.vhd` controls capture of `corrected_rgb`, the output of stage 10 immediately before K-means. Both files contain the same final frame. `PICn_filtered.bmp` is the clustering result and is always written. Set the generic to `false` for clustering only, or override it for a single run with `--no-image-balance` or `--image-balance`. A clustering-only run leaves previously saved balance BMPs in place. Both streams are checked in either mode.
 
 Full-size output is 2048 × 1152 for the included photos. The testbench repeats each photo six times so that the automatic stages can measure successive frames and apply their gains. It captures frame six. This is a still-image test procedure. Live hardware accepts successive camera frames. Logs are in the output directory's `logs/` folder.
 
@@ -48,6 +51,6 @@ For Vivado, add `rtl/image_balance/gamma_cartoon.hex` as a memory initialization
 
 `palettes/PIC1.hex` through `PIC12.hex` each hold 30 six-digit `RRGGBB` words. To refit them from the supplied JPEGs, run `python tools/generate_palettes.py`. The fitter applies the six-frame correction model before sampling colours. A downsampled histogram and weighted K-means estimate representative colours. Luminance bands and chroma reduction give the resulting palettes their cartoon appearance.
 
-The VHDL testbench loads slots 1 through 30 through `centroid_lut_in` using write addresses 60 down to 31, then verifies all slots through readback. It checks frame markers and counts, compares the captured corrected RGB against the independent Python model, and calculates the expected palette colour from each corrected pixel. It follows the engine's integer-square-root distance and lowest-slot tie rule. Python publishes the BMP only after the simulator reports `RTL_FRAME_PASS` and the captured size is correct.
+The VHDL testbench loads slots 1 through 30 through `centroid_lut_in` using write addresses 60 down to 31, then verifies all slots through readback. It checks frame markers and counts, compares the captured corrected RGB against the independent Python model, and calculates the expected palette colour from each corrected pixel. It follows the engine's integer-square-root distance and lowest-slot tie rule. Python writes the BMPs after the simulator reports `RTL_FRAME_PASS` and each requested capture has the expected byte count.
 
 Questa runs the SystemVerilog stages and VHDL engine together. With `--simulator ghdl` or `--simulator nvc`, the runner also needs Verilator with timing support and its C++ build tools. It first simulates the SystemVerilog pipeline, then replays the captured RTL bytes into the VHDL classifier. A replay uses `G_PREPROCESSED_INPUT=true`. Leave this generic at its default of `false` for hardware and native mixed-language runs. The ordered hardware and testbench sources are listed in `sim/files.f`.

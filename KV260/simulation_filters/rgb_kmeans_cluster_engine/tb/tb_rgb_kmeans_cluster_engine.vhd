@@ -16,7 +16,9 @@ entity tb_rgb_kmeans_cluster_engine is
         G_FRAMES         : positive := 6;
         G_PREPROCESSED_INPUT : boolean := false;
         G_TEST_GAPS      : boolean := false;
-        G_PACKED_FRAMES  : boolean := false
+        G_PACKED_FRAMES  : boolean := false;
+        G_SAVE_IMAGE_BALANCE : boolean := true;
+        G_BALANCE_OUTPUT_FILE : string := "image_balance.rgb"
     );
 end entity;
 
@@ -248,6 +250,7 @@ begin
     -- Both monitors check every output marker, including idle clocks. The final
     -- frame is checked against the independent pre-cluster reference in RGB order.
     monitor_streams : for stage in 0 to 1 generate
+        constant save_frame : boolean := stage = 1 or G_SAVE_IMAGE_BALANCE;
         signal sample : channel;
         signal count : natural := 0;
     begin
@@ -265,7 +268,11 @@ begin
             variable index, x, y : natural;
         begin
             file_open(reference_src, G_REFERENCE_FILE, read_mode);
-            if stage = 1 then file_open(dst, G_OUTPUT_FILE, write_mode); end if;
+            if stage = 1 then
+                file_open(dst, G_OUTPUT_FILE, write_mode);
+            elsif G_SAVE_IMAGE_BALANCE then
+                file_open(dst, G_BALANCE_OUTPUT_FILE, write_mode);
+            end if;
             wait until checking;
             words := loaded_palette;
             colors := unpack(words);
@@ -297,18 +304,18 @@ begin
                             report "RGB mismatch at stage " & integer'image(stage) & " (" & integer'image(x) &
                                    "," & integer'image(y) & "): expected " & to_hstring(expected) & " got " & to_hstring(actual)
                             severity failure;
-                        if stage = 1 then
+                        if save_frame then
                             for i in 2 downto 0 loop
                                 write(dst, character'val(to_integer(unsigned(actual(8*i+7 downto 8*i)))));
                             end loop;
-                            if x = G_WIDTH - 1 and (y + 1) mod 128 = 0 then
-                                report "Verified " & integer'image(y+1) & " / " & integer'image(G_HEIGHT) & " rows";
-                            end if;
+                        end if;
+                        if stage = 1 and x = G_WIDTH - 1 and (y + 1) mod 128 = 0 then
+                            report "Verified " & integer'image(y+1) & " / " & integer'image(G_HEIGHT) & " rows";
                         end if;
                         if index = FRAME_PIXELS - 1 then
                             assert endfile(reference_src) report "Corrected reference exceeds configured geometry" severity failure;
                             file_close(reference_src);
-                            if stage = 1 then file_close(dst); end if;
+                            if save_frame then file_close(dst); end if;
                         end if;
                     end if;
                     count <= count + 1;
