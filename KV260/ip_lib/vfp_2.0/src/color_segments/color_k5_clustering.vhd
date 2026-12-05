@@ -32,10 +32,10 @@ port (
     oRgb           : out channel);
 end entity;
 architecture arch of color_k5_clustering is
-    signal rgbSyncEol    : std_logic_vector(31 downto 0) := x"00000000";
-    signal rgbSyncSof    : std_logic_vector(31 downto 0) := x"00000000";
-    signal rgbSyncEof    : std_logic_vector(31 downto 0) := x"00000000";
-    signal rgbSyncValid  : std_logic_vector(31 downto 0) := x"00000000";
+    signal rgbSyncEol    : std_logic_vector(32 downto 0) := (others => '0');
+    signal rgbSyncSof    : std_logic_vector(32 downto 0) := (others => '0');
+    signal rgbSyncEof    : std_logic_vector(32 downto 0) := (others => '0');
+    signal rgbSyncValid  : std_logic_vector(32 downto 0) := (others => '0');
     signal k_rgb         : rgb_k_lut(0 to 30);
     constant k_rgb_lut_1_l             : rgb_k_range(0 to 30) := (
     (  0,  0,  0),
@@ -1165,12 +1165,16 @@ architecture arch of color_k5_clustering is
     attribute max_fanout of red_ge_210 : signal is 64;
     attribute max_fanout of red_ge_85 : signal is 64;
 
+    signal balanced_rgb : channel;
 begin
+    balance_input : entity work.cluster_colour_balance
+        port map (clk => clk, rst_l => rst_l, iRgb => iRgb, oRgb => balanced_rgb);
+
 
 process (clk) begin
     if rising_edge(clk) then
-        rgbSyncValid(0)  <= iRgb.valid;
-        for i in 0 to 30 loop
+        rgbSyncValid(0)  <= balanced_rgb.valid;
+        for i in 0 to 31 loop
           rgbSyncValid(i+1)  <= rgbSyncValid(i);
         end loop;
     end if;
@@ -1178,8 +1182,8 @@ end process;
 
 process (clk) begin
     if rising_edge(clk) then
-        rgbSyncEol(0)  <= iRgb.eol;
-        for i in 0 to 30 loop
+        rgbSyncEol(0)  <= balanced_rgb.eol;
+        for i in 0 to 31 loop
           rgbSyncEol(i+1)  <= rgbSyncEol(i);
         end loop;
     end if;
@@ -1187,8 +1191,8 @@ end process;
 
 process (clk) begin
     if rising_edge(clk) then
-        rgbSyncSof(0)  <= iRgb.sof;
-        for i in 0 to 30 loop
+        rgbSyncSof(0)  <= balanced_rgb.sof;
+        for i in 0 to 31 loop
           rgbSyncSof(i+1)  <= rgbSyncSof(i);
         end loop;
     end if;
@@ -1196,8 +1200,8 @@ end process;
 
 process (clk) begin
     if rising_edge(clk) then
-        rgbSyncEof(0)  <= iRgb.eof;
-        for i in 0 to 30 loop
+        rgbSyncEof(0)  <= balanced_rgb.eof;
+        for i in 0 to 31 loop
           rgbSyncEof(i+1)  <= rgbSyncEof(i);
         end loop;
     end if;
@@ -1205,10 +1209,10 @@ end process;
 
 process (clk)begin
     if rising_edge(clk) then
-        rgb_std1sync.red    <= iRgb.red;
-        rgb_std1sync.green  <= iRgb.green;
-        rgb_std1sync.blue   <= iRgb.blue;
-        rgb_std1sync.valid  <= iRgb.valid;
+        rgb_std1sync.red    <= balanced_rgb.red;
+        rgb_std1sync.green  <= balanced_rgb.green;
+        rgb_std1sync.blue   <= balanced_rgb.blue;
+        rgb_std1sync.valid  <= balanced_rgb.valid;
     end if;
 end process;
 
@@ -3083,8 +3087,8 @@ process (clk) begin
         end if;
     end if;
 end process;
-oRgb.valid <= rgbSyncValid(25);
-oRgb.eol   <= rgbSyncEol(25);
-oRgb.sof   <= rgbSyncSof(25);
-oRgb.eof   <= rgbSyncEof(25);
+oRgb.valid <= rgbSyncValid(32);
+oRgb.eol   <= rgbSyncEol(32);
+oRgb.sof   <= rgbSyncSof(32);
+oRgb.eof   <= rgbSyncEof(32);
 end architecture;

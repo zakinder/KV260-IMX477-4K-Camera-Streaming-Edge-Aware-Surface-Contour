@@ -464,10 +464,14 @@ architecture arch of color_k3_clustering is
     signal rgb_gre               : std_logic_vector(7 downto 0);
     signal rgb_blu               : std_logic_vector(7 downto 0);
     constant K_VALUE             : integer := 11;
+    signal balanced_rgb : channel;
 begin
+    balance_input : entity work.cluster_colour_balance
+        port map (clk => clk, rst_l => rst_l, iRgb => iRgb, oRgb => balanced_rgb);
+
 process (clk) begin
     if rising_edge(clk) then
-        rgbSyncValid(0)  <= iRgb.valid;
+        rgbSyncValid(0)  <= balanced_rgb.valid;
         rgbSyncValid(1)  <= rgbSyncValid(0);
         rgbSyncValid(2)  <= rgbSyncValid(1);
         rgbSyncValid(3)  <= rgbSyncValid(2);
@@ -503,7 +507,7 @@ process (clk) begin
 end process;
 process (clk) begin
     if rising_edge(clk) then
-        rgbSyncEol(0)  <= iRgb.eol;
+        rgbSyncEol(0)  <= balanced_rgb.eol;
         rgbSyncEol(1)  <= rgbSyncEol(0);
         rgbSyncEol(2)  <= rgbSyncEol(1);
         rgbSyncEol(3)  <= rgbSyncEol(2);
@@ -539,7 +543,7 @@ process (clk) begin
 end process;
 process (clk) begin
     if rising_edge(clk) then
-        rgbSyncSof(0)  <= iRgb.sof;
+        rgbSyncSof(0)  <= balanced_rgb.sof;
         rgbSyncSof(1)  <= rgbSyncSof(0);
         rgbSyncSof(2)  <= rgbSyncSof(1);
         rgbSyncSof(3)  <= rgbSyncSof(2);
@@ -575,7 +579,7 @@ process (clk) begin
 end process;
 process (clk) begin
     if rising_edge(clk) then
-        rgbSyncEof(0)  <= iRgb.eof;
+        rgbSyncEof(0)  <= balanced_rgb.eof;
         rgbSyncEof(1)  <= rgbSyncEof(0);
         rgbSyncEof(2)  <= rgbSyncEof(1);
         rgbSyncEof(3)  <= rgbSyncEof(2);
@@ -611,10 +615,10 @@ process (clk) begin
 end process;
 process (clk)begin
     if rising_edge(clk) then
-        rgb_sync.red    <= iRgb.red;
-        rgb_sync.green  <= iRgb.green;
-        rgb_sync.blue   <= iRgb.blue;
-        rgb_sync.valid  <= iRgb.valid;
+        rgb_sync.red    <= balanced_rgb.red;
+        rgb_sync.green  <= balanced_rgb.green;
+        rgb_sync.blue   <= balanced_rgb.blue;
+        rgb_sync.valid  <= balanced_rgb.valid;
     end if;
 end process;
 process (clk)begin

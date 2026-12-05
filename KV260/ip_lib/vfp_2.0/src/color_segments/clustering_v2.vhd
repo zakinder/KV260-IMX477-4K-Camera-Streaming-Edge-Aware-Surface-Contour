@@ -43,7 +43,9 @@ type s_pixel is record
     rslt       : std_logic_vector (15 downto 0);
     rslt2      : integer;
 end record;
-    signal rgb_set1       : s_pixel;
+    signal rgb_set1 : s_pixel := (
+        sum => (others => '0'), sum2 => (others => '0'),
+        rslt => (others => '0'), others => 0);
 begin
 process (clk) begin
     if rising_edge(clk) then
@@ -55,9 +57,10 @@ end process;
 -----------------------------------------------------------------------------
 process (clk) begin
     if rising_edge(clk) then
-          rgb_set1.red          <= abs(k_rgb.red - rgb_set1.i_red);
-          rgb_set1.gre          <= abs(k_rgb.gre - rgb_set1.i_gre);
-          rgb_set1.blu          <= abs(k_rgb.blu - rgb_set1.i_blu);
+          -- Signed channel deltas are squared in the next stage.
+          rgb_set1.red          <= (k_rgb.red - rgb_set1.i_red);
+          rgb_set1.gre          <= (k_rgb.gre - rgb_set1.i_gre);
+          rgb_set1.blu          <= (k_rgb.blu - rgb_set1.i_blu);
     end if;
 end process;
 process (clk) begin
@@ -143,7 +146,9 @@ type s_pixel is record
     rslt       : std_logic_vector (15 downto 0);
     rslt2      : integer;
 end record;
-    signal rgb_set1       : s_pixel;
+    signal rgb_set1 : s_pixel := (
+        sum => (others => '0'), sum2 => (others => '0'),
+        rslt => (others => '0'), others => 0);
 begin
 process (clk) begin
     if rising_edge(clk) then
@@ -155,9 +160,10 @@ end process;
 -----------------------------------------------------------------------------
 process (clk) begin
     if rising_edge(clk) then
-          rgb_set1.red          <= abs(k_red - rgb_set1.i_red);
-          rgb_set1.gre          <= abs(k_gre - rgb_set1.i_gre);
-          rgb_set1.blu          <= abs(k_blu -rgb_set1.i_blu);
+          -- Signed channel deltas are squared in the next stage.
+          rgb_set1.red          <= (k_red - rgb_set1.i_red);
+          rgb_set1.gre          <= (k_gre - rgb_set1.i_gre);
+          rgb_set1.blu          <= (k_blu -rgb_set1.i_blu);
     end if;
 end process;
 process (clk) begin
