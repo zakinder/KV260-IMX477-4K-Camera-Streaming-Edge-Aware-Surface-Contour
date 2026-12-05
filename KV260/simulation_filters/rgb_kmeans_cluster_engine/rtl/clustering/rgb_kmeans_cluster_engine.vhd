@@ -29,7 +29,8 @@ use work.rgb_k_range_lut_pkg.all;
 ----------------------------------------------------------------------------------
 entity rgb_kmeans_cluster_engine is
 generic (
-    i_data_width   : integer := 8);
+    i_data_width   : integer := 8;
+    G_LIVE_MATTE : boolean := false);
 port (
     clk            : in std_logic;
     rst_n          : in std_logic;
@@ -39,7 +40,8 @@ port (
     centroid_lut_out      : out std_logic_vector(31 downto 0);
     k_ind_w        : in natural;
     k_ind_r        : in natural;
-    pixel_out_rgb           : out channel);
+    pixel_out_rgb           : out channel;
+    live_color_family : in natural range 0 to 7 := 0);
 end rgb_kmeans_cluster_engine;
 architecture arch of rgb_kmeans_cluster_engine is
     ------------------------------------------------------------------------------
@@ -456,6 +458,12 @@ architecture arch of rgb_kmeans_cluster_engine is
     -- RTL implementation begins here.  All main logic is clocked on rising_edge(clk).
     ------------------------------------------------------------------------------
 begin
+    live : if G_LIVE_MATTE generate
+        quantizer : entity work.rgb_live_cluster
+            port map (clk, rst_n, rgb_streaming_pixels, live_color_family, centroid_lut_in,
+                      k_ind_w, k_ind_r, centroid_lut_out, pixel_out_rgb);
+    end generate;
+    legacy : if not G_LIVE_MATTE generate
 ------------------------------------------------------------------------------
 -- PROCESS 01: Live-stream VALID alignment
 -- Aligns the video input pipeline valid flag with the delayed processed RGB path
@@ -1102,4 +1110,5 @@ pixel_out_rgb.valid <= rgbSyncValid(OUTPUT_SYNC_DELAY);
 pixel_out_rgb.eol   <= rgbSyncEol(OUTPUT_SYNC_DELAY);
 pixel_out_rgb.sof   <= rgbSyncSof(OUTPUT_SYNC_DELAY);
 pixel_out_rgb.eof   <= rgbSyncEof(OUTPUT_SYNC_DELAY);
+    end generate;
 end architecture;

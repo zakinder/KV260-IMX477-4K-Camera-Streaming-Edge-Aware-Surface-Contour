@@ -1,8 +1,41 @@
 # RGB K-means cluster engine
 
-The hardware and testbench DUT is `rgb_stream`. It instantiates `rgb_image_balance` followed by `rgb_kmeans_cluster_engine`. The balance wrapper uses ten processing stages. Frames with a raised black pedestal can use a calibrated RGB transfer and a regional correction in parallel with stages 7–9 before the final bilateral smoothing. The engine compares each corrected pixel with its 30 programmed centroids. For still-image simulation, the runner loads one palette per photograph and writes the final image-balance and clustering outputs to separate 24-bit BMPs.
+The hardware and testbench DUT is `rgb_stream`. It instantiates `rgb_image_balance` followed by `rgb_kmeans_cluster_engine`. The balance wrapper uses ten processing stages. Frames with a raised black pedestal can use a calibrated RGB transfer and a regional correction in parallel with stages 7–9 before the final bilateral smoothing. The engine compares each corrected pixel with its 30 programmed centroids. The runner can exercise the live palette generator or load an external palette. It writes the final image-balance and clustering taps to separate 24-bit BMPs.
 
 The checked-in image examples are from the preceding color profile. Run the balance-only command below to regenerate the refined outputs from this revision.
+
+## Live adaptive six-tone matte
+
+Run either capture from this folder. Both commands select the same IMX477 camera-gain setting.
+
+```cmd
+run.cmd PIC4 --960x540 --live-matte
+run.cmd PIC5 --960x540 --live-matte
+```
+
+Outputs go to `results/960x540/live_matte/`. For hardware, instantiate `rgb_stream` with
+`G_LIVE_MATTE=true`, `G_PREPROCESSED_INPUT=false`, the camera dimensions and
+`G_PRESERVE_CAMERA_GAIN=1`. The existing channel interface consumes one pixel per valid clock.
+The live branch requires no matte ROM, image identifier, eye coordinates or host palette upload.
+
+* `rgb_live_palette` smooths colour-compatible left and upper neighbours using one line of history.
+  A shared chroma classifier and tone curve grade the balanced pixels. Every sixteenth valid pixel
+  contributes to a luminance or hue bin. At EOF the builder snapshots RGB sums and counts.
+* The builder sends 30 RGB888 words through `centroid_lut_in` at addresses 60 down to 31.
+  Slots 1–6 cover skin, 7–18 cover neutrals and 19–30 cover six chromatic families.
+  Each populated bin uses its mean RGB. Bins with fewer than four samples use their style seed.
+  Similar warm materials can enter the skin family.
+* `rgb_kmeans_cluster_engine` instantiates `rgb_live_cluster` in this mode. It stages the
+  complete table, then activates it on the next valid SOF. Building takes up to 300 clocks after EOF.
+  If SOF arrives earlier, that frame uses the existing table. Reset uses the style seeds.
+  The quantizer selects the nearest centroid by squared RGB distance within the pixel's family
+  and carries candidate colours through the pipeline with the pixel. Addresses 60 down to 31
+  on `k_ind_r` read back the active palette.
+* The testbench repeats the capture for six frames to exercise balance and palette settling.
+  It checks the stream markers and coordinates. On the final frame it reads all 30 active slots.
+  The independent scoreboard reconstructs the palette from the **preceding** balanced frame
+  and checks every output RGB against the nearest eligible centroid. The simulator log gives
+  the six skin RGB values and the number of skin-class pixels assigned to each.
 
 ## Per-image six-tone matte at 960×540
 

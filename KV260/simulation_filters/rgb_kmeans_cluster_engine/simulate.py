@@ -212,7 +212,7 @@ def compile_design(name, tools, work, log, balance_only=False):
         run([tools["ghdl"], "-a", "--std=08", *vhdl], work, log)
 
 
-def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=False, matte_six=False, eye_whites=False, eye_curves=False, eye_glints=False, surface_grade=False):
+def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=False, matte_six=False, eye_whites=False, eye_curves=False, eye_glints=False, surface_grade=False, all_frames=False):
     # Compile once per geometry and camera profile.
     width, height = size
     build = work / f"preprocess_{width}x{height}_gain{int(preserve_camera_gain)}_matte{int(matte_six)}_surface{int(surface_grade)}"
@@ -225,20 +225,22 @@ def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=Fa
     out = work / "rtl_corrected.rgb"
     out.unlink(missing_ok=True)
     options = ["+EYE_WHITES"] if eye_whites else []
+    if all_frames:
+        options.append("+ALL_FRAMES")
     if eye_curves:
         options.append("+EYE_CURVES")
     if eye_glints:
         options.append("+EYE_GLINTS")
     run([binary, f"+FRAMES={frames}", "+INPUT=input.rgb", "+OUTPUT=rtl_corrected.rgb", *options],
         work, log, pass_marker="PREPROCESS_FRAME_PASS")
-    if out.stat().st_size != width * height * 3:
+    if out.stat().st_size != width * height * 3 * (frames if all_frames else 1):
         raise ValueError("Truncated preprocessor output")
 
 
-def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False, matte_six=False, eye_whites=False, eye_curves=False, eye_glints=False, surface_grade=False):
+def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False, matte_six=False, eye_whites=False, eye_curves=False, eye_glints=False, surface_grade=False, live_matte=False):
     replay = name != "questa"
     if replay:
-        preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain, matte_six, eye_whites, eye_curves, eye_glints, surface_grade)
+        preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain, matte_six, eye_whites, eye_curves, eye_glints, surface_grade, all_frames=live_matte)
     input_name = "input.rgb"
     balance_output = "image_balance.rgb"
     if replay:
@@ -254,13 +256,14 @@ def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_
                 "G_OUTPUT_FILE=output.rgb", "G_PALETTE_FILE=palette.hex",
                 "G_REFERENCE_FILE=corrected.rgb", f"G_BALANCE_OUTPUT_FILE={balance_output}",
                 f"G_PRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}",
+                f"G_LIVE_MATTE={str(live_matte).lower()}",
                 f"G_MATTE_SIX={str(matte_six).lower()}",
                 f"G_EYE_WHITES={str(eye_whites).lower()}",
                 f"G_SURFACE_GRADE={int(surface_grade)}", f"G_EYE_CURVES={str(eye_curves).lower()}", f"G_EYE_GLINTS={str(eye_glints).lower()}"]
     if save_image_balance is not None:
         settings.append(f"G_SAVE_IMAGE_BALANCE={str(save_image_balance).lower()}")
     if replay:
-        settings.extend(["G_PREPROCESSED_INPUT=true", "G_FRAMES=1"])
+        settings.extend(["G_PREPROCESSED_INPUT=true", f"G_FRAMES={frames if live_matte else 1}"])
     else:
         settings.append(f"G_FRAMES={frames}")
     if name == "questa":
@@ -321,7 +324,7 @@ def native_eye_profile(source, size, profile, work):
     return staged
 
 
-def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False, eye_whites=False, surface_grade=False, profile_dir=MATTE_DIR, fit_matte=False):
+def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False, eye_whites=False, surface_grade=False, profile_dir=MATTE_DIR, fit_matte=False, live_matte=False):
     from tools.precluster_model import camera_gain_capture, corrected_frame, FRAMES
     import numpy as np
 
@@ -339,7 +342,23 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
     corrected = corrected_frame(np.asarray(frame), preserve_camera_gain=preserve_camera_gain)
     reference = corrected.tobytes()
     frame.close()
-    if balance_only:
+    if live_matte:
+        (work / "corrected.rgb").write_bytes(reference)
+        simulate(simulator, tools, size, FRAMES, work, log, save_image_balance,
+                 preserve_camera_gain, live_matte=True)
+        palette = (work / "live_palette.hex").read_text().splitlines()
+        if len(palette) != 30:
+            raise ValueError("Incomplete live palette readback")
+        from tools.check_live_matte import check
+        counts = check((work / "previous_balance.rgb").read_bytes(), reference, size[0],
+                       palette, (work / "output.rgb").read_bytes())
+        say(f"{stem}: checked all 30 learned centroids and {size[0]*size[1]} output pixels", log)
+        say(f"{stem} live skin centroids: " + " ".join(palette[:6]), log)
+        say(f"{stem} skin-slot pixel counts: " + " ".join(map(str,counts)), log)
+        captures = [(work / "output.rgb", stem + "_filtered.bmp")]
+        if save_image_balance is not False:
+            captures.append((work / "image_balance.rgb", stem + "_image_balance.bmp"))
+    elif balance_only:
         say(f"{path.name}: {size[0]} x {size[1]}, image balance only", log)
         raw = work / "rtl_corrected.rgb"
         raw.unlink(missing_ok=True)
@@ -429,6 +448,8 @@ def main():
     parser.add_argument("--matte-profile-dir", type=Path, help="directory containing the matte ROMs and eye calibration")
     parser.add_argument("--adaptive-matte", action="store_true",
                         help="fit six skin and 24 scene colours per image, preserving the calibrated PIC4")
+    parser.add_argument("--live-matte", action="store_true",
+                        help="learn six skin and 24 scene centroids in streaming RTL")
     grading = parser.add_mutually_exclusive_group()
     grading.add_argument("--surface-detail", dest="surface_grade", action="store_const", const=3,
                          help="use the compact fine-detail surface palette selector")
@@ -447,6 +468,12 @@ def main():
     parser.set_defaults(save_image_balance=None)
     parser.set_defaults(surface_grade=0)
     args = parser.parse_args()
+    if args.live_matte:
+        if any((args.matte_six,args.adaptive_matte,args.matte_profile_dir,args.eye_whites,
+                args.surface_grade,args.no_clustering)):
+            parser.error("--live-matte uses its own stream-generated palette and requires clustering")
+        if args.balance_profile == "fixture":
+            args.balance_profile = "camera"
     if args.adaptive_matte:
         if args.surface_grade or args.eye_whites:
             parser.error("--adaptive-matte selects the eye and surface modes per image")
@@ -490,6 +517,8 @@ def main():
         results /= f"{width}x{height}"
     elif args.max_width:
         results /= f"preview_{args.max_width}"
+    if args.live_matte:
+        results /= "live_matte"
     if args.matte_six:
         results /= "matte_six"
     if args.eye_whites:
@@ -539,7 +568,7 @@ def main():
                                   Image, args.save_image_balance, args.no_clustering, args.resolution,
                                   balance_profile, args.matte_six, args.eye_whites or use_pic4,
                                   3 if use_pic4 else args.surface_grade, profile_dir,
-                                  fit_matte=args.adaptive_matte and not use_pic4)
+                                  fit_matte=args.adaptive_matte and not use_pic4, live_matte=args.live_matte)
             say(f"Completed {len(photos)} image(s).", log)
         except (OSError, ValueError, RuntimeError) as exc:
             say(f"ERROR: {exc}", log)

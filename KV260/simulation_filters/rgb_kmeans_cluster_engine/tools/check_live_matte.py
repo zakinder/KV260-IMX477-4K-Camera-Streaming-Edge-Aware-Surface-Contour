@@ -1,0 +1,90 @@
+"""Independent scoreboard for the streaming RTL. Runs after simulation."""
+import numpy as np
+
+
+SEEDS = np.array([
+    [99,70,54],[136,98,74],[158,114,85],[185,136,102],[211,156,118],[232,181,144],
+    *[[v,v,v] for v in (29,41,54,69,87,106,125,145,165,185,208,226)],
+    [126,64,58],[219,131,119],[138,121,60],[222,204,133],[65,117,62],[143,205,133],
+    [56,113,119],[126,201,207],[62,72,130],[133,151,216],[116,63,123],[203,135,209]
+], dtype=np.int32)
+
+
+def smooth(raw, width):
+    # Causal 2-D recurrence with equal left/up weights and independent edge stops.
+    result = bytearray(len(raw))
+    for i in range(0, len(raw), 3):
+        center = raw[i:i+3]
+        left = result[i-3:i] if i % (3*width) else center
+        above = result[i-3*width:i-3*width+3] if i >= 3*width else center
+        if any(abs(a-b) > 22 for a,b in zip(center,left)):
+            left = center
+        if any(abs(a-b) > 22 for a,b in zip(center,above)):
+            above = center
+        result[i:i+3] = bytes((2*c+7*l+7*u+8)//16 for c,l,u in zip(center,left,above))
+    return np.frombuffer(result, dtype=np.uint8).reshape(-1,3).astype(np.int32)
+
+
+def luma(rgb):
+    return (rgb[:,0]+2*rgb[:,1]+rgb[:,2])//4
+
+
+def features(raw, width):
+    rgb = smooth(raw, width)
+    r,g,b = rgb.T
+    y = luma(rgb)
+    rg,gb = r-g,g-b
+    # Families are mutually exclusive, with skin and neutrals taking priority.
+    red_hue = np.select([2*gb > rg, -2*gb > r-b], [3,7], 2)
+    green_hue = np.select([2*(r-b) > gb, 2*(b-r) > -rg], [3,5], 4)
+    blue_hue = np.select([2*rg > -gb, -2*rg > b-r], [7,5], 6)
+    family = np.select([
+        (rg >= np.maximum(7,y//6)) & (gb >= -2) & (gb <= rg+4) & (rg < 88) & (y >= 35),
+        np.ptp(rgb,axis=1) <= np.maximum(20,y//4), (r >= g) & (r >= b), g >= b
+    ], [0,1,red_hue,green_hue], blue_hue)
+    spread = np.clip((r-b)*3//4+10,18,53)
+    skin_y = np.select([y < 85,y < 112], [2*y-9,161+(y-85)//8],164+3*(y-112)//4)
+    skin = np.column_stack([skin_y+spread,skin_y-spread//6,skin_y-spread])
+    neutral_y = np.select([y < 48,y < 108], [y+5,53+(y-48)*5//2],203+(y-108)//8)
+    neutral = neutral_y[:,None]+np.trunc((rgb-y[:,None])/4).astype(np.int32)
+    accent = rgb+np.minimum(y//2,(255-y)//2)[:,None]
+    graded = np.where((family==0)[:,None],skin,np.where((family==1)[:,None],neutral,accent))
+    return np.clip(graded,0,255),family
+
+
+def learn(raw, width):
+    rgb,family = features(raw,width)
+    samples = rgb[::16]
+    f = family[::16]
+    y = luma(samples)
+    bins = 18+2*(f-2)+(y >= 145)
+    for group,first,end in [(0,0,6),(1,6,18)]:
+        anchors = luma(SEEDS[first:end])
+        bins[f==group] = first+np.searchsorted(anchors[1:]+anchors[:-1],2*y[f==group],side="right")
+    palette = SEEDS.copy()
+    for i in range(30):
+        hits = samples[bins==i]
+        if len(hits)>=4:
+            palette[i] = hits.sum(axis=0)//len(hits)
+    return palette
+
+
+def check(previous, current, width, words, output):
+    palette = learn(previous,width)
+    observed = np.array([list(bytes.fromhex(w)) for w in words])
+    if not np.array_equal(palette,observed):
+        raise ValueError("Live LUT readback differs from the preceding frame's learned centroids")
+    graded,family = features(current,width)
+    expected = np.empty_like(graded,dtype=np.uint8)
+    for f in range(8):
+        first,end = [(0,6),(6,18)][f] if f < 2 else (18+2*(f-2),20+2*(f-2))
+        candidates = palette[first:end]
+        mask = family==f
+        pixels = graded[mask]
+        # Take the first minimum, including exact RGB-distance ties.
+        distance = np.stack([np.sum((pixels-c)**2,axis=1) for c in candidates],axis=1)
+        expected[mask] = candidates[distance.argmin(axis=1)]
+    actual = np.frombuffer(output,dtype=np.uint8).reshape(-1,3)
+    if not np.array_equal(expected,actual):
+        raise ValueError("Live clustered RGB differs from the nearest eligible centroid")
+    return [int(np.sum(np.all(actual[family==0]==color,axis=1))) for color in palette[:6]]

@@ -3,6 +3,9 @@ rtl/clustering/rgb_k_range_lut_pkg.vhd
 rtl/clustering/square_root.vhd
 rtl/clustering/dynamic_lut_remap.vhd
 rtl/clustering/rgb_cluster_core.vhd
+rtl/matte/rgb_live_matte_pkg.vhd
+rtl/matte/rgb_live_palette.vhd
+rtl/matte/rgb_live_cluster.vhd
 rtl/clustering/rgb_kmeans_cluster_engine.vhd
 rtl/image_balance/rgb_black_level_pedestal_removal.sv
 rtl/image_balance/rgb_window3x3.sv

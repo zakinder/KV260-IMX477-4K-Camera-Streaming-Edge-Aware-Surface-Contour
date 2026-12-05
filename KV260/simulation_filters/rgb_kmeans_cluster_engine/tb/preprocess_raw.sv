@@ -97,7 +97,7 @@ module preprocess_raw #(
                     m_eof !== (position == PIXELS-1))
                     $fatal(1,"Incorrect preprocessing markers in frame %0d at pixel %0d",frame_out+1,position);
                 if ($isunknown({m_r,m_g,m_b})) $fatal(1,"Unknown corrected pixel %0d",position);
-                if (frame_out == frames-1)
+                if (frame_out == frames-1 || $test$plusargs("ALL_FRAMES"))
                     $fwrite(dst,"%c%c%c",m_r,m_g,m_b);
                 if (position == PIXELS-1) begin
                     frame_out++;

@@ -15,6 +15,7 @@ entity tb_rgb_kmeans_cluster_engine is
         G_REFERENCE_FILE : string := "corrected.rgb";
         G_FRAMES         : positive := 6;
         G_PREPROCESSED_INPUT : boolean := false;
+        G_LIVE_MATTE     : boolean := false;
         G_TEST_GAPS      : boolean := false;
         G_PACKED_FRAMES  : boolean := false;
         G_SAVE_IMAGE_BALANCE : boolean := true;
@@ -214,7 +215,7 @@ begin
         generic map (G_WIDTH => G_WIDTH, G_HEIGHT => G_HEIGHT,
                      G_PREPROCESSED_INPUT => G_PREPROCESSED_INPUT,
                      G_PRESERVE_CAMERA_GAIN => G_PRESERVE_CAMERA_GAIN,
-                     G_MATTE_SIX => G_MATTE_SIX, G_SURFACE_GRADE => G_SURFACE_GRADE)
+                     G_LIVE_MATTE => G_LIVE_MATTE, G_MATTE_SIX => G_MATTE_SIX, G_SURFACE_GRADE => G_SURFACE_GRADE)
         port map (
             clk => clk, rst_n => rst_n,
             rgb_streaming_pixels => pixel_in, pixel_out_rgb => pixel_out, corrected_rgb => corrected_rgb,
@@ -234,10 +235,14 @@ begin
         file src : byte_file;
         variable words : palette_words;
         variable pixel : rgb8;
+        file palette_dump : text;
+        variable row : line;
         variable probe_index, probe_x, probe_y : natural;
     begin
-        words := load_palette;
-        loaded_palette <= words;
+        if not G_LIVE_MATTE then
+            words := load_palette;
+            loaded_palette <= words;
+        end if;
         wait until falling_edge(clk);
         rst_n <= '1';
         if G_TEST_GAPS then
@@ -267,31 +272,35 @@ begin
                     report "Stale corrected or clustered pixel after reset" severity failure;
             end loop;
         end if;
-        load_window <= '1';
-        load_start <= '1';
-        wait until falling_edge(clk);
-        load_start <= '0';
-        for i in 1 to CENTROIDS + 1 loop
+        if not G_LIVE_MATTE then
+            load_window <= '1';
+            load_start <= '1';
             wait until falling_edge(clk);
-        end loop;
-        assert palette_ready = '1' and write_addr = IDLE_ADDRESS
-            report "Palette load or final commit did not complete" severity failure;
-        load_window <= '0';
-        for i in words'range loop
-            read_addr <= 61 - i;
-            wait until falling_edge(clk);
-            assert lut_out = x"00" & words(i)
-                report "Palette readback failed at entry " & integer'image(i) severity failure;
-        end loop;
-        read_addr <= IDLE_ADDRESS;
+            load_start <= '0';
+            for i in 1 to CENTROIDS + 1 loop
+                wait until falling_edge(clk);
+            end loop;
+            assert palette_ready = '1' and write_addr = IDLE_ADDRESS
+                report "Palette load or final commit did not complete" severity failure;
+            load_window <= '0';
+            for i in words'range loop
+                read_addr <= 61 - i;
+                wait until falling_edge(clk);
+                assert lut_out = x"00" & words(i)
+                    report "Palette readback failed at entry " & integer'image(i) severity failure;
+            end loop;
+            read_addr <= IDLE_ADDRESS;
 
+        end if;
         -- Allow reset-time histogram initialization even on a one-pixel image.
         for i in 1 to 1024 loop
             wait until falling_edge(clk);
         end loop;
         checking <= true;
         for frame in 1 to G_FRAMES loop
-            file_open(src, G_INPUT_FILE, read_mode);
+            if frame=1 or not (G_LIVE_MATTE and G_PREPROCESSED_INPUT) then
+                file_open(src, G_INPUT_FILE, read_mode);
+            end if;
             for y in 0 to G_HEIGHT - 1 loop
                 for x in 0 to G_WIDTH - 1 loop
                     if G_TEST_GAPS and (x + 3*y) mod 7 = 0 then
@@ -309,8 +318,10 @@ begin
                     wait until falling_edge(clk);
                 end loop;
             end loop;
-            assert endfile(src) report "Input exceeds configured geometry" severity failure;
-            file_close(src);
+            if frame=G_FRAMES or not (G_LIVE_MATTE and G_PREPROCESSED_INPUT) then
+                assert endfile(src) report "Input exceeds configured geometry" severity failure;
+                file_close(src);
+            end if;
             pixel_in <= CHANNEL_ZERO;
             if not G_PACKED_FRAMES or frame = G_FRAMES then
                 for i in 1 to FRAME_DRAIN loop
@@ -320,6 +331,16 @@ begin
                 assert captured(1) = frame * FRAME_PIXELS report "Incomplete clustered frame" severity failure;
             end if;
         end loop;
+        if G_LIVE_MATTE then
+            file_open(palette_dump, "live_palette.hex", write_mode);
+            for i in words'range loop
+                read_addr <= 61-i;
+                wait until falling_edge(clk);
+                assert not is_x(lut_out) report "Unknown live centroid" severity failure;
+                hwrite(row,lut_out(23 downto 0)); writeline(palette_dump,row);
+            end loop;
+            file_close(palette_dump);
+        end if;
         report "PASS: verified " & integer'image(G_FRAMES) & " frame(s), " &
                integer'image(FRAME_PIXELS) & " corrected and clustered pixels in the captured frame";
         report "RTL_FRAME_PASS";
@@ -339,7 +360,7 @@ begin
 
         check_stream : process
             file reference_src : byte_file;
-            file dst : byte_file;
+            file dst, previous_frame : byte_file;
             variable words : palette_words;
             variable colors : palette_colors;
             variable actual, expected : word24;
@@ -356,9 +377,14 @@ begin
             elsif G_SAVE_IMAGE_BALANCE then
                 file_open(dst, G_BALANCE_OUTPUT_FILE, write_mode);
             end if;
+            if G_LIVE_MATTE and stage=0 then
+                file_open(previous_frame, "previous_balance.rgb", write_mode);
+            end if;
             wait until checking;
-            words := loaded_palette;
-            colors := unpack(words);
+            if not G_LIVE_MATTE then
+                words := loaded_palette;
+                colors := unpack(words);
+            end if;
             loop
                 wait until falling_edge(clk);
                 if sample.valid = '1' then
@@ -372,17 +398,24 @@ begin
                         severity failure;
                     assert sample.xcnt = x and sample.ycnt = y
                         report "Incorrect coordinates at stage " & integer'image(stage) severity failure;
+                    if G_LIVE_MATTE and stage=0 and count / FRAME_PIXELS = G_FRAMES-2 then
+                        actual := sample.red(9 downto 2) & sample.green(9 downto 2) & sample.blue(9 downto 2);
+                        for i in 2 downto 0 loop
+                            write(previous_frame, character'val(to_integer(unsigned(actual(8*i+7 downto 8*i)))));
+                        end loop;
+                        if index=FRAME_PIXELS-1 then file_close(previous_frame); end if;
+                    end if;
                     if count >= (G_FRAMES - 1) * FRAME_PIXELS then
                         reference_pixel := read_rgb(reference_src);
                         if stage = 0 then
                             expected := std_logic_vector(to_unsigned(reference_pixel.r, 8)) &
                                         std_logic_vector(to_unsigned(reference_pixel.g, 8)) &
                                         std_logic_vector(to_unsigned(reference_pixel.b, 8));
-                        else
+                        elsif not G_LIVE_MATTE then
                             expected := expected_word(reference_pixel, words, colors);
                         end if;
                         actual := sample.red(9 downto 2) & sample.green(9 downto 2) & sample.blue(9 downto 2);
-                        assert actual = expected and
+                        assert not is_x(actual) and (actual = expected or (stage=1 and G_LIVE_MATTE)) and
                              (sample.red(1 downto 0) & sample.green(1 downto 0) & sample.blue(1 downto 0)) = "000000"
                             report "RGB mismatch at stage " & integer'image(stage) & " (" & integer'image(x) &
                                    "," & integer'image(y) & "): expected " & to_hstring(expected) & " got " & to_hstring(actual)
