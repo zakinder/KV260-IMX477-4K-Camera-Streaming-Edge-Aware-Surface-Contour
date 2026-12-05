@@ -21,6 +21,12 @@ The live branch requires no matte ROM, image identifier, eye coordinates or host
 * `rgb_live_palette` smooths colour-compatible left and upper neighbours using one line of history.
   A shared chroma classifier and tone curve grade the balanced pixels. Every sixteenth valid pixel
   contributes to a luminance or hue bin. At EOF the builder snapshots RGB sums and counts.
+* `rgb_live_skin_confidence` counts balanced samples in the preceding frame to
+  detect yellow-shifted skin or pale skin highlights. For borderline pixels it
+  checks the smoothed west and north taps for a stronger warm-color match within
+  ten RGB codes per channel. Recovery feeds the renderer. The original family
+  assignments train the palette, so recovered pixels cannot move its six skin
+  entries. Reset starts with recovery disabled. Decisions change only at EOF.
 * `rgb_live_highlights` uses four rows of balanced luminance and short horizontal taps
   to refine the pixel sent to the classifier. A supported, low-chroma highlight next
   to a dark rim can recover a scleral crescent. A local peak or valley across a row

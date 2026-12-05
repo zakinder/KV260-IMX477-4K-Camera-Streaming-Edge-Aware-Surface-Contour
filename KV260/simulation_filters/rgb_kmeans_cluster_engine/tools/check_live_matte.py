@@ -29,8 +29,7 @@ def luma(rgb):
     return (rgb[:,0]+2*rgb[:,1]+rgb[:,2])//4
 
 
-def features(raw, width):
-    rgb = smooth(raw, width)
+def color_families(rgb):
     r,g,b = rgb.T
     y = luma(rgb)
     rg,gb = r-g,g-b
@@ -42,6 +41,57 @@ def features(raw, width):
         (rg >= np.maximum(7,y//6)) & (gb >= -2) & (gb <= rg+4) & (rg < 88) & (y >= 35),
         np.ptp(rgb,axis=1) <= np.maximum(20,y//4), (r >= g) & (r >= b), g >= b
     ], [0,1,red_hue,green_hue], blue_hue)
+    return family
+
+
+def confidence_masks(rgb):
+    r, g, b = rgb.T
+    y = luma(rgb)
+    rg, gb = r-g, g-b
+    warm = (y>=38) & (y<=160) & (rg<=50) & (gb>=4) & (gb<=50)
+    pale = (y>=88) & (y<=186) & (rg<=40) & (gb>=4)
+    return (
+        (warm & (rg>=np.maximum(6,y//10)) & (gb<=2*rg+6),
+         warm & (rg>=np.maximum(7,y//9)) & (gb<=2*rg+4)),
+        (pale & (rg>=np.maximum(9,y//10)) & (gb<=rg+6),
+         pale & (rg>=np.maximum(10,y//9)) & (gb<=rg+4))
+    )
+
+
+def scene_modes(previous):
+    samples = np.frombuffer(previous,np.uint8).reshape(-1,3)[::16].astype(np.int32)
+    families = color_families(samples)
+    skin = families==0
+    supporters = np.count_nonzero(skin)
+    minimum = max(4,len(samples)//1024)
+    (warm,_),(pale,_) = confidence_masks(samples)
+    yellow_count = np.count_nonzero(warm & (families==3))
+    pale_count = np.count_nonzero(pale & (families==1))
+    bright_count = np.count_nonzero(skin & (luma(samples)>=150))
+    return (supporters>=minimum and yellow_count>=minimum and yellow_count>supporters//3,
+            supporters>=minimum and pale_count>=minimum and pale_count>supporters//32
+            and bright_count>supporters//128)
+
+
+def resolve_skin(rgb, family, width, modes):
+    grid = rgb.reshape(-1,width,3)
+    for active, group, (eligible,core) in zip(modes,(3,1),confidence_masks(rgb)):
+        if not active:
+            continue
+        seeds = core.reshape(grid.shape[:2])
+        support = np.zeros_like(seeds)
+        support[:,1:] = seeds[:,:-1] & (np.abs(grid[:,1:]-grid[:,:-1]).max(axis=2)<=10)
+        support[1:] |= seeds[:-1] & (np.abs(grid[1:]-grid[:-1]).max(axis=2)<=10)
+        family[(family==group) & eligible & support.ravel()] = 0
+
+
+def features(raw, width, modes=(False,False)):
+    rgb = smooth(raw,width)
+    family = color_families(rgb)
+    if any(modes):
+        resolve_skin(rgb,family,width,modes)
+    r, g, b = rgb.T
+    y = luma(rgb)
     spread = np.clip((r-b)*3//4+10,18,53)
     skin_y = np.select([y < 85,y < 112], [2*y-9,161+(y-85)//8],164+3*(y-112)//4)
     skin = np.column_stack([skin_y+spread,skin_y-spread//6,skin_y-spread])
@@ -159,7 +209,7 @@ def check(previous, current, width, words, output):
     observed = np.array([list(bytes.fromhex(w)) for w in words])
     if not np.array_equal(palette,observed):
         raise ValueError("Live LUT readback differs from the preceding frame's learned centroids")
-    graded,family = highlight_queries(current, width, *features(current,width))
+    graded,family = highlight_queries(current, width, *features(current,width,scene_modes(previous)))
     graded,family = strand_queries(current, width, graded, family)
     expected = np.empty_like(graded,dtype=np.uint8)
     for f in range(8):

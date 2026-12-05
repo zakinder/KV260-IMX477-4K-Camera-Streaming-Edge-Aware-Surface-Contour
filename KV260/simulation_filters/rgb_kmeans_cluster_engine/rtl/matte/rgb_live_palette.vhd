@@ -16,7 +16,10 @@ architecture rtl of rgb_live_palette is
     signal line : line_t;
     signal left : rgb8;
     signal pixel : channel;
-    signal raw_rgb : rgb8;
+    signal raw_rgb, center, west, north, training_rgb : rgb8;
+    signal west_valid, north_valid : boolean;
+    signal resolved_family : natural range 0 to 7;
+    signal rendered : channel;
     signal pixel_family : natural range 0 to 7;
     constant MAX_SAMPLES : positive := (WIDTH*HEIGHT+15)/16;
     subtype accum is natural range 0 to MAX_SAMPLES*255;
@@ -58,19 +61,35 @@ begin
                 if x > 0 and close_color(c,left) then h := left; end if;
                 for k in 0 to 2 loop m(k) := (2*c(k)+7*v(k)+7*h(k)+8)/16; end loop;
                 line(x) <= m; left <= m;
-                f := family(m); m := grade(m,f);
+                center <= m;
+                west <= left; north <= line(x);
+                west_valid <= x>0; north_valid <= source.ycnt>0;
+                f := family(m); training_rgb <= grade(m,f);
                 pixel <= source;
-                pixel.red <= std_logic_vector(to_unsigned(4*m(0),10));
-                pixel.green <= std_logic_vector(to_unsigned(4*m(1),10));
-                pixel.blue <= std_logic_vector(to_unsigned(4*m(2),10));
                 pixel_family <= f;
             end if;
         end if;
     end process;
+    confidence : entity work.rgb_live_skin_confidence
+        generic map (WIDTH => WIDTH, HEIGHT => HEIGHT)
+        port map (clk, rst_n, pixel, raw_rgb, center, west, north,
+                  west_valid, north_valid, pixel_family, resolved_family);
+
+    process(all)
+        variable c : rgb8;
+    begin
+        c := training_rgb;
+        if resolved_family /= pixel_family then c := grade(center,resolved_family); end if;
+        rendered <= pixel;
+        rendered.red <= std_logic_vector(to_unsigned(4*c(0),10));
+        rendered.green <= std_logic_vector(to_unsigned(4*c(1),10));
+        rendered.blue <= std_logic_vector(to_unsigned(4*c(2),10));
+    end process;
+
     highlights : entity work.rgb_live_highlights
         generic map (WIDTH => WIDTH)
-        port map (clk => clk, rst_n => rst_n, base => pixel, raw_rgb => raw_rgb,
-                  base_family => pixel_family, styled => styled, style_family => color_family);
+        port map (clk => clk, rst_n => rst_n, base => rendered, raw_rgb => raw_rgb,
+                  base_family => resolved_family, styled => styled, style_family => color_family);
     k_ind_w <= 61-slot when state=publish else 255;
     centroid_lut_in <= pack(quotient);
 
@@ -92,7 +111,7 @@ begin
                     sample := phase=0;
                     phase <= (phase+1) mod 16;
                     if sample then
-                        c := unpack(pixel.red(9 downto 2) & pixel.green(9 downto 2) & pixel.blue(9 downto 2));
+                        c := training_rgb;
                         i := training_slot(c,pixel_family);
                     end if;
                     if pixel.eof='1' then
