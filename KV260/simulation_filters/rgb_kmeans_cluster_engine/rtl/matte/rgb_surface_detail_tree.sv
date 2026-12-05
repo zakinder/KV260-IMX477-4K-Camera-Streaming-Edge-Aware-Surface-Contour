@@ -5,10 +5,12 @@ module rgb_surface_detail_tree #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2)) (
     input logic [XW-1:0] x,
     input logic [23:0] rgb,
     input logic [209:0] base,
-    output logic [4:0] slot
+    output logic [4:0] slot,
+    input logic [1:0] eye_band,
+    output wire eye_entry_enabled
 );
-    localparam int DEPTH=20, ADDRESS_BITS=12;
-    wire [439:0] inputs;
+    localparam int DEPTH=20, ADDRESS_BITS=12, EYE_LEVEL=8, EYE_ADDRESS_BITS=8;
+    wire [449:0] inputs;
     assign inputs[209:0]=base;
     for (genvar c=0; c<3; c++) begin : relative_color
         wire signed [9:0] near_color=base[10*c+:10];
@@ -63,14 +65,23 @@ module rgb_surface_detail_tree #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2)) (
     assign inputs[420+:10]=difference(near_y,base[60+:8]);
     assign inputs[430+:10]=difference(near_y,base[90+:8]);
 
-    logic [439:0] features[0:DEPTH-1];
+    assign inputs[440+:10]={8'd0,eye_band};
+
+    logic [449:0] features[0:DEPTH-1];
     logic [27:0] node[0:DEPTH-1];
+    // Bank 1 has only child pair 0. Its unused root pointer bit 25 enables
+    // the appended eye pages. Both trees share one read port per level.
+    assign eye_entry_enabled=node[0][25];
     assign features[0]=inputs;
     for (genvar k=0; k<=DEPTH; k++) begin : level
         localparam int AW = k<ADDRESS_BITS ? k : ADDRESS_BITS;
         localparam int DW = k==DEPTH ? 5 : 28;
         localparam string FILE_NAME={"surface_detail_",8'(48+k/10),8'(48+k%10),".hex"};
-        logic [DW-1:0] rom[0:(1<<AW)-1];
+        localparam int EYE_AW = k<EYE_LEVEL ? 0 :
+                                k-EYE_LEVEL<EYE_ADDRESS_BITS ? k-EYE_LEVEL : EYE_ADDRESS_BITS;
+        localparam int BASE_WORDS = 1 << AW;
+        localparam int EYE_WORDS = k<EYE_LEVEL ? 0 : (1 << EYE_AW);
+        logic [DW-1:0] rom[0:BASE_WORDS+EYE_WORDS-1];
         initial $readmemh(FILE_NAME,rom);
         if (k==0) assign node[0]=rom[0];
         else begin
@@ -78,12 +89,23 @@ module rgb_surface_detail_tree #(parameter int WIDTH=2048, XW=$clog2(WIDTH+2)) (
             wire [5:0] selector={parent[27],parent[14:10]};
             wire signed [9:0] pixel=features[k-1][10*selector+:10];
             wire signed [9:0] threshold=parent[9:0]^10'h200;
-            wire [AW-1:0] address=AW'({parent[25:15],pixel>threshold});
+            wire in_eye = eye_entry_enabled && (|features[k-1][441:440]);
+            wire enter_eye = (k == EYE_LEVEL) && in_eye;
+            wire [AW-1:0] child = AW'({parent[25:15],pixel>threshold});
+            localparam int READ_AW = $clog2(BASE_WORDS + EYE_WORDS);
+            wire [READ_AW-1:0] address;
+            if (k < EYE_LEVEL) assign address = child;
+            else begin
+                // The first eye page has one word; subsequent pointers are
+                // relative to that level's page. Normal addresses stay intact.
+                wire [AW-1:0] offset = child & AW'(EYE_WORDS-1);
+                assign address = in_eye ? {1'b1,offset} : {1'b0,child};
+            end
             if (k==DEPTH) begin
                 always_ff @(posedge clk) slot<=parent[26] ? parent[4:0] : rom[address];
             end else begin
                 always_ff @(posedge clk) begin
-                    node[k]<=parent[26] ? parent : rom[address];
+                    node[k]<=parent[26] && !enter_eye ? parent : rom[address];
                     features[k]<=features[k-1];
                 end
             end

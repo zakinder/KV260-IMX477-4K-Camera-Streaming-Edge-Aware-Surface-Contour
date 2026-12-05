@@ -11,6 +11,11 @@ except ImportError:
 DEPTH = 20
 ADDRESS_BITS = 12
 LEAF = 1 << 26
+# The root always uses child pair zero. Its unused pointer field can name an
+# optional local tree for pixels in a calibrated eye neighborhood.
+EYE_ENTRY = 1 << 25
+EYE_LEVEL = 8
+EYE_ADDRESS_BITS = 8
 
 
 def rom_name(level):
@@ -19,6 +24,10 @@ def rom_name(level):
 
 def capacity(level):
     return 1 << min(level, ADDRESS_BITS)
+
+
+def eye_capacity(level):
+    return 0 if level < EYE_LEVEL else 1 << min(level - EYE_LEVEL, EYE_ADDRESS_BITS)
 
 
 def strand_features(spatial, base):
@@ -39,7 +48,7 @@ def strand_features(spatial, base):
                       near-base[..., 6], near-base[..., 9]))
 
 
-def detail_features(spatial, strands=False):
+def detail_features(spatial, strands=False, eye_band=None):
     base = features(spatial)
     original = np.dstack((base,
                           base[..., :3] - base[..., 9:12],
@@ -47,28 +56,96 @@ def detail_features(spatial, strands=False):
                           base[..., 9:12] - base[..., 18:21],
                           base[..., 1] - base[..., 2],
                           base[..., 3] - base[..., 15]))
-    return np.dstack((original, strand_features(spatial, base))) if strands else original
+    if not strands:
+        return original
+    guides = strand_features(spatial, base)
+    return np.dstack((original, guides)) if eye_band is None else np.dstack((original, guides, eye_band))
 
 
-def classify(spatial, directory):
-    inputs = detail_features(spatial, strands=True)
+def eye_shading_band(shape, apertures):
+    """Feature 44 is 0 outside the eyes, 1 near a lobe and 2 along its lower lid."""
+    y, x = np.ogrid[:shape[0], :shape[1]]
+    band = np.zeros(shape, dtype=np.uint8)
+    for y0, y1, *knots, _cap in apertures:
+        h = y1 - y0
+        if h <= 0 or any(l > r for l, r in zip(knots[::2], knots[1::2])):
+            continue
+        lower = y >= y1 - (h >> 2)
+        margin = np.where(lower, (3 * h) >> 2, h >> 3)
+        near = ((y >= y0 - (h >> 2)) & (y <= y1 + (h >> 1))
+                & (x >= min(knots[2], knots[4]) - margin)
+                & (x <= max(knots[3], knots[5]) + margin))
+        band = np.maximum(band, np.where(near, 1 + lower.astype(np.uint8), 0))
+    return band
+
+
+def classify_with_eye_mask(spatial, directory, eye_apertures=()):
+    band = eye_shading_band(spatial.shape[:2], eye_apertures)
+    inputs = detail_features(spatial, strands=True, eye_band=band)
+    eye_pages = False
+    in_eye = band != 0
     address = np.zeros(spatial.shape[:2], dtype=np.int32)
     slot = np.zeros_like(address)
     for level in range(DEPTH + 1):
         table = np.loadtxt(Path(directory) / rom_name(level), dtype=np.int32,
                            converters=lambda word: int(word, 16), ndmin=1)
-        if len(table) != capacity(level):
+        if level == 0 and len(table) == 1:
+            eye_pages = bool(int(table[0]) & EYE_ENTRY)
+        page = eye_capacity(level) if eye_pages else 0
+        if len(table) != capacity(level) + page:
             raise ValueError(f"Invalid detail ROM length at level {level}")
+        if page:
+            address = np.where(in_eye, capacity(level) + (address & (page - 1)), address)
+            if level == EYE_LEVEL:
+                slot = np.where(in_eye, 0, slot)
         word = table[address]
         if level == DEPTH:
             slot = np.where(slot == 0, word, slot)
             if np.any((slot < 1) | (slot > 30)):
                 raise ValueError("Invalid detail palette slot")
-            return slot
+            return slot, in_eye if eye_pages else np.zeros_like(in_eye)
         terminal = (word & LEAF) != 0
         slot = np.where((slot == 0) & terminal, word & 31, slot)
         feature = ((word >> 10) & 31) | ((word >> 27) << 5)
         if np.any(feature >= inputs.shape[-1]):
             raise ValueError(f"Invalid detail feature at level {level}")
         value = np.take_along_axis(inputs, feature[..., None], axis=2)[..., 0]
-        address = np.where(slot != 0, 0, 2*((word >> 15) & 2047) + (value > (word & 1023)-512))
+        pair = 0 if level == 0 else (word >> 15) & 2047
+        address = np.where(slot != 0, 0, 2 * pair + (value > (word & 1023)-512))
+
+
+def classify(spatial, directory, eye_apertures=()):
+    return classify_with_eye_mask(spatial, directory, eye_apertures)[0]
+
+
+def decision_roms(tree, costs, first_level, bank_size):
+    """Pack a fitted subtree into the available child pairs at each level."""
+    for node in reversed(range(tree.node_count)):
+        left, right = tree.children_left[node], tree.children_right[node]
+        if left >= 0:
+            costs[node] = costs[left] + costs[right]
+    slots = costs.argmin(axis=1) + 1
+
+    nodes = np.array([0], dtype=int)
+    for level in range(first_level, DEPTH + 1):
+        if level == DEPTH:
+            words = np.ones(bank_size(level), dtype=int)
+            words[:len(nodes)] = slots[nodes]
+            yield level, words
+            break
+        words = np.full(bank_size(level), LEAF | 1, dtype=int)
+        words[:len(nodes)] = LEAF | slots[nodes]
+        branches = np.flatnonzero(tree.children_left[nodes] >= 0)
+        limit = bank_size(level + 1) // 2
+        if len(branches) > limit:
+            parents = nodes[branches]
+            # Keep the splits that reduce the palette reconstruction error most.
+            left, right = tree.children_left[parents], tree.children_right[parents]
+            gain = costs[parents].min(1) - costs[left].min(1) - costs[right].min(1)
+            branches = np.sort(branches[np.argsort(-gain, kind="stable")[:limit]])
+        parents = nodes[branches]
+        threshold = np.floor(tree.threshold[parents]).astype(int) + 512
+        feature = tree.feature[parents]
+        words[branches] = ((feature >> 5) << 27) | (np.arange(len(parents)) << 15) | ((feature & 31) << 10) | threshold
+        yield level, words
+        nodes = np.column_stack((tree.children_left[parents], tree.children_right[parents])).ravel()

@@ -79,7 +79,7 @@ def _lift_neutral(graded, colors, accept, level):
     graded[accept] = neutral[accept]
 
 
-def _apply_apertures(spatial, graded, colors, apertures, warm_mask=0):
+def _apply_apertures(spatial, graded, colors, apertures, warm_mask=0, *, return_tiers=False):
     """A tracked scleral lobe has four pairs of left/right lid landmarks.
 
     The first and last rows are inclusive. The other two lie at one-third
@@ -133,7 +133,7 @@ def _apply_apertures(spatial, graded, colors, apertures, warm_mask=0):
     target = colors[slots]
     accept &= target.sum(axis=2) >= graded.sum(axis=2) + 32
     graded[accept] = target[accept]
-    return selected >= 0
+    return selected if return_tiers else selected >= 0
 
 
 def _apply_catchlights(first, spatial, graded, colors, regions, sclera):
@@ -174,7 +174,8 @@ def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm
     rgb8[passthrough] = spatial[passthrough]
     rgb8[skin] = colors[(word[skin] & 7) - 1]
     if eye_apertures:
-        sclera = _apply_apertures(spatial, rgb8, colors, eye_apertures, eye_warm_mask)
+        tiers = _apply_apertures(spatial, rgb8, colors, eye_apertures, eye_warm_mask, return_tiers=True)
+        sclera = tiers >= 0
         if iris_regions:
             _apply_catchlights(first, spatial, rgb8, colors, iris_regions, sclera)
     elif eye_regions:
@@ -182,10 +183,15 @@ def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm
     if surface_grade:
         if surface_grade in (2, 3):
             if surface_grade == 3:
-                from tools.surface_detail import classify
+                from tools.surface_detail import classify_with_eye_mask
+                slots, eye_detail = classify_with_eye_mask(spatial, rom_directory, eye_apertures)
+                if eye_apertures:
+                    # The calibrated surface grade supplies the rim and lower lid.
+                    # Keep the existing neutral lift in the scleral core.
+                    sclera &= ~eye_detail | (tiers == 2)
             else:
                 from tools.surface_bands import classify
-            slots = classify(spatial, rom_directory)
+                slots = classify(spatial, rom_directory)
         else:
             from tools.surface_palette import surface_address
             table = np.loadtxt(rom_directory / "matte_surface.hex", dtype=np.int32,
@@ -197,7 +203,7 @@ def matte_frame(rgb, eye_regions=(), eye_apertures=(), iris_regions=(), eye_warm
             dx, dy = (x1-x0)//2, (y1-y0)//2
             use &= ~((xx>=x0-dx) & (xx<x1+dx) & (yy>=y0-dy) & (yy<y1+dy))
         if eye_apertures:
-            # Keep all source-qualified scleral candidates on the eye grade.
+            # Protect the source-qualified part of the selected aperture.
             r, g, b = spatial.astype(np.int32).transpose(2, 0, 1)
             luma = (r+2*g+b) >> 2
             use &= ~(sclera & (luma>=34) & (luma<=95) & (np.abs(r-g)<=32)

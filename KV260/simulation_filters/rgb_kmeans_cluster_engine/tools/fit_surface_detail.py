@@ -4,7 +4,7 @@ from sklearn.tree import DecisionTreeRegressor
 
 from fit_matte_grade import holdout_mask
 from matte_model import _cross_pass
-from surface_detail import DEPTH, LEAF, capacity, detail_features, rom_name
+from surface_detail import DEPTH, LEAF, capacity, detail_features, rom_name, decision_roms
 
 
 def fit(balanced, target, palette, output, focus=None):
@@ -46,33 +46,6 @@ def fit(balanced, target, palette, output, focus=None):
             error = weights * (error + emphasis*(4*flattened + 2*missed_light + 0.5*warm_error))
         costs.append(np.bincount(leaves, weights=error, minlength=tree.node_count))
     costs = np.stack(costs, axis=1)
-    for node in reversed(range(tree.node_count)):
-        left, right = tree.children_left[node], tree.children_right[node]
-        if left >= 0:
-            costs[node] = costs[left] + costs[right]
-    slots = costs.argmin(axis=1) + 1
-
     output.mkdir(parents=True, exist_ok=True)
-    nodes = np.array([0], dtype=int)
-    for level in range(DEPTH + 1):
-        if level == DEPTH:
-            words = np.ones(capacity(level), dtype=int)
-            words[:len(nodes)] = slots[nodes]
-            np.savetxt(output / rom_name(level), words, fmt="%02X")
-            break
-        words = np.full(capacity(level), LEAF | 1, dtype=int)
-        words[:len(nodes)] = LEAF | slots[nodes]
-        branches = np.flatnonzero(tree.children_left[nodes] >= 0)
-        limit = capacity(level + 1) // 2
-        if len(branches) > limit:
-            parents = nodes[branches]
-            # Keep the splits that reduce the palette reconstruction error most.
-            left, right = tree.children_left[parents], tree.children_right[parents]
-            gain = costs[parents].min(1) - costs[left].min(1) - costs[right].min(1)
-            branches = np.sort(branches[np.argsort(-gain, kind="stable")[:limit]])
-        parents = nodes[branches]
-        threshold = np.floor(tree.threshold[parents]).astype(int) + 512
-        feature = tree.feature[parents]
-        words[branches] = ((feature >> 5) << 27) | (np.arange(len(parents)) << 15) | ((feature & 31) << 10) | threshold
-        np.savetxt(output / rom_name(level), words, fmt="%07X")
-        nodes = np.column_stack((tree.children_left[parents], tree.children_right[parents])).ravel()
+    for level, words in decision_roms(tree, costs, 0, capacity):
+        np.savetxt(output / rom_name(level), words, fmt="%02X" if level == DEPTH else "%07X")

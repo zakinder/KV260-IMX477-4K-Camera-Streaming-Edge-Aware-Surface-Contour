@@ -147,10 +147,11 @@ module rgb_matte_preconditioner #(
     // enabled curve tier; the lowest descriptor index wins ties.
     logic [2:0] curve_depth[4];
     logic [3:0] lower_third;
+    wire [1:0] shading_band[4];
     for (genvar i=0; i<4; i++) begin : curved_region
         rgb_eye_lobe_curve #(.RIM_ONE(RIM_ONE),.RIM_THREE(RIM_THREE)) aperture (
             .clk, .x(16'(col)), .y(16'(row)), .descriptor(curves[i*160+:160]),
-            .depth(curve_depth[i]), .lower_third(lower_third[i])
+            .depth(curve_depth[i]), .lower_third(lower_third[i]), .shading_band(shading_band[i])
         );
     end
     logic [11:0] flags1,flags2,flags3;
@@ -280,11 +281,26 @@ module rgb_matte_preconditioner #(
     if (SURFACE_GRADE >= 2) begin : surface_bands
         localparam int ALIGN = (SURFACE_GRADE == 3 ? 20 : 15) - 5;
         logic [4:0] band_slot;
+        // The surface tree consumes its features at v[2], before the three
+        // registered aperture-depth stages. Use the same frame tag as col/row.
+        wire [3:0] near_eye, near_lower_lid;
+        for (genvar i=0; i<4; i++) begin : shading_region
+            assign near_eye[i] = curves[644+i] && shading_band[i] != 0;
+            assign near_lower_lid[i] = curves[644+i] && shading_band[i] == 2;
+        end
+        wire [1:0] eye_band = !boxes[256] ? 2'd0 :
+                              (|near_lower_lid) ? 2'd2 : {1'b0, |near_eye};
+        wire eye_entry_enabled;
         rgb_surface_bands #(.WIDTH(FRAME_WIDTH),.XW(XW),.DETAIL(SURFACE_GRADE==3)) lookup (
-            .clk,.valid(v[2]),.first_row(row==0),.x(col),.rgb(rgb[2]),.luma(eye_y),.slot(band_slot));
+            .clk,.valid(v[2]),.first_row(row==0),.x(col),.rgb(rgb[2]),.luma(eye_y),.eye_band,.eye_entry_enabled,.slot(band_slot));
+        logic [2:0] in_eye_band;
         logic preserve4, preserve5;
         always_ff @(posedge clk) begin
-            preserve4<=protect_eye[2] || (candidate3 && eye_depth[0]);
+            in_eye_band<={in_eye_band[1:0], |eye_band};
+            // At the rim the eye tree may choose a surface color. The scleral
+            // core and the iris search box retain the existing eye grade.
+            preserve4<=protect_eye[2] || (candidate3 && eye_depth[0] &&
+                       (!eye_entry_enabled || !in_eye_band[2] || eye_depth[2]));
             preserve5<=preserve4;
         end
         // Align the protected eye color with the selected tree depth.
@@ -395,7 +411,8 @@ module rgb_eye_lobe_curve #(
     input logic [15:0] x,y,
     input logic [159:0] descriptor,
     output logic [2:0] depth,
-    output logic lower_third
+    output logic lower_third,
+    output wire [1:0] shading_band
 );
     typedef logic signed [18:0] coord_t;
     typedef logic signed [35:0] product_t;
@@ -423,6 +440,17 @@ module rgb_eye_lobe_curve #(
     assign lower_third=last_segment[2];
     wire coord_t y_margin=(top<bottom)?top:bottom;
     wire valid=(ymax>ymin) && (&ordered);
+    // A lobe height sets the reach across the lid. Source color and contrast
+    // still choose the palette entry within each band.
+    wire coord_t mid_l = coord_t'({1'b0,(left[1]<left[2] ? left[1] : left[2])});
+    wire coord_t mid_r = coord_t'({1'b0,(right[1]>right[2] ? right[1] : right[2])});
+    wire below_rim = bottom <= (h>>>2);
+    // Widen the lower band toward the iris to include the lower-lid shadow.
+    // A height is at most 65535, so 3*h fits in signed coord_t.
+    wire coord_t margin = below_rim ? ((h + (h<<<1))>>>2) : (h>>>3);
+    wire near_lobe = valid && xx>=mid_l-margin && xx<=mid_r+margin &&
+                     top>=-(h>>>2) && bottom>=-(h>>>1);
+    assign shading_band = !near_lobe ? 2'd0 : below_rim ? 2'd2 : 2'd1;
     always_ff @(posedge clk) begin
         height1<=h[16:0]; frac1<=f[16:0];
         left_dx1<=xx-xl+19'sd1; right_dx1<=xr-xx;

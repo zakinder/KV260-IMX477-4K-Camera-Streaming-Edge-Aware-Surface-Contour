@@ -71,6 +71,24 @@ The eye calibration JSON retains the legacy `inputs` table of rectangles and add
 
 An optional `irises` table maps the same JPEG digest to up to four half-open [left, top, right, bottom] iris boxes, using the calibration raster. The runner uses this table only when the image has active contours. In that mode, `cfg_eye_glint_enable` allows source highlights within the specified irises to select neutral colors from the current palette. The box ports carry the iris locations. A dark, near-neutral pixel must be brighter than its horizontal surroundings and form a local peak across opposing diagonal samples. The iris box limits the search. Omitting `irises` disables catchlight recovery.
 
+### PIC4 lower lids and eye-white edges
+
+Run the calibrated PIC4 capture from the project directory.
+
+```cmd
+run.cmd PIC4 --960x540 --adaptive-matte
+```
+
+PIC4 uses three scleral contours in `profiles/pic4_beard_edge/eye_regions.json`. Each contour defines a narrow region along the white and a wider region below the lid. Local luminance, chroma and neighboring samples select colors from the existing 30-slot palette in those regions. The protected core of the white and the iris highlight detector keep their original grading. Moving subjects require current contour coordinates.
+
+The detail ROM root uses bit 25 to enable eye shading. When set, banks 8 through 20 append a page with `2^min(level-8, 8)` words after the normal data. A pixel inside a calibrated region enters the first eye page at address zero, and subsequent child pointers are relative to each page. Feature 44 carries the region type (0 outside, 1 near the white, 2 at the lower lid). The same pipeline stages read the ordinary tree elsewhere. Profiles with bit 25 clear use the original ROM lengths.
+
+To calibrate a new profile from a registered image pair, pass the original input JPEG, its balanced capture, the reference artwork, the existing profile directory and a new output directory.
+
+```cmd
+python -m tools.fit_eye_shading images/PIC4.JPG results/960x540/matte_six/adaptive/PIC4_image_balance.bmp path/to/PIC4_filtered.jpg profiles/pic4_beard_edge pic4_eye_refit
+```
+
 ### Full-frame surface grade
 
 Extract `PIC4_surface_grade_profile.zip` into this project directory. To render the full-frame PIC4 refinement with six skin tones and the calibrated eyes, run
@@ -107,7 +125,7 @@ run.cmd PIC4 --960x540 --matte-six --eye-whites --surface-detail
 
 The capture is written to `results/960x540/matte_six/eye_whites/surface_detail/PIC4_filtered.bmp`. The selector compares local luminance and chroma with the broader surface. During calibration, palette candidates are scored on RGB and on the red–green versus green–blue difference. That extra comparison helps separate a rosy accent from a brown skin band at similar brightness. The camera balance, six skin entries and eye processing use the existing matte profile.
 
-For hardware, select `G_MATTE_SIX=true` and `G_SURFACE_GRADE=3`, supply the matte palette on `centroid_lut_in` and include the 21 `surface_detail_00.hex` through `surface_detail_20.hex` files. Each decision stage reads one ROM bank. Each bank contains at most 4,096 words. An early leaf carries its palette slot through the remaining stages. The selector takes 20 clocks from the spatial tap and accepts one pixel per clock. The existing eye bypass is aligned to the same latency.
+For hardware, select `G_MATTE_SIX=true` and `G_SURFACE_GRADE=3`, supply the matte palette on `centroid_lut_in` and include the 21 `surface_detail_00.hex` through `surface_detail_20.hex` files. Each decision stage reads one ROM bank. The base tree uses at most 4,096 words per bank. An enabled eye-shading page adds up to 256 words per bank from level 8 onward. An early leaf carries its palette slot through the remaining stages. The selector takes 20 clocks from the spatial tap and accepts one pixel per clock. The existing eye bypass is aligned to the same latency.
 
 The strand-sensitive profile compares luminance on opposite sides of a sample along four directions using the previous five lines and four columns. This helps distinguish a narrow light strand from a uniformly bright patch. Bit 27 of an internal ROM word extends the feature selector. The previous detail ROMs have this bit clear and retain their original selections and pipeline latency.
 
