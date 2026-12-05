@@ -10,7 +10,7 @@ module tb_rgb_edge_preserving_smoothing #(
     localparam int XW=$clog2(W+2), YW=$clog2(H+2);
     rgb_edge_preserving_smoothing #(.MAX_W(W), .XW(XW), .YW(YW), .N_PASS(3)) dut(.clk,.rst_n,.cfg_enable(1'b1),.cfg_passes(3'd3),
         .cfg_width(XW'(W)),.cfg_height(YW'(H)),.cfg_range_shift(4'd3),.sts_overrun(ovr),
-        .s_valid,.s_sof,.s_eol,.s_r,.s_g,.s_b,.m_valid,.m_sof,.m_eol,.m_r,.m_g,.m_b);
+        .s_valid,.s_sof,.s_eol,.s_r,.s_g,.s_b,.m_valid,.m_sof,.m_eol,.m_r,.m_g,.m_b,.m_bilateral_rgb());
 
     always @(posedge clk)
         if (rst_n && ovr) $fatal(1, "Spatial filter overrun");

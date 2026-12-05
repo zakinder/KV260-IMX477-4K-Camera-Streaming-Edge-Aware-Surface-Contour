@@ -3,6 +3,7 @@ import numpy as np
 
 # Also allow running generate_palettes.py directly from its tools directory.
 if __package__:
+    from . import rgb_reference_grade_model as reference_grade
     from . import rgb_black_level_pedestal_removal_model as pedestal
     from . import rgb_bad_pixel_correction_noise_reduction_model as spatial
     from . import rgb_colour_balance_model as white_balance
@@ -12,6 +13,7 @@ if __package__:
     from . import rgb_saturation_balance_model as saturation
     from . import rgb_edge_preserving_smoothing_model as smoothing
 else:
+    import rgb_reference_grade_model as reference_grade
     import rgb_black_level_pedestal_removal_model as pedestal
     import rgb_bad_pixel_correction_noise_reduction_model as spatial
     import rgb_colour_balance_model as white_balance
@@ -40,7 +42,7 @@ def exposure_gain(frame):
     return max(2048, min(16384, mean_gain, ceiling))
 
 
-def corrected_frame(rgb, frames=FRAMES):
+def corrected_frame(rgb, frames=FRAMES, *, reference_balance=True, stage6=False):
     """Predict the captured frame for the image testbench's repeated-frame timing.
 
     Histogram and gain solvers snapshot at SOF and apply frame N's
@@ -80,7 +82,15 @@ def corrected_frame(rgb, frames=FRAMES):
         balanced = white_balance.apply(denoised, gr, ONE, gb)
         exposed = white_balance.apply(balanced, ae, ae, ae)
         offset, stretch = contrast.params(lo, hi, strength=8)
-        toned = lut[contrast.apply(exposed, offset, stretch)]
+        stretched = contrast.apply(exposed, offset, stretch)
+        if i+1 == frames:
+            if stage6:
+                return stretched
+            # After reset, repeated still frames cross the entry threshold or
+            # stay on the original curve. Alternating scenes are tested in RTL.
+            if reference_balance and level >= 12:
+                return smoothing.run(reference_grade.apply(stretched), green_surfaces=False)
+        toned = lut[stretched]
         enhanced = local.apply(toned, active_mean)
         if i+1 == frames:
             return smoothing.run(saturation.apply(enhanced, sat_gain, shadow_chroma=True), green_surfaces=True)

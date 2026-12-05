@@ -3,7 +3,8 @@
 `timescale 1ns/1ps
 module preprocess_raw #(
     parameter int FRAME_WIDTH = 2048,
-    parameter int FRAME_HEIGHT = 1152
+    parameter int FRAME_HEIGHT = 1152,
+    parameter bit REFERENCE_BALANCE = 1
 );
     localparam int PIXELS = FRAME_WIDTH * FRAME_HEIGHT;
     bit clk;
@@ -11,7 +12,8 @@ module preprocess_raw #(
     bit rst_n, s_valid, s_sof, s_eol;
     logic [7:0] s_r, s_g, s_b, m_r, m_g, m_b;
     logic m_valid, m_sof, m_eol, m_eof;
-    rgb_image_balance #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT))
+    rgb_image_balance #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT),
+                        .REFERENCE_BALANCE(REFERENCE_BALANCE))
         preprocess (.*);
 
     byte unsigned pixels [0:3*PIXELS-1];

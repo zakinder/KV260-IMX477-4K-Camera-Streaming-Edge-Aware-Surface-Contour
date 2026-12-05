@@ -41,10 +41,12 @@ module rgb_edge_preserving_smoothing #(
     input  logic          s_valid, s_sof, s_eol,
     input  logic [DW-1:0] s_r, s_g, s_b,
     output logic          m_valid, m_sof, m_eol,
-    output logic [DW-1:0] m_r, m_g, m_b
+    output logic [DW-1:0] m_r, m_g, m_b,
+    output logic [3*DW-1:0] m_bilateral_rgb
 );
     logic          v [N_PASS+1], sf [N_PASS+1], el [N_PASS+1];
     logic [DW-1:0] r [N_PASS+1], g [N_PASS+1], b [N_PASS+1];
+    logic [3*DW-1:0] bilateral [N_PASS];
     logic [N_PASS-1:0] ovr;
     assign v[0] = s_valid; assign sf[0] = s_sof; assign el[0] = s_eol;
     assign r[0] = s_r; assign g[0] = s_g; assign b[0] = s_b;
@@ -56,11 +58,13 @@ module rgb_edge_preserving_smoothing #(
             .cfg_width, .cfg_height, .cfg_range_shift,
             .sts_overrun(ovr[i]),
             .s_valid(v[i]), .s_sof(sf[i]), .s_eol(el[i]), .s_r(r[i]), .s_g(g[i]), .s_b(b[i]),
-            .m_valid(v[i+1]), .m_sof(sf[i+1]), .m_eol(el[i+1]), .m_r(r[i+1]), .m_g(g[i+1]), .m_b(b[i+1]));
+            .m_valid(v[i+1]), .m_sof(sf[i+1]), .m_eol(el[i+1]), .m_r(r[i+1]), .m_g(g[i+1]), .m_b(b[i+1]),
+            .m_bilateral_rgb(bilateral[i]));
     end
     assign m_valid = v[N_PASS]; assign m_sof = sf[N_PASS]; assign m_eol = el[N_PASS];
     assign m_r = r[N_PASS]; assign m_g = g[N_PASS]; assign m_b = b[N_PASS];
     assign sts_overrun = |ovr;
+    assign m_bilateral_rgb = bilateral[N_PASS-1];
 endmodule
 
 //=============================================================================
@@ -88,7 +92,8 @@ module rgb_bilateral3x3_pass #(
     input  logic [DW-1:0] s_r, s_g, s_b,
     // video out
     output logic          m_valid, m_sof, m_eol,
-    output logic [DW-1:0] m_r, m_g, m_b
+    output logic [DW-1:0] m_r, m_g, m_b,
+    output logic [3*DW-1:0] m_bilateral_rgb
 );
     localparam int PW = 3*DW;
     typedef logic [PW-1:0] px_t;
@@ -194,6 +199,12 @@ module rgb_bilateral3x3_pass #(
             return scaled[11:3];
         endfunction
 
+        // Align the pre-projection color with the registered surface correction.
+        px_t bilateral5;
+        always_ff @(posedge clk) begin
+            bilateral5 <= {r4,g4,b4};
+            m_bilateral_rgb <= bilateral5;
+        end
         logic [7:0] r5, g5, b5;
         logic [3:0] weight5;
         logic v5, sf5, el5;
@@ -222,6 +233,7 @@ module rgb_bilateral3x3_pass #(
             else        {m_valid,m_sof,m_eol,v5,sf5,el5} <= {v5,sf5,el5,v4,sf4,el4};
     end else begin : g_standard_output
         assign {m_r,m_g,m_b} = {r4,g4,b4};
+        assign m_bilateral_rgb = {r4,g4,b4};
         assign {m_valid,m_sof,m_eol} = {v4,sf4,el4};
     end
 endmodule

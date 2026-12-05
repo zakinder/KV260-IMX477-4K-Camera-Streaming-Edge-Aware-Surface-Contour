@@ -15,6 +15,7 @@ rtl/image_balance/rgb_gamma_tone_curve.sv
 rtl/image_balance/rgb_local_contrast.sv
 rtl/image_balance/rgb_saturation_balance.sv
 rtl/image_balance/rgb_edge_preserving_smoothing.sv
+rtl/image_balance/rgb_reference_grade.sv
 rtl/image_balance/rgb_image_balance.sv
 rtl/rgb_stream.vhd
 tb/tb_rgb_kmeans_cluster_engine.vhd

@@ -3,7 +3,8 @@
 module rgb_image_balance #(
     parameter integer FRAME_WIDTH  = 2048,
     parameter integer FRAME_HEIGHT = 1152,
-    parameter bit GREEN_SURFACES = 1
+    parameter bit GREEN_SURFACES = 1,
+    parameter bit REFERENCE_BALANCE = 1
 )(
     input  logic       clk, rst_n,
     input  logic       s_valid, s_sof, s_eol,
@@ -29,10 +30,11 @@ module rgb_image_balance #(
     pixel_t black, clean, balanced, corrected, exposed;
     pixel_t contrast, toned, local_contrast, saturated;
 
+    logic [7:0] linked_pedestal;
     rgb_black_level_pedestal_removal black_level (
         .clk, .rst_n, .cfg_enable(1'b1), .cfg_manual(1'b0), .cfg_link(1'b1),
         .cfg_bl_r('0), .cfg_bl_g('0), .cfg_bl_b('0),
-        .sts_bl_r(), .sts_bl_g(), .sts_bl_b(), .sts_busy(),
+        .sts_bl_r(linked_pedestal), .sts_bl_g(), .sts_bl_b(), .sts_busy(),
         .s_valid, .s_sof, .s_eol, .s_r, .s_g, .s_b,
         .m_valid(black.valid), .m_sof(black.sof), .m_eol(black.eol),
         .m_r(black.r), .m_g(black.g), .m_b(black.b)
@@ -130,6 +132,60 @@ module rgb_image_balance #(
         .m_r(saturated.r), .m_g(saturated.g), .m_b(saturated.b)
     );
 
+    logic [23:0] smoothing_input, surface_rgb, bilateral_rgb;
+    if (REFERENCE_BALANCE) begin : g_reference
+        logic [23:0] graded_rgb;
+        rgb_reference_grade grade (
+            .clk, .s_r(contrast.r), .s_g(contrast.g), .s_b(contrast.b), .m_rgb(graded_rgb)
+        );
+
+        // Select once per input SOF from stage 1's linked black estimate.
+        // Keep that decision with the same frame across both spatial delays.
+        // Each cursor advances on its OWN valid SOF, including back-to-back
+        // frames. 128 slots cover the buffered rows and fixed pipeline clocks
+        // even for one-pixel frames. Unwritten slots are never consumed.
+        logic [127:0] profiles;
+        logic [6:0] write_ptr, smoothing_ptr, output_ptr;
+        logic input_profile, smoothing_profile, output_profile;
+        wire next_profile = linked_pedestal >= 8'd12 ||
+                            (linked_pedestal > 8'd6 && input_profile);
+        wire smoothing_sof = saturated.valid && saturated.sof;
+        wire output_sof = m_valid && m_sof;
+        wire use_graded_input = smoothing_sof ? profiles[smoothing_ptr] : smoothing_profile;
+        wire use_graded_output = output_sof ? profiles[output_ptr] : output_profile;
+        always_ff @(posedge clk) begin
+            if (s_valid && s_sof) profiles[write_ptr] <= next_profile;
+        end
+        always_ff @(posedge clk or negedge rst_n) begin
+            if (!rst_n) begin
+                write_ptr <= '0;
+                smoothing_ptr <= '0;
+                output_ptr <= '0;
+                input_profile <= 1'b0;
+                smoothing_profile <= 1'b0;
+                output_profile <= 1'b0;
+            end else begin
+                if (s_valid && s_sof) begin
+                    write_ptr <= write_ptr + 1'b1;
+                    input_profile <= next_profile;
+                end
+                if (smoothing_sof) begin
+                    smoothing_profile <= profiles[smoothing_ptr];
+                    smoothing_ptr <= smoothing_ptr + 1'b1;
+                end
+                if (output_sof) begin
+                    output_profile <= profiles[output_ptr];
+                    output_ptr <= output_ptr + 1'b1;
+                end
+            end
+        end
+        assign smoothing_input = use_graded_input ? graded_rgb : {saturated.r,saturated.g,saturated.b};
+        assign {m_r,m_g,m_b} = use_graded_output ? bilateral_rgb : surface_rgb;
+    end else begin : g_original
+        assign smoothing_input = {saturated.r,saturated.g,saturated.b};
+        assign {m_r,m_g,m_b} = surface_rgb;
+    end
+
     rgb_edge_preserving_smoothing #(
         .MAX_W(FRAME_WIDTH), .XW(XW), .YW(YW), .N_PASS(3), .GREEN_SURFACES(GREEN_SURFACES)
     ) surface_smoothing (
@@ -137,8 +193,9 @@ module rgb_image_balance #(
         .cfg_width(WIDTH), .cfg_height(HEIGHT), .cfg_range_shift(4'd3),
         .sts_overrun(),
         .s_valid(saturated.valid), .s_sof(saturated.sof), .s_eol(saturated.eol),
-        .s_r(saturated.r), .s_g(saturated.g), .s_b(saturated.b),
-        .m_valid, .m_sof, .m_eol, .m_r, .m_g, .m_b
+        .s_r(smoothing_input[23:16]), .s_g(smoothing_input[15:8]), .s_b(smoothing_input[7:0]),
+        .m_valid, .m_sof, .m_eol,
+        .m_r(surface_rgb[23:16]), .m_g(surface_rgb[15:8]), .m_b(surface_rgb[7:0]), .m_bilateral_rgb(bilateral_rgb)
     );
 
     // Count the lines actually emitted by the spatial filter. A cycle delay
