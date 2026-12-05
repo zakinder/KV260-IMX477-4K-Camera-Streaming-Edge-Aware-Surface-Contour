@@ -1,4 +1,4 @@
-// HDL-only preprocessing pass for simulators that run VHDL and SV separately.
+// Standalone balance bench for balance-only runs and split-language simulation.
 // The corrected final frame is the input to the VHDL clustering regression.
 `timescale 1ns/1ps
 module preprocess_raw #(
@@ -38,6 +38,7 @@ module preprocess_raw #(
                     $fwrite(dst,"%c%c%c",m_r,m_g,m_b);
                 if (position == PIXELS-1) begin
                     frame_out++;
+                    $display("Image balance: completed frame %0d/%0d", frame_out, frames);
                     position = 0;
                 end else position++;
             end else if ({m_valid,m_sof,m_eol,m_eof} !== 4'b0000)

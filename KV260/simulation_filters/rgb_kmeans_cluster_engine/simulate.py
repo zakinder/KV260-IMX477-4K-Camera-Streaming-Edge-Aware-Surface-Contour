@@ -35,9 +35,13 @@ def resolve_image(request, directory):
     raise FileNotFoundError(f"No {stem} JPEG in {directory}")
 
 
-def simulator_tools(choice):
+def simulator_tools(choice, balance_only=False):
     programs = {"questa": ("vsim", "vlib", "vcom", "vlog"),
                 "nvc": ("nvc", "verilator"), "ghdl": ("ghdl", "verilator")}
+    if balance_only:
+        programs = {"questa": ("vsim", "vlib", "vlog"), "verilator": ("verilator",)}
+        if choice in ("ghdl", "nvc"):
+            choice = "verilator"  # Same SV backend used for their preprocessing pass.
     for name in (programs if choice == "auto" else [choice]):
         executables = {tool: shutil.which(tool) for tool in programs[name]}
         # Common installation used by the KV260 Windows simulations.
@@ -46,6 +50,8 @@ def simulator_tools(choice):
             executables = {tool: shutil.which(tool, path=str(folder)) for tool in programs[name]}
         if all(executables.values()):
             return name, executables
+    if balance_only:
+        raise RuntimeError("Image-balance simulation requires Questa (vsim, vlib, vlog) or Verilator.")
     raise RuntimeError(f"No usable {choice if choice != 'auto' else 'VHDL'} simulator. "
                        "Add mixed-language Questa (vsim, vlib, vcom, vlog) or NVC/GHDL plus Verilator to PATH.")
 
@@ -77,9 +83,15 @@ def sources(suffix):
             if line.strip().endswith(suffix)]
 
 
-def compile_design(name, tools, work, log):
+def compile_design(name, tools, work, log, balance_only=False):
     # The gamma stage initializes its ROM with $readmemh during elaboration.
     shutil.copyfile(ROOT / "rtl" / "image_balance" / "gamma_cartoon.hex", work / "gamma_cartoon.hex")
+    if balance_only:
+        if name == "questa":
+            run([tools["vlib"], "work"], work, log)
+            run([tools["vlog"], "-sv", "-work", "work", *sources(".sv"),
+                 ROOT / "tb" / "preprocess_raw.sv"], work, log)
+        return
     vhdl = sources(".vhd")
     if name == "questa":
         run([tools["vlib"], "work"], work, log)
@@ -137,12 +149,10 @@ def simulate(name, tools, size, frames, work, log, save_image_balance):
     run(command, work, log, pass_marker="RTL_FRAME_PASS")
 
 
-def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance):
+def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False):
     from tools.precluster_model import corrected_frame, FRAMES
     import numpy as np
 
-    palette = ROOT / "palettes" / (stem + ".hex")
-    shutil.copyfile(palette, work / "palette.hex")
     with Image.open(path) as source:
         frame = source.convert("RGB")
     if max_width and frame.width > max_width:
@@ -150,19 +160,37 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
         frame = frame.resize((max_width, height), Image.Resampling.LANCZOS)
     size = frame.size
     (work / "input.rgb").write_bytes(frame.tobytes())
-    (work / "corrected.rgb").write_bytes(corrected_frame(np.asarray(frame)).tobytes())
+    reference = corrected_frame(np.asarray(frame)).tobytes()
     frame.close()
-    clustered = work / "output.rgb"
-    balanced = work / "image_balance.rgb"
-    for capture in (clustered, balanced):
-        capture.unlink(missing_ok=True)
-    say(f"{path.name}: {size[0]} x {size[1]}, palette {palette.name}", log)
-    simulate(simulator, tools, size, FRAMES, work, log, save_image_balance)
+    if balance_only:
+        say(f"{path.name}: {size[0]} x {size[1]}, image balance only", log)
+        raw = work / "rtl_corrected.rgb"
+        raw.unlink(missing_ok=True)
+        if simulator == "questa":
+            run([tools["vsim"], "-c", "-onfinish", "exit", f"-gFRAME_WIDTH={size[0]}",
+                 f"-gFRAME_HEIGHT={size[1]}", "work.preprocess_raw", f"+FRAMES={FRAMES}",
+                 "-do", "onerror {quit -code 1}; run -all; quit -code 0"],
+                work, log, pass_marker="PREPROCESS_FRAME_PASS")
+        else:
+            preprocess_verilator(tools, size, FRAMES, work, log)
+        if raw.read_bytes() != reference:
+            raise ValueError(f"{stem} image-balance output differs from the reference")
+        captures = [(raw, stem + "_image_balance.bmp")]
+    else:
+        palette = ROOT / "palettes" / (stem + ".hex")
+        shutil.copyfile(palette, work / "palette.hex")
+        (work / "corrected.rgb").write_bytes(reference)
+        clustered = work / "output.rgb"
+        balanced = work / "image_balance.rgb"
+        for capture in (clustered, balanced):
+            capture.unlink(missing_ok=True)
+        say(f"{path.name}: {size[0]} x {size[1]}, palette {palette.name}", log)
+        simulate(simulator, tools, size, FRAMES, work, log, save_image_balance)
 
-    captures = [(clustered, stem + "_filtered.bmp")]
-    # With no command-line override, the VHDL generic controls capture.
-    if save_image_balance is True or (save_image_balance is None and balanced.exists()):
-        captures.append((balanced, stem + "_image_balance.bmp"))
+        captures = [(clustered, stem + "_filtered.bmp")]
+        # With no command-line override, the VHDL generic controls capture.
+        if save_image_balance is True or (save_image_balance is None and balanced.exists()):
+            captures.append((balanced, stem + "_image_balance.bmp"))
 
     expected = size[0] * size[1] * 3
     with tempfile.TemporaryDirectory(dir=results) as pending:
@@ -187,6 +215,8 @@ def main():
     parser.add_argument("--images-dir", type=Path, help="directory containing the twelve JPEGs")
     parser.add_argument("--simulator", choices=("auto", "questa", "nvc", "ghdl"), default="auto")
     parser.add_argument("--max-width", type=int, help="resize only for a smaller preview run")
+    parser.add_argument("--no-clustering", action="store_true",
+                        help="simulate only rgb_image_balance and write its BMP")
     balance = parser.add_mutually_exclusive_group()
     balance.add_argument("--image-balance", dest="save_image_balance", action="store_true",
                          help="save the corrected frame alongside the clustered BMP")
@@ -194,6 +224,8 @@ def main():
                          help="save only the clustered BMP")
     parser.set_defaults(save_image_balance=None)
     args = parser.parse_args()
+    if args.no_clustering and args.save_image_balance is False:
+        parser.error("--no-clustering and --no-image-balance disable both outputs")
     if args.max_width is not None and args.max_width < 1:
         parser.error("--max-width must be positive")
     directory = args.images_dir
@@ -217,15 +249,15 @@ def main():
                 raise RuntimeError("Install dependencies with: python -m pip install Pillow numpy") from exc
             requests = [f"PIC{i}" for i in range(1, 13)] if args.all else [args.image or args.photo or "PIC1"]
             photos = [resolve_image(request, directory) for request in requests]
-            simulator, tools = simulator_tools(args.simulator)
+            simulator, tools = simulator_tools(args.simulator, args.no_clustering)
             with tempfile.TemporaryDirectory(prefix="rgb_kmeans_") as tmp:
                 work = Path(tmp)
                 say(f"Compiling for {simulator}...", log)
-                compile_design(simulator, tools, work, log)
+                compile_design(simulator, tools, work, log, args.no_clustering)
                 for count, (stem, path) in enumerate(photos, 1):
                     say(f"[{count}/{len(photos)}] Simulating {stem}", log)
                     process_image(stem, path, args.max_width, simulator, tools, work, results, log,
-                                  Image, args.save_image_balance)
+                                  Image, args.save_image_balance, args.no_clustering)
             say(f"Completed {len(photos)} image(s).", log)
         except (OSError, ValueError, RuntimeError) as exc:
             say(f"ERROR: {exc}", log)
