@@ -1,0 +1,85 @@
+// HDL-only preprocessing pass for simulators that run VHDL and SV separately.
+// The corrected final frame is the input to the VHDL clustering regression.
+`timescale 1ns/1ps
+module preprocess_raw #(
+    parameter int FRAME_WIDTH = 2048,
+    parameter int FRAME_HEIGHT = 1152
+);
+    localparam int PIXELS = FRAME_WIDTH * FRAME_HEIGHT;
+    bit clk;
+    always #5 clk = !clk;
+    bit rst_n, s_valid, s_sof, s_eol;
+    logic [7:0] s_r, s_g, s_b, m_r, m_g, m_b;
+    logic m_valid, m_sof, m_eol, m_eof;
+    rgb_precluster_pipeline #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT))
+        preprocess (.*);
+
+    byte unsigned pixels [0:3*PIXELS-1];
+    integer frames, dst, frame_out = 0, position = 0;
+
+    task automatic blank(input int cycles);
+        s_valid = 0;
+        s_sof = 0;
+        s_eol = 0;
+        repeat (cycles) @(negedge clk);
+    endtask
+
+    always @(posedge clk) begin
+        #1;
+        if (rst_n) begin
+            if (m_valid === 1'b1) begin
+                if (frame_out >= frames ||
+                    m_sof !== (position == 0) ||
+                    m_eol !== (position % FRAME_WIDTH == FRAME_WIDTH-1) ||
+                    m_eof !== (position == PIXELS-1))
+                    $fatal(1,"Incorrect preprocessing markers in frame %0d at pixel %0d",frame_out+1,position);
+                if ($isunknown({m_r,m_g,m_b})) $fatal(1,"Unknown corrected pixel %0d",position);
+                if (frame_out == frames-1)
+                    $fwrite(dst,"%c%c%c",m_r,m_g,m_b);
+                if (position == PIXELS-1) begin
+                    frame_out++;
+                    position = 0;
+                end else position++;
+            end else if ({m_valid,m_sof,m_eol,m_eof} !== 4'b0000)
+                $fatal(1,"Unexpected preprocessing control during blanking");
+        end
+    end
+
+    initial begin
+        string input_name, output_name;
+        int src, copied, test_gaps;
+        if (!$value$plusargs("TEST_GAPS=%d",test_gaps)) test_gaps = 0;
+        if (!$value$plusargs("FRAMES=%d",frames)) frames = 6;
+        if (!$value$plusargs("INPUT=%s",input_name)) input_name = "input.rgb";
+        if (!$value$plusargs("OUTPUT=%s",output_name)) output_name = "rtl_corrected.rgb";
+        if (frames < 1 || FRAME_WIDTH < 1 || FRAME_HEIGHT < 1)
+            $fatal(1,"Invalid dimensions or frame count");
+        src = $fopen(input_name,"rb");
+        if (!src) $fatal(1,"Cannot open %s",input_name);
+        copied = $fread(pixels,src);
+        if (copied != 3*PIXELS || $fgetc(src) != -1)
+            $fatal(1,"Expected %0d RGB bytes in %s",3*PIXELS,input_name);
+        $fclose(src);
+        dst = $fopen(output_name,"wb");
+        if (!dst) $fatal(1,"Cannot create %s",output_name);
+        repeat (4) @(negedge clk);
+        rst_n = 1;
+        blank(1024);
+        for (int frame=0; frame<frames; frame++) begin
+            for (int p=0; p<PIXELS; p++) begin
+                if (test_gaps != 0 && (p % FRAME_WIDTH + 3*(p / FRAME_WIDTH)) % 7 == 0) blank(1);
+                s_valid = 1;
+                s_sof = p == 0;
+                s_eol = p % FRAME_WIDTH == FRAME_WIDTH-1;
+                {s_r,s_g,s_b} = {pixels[3*p],pixels[3*p+1],pixels[3*p+2]};
+                @(negedge clk);
+            end
+            blank(2*(FRAME_WIDTH+4)+1024);
+        end
+        if (frame_out != frames || position != 0)
+            $fatal(1,"Received %0d complete frames and %0d extra pixels",frame_out,position);
+        $fclose(dst);
+        $display("PREPROCESS_FRAME_PASS: %0d frames of %0dx%0d",frame_out,FRAME_WIDTH,FRAME_HEIGHT);
+        $finish;
+    end
+endmodule

@@ -3,7 +3,13 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageFilter
+
+if __package__:
+    from .precluster_model import corrected_frame
+else:
+    from precluster_model import corrected_frame
 
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -14,7 +20,7 @@ def training_colors(path):
     # Area sampling and a median filter limit the influence of sensor noise and
     # JPEG ringing on palette fitting. The testbench still streams the source.
     with Image.open(path) as source:
-        sample = source.convert("RGB")
+        sample = Image.fromarray(corrected_frame(np.asarray(source.convert("RGB"))))
     sample.thumbnail((480, 480), Image.Resampling.BOX, reducing_gap=None)
     sample = sample.filter(ImageFilter.MedianFilter(3))
     bins = {}

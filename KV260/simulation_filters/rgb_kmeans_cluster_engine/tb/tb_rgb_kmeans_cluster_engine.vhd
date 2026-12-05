@@ -11,7 +11,11 @@ entity tb_rgb_kmeans_cluster_engine is
         G_HEIGHT       : positive := 1152;
         G_INPUT_FILE   : string   := "input.rgb";
         G_OUTPUT_FILE  : string   := "output.rgb";
-        G_PALETTE_FILE : string   := "palette.hex"
+        G_PALETTE_FILE : string   := "palette.hex";
+        G_REFERENCE_FILE : string := "corrected.rgb";
+        G_FRAMES         : positive := 6;
+        G_PREPROCESSED_INPUT : boolean := false;
+        G_TEST_GAPS      : boolean := false
     );
 end entity;
 
@@ -123,15 +127,19 @@ architecture sim of tb_rgb_kmeans_cluster_engine is
     signal read_addr    : natural := IDLE_ADDRESS;
     signal lut_in       : word24 := (others => '0');
     signal lut_out      : std_logic_vector(31 downto 0);
-    signal output_count : natural := 0;
+    signal corrected_rgb : channel;
+    signal corrected_count, output_count : natural := 0;
     signal loaded_palette : palette_words;
+    signal checking : boolean := false;
 begin
     clk <= not clk after 5 ns;
 
-    dut : entity work.rgb_kmeans_cluster_engine
+    dut : entity work.rgb_balanced_kmeans
+        generic map (G_WIDTH => G_WIDTH, G_HEIGHT => G_HEIGHT,
+                     G_PREPROCESSED_INPUT => G_PREPROCESSED_INPUT)
         port map (
             clk => clk, rst_n => rst_n,
-            rgb_streaming_pixels => pixel_in, pixel_out_rgb => pixel_out,
+            rgb_streaming_pixels => pixel_in, pixel_out_rgb => pixel_out, corrected_rgb => corrected_rgb,
             centroid_lut_select => 16, -- direct RGB from active bank 2
             centroid_lut_in => lut_in, centroid_lut_out => lut_out,
             k_ind_w => write_addr, k_ind_r => read_addr
@@ -141,12 +149,39 @@ begin
         file src : byte_file;
         variable words : palette_words;
         variable pixel : rgb8;
+        variable probe_index, probe_x, probe_y : natural;
     begin
-        file_open(src, G_INPUT_FILE, read_mode);
         words := load_palette;
         loaded_palette <= words;
         wait until falling_edge(clk);
         rst_n <= '1';
+        if G_TEST_GAPS then
+            -- Reset with an accepted pixel still in the classifier. No part
+            -- of that abandoned frame may emerge after reset is released.
+            probe_index := 0;
+            loop
+                probe_x := probe_index mod G_WIDTH;
+                probe_y := (probe_index / G_WIDTH) mod G_HEIGHT;
+                pixel_in <= (valid => '1', sof => flag(probe_x = 0 and probe_y = 0),
+                             eol => flag(probe_x = G_WIDTH-1),
+                             eof => flag(probe_x = G_WIDTH-1 and probe_y = G_HEIGHT-1),
+                             xcnt => probe_x, ycnt => probe_y, others => (others => '0'));
+                wait until falling_edge(clk);
+                exit when corrected_rgb.valid = '1';
+                probe_index := probe_index + 1;
+                assert probe_index < 4*G_WIDTH+128 report "Preprocessor failed to produce reset probe" severity failure;
+            end loop;
+            wait until falling_edge(clk); -- classifier has accepted the probe
+            pixel_in <= CHANNEL_ZERO;
+            rst_n <= '0';
+            wait until falling_edge(clk);
+            rst_n <= '1';
+            for i in 1 to 64 loop
+                wait until falling_edge(clk);
+                assert corrected_rgb.valid = '0' and pixel_out.valid = '0'
+                    report "Stale corrected or clustered pixel after reset" severity failure;
+            end loop;
+        end if;
         for i in words'range loop
             write_addr <= 61 - i;
             lut_in <= words(i);
@@ -164,80 +199,119 @@ begin
         end loop;
         read_addr <= IDLE_ADDRESS;
 
-        for y in 0 to G_HEIGHT - 1 loop
-            for x in 0 to G_WIDTH - 1 loop
-                pixel := read_rgb(src);
-                pixel_in <= (valid => '1', sof => flag(x = 0 and y = 0),
-                             eol => flag(x = G_WIDTH - 1),
-                             eof => flag(x = G_WIDTH - 1 and y = G_HEIGHT - 1),
-                             xcnt => x, ycnt => y,
-                             red => std_logic_vector(to_unsigned(4 * pixel.r, 10)),
-                             green => std_logic_vector(to_unsigned(4 * pixel.g, 10)),
-                             blue => std_logic_vector(to_unsigned(4 * pixel.b, 10)));
-                wait until falling_edge(clk);
-            end loop;
-            pixel_in <= CHANNEL_ZERO;
-            wait until falling_edge(clk); -- one blank clock between scanlines
-        end loop;
-        assert endfile(src) report "Input has more pixels than G_WIDTH * G_HEIGHT" severity failure;
-        file_close(src);
-
-        for i in 1 to 64 loop -- allow the full pipeline to drain and detect excess output
+        -- Allow reset-time histogram initialization even on a one-pixel image.
+        for i in 1 to 1024 loop
             wait until falling_edge(clk);
         end loop;
-        assert output_count = FRAME_PIXELS report "Incomplete RTL output" severity failure;
-        report "PASS: verified " & integer'image(output_count) & " RTL pixels";
+        checking <= true;
+        for frame in 1 to G_FRAMES loop
+            file_open(src, G_INPUT_FILE, read_mode);
+            for y in 0 to G_HEIGHT - 1 loop
+                for x in 0 to G_WIDTH - 1 loop
+                    if G_TEST_GAPS and (x + 3*y) mod 7 = 0 then
+                        pixel_in <= CHANNEL_ZERO;
+                        wait until falling_edge(clk);
+                    end if;
+                    pixel := read_rgb(src);
+                    pixel_in <= (valid => '1', sof => flag(x = 0 and y = 0),
+                                 eol => flag(x = G_WIDTH - 1),
+                                 eof => flag(x = G_WIDTH - 1 and y = G_HEIGHT - 1),
+                                 xcnt => x, ycnt => y,
+                                 red => std_logic_vector(to_unsigned(4 * pixel.r, 10)),
+                                 green => std_logic_vector(to_unsigned(4 * pixel.g, 10)),
+                                 blue => std_logic_vector(to_unsigned(4 * pixel.b, 10)));
+                    wait until falling_edge(clk);
+                end loop;
+            end loop;
+            assert endfile(src) report "Input exceeds configured geometry" severity failure;
+            file_close(src);
+            pixel_in <= CHANNEL_ZERO;
+            -- Drain the window's bottom border and leave time for gain updates on small frames.
+            for i in 1 to 2 * (G_WIDTH + 4) + 1024 loop
+                wait until falling_edge(clk);
+            end loop;
+            assert corrected_count = frame * FRAME_PIXELS report "Incomplete corrected frame" severity failure;
+            assert output_count = frame * FRAME_PIXELS report "Incomplete clustered frame" severity failure;
+        end loop;
+        report "PASS: verified " & integer'image(G_FRAMES) & " frame(s), " &
+               integer'image(FRAME_PIXELS) & " corrected and clustered pixels in the captured frame";
         report "RTL_FRAME_PASS";
         finish(0);
         wait;
     end process;
 
-    capture : process
-        file reference_src : byte_file;
-        file dst : byte_file;
-        variable words : palette_words;
-        variable colors : palette_colors;
-        variable actual, expected : word24;
-        variable x, y : natural;
+    -- Both monitors check every output marker, including idle clocks. The final
+    -- frame is checked against the independent pre-cluster reference in RGB order.
+    monitor_streams : for stage in 0 to 1 generate
+        signal sample : channel;
+        signal count : natural := 0;
     begin
-        file_open(reference_src, G_INPUT_FILE, read_mode);
-        file_open(dst, G_OUTPUT_FILE, write_mode);
-        wait until rst_n = '1';
-        words := loaded_palette;
-        colors := unpack(words);
-        loop
-            wait until falling_edge(clk);
-            if pixel_out.valid = '1' then
-                assert output_count < FRAME_PIXELS report "Excess valid RTL pixel" severity failure;
-                x := output_count mod G_WIDTH;
-                y := output_count / G_WIDTH;
-                assert pixel_out.sof = flag(output_count = 0) and
-                       pixel_out.eol = flag(x = G_WIDTH - 1) and
-                       pixel_out.eof = flag(output_count = FRAME_PIXELS - 1)
-                    report "Incorrect frame marker at (" & integer'image(x) & "," & integer'image(y) & ")"
-                    severity failure;
-                actual := pixel_out.red(9 downto 2) & pixel_out.green(9 downto 2) & pixel_out.blue(9 downto 2);
-                expected := expected_word(read_rgb(reference_src), words, colors);
-                assert actual = expected and
-                       (pixel_out.red(1 downto 0) & pixel_out.green(1 downto 0) & pixel_out.blue(1 downto 0)) = "000000"
-                    report "RGB mismatch at (" & integer'image(x) & "," & integer'image(y) &
-                           "): expected " & to_hstring(expected) & ", received " & to_hstring(actual)
-                    severity failure;
-                for i in 2 downto 0 loop
-                    write(dst, character'val(to_integer(unsigned(actual(8 * i + 7 downto 8 * i)))));
-                end loop;
-                output_count <= output_count + 1;
-                if x = G_WIDTH - 1 and (y + 1) mod 128 = 0 then
-                    report "Verified " & integer'image(y + 1) & " / " & integer'image(G_HEIGHT) & " rows";
+        sample <= corrected_rgb when stage = 0 else pixel_out;
+        pre_count : if stage = 0 generate corrected_count <= count; end generate;
+        post_count : if stage = 1 generate output_count <= count; end generate;
+
+        check_stream : process
+            file reference_src : byte_file;
+            file dst : byte_file;
+            variable words : palette_words;
+            variable colors : palette_colors;
+            variable actual, expected : word24;
+            variable reference_pixel : rgb8;
+            variable index, x, y : natural;
+        begin
+            file_open(reference_src, G_REFERENCE_FILE, read_mode);
+            if stage = 1 then file_open(dst, G_OUTPUT_FILE, write_mode); end if;
+            wait until checking;
+            words := loaded_palette;
+            colors := unpack(words);
+            loop
+                wait until falling_edge(clk);
+                if sample.valid = '1' then
+                    assert count < FRAME_PIXELS * G_FRAMES report "Excess pixels at stage " & integer'image(stage) severity failure;
+                    index := count mod FRAME_PIXELS;
+                    x := index mod G_WIDTH;
+                    y := index / G_WIDTH;
+                    assert sample.sof = flag(index = 0) and sample.eol = flag(x = G_WIDTH-1)
+                           and sample.eof = flag(index = FRAME_PIXELS-1)
+                        report "Incorrect markers at stage " & integer'image(stage) & " pixel " & integer'image(count)
+                        severity failure;
+                    assert sample.xcnt = x and sample.ycnt = y
+                        report "Incorrect coordinates at stage " & integer'image(stage) severity failure;
+                    if count >= (G_FRAMES - 1) * FRAME_PIXELS then
+                        reference_pixel := read_rgb(reference_src);
+                        if stage = 0 then
+                            expected := std_logic_vector(to_unsigned(reference_pixel.r, 8)) &
+                                        std_logic_vector(to_unsigned(reference_pixel.g, 8)) &
+                                        std_logic_vector(to_unsigned(reference_pixel.b, 8));
+                        else
+                            expected := expected_word(reference_pixel, words, colors);
+                        end if;
+                        actual := sample.red(9 downto 2) & sample.green(9 downto 2) & sample.blue(9 downto 2);
+                        assert actual = expected and
+                             (sample.red(1 downto 0) & sample.green(1 downto 0) & sample.blue(1 downto 0)) = "000000"
+                            report "RGB mismatch at stage " & integer'image(stage) & " (" & integer'image(x) &
+                                   "," & integer'image(y) & "): expected " & to_hstring(expected) & " got " & to_hstring(actual)
+                            severity failure;
+                        if stage = 1 then
+                            for i in 2 downto 0 loop
+                                write(dst, character'val(to_integer(unsigned(actual(8*i+7 downto 8*i)))));
+                            end loop;
+                            if x = G_WIDTH - 1 and (y + 1) mod 128 = 0 then
+                                report "Verified " & integer'image(y+1) & " / " & integer'image(G_HEIGHT) & " rows";
+                            end if;
+                        end if;
+                        if index = FRAME_PIXELS - 1 then
+                            assert endfile(reference_src) report "Corrected reference exceeds configured geometry" severity failure;
+                            file_close(reference_src);
+                            if stage = 1 then file_close(dst); end if;
+                        end if;
+                    end if;
+                    count <= count + 1;
+                else
+                    assert sample.valid = '0' and sample.sof = '0' and sample.eol = '0' and sample.eof = '0'
+                        report "Unexpected idle control at stage " & integer'image(stage) severity failure;
                 end if;
-                if output_count + 1 = FRAME_PIXELS then
-                    file_close(reference_src);
-                    file_close(dst);
-                end if;
-            else
-                assert pixel_out.valid = '0' and pixel_out.sof = '0' and pixel_out.eol = '0' and pixel_out.eof = '0'
-                    report "Unexpected output control while idle" severity failure;
-            end if;
-        end loop;
-    end process;
+            end loop;
+        end process;
+    end generate;
 end architecture;

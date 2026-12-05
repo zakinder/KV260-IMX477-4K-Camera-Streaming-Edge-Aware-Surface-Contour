@@ -461,8 +461,10 @@ begin
 -- Aligns the video input pipeline valid flag with the delayed processed RGB path
 -- so uninterrupted live-stream operation is maintained through the FPGA pipeline.
 ------------------------------------------------------------------------------
-valid_timing_delay_proc : process (clk) begin
-    if rising_edge(clk) then
+valid_timing_delay_proc : process (clk, rst_n) begin
+    if rst_n = '0' then
+        rgbSyncValid <= (others => '0');
+    elsif rising_edge(clk) then
         rgbSyncValid(0)  <= rgb_streaming_pixels.valid;
         for i in 0 to OUTPUT_SYNC_DELAY - 1 loop
           rgbSyncValid(i+1)  <= rgbSyncValid(i);
@@ -474,9 +476,11 @@ end process valid_timing_delay_proc;
 -- Aligns the line-boundary marker with the processed RGB path.  This supports
 -- line-synchronous output reconstruction after profile remapping and selection.
 ------------------------------------------------------------------------------
-eol_timing_delay_proc : process (clk) begin
-    if rising_edge(clk) then
-        rgbSyncEol(0)  <= rgb_streaming_pixels.eol;
+eol_timing_delay_proc : process (clk, rst_n) begin
+    if rst_n = '0' then
+        rgbSyncEol <= (others => '0');
+    elsif rising_edge(clk) then
+        rgbSyncEol(0)  <= rgb_streaming_pixels.valid and rgb_streaming_pixels.eol;
         for i in 0 to OUTPUT_SYNC_DELAY - 1 loop
           rgbSyncEol(i+1)  <= rgbSyncEol(i);
         end loop;
@@ -487,9 +491,11 @@ end process eol_timing_delay_proc;
 -- Aligns the frame-boundary marker with the processed RGB path.  The frame
 -- boundary is the preferred synchronization point for safe profile activation.
 ------------------------------------------------------------------------------
-sof_timing_delay_proc : process (clk) begin
-    if rising_edge(clk) then
-        rgbSyncSof(0)  <= rgb_streaming_pixels.sof;
+sof_timing_delay_proc : process (clk, rst_n) begin
+    if rst_n = '0' then
+        rgbSyncSof <= (others => '0');
+    elsif rising_edge(clk) then
+        rgbSyncSof(0)  <= rgb_streaming_pixels.valid and rgb_streaming_pixels.sof;
         for i in 0 to OUTPUT_SYNC_DELAY - 1 loop
           rgbSyncSof(i+1)  <= rgbSyncSof(i);
         end loop;
@@ -500,9 +506,11 @@ end process sof_timing_delay_proc;
 -- Aligns the end-of-frame marker with the selected output color so the output
 -- channel record preserves frame timing after runtime color processing.
 ------------------------------------------------------------------------------
-eof_timing_delay_proc : process (clk) begin
-    if rising_edge(clk) then
-        rgbSyncEof(0)  <= rgb_streaming_pixels.eof;
+eof_timing_delay_proc : process (clk, rst_n) begin
+    if rst_n = '0' then
+        rgbSyncEof <= (others => '0');
+    elsif rising_edge(clk) then
+        rgbSyncEof(0)  <= rgb_streaming_pixels.valid and rgb_streaming_pixels.eof;
         for i in 0 to OUTPUT_SYNC_DELAY - 1 loop
           rgbSyncEof(i+1)  <= rgbSyncEof(i);
         end loop;

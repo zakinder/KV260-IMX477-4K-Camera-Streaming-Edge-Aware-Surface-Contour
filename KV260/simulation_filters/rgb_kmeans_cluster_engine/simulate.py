@@ -36,7 +36,8 @@ def resolve_image(request, directory):
 
 
 def simulator_tools(choice):
-    programs = {"questa": ("vsim", "vlib", "vcom"), "nvc": ("nvc",), "ghdl": ("ghdl",)}
+    programs = {"questa": ("vsim", "vlib", "vcom", "vlog"),
+                "nvc": ("nvc", "verilator"), "ghdl": ("ghdl", "verilator")}
     for name in (programs if choice == "auto" else [choice]):
         executables = {tool: shutil.which(tool) for tool in programs[name]}
         # Common installation used by the KV260 Windows simulations.
@@ -46,7 +47,7 @@ def simulator_tools(choice):
         if all(executables.values()):
             return name, executables
     raise RuntimeError(f"No usable {choice if choice != 'auto' else 'VHDL'} simulator. "
-                       "Add Questa (vsim, vlib, vcom), NVC or GHDL to PATH.")
+                       "Add mixed-language Questa (vsim, vlib, vcom, vlog) or NVC/GHDL plus Verilator to PATH.")
 
 
 def say(message, log):
@@ -54,37 +55,67 @@ def say(message, log):
     print(message, file=log, flush=True)
 
 
-def run(command, work, log, require_pass=False):
+def run(command, work, log, pass_marker=None):
     say("$ " + subprocess.list2cmdline([str(arg) for arg in command]), log)
     passed = False
     with subprocess.Popen(command, cwd=work, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True, errors="replace") as process:
         for line in process.stdout:
             say(line.rstrip("\n"), log)
-            if "RTL_FRAME_PASS" in line:
+            if pass_marker and pass_marker in line:
                 passed = True
         status = process.wait()
     if status:
         raise RuntimeError(f"{Path(command[0]).name} exited with code {status}")
-    if require_pass and not passed:
-        raise RuntimeError("Simulation ended without the testbench's RTL_FRAME_PASS report")
+    if pass_marker and not passed:
+        raise RuntimeError(f"Simulation ended without the testbench's {pass_marker} report")
+
+
+def sources(suffix):
+    manifest = ROOT / "sim" / "files.f"
+    return [ROOT / line.strip() for line in manifest.read_text(encoding="utf-8").splitlines()
+            if line.strip().endswith(suffix)]
 
 
 def compile_design(name, tools, work, log):
-    manifest = ROOT / "sim" / "files.f"
-    sources = [ROOT / line.strip() for line in manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
+    vhdl = sources(".vhd")
     if name == "questa":
         run([tools["vlib"], "work"], work, log)
-        run([tools["vcom"], "-2008", "-work", "work", *sources], work, log)
+        run([tools["vlog"], "-sv", "-work", "work", *sources(".sv")], work, log)
+        run([tools["vcom"], "-2008", "-work", "work", *vhdl], work, log)
     elif name == "nvc":
-        run([tools["nvc"], "--std=2008", "-a", *sources], work, log)
+        run([tools["nvc"], "--std=2008", "-a", *vhdl], work, log)
     else:
-        run([tools["ghdl"], "-a", "--std=08", *sources], work, log)
+        run([tools["ghdl"], "-a", "--std=08", *vhdl], work, log)
 
 
-def simulate(name, tools, size, work, log):
+def preprocess_verilator(tools, size, frames, work, log):
+    # Compile once per geometry. The dimension generics size the line buffers.
+    width, height = size
+    build = work / f"preprocess_{width}x{height}"
+    binary = build / ("Vpreprocess_raw.exe" if sys.platform == "win32" else "Vpreprocess_raw")
+    if not binary.is_file():
+        run([tools["verilator"], "--binary", "--timing", "-Wno-fatal", "--Mdir", build,
+             "--top-module", "preprocess_raw", f"-GFRAME_WIDTH={width}", f"-GFRAME_HEIGHT={height}",
+             *sources(".sv"), ROOT / "tb" / "preprocess_raw.sv"], work, log)
+    out = work / "rtl_corrected.rgb"
+    out.unlink(missing_ok=True)
+    run([binary, f"+FRAMES={frames}", "+INPUT=input.rgb", "+OUTPUT=rtl_corrected.rgb"],
+        work, log, pass_marker="PREPROCESS_FRAME_PASS")
+    if out.stat().st_size != width * height * 3:
+        raise ValueError("Truncated preprocessor output")
+
+
+def simulate(name, tools, size, frames, work, log):
     settings = [f"G_WIDTH={size[0]}", f"G_HEIGHT={size[1]}", "G_INPUT_FILE=input.rgb",
-                "G_OUTPUT_FILE=output.rgb", "G_PALETTE_FILE=palette.hex"]
+                "G_OUTPUT_FILE=output.rgb", "G_PALETTE_FILE=palette.hex",
+                "G_REFERENCE_FILE=corrected.rgb"]
+    if name == "questa":
+        settings.append(f"G_FRAMES={frames}")
+    else:
+        preprocess_verilator(tools, size, frames, work, log)
+        settings[2] = "G_INPUT_FILE=rtl_corrected.rgb"
+        settings.extend(["G_PREPROCESSED_INPUT=true", "G_FRAMES=1"])
     if name == "questa":
         control = ("onerror {quit -code 1}; onbreak {quit -code 1}; "
                    "set BreakOnAssertion 2; run -all; quit -code 0")
@@ -99,10 +130,13 @@ def simulate(name, tools, size, work, log):
         command = [tools["ghdl"], "-r", "--std=08", TOP,
                    *["-g" + setting for setting in settings], "--assert-level=error",
                    "--ieee-asserts=disable-at-0"]
-    run(command, work, log, require_pass=True)
+    run(command, work, log, pass_marker="RTL_FRAME_PASS")
 
 
 def process_image(stem, path, max_width, simulator, tools, work, results, log, Image):
+    from tools.precluster_model import corrected_frame, FRAMES
+    import numpy as np
+
     palette = ROOT / "palettes" / (stem + ".hex")
     shutil.copyfile(palette, work / "palette.hex")
     with Image.open(path) as source:
@@ -112,11 +146,12 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
         frame = frame.resize((max_width, height), Image.Resampling.LANCZOS)
     size = frame.size
     (work / "input.rgb").write_bytes(frame.tobytes())
+    (work / "corrected.rgb").write_bytes(corrected_frame(np.asarray(frame)).tobytes())
     frame.close()
     raw = work / "output.rgb"
     raw.unlink(missing_ok=True)
     say(f"{path.name}: {size[0]} x {size[1]}, palette {palette.name}", log)
-    simulate(simulator, tools, size, work, log)
+    simulate(simulator, tools, size, FRAMES, work, log)
     data = raw.read_bytes()
     expected = size[0] * size[1] * 3
     if len(data) != expected:
@@ -162,8 +197,9 @@ def main():
         try:
             try:
                 from PIL import Image
+                import numpy
             except ImportError as exc:
-                raise RuntimeError("Install Pillow with: python -m pip install Pillow") from exc
+                raise RuntimeError("Install dependencies with: python -m pip install Pillow numpy") from exc
             requests = [f"PIC{i}" for i in range(1, 13)] if args.all else [args.image or args.photo or "PIC1"]
             photos = [resolve_image(request, directory) for request in requests]
             simulator, tools = simulator_tools(args.simulator)

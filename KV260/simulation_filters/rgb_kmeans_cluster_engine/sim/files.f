@@ -4,4 +4,11 @@ rtl/square_root.vhd
 rtl/dynamic_lut_remap.vhd
 rtl/rgb_cluster_core.vhd
 rtl/rgb_kmeans_cluster_engine.vhd
+rtl/rgb_black_level_pedestal_removal.sv
+rtl/rgb_bad_pixel_correction_noise_reduction.sv
+rtl/rgb_colour_balance.sv
+rtl/rgb_colour_correction_colour_matrix.sv
+rtl/rgb_exposure_balance_automatic_exposure_digital_gain.sv
+rtl/rgb_precluster_pipeline.sv
+rtl/rgb_balanced_kmeans.vhd
 tb/tb_rgb_kmeans_cluster_engine.vhd
