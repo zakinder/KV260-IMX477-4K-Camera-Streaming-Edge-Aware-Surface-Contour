@@ -1,0 +1,6 @@
+# 2
+# if {$portrait_loaded} {catch {quit -sim}}
+# cd $portrait_root
+# if {$portrait_scratch ne ""} {catch {file delete -force $portrait_scratch}}
+# 0
+# quit -force -code $portrait_status
