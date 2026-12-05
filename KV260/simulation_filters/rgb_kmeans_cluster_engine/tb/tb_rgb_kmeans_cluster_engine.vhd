@@ -134,7 +134,8 @@ architecture sim of tb_rgb_kmeans_cluster_engine is
     signal lut_in       : word24 := (others => '0');
     signal lut_out      : std_logic_vector(31 downto 0);
     signal corrected_rgb : channel;
-    signal corrected_count, output_count : natural := 0;
+    type stage_counts is array (0 to 1) of natural;
+    signal captured : stage_counts := (others => 0);
     signal loaded_palette : palette_words;
     signal checking : boolean := false;
 begin
@@ -236,8 +237,8 @@ begin
                 for i in 1 to FRAME_DRAIN loop
                     wait until falling_edge(clk);
                 end loop;
-                assert corrected_count = frame * FRAME_PIXELS report "Incomplete corrected frame" severity failure;
-                assert output_count = frame * FRAME_PIXELS report "Incomplete clustered frame" severity failure;
+                assert captured(0) = frame * FRAME_PIXELS report "Incomplete corrected frame" severity failure;
+                assert captured(1) = frame * FRAME_PIXELS report "Incomplete clustered frame" severity failure;
             end if;
         end loop;
         report "PASS: verified " & integer'image(G_FRAMES) & " frame(s), " &
@@ -255,8 +256,7 @@ begin
         signal count : natural := 0;
     begin
         sample <= corrected_rgb when stage = 0 else pixel_out;
-        pre_count : if stage = 0 generate corrected_count <= count; end generate;
-        post_count : if stage = 1 generate output_count <= count; end generate;
+        captured(stage) <= count;
 
         check_stream : process
             file reference_src : byte_file;

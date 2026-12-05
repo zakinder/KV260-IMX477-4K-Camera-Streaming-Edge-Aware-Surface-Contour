@@ -34,12 +34,14 @@ architecture rtl of rgb_stream is
         );
     end component;
     signal corrected, clustered : channel;
-    signal out_x : natural range 0 to G_WIDTH-1;
-    signal out_y : natural range 0 to G_HEIGHT-1;
+    subtype raster_x is natural range 0 to G_WIDTH-1;
+    subtype raster_y is natural range 0 to G_HEIGHT-1;
+    signal out_x : raster_x;
+    signal out_y : raster_y;
 
     -- Advance on emitted pixels so bubbles and the window drain do not shift
     -- coordinates. Keep the counters at the next valid raster position.
-    procedure advance(signal x, y : inout natural; signal pixel : in channel) is
+    procedure advance(signal x : inout raster_x; signal y : inout raster_y; signal pixel : in channel) is
     begin
         if pixel.valid = '1' then
             if pixel.eol = '1' then
@@ -53,8 +55,8 @@ architecture rtl of rgb_stream is
 begin
     condition_pixels : if not G_PREPROCESSED_INPUT generate
         signal r, g, b : std_logic_vector(7 downto 0);
-        signal x : natural range 0 to G_WIDTH-1;
-        signal y : natural range 0 to G_HEIGHT-1;
+        signal x : raster_x;
+        signal y : raster_y;
     begin
         isp : rgb_image_balance
             generic map (FRAME_WIDTH => G_WIDTH, FRAME_HEIGHT => G_HEIGHT)

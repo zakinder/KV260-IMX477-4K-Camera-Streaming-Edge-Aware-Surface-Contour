@@ -74,7 +74,7 @@ module rgb_gamma_tone_curve #(
     //------------------------------------------------------------------
     // A simultaneous swap and write targets the bank inactive for this pixel.
     wire [DW:0] waddr = {~bank_now, lut_addr};
-    always_ff @(posedge clk) begin
+    always @(posedge clk) begin
         if (lut_we && (lut_ch == 2'd0 || lut_ch == 2'd3)) lr[waddr] <= lut_data;
         if (lut_we && (lut_ch == 2'd1 || lut_ch == 2'd3)) lg[waddr] <= lut_data;
         if (lut_we && (lut_ch == 2'd2 || lut_ch == 2'd3)) lb[waddr] <= lut_data;
@@ -86,7 +86,7 @@ module rgb_gamma_tone_curve #(
     // R LUT needs 3 read ports when linked -> use dedicated copies:
     // lg / lb hold their own curves; for link mode we read lr with G/B values
     // via two extra read ports (true dual-port BRAM gives 2; 3rd is a copy).
-    always_ff @(posedge clk) begin
+    always @(posedge clk) begin
         if (lut_we && (lut_ch == 2'd0 || lut_ch == 2'd3)) begin lr2[waddr] <= lut_data; lr3[waddr] <= lut_data; end
     end
 
