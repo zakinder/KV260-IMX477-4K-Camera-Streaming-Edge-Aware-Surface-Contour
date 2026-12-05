@@ -12,6 +12,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 TOP = "tb_rgb_kmeans_cluster_engine"
+MATTE_DIR = ROOT / "rtl" / "matte"
+MATTE_ROMS = ("matte_class_map.hex", "matte_palette.hex")
 
 
 def resolve_image(request, directory):
@@ -103,15 +105,16 @@ def compile_design(name, tools, work, log, balance_only=False):
         run([tools["ghdl"], "-a", "--std=08", *vhdl], work, log)
 
 
-def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=False):
+def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=False, matte_six=False):
     # Compile once per geometry and camera profile.
     width, height = size
-    build = work / f"preprocess_{width}x{height}_gain{int(preserve_camera_gain)}"
+    build = work / f"preprocess_{width}x{height}_gain{int(preserve_camera_gain)}_matte{int(matte_six)}"
     binary = build / ("Vpreprocess_raw.exe" if sys.platform == "win32" else "Vpreprocess_raw")
     if not binary.is_file():
         run([tools["verilator"], "--binary", "--timing", "-Wno-fatal", "--Mdir", build,
              "--top-module", "preprocess_raw", f"-GFRAME_WIDTH={width}", f"-GFRAME_HEIGHT={height}",
-             f"-GPRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}", *sources(".sv"), ROOT / "tb" / "preprocess_raw.sv"], work, log)
+             f"-GPRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}", f"-GMATTE_SIX={int(matte_six)}",
+             *sources(".sv"), ROOT / "tb" / "preprocess_raw.sv"], work, log)
     out = work / "rtl_corrected.rgb"
     out.unlink(missing_ok=True)
     run([binary, f"+FRAMES={frames}", "+INPUT=input.rgb", "+OUTPUT=rtl_corrected.rgb"],
@@ -120,19 +123,32 @@ def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=Fa
         raise ValueError("Truncated preprocessor output")
 
 
-def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False):
-    settings = [f"G_WIDTH={size[0]}", f"G_HEIGHT={size[1]}", "G_INPUT_FILE=input.rgb",
+def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False, matte_six=False):
+    replay = name != "questa"
+    if replay:
+        preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain, matte_six)
+    input_name = "input.rgb"
+    balance_output = "image_balance.rgb"
+    if replay:
+        input_name = "rtl_matte.rgb" if matte_six else "rtl_corrected.rgb"
+    if replay and matte_six:
+        # The VHDL stage-0 monitor sees the replayed classifier input. Save the
+        # actual SV balance tap separately, after checking it against its model.
+        balance_output = "replay_tap.rgb"
+        (work / balance_output).unlink(missing_ok=True)
+        if (work / "rtl_corrected.rgb").read_bytes() != (work / "corrected.rgb").read_bytes():
+            raise ValueError("SV image balance differs from its reference")
+    settings = [f"G_WIDTH={size[0]}", f"G_HEIGHT={size[1]}", f"G_INPUT_FILE={input_name}",
                 "G_OUTPUT_FILE=output.rgb", "G_PALETTE_FILE=palette.hex",
-                "G_REFERENCE_FILE=corrected.rgb", "G_BALANCE_OUTPUT_FILE=image_balance.rgb"]
-    settings.append(f"G_PRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}")
+                "G_REFERENCE_FILE=corrected.rgb", f"G_BALANCE_OUTPUT_FILE={balance_output}",
+                f"G_PRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}",
+                f"G_MATTE_SIX={str(matte_six).lower()}"]
     if save_image_balance is not None:
         settings.append(f"G_SAVE_IMAGE_BALANCE={str(save_image_balance).lower()}")
-    if name == "questa":
-        settings.append(f"G_FRAMES={frames}")
-    else:
-        preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain)
-        settings[2] = "G_INPUT_FILE=rtl_corrected.rgb"
+    if replay:
         settings.extend(["G_PREPROCESSED_INPUT=true", "G_FRAMES=1"])
+    else:
+        settings.append(f"G_FRAMES={frames}")
     if name == "questa":
         control = ("onerror {quit -code 1}; onbreak {quit -code 1}; "
                    "set BreakOnAssertion 2; run -all; quit -code 0")
@@ -148,9 +164,11 @@ def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_
                    *["-g" + setting for setting in settings], "--assert-level=error",
                    "--ieee-asserts=disable-at-0"]
     run(command, work, log, pass_marker="RTL_FRAME_PASS")
+    if replay and matte_six and (work / balance_output).is_file():
+        shutil.copyfile(work / "rtl_corrected.rgb", work / "image_balance.rgb")
 
 
-def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture"):
+def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False):
     from tools.precluster_model import camera_gain_capture, corrected_frame, FRAMES
     import numpy as np
 
@@ -165,7 +183,8 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
     (work / "input.rgb").write_bytes(frame.tobytes())
     preserve_camera_gain = camera_gain_capture(stem) if balance_profile == "fixture" else balance_profile == "camera"
     say(f"{stem} balance profile: {'camera gain' if preserve_camera_gain else 'adaptive'}", log)
-    reference = corrected_frame(np.asarray(frame), preserve_camera_gain=preserve_camera_gain).tobytes()
+    corrected = corrected_frame(np.asarray(frame), preserve_camera_gain=preserve_camera_gain)
+    reference = corrected.tobytes()
     frame.close()
     if balance_only:
         say(f"{path.name}: {size[0]} x {size[1]}, image balance only", log)
@@ -182,7 +201,14 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
             raise ValueError(f"{stem} image-balance output differs from the reference")
         captures = [(raw, stem + "_image_balance.bmp")]
     else:
-        palette = ROOT / "palettes" / (stem + ".hex")
+        if matte_six:
+            from tools.matte_model import matte_frame
+            palette = MATTE_DIR / "matte_palette.hex"
+            for rom in MATTE_ROMS:
+                shutil.copyfile(MATTE_DIR / rom, work / rom)
+            (work / "matte.rgb").write_bytes(matte_frame(corrected).tobytes())
+        else:
+            palette = ROOT / "palettes" / (stem + ".hex")
         shutil.copyfile(palette, work / "palette.hex")
         (work / "corrected.rgb").write_bytes(reference)
         clustered = work / "output.rgb"
@@ -190,7 +216,7 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
         for capture in (clustered, balanced):
             capture.unlink(missing_ok=True)
         say(f"{path.name}: {size[0]} x {size[1]}, palette {palette.name}", log)
-        simulate(simulator, tools, size, FRAMES, work, log, save_image_balance, preserve_camera_gain)
+        simulate(simulator, tools, size, FRAMES, work, log, save_image_balance, preserve_camera_gain, matte_six)
 
         captures = [(clustered, stem + "_filtered.bmp")]
         # With no command-line override, the VHDL generic controls capture.
@@ -226,6 +252,8 @@ def main():
     geometry.add_argument("--max-width", type=int, help="resize only for a smaller preview run")
     parser.add_argument("--balance-profile", choices=("fixture", "camera", "adaptive"), default="fixture",
                         help="use the supplied photo's capture profile or override it for this run")
+    parser.add_argument("--matte-six", action="store_true",
+                        help="apply the fixed six-skin-tone matte profile before clustering")
     parser.add_argument("--no-clustering", action="store_true",
                         help="simulate only rgb_image_balance and write its BMP")
     balance = parser.add_mutually_exclusive_group()
@@ -235,6 +263,13 @@ def main():
                          help="save only the clustered BMP")
     parser.set_defaults(save_image_balance=None)
     args = parser.parse_args()
+    if args.matte_six and args.no_clustering:
+        parser.error("--matte-six requires clustering")
+    if args.matte_six:
+        missing = [name for name in MATTE_ROMS if not (MATTE_DIR / name).is_file()]
+        if missing:
+            parser.error("Missing " + ", ".join(missing) + ". Extract the private six-tone profile ZIP "
+                         "in the rgb_kmeans_cluster_engine project folder; both HEX files belong in rtl/matte/.")
     if args.no_clustering and args.save_image_balance is False:
         parser.error("--no-clustering and --no-image-balance disable both outputs")
     if args.max_width is not None and args.max_width < 1:
@@ -250,6 +285,8 @@ def main():
         results /= f"{width}x{height}"
     elif args.max_width:
         results /= f"preview_{args.max_width}"
+    if args.matte_six:
+        results /= "matte_six"
     logs = results / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     log_path = logs / (datetime.now().strftime("run_%Y%m%d_%H%M%S_%f") + ".log")
@@ -271,7 +308,7 @@ def main():
                 for count, (stem, path) in enumerate(photos, 1):
                     say(f"[{count}/{len(photos)}] Simulating {stem}", log)
                     process_image(stem, path, args.max_width, simulator, tools, work, results, log,
-                                  Image, args.save_image_balance, args.no_clustering, args.resolution, args.balance_profile)
+                                  Image, args.save_image_balance, args.no_clustering, args.resolution, args.balance_profile, args.matte_six)
             say(f"Completed {len(photos)} image(s).", log)
         except (OSError, ValueError, RuntimeError) as exc:
             say(f"ERROR: {exc}", log)

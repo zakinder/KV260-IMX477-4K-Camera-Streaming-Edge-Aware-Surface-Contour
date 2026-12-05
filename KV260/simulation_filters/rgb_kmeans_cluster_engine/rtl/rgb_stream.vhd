@@ -3,14 +3,15 @@ use ieee.std_logic_1164.all;
 use work.rgb_cluster_pkg.all;
 
 -- Mixed-language hardware top. The centroid interface is the engine's native
--- interface. corrected_rgb exposes the exact pixel presented for comparison.
+-- interface. corrected_rgb is the image-balance diagnostic tap before styling.
 entity rgb_stream is
     generic (
         G_WIDTH  : positive := 2048;
         G_HEIGHT : positive := 1152;
         -- File-based co-simulation feeds the output of the actual SV pipeline.
         G_PREPROCESSED_INPUT : boolean := false;
-        G_PRESERVE_CAMERA_GAIN : integer range 0 to 1 := 0
+        G_PRESERVE_CAMERA_GAIN : integer range 0 to 1 := 0;
+        G_MATTE_SIX : boolean := false
     );
     port (
         clk, rst_n           : in std_logic;
@@ -40,7 +41,16 @@ architecture rtl of rgb_stream is
             m_r, m_g, m_b : out std_logic_vector(7 downto 0)
         );
     end component;
-    signal corrected, clustered : channel;
+    component rgb_matte_preconditioner is
+        generic (FRAME_WIDTH : integer := 2048; FRAME_HEIGHT : integer := 1152);
+        port (
+            clk, rst_n, s_valid, s_sof, s_eol, s_eof : in std_logic;
+            s_r, s_g, s_b : in std_logic_vector(7 downto 0);
+            m_valid, m_sof, m_eol, m_eof : out std_logic;
+            m_r, m_g, m_b : out std_logic_vector(7 downto 0)
+        );
+    end component;
+    signal corrected, classifier_in, clustered : channel;
     subtype raster_x is natural range 0 to G_WIDTH-1;
     subtype raster_y is natural range 0 to G_HEIGHT-1;
     signal out_x : raster_x;
@@ -96,9 +106,43 @@ begin
     end generate;
     corrected_rgb <= corrected;
 
+    -- A split-language replay already contains the final classifier input.
+    matte_pixels : if G_MATTE_SIX and not G_PREPROCESSED_INPUT generate
+        signal r, g, b : std_logic_vector(7 downto 0);
+        signal x : raster_x;
+        signal y : raster_y;
+    begin
+        matte : rgb_matte_preconditioner
+            generic map (FRAME_WIDTH => G_WIDTH, FRAME_HEIGHT => G_HEIGHT)
+            port map (
+                clk => clk, rst_n => rst_n,
+                s_valid => corrected.valid, s_sof => corrected.sof,
+                s_eol => corrected.eol, s_eof => corrected.eof,
+                s_r => corrected.red(9 downto 2), s_g => corrected.green(9 downto 2),
+                s_b => corrected.blue(9 downto 2),
+                m_valid => classifier_in.valid, m_sof => classifier_in.sof,
+                m_eol => classifier_in.eol, m_eof => classifier_in.eof,
+                m_r => r, m_g => g, m_b => b
+            );
+        classifier_in.red <= r & "00";
+        classifier_in.green <= g & "00";
+        classifier_in.blue <= b & "00";
+        classifier_in.xcnt <= x;
+        classifier_in.ycnt <= y;
+        process (clk, rst_n)
+        begin
+            if rst_n = '0' then x <= 0; y <= 0;
+            elsif rising_edge(clk) then advance(x, y, classifier_in);
+            end if;
+        end process;
+    end generate;
+    direct_pixels : if not G_MATTE_SIX or G_PREPROCESSED_INPUT generate
+        classifier_in <= corrected;
+    end generate;
+
     cluster : entity work.rgb_kmeans_cluster_engine
         port map (
-            clk => clk, rst_n => rst_n, rgb_streaming_pixels => corrected,
+            clk => clk, rst_n => rst_n, rgb_streaming_pixels => classifier_in,
             centroid_lut_select => centroid_lut_select, centroid_lut_in => centroid_lut_in,
             centroid_lut_out => centroid_lut_out, k_ind_w => k_ind_w, k_ind_r => k_ind_r,
             pixel_out_rgb => clustered

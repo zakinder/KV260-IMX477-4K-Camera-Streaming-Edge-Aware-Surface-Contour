@@ -19,7 +19,9 @@ entity tb_rgb_kmeans_cluster_engine is
         G_PACKED_FRAMES  : boolean := false;
         G_SAVE_IMAGE_BALANCE : boolean := true;
         G_BALANCE_OUTPUT_FILE : string := "image_balance.rgb";
-        G_PRESERVE_CAMERA_GAIN : integer range 0 to 1 := 0
+        G_PRESERVE_CAMERA_GAIN : integer range 0 to 1 := 0;
+        G_MATTE_SIX : boolean := false;
+        G_MATTE_REFERENCE_FILE : string := "matte.rgb"
     );
 end entity;
 
@@ -138,14 +140,28 @@ architecture sim of tb_rgb_kmeans_cluster_engine is
     type stage_counts is array (0 to 1) of natural;
     signal captured : stage_counts := (others => 0);
     signal loaded_palette : palette_words;
+    signal load_start, load_window : std_logic := '0';
+    signal palette_ready : std_logic;
+    signal palette_slot : natural range 1 to CENTROIDS;
+    signal palette_word : word24;
     signal checking : boolean := false;
 begin
     clk <= not clk after 5 ns;
 
+    palette_word <= loaded_palette(palette_slot);
+
+    loader : entity work.rgb_frame_palette_builder
+        port map (
+            clk => clk, rst_n => rst_n, start => load_start, window_safe => load_window,
+            palette_slot => palette_slot, palette_word => palette_word,
+            k_ind_w => write_addr, centroid_lut_in => lut_in, palette_ready => palette_ready
+        );
+
     dut : entity work.rgb_stream
         generic map (G_WIDTH => G_WIDTH, G_HEIGHT => G_HEIGHT,
                      G_PREPROCESSED_INPUT => G_PREPROCESSED_INPUT,
-                     G_PRESERVE_CAMERA_GAIN => G_PRESERVE_CAMERA_GAIN)
+                     G_PRESERVE_CAMERA_GAIN => G_PRESERVE_CAMERA_GAIN,
+                     G_MATTE_SIX => G_MATTE_SIX)
         port map (
             clk => clk, rst_n => rst_n,
             rgb_streaming_pixels => pixel_in, pixel_out_rgb => pixel_out, corrected_rgb => corrected_rgb,
@@ -191,15 +207,16 @@ begin
                     report "Stale corrected or clustered pixel after reset" severity failure;
             end loop;
         end if;
-        for i in words'range loop
-            write_addr <= 61 - i;
-            lut_in <= words(i);
+        load_window <= '1';
+        load_start <= '1';
+        wait until falling_edge(clk);
+        load_start <= '0';
+        for i in 1 to CENTROIDS + 1 loop
             wait until falling_edge(clk);
         end loop;
-        -- The active bank captures the previous shadow contents at each write
-        -- edge. Repeat the last write so entry 30 also reaches the active bank.
-        wait until falling_edge(clk);
-        write_addr <= IDLE_ADDRESS;
+        assert palette_ready = '1' and write_addr = IDLE_ADDRESS
+            report "Palette load or final commit did not complete" severity failure;
+        load_window <= '0';
         for i in words'range loop
             read_addr <= 61 - i;
             wait until falling_edge(clk);
@@ -269,7 +286,11 @@ begin
             variable reference_pixel : rgb8;
             variable index, x, y : natural;
         begin
-            file_open(reference_src, G_REFERENCE_FILE, read_mode);
+            if G_MATTE_SIX and (stage = 1 or G_PREPROCESSED_INPUT) then
+                file_open(reference_src, G_MATTE_REFERENCE_FILE, read_mode);
+            else
+                file_open(reference_src, G_REFERENCE_FILE, read_mode);
+            end if;
             if stage = 1 then
                 file_open(dst, G_OUTPUT_FILE, write_mode);
             elsif G_SAVE_IMAGE_BALANCE then

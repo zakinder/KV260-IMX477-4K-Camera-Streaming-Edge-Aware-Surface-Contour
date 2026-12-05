@@ -1,0 +1,133 @@
+// Edge-conditioned matte style transfer for an already balanced RGB stream.
+// Skin bins select one of six programmed colours; other bins emit a graded
+// search colour for the downstream 30-lane classifier to quantize.
+module rgb_matte_preconditioner #(
+    parameter int FRAME_WIDTH = 2048,
+    parameter int FRAME_HEIGHT = 1152,
+    parameter CLASS_MAP_FILE = "matte_class_map.hex",
+    parameter PALETTE_FILE = "matte_palette.hex"
+)(
+    input  logic clk, rst_n,
+    input  logic s_valid, s_sof, s_eol, s_eof,
+    input  logic [7:0] s_r, s_g, s_b,
+    output logic m_valid, m_sof, m_eol, m_eof,
+    output logic [7:0] m_r, m_g, m_b
+);
+    logic [23:0] rgb[0:2];
+    logic [2:0] v, sof, eol;
+    assign rgb[0] = {s_r,s_g,s_b};
+    assign {v[0],sof[0],eol[0]} = {s_valid,s_sof,s_eol};
+
+    // Cascading two gated crosses gives an effective 5x5 support. Each
+    // pass replicates borders and limits the influence of a colour edge.
+    for (genvar i=0; i<2; i++) begin : surface_pass
+        rgb_matte_surface_pass #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) smooth (
+            .clk, .rst_n, .s_valid(v[i]), .s_sof(sof[i]), .s_eol(eol[i]),
+            .s_rgb(rgb[i]), .m_valid(v[i+1]), .m_sof(sof[i+1]),
+            .m_eol(eol[i+1]), .m_rgb(rgb[i+1])
+        );
+    end
+
+    wire [7:0] red = rgb[2][23:16], green = rgb[2][15:8], blue = rgb[2][7:0];
+    wire [9:0] weighted_y = {2'b0,red} + {1'b0,green,1'b0} + {2'b0,blue};
+    // Clamp to [0,63] before dividing by two to obtain saturated 5-bit bins.
+    function automatic logic [4:0] chroma_bin(input logic [7:0] a, b, input logic [5:0] bias);
+        logic signed [9:0] delta;
+        delta = $signed({2'b00,a}) - $signed({2'b00,b}) + $signed({4'b0000,bias});
+        if (delta < 0) return 0;
+        if (delta >= 63) return 31;
+        return delta[5:1];
+    endfunction
+    wire [14:0] address = {weighted_y[9:5],chroma_bin(red,green,6'd8),chroma_bin(green,blue,6'd12)};
+    logic [15:0] class_map [0:32767];
+    logic [23:0] palette [0:29];
+    initial begin
+        $readmemh(CLASS_MAP_FILE, class_map);
+        $readmemh(PALETTE_FILE, palette);
+    end
+
+    logic [15:0] entry;
+    logic [4:0] r5,g5,b5;
+    assign {r5,g5,b5} = entry[14:0];
+    always_ff @(posedge clk) begin
+        if (v[2]) entry <= class_map[address];
+        if (entry[15])
+            {m_r,m_g,m_b} <= palette[{2'b00,entry[2:0]} - 5'd1];
+        else
+            {m_r,m_g,m_b} <= {r5,r5[4:2],g5,g5[4:2],b5,b5[4:2]};
+    end
+
+    // Reconstruct EOF in the window output domain. The two row buffers
+    // have a variable clock delay when pixel-valid gaps occur.
+    localparam int YW = $clog2(FRAME_HEIGHT+2);
+    logic [YW-1:0] row;
+    wire end_frame = eol[2] && row == YW'(FRAME_HEIGHT-1);
+    logic [3:0] tags;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            row <= '0;
+            tags <= '0;
+            {m_valid,m_sof,m_eol,m_eof} <= '0;
+        end else begin
+            if (v[2] && eol[2]) row <= end_frame ? '0 : row + 1'b1;
+            tags <= {v[2],sof[2],eol[2],end_frame};
+            {m_valid,m_sof,m_eol,m_eof} <= tags;
+        end
+    end
+endmodule
+
+module rgb_matte_surface_pass #(
+    parameter int FRAME_WIDTH = 2048,
+    parameter int FRAME_HEIGHT = 1152
+)(
+    input logic clk, rst_n, s_valid, s_sof, s_eol,
+    input logic [23:0] s_rgb,
+    output logic m_valid, m_sof, m_eol,
+    output logic [23:0] m_rgb
+);
+    localparam int XW = $clog2(FRAME_WIDTH+2);
+    localparam int YW = $clog2(FRAME_HEIGHT+2);
+    logic w_valid, w_sof, w_eol;
+    logic [23:0] window[9];
+    rgb_window3x3 #(.MAX_W(FRAME_WIDTH), .XW(XW), .YW(YW)) win (
+        .clk, .rst_n, .cfg_width(XW'(FRAME_WIDTH)), .cfg_height(YW'(FRAME_HEIGHT)),
+        .s_valid, .s_sof, .s_eol, .s_r(s_rgb[23:16]), .s_g(s_rgb[15:8]), .s_b(s_rgb[7:0]),
+        .m_valid(w_valid), .m_sof(w_sof), .m_eol(w_eol), .sts_overrun(), .w(window)
+    );
+
+    function automatic logic [7:0] abs_diff(input logic [7:0] a,b);
+        return (a >= b) ? a-b : b-a;
+    endfunction
+    function automatic logic [23:0] accepted(input logic [23:0] centre, neighbour);
+        if (abs_diff(centre[23:16],neighbour[23:16]) <= 16 &&
+            abs_diff(centre[15:8],neighbour[15:8]) <= 16 &&
+            abs_diff(centre[7:0],neighbour[7:0]) <= 16)
+            return neighbour;
+        return centre;
+    endfunction
+
+    logic [23:0] ctr, north, south, west, east;
+    always_ff @(posedge clk) begin
+        ctr <= window[4];
+        north <= accepted(window[4],window[1]);
+        south <= accepted(window[4],window[7]);
+        west <= accepted(window[4],window[3]);
+        east <= accepted(window[4],window[5]);
+    end
+    for (genvar c=0; c<3; c++) begin : channel_mean
+        wire [10:0] total = {1'b0,ctr[8*c+:8],2'b0} + {3'b0,north[8*c+:8]} +
+                            {3'b0,south[8*c+:8]} + {3'b0,west[8*c+:8]} +
+                            {3'b0,east[8*c+:8]} + 11'd4;
+        always_ff @(posedge clk) m_rgb[8*c+:8] <= total[10:3];
+    end
+    logic [2:0] tags;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            tags <= '0;
+            {m_valid,m_sof,m_eol} <= '0;
+        end else begin
+            tags <= {w_valid,w_sof,w_eol};
+            {m_valid,m_sof,m_eol} <= tags;
+        end
+    end
+endmodule

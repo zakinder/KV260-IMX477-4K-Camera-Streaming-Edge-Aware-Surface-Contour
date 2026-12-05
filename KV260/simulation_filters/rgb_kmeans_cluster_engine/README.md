@@ -4,6 +4,45 @@ The hardware and testbench DUT is `rgb_stream`. It instantiates `rgb_image_balan
 
 The checked-in image examples are from the preceding color profile. Run the balance-only command below to regenerate the refined outputs from this revision.
 
+## PIC4 six-tone matte profile
+
+Extract the supplied `PIC4_six_tone_matte_profile.zip` in the project directory (`rgb_kmeans_cluster_engine`). It installs the two fitted coefficient files under `rtl/matte/`. Then run these two fixtures to reproduce the 960×540 comparison. The same ROMs process both photos. The camera-gain profile routes the diagnostic tap before the matte stage.
+
+```cmd
+run.cmd PIC4 --960x540 --matte-six
+run.cmd PIC5 --960x540 --matte-six
+```
+
+Each run writes `PICn_image_balance.bmp` and `PICn_filtered.bmp` in `results/960x540/matte_six/`. Other runs use their existing palettes and paths. For hardware, enable `G_MATTE_SIX` on `rgb_stream` and select `G_PRESERVE_CAMERA_GAIN=1` for this IMX477 capture configuration.
+
+| Stage | Implementation | Function |
+| --- | --- | --- |
+| Camera balance | Existing `rgb_image_balance` | Feeds the existing balance output and the matte processing branch. |
+| Edge-aware surfaces | `rgb_matte_surface_pass` inside `rgb_matte_preconditioner` | Two cascaded 3×3 windows have a combined 5×5 footprint. Each pass averages the center with axial neighbors whose maximum channel difference is at most 16. Rejected taps repeat the center. |
+| Six skin tones and regional colors | Grade ROM in `rgb_matte_preconditioner` | Smoothed luminance, R−G and G−B address a 32×32×32 table. A skin entry emits the exact RGB888 color in slot 1–6. An ordinary entry emits an expanded RGB555 search color for the classifier. Coordinates and photo names do not enter the mapping. |
+| Palette loading | `rgb_frame_palette_builder` | Supplies a prepared table to bank 2 using `centroid_lut_in`. The testbench instantiates this loader and checks readback of every entry. |
+| Classification | Existing `rgb_kmeans_cluster_engine` | Compares each conditioned RGB pixel with 30 entries and emits the winning color. The mode uses one fixed palette for the entire frame. |
+
+Slots 1 through 6 hold the skin entries in order from deep shadow to highlight. The other 24 entries cover clothing, hair, eyes, beard, lips and background. Skin classification uses color and local surface evidence. A warm object with similar color can select a skin entry.
+
+Include `rtl/matte/matte_class_map.hex` and `rtl/matte/matte_palette.hex` as memory initialization files when enabling this profile. The 32,768 × 16 grade ROM uses 64 KiB of coefficients. The palette supplied to the classifier must match the 30-word palette used by the matte stage. On a live stream, drain the classifier, hold the palette source stable, set `centroid_lut_select=16` and let the loader finish before admitting the next frame. Bank 2 changes during individual writes. The loader repeats the final write and asserts `palette_ready` when the table is installed.
+
+### Reproducing the PIC4 comparison
+
+Supply the original six-tone PIC4 artwork as the comparison reference. The checker resizes it to the captured raster and measures all pixels plus fixed face, hand and wall patches. From this directory, run:
+
+```cmd
+python tools/check_matte_six.py results/960x540/matte_six/PIC4_filtered.bmp path/to/PIC4_filtered.webp rtl/matte/matte_palette.hex
+```
+
+The offline fitter uses SciPy. To reproduce the ROMs in a separate directory:
+
+```cmd
+python tools/fit_matte_grade.py results/960x540/matte_six/PIC4_image_balance.bmp path/to/PIC4_filtered.webp --output refit
+```
+
+PIC4 at 960×540 measured 11.11 mean absolute RGB error on an 8-bit scale (10.75 on tiles withheld from grade fitting). For comparison, classifying the same balanced frame directly with the previous PIC4 palette gives 46.79 in the software classifier model. Substituting the six-tone palette alone gives 46.33. The forehead and palm reach the intended tone family with the grade enabled. Some beard, jacket and shadow boundaries remain finer and more fragmented than in the artwork. PIC5 uses the same profile as a transfer test; it has no paired target in this regression.
+
 ## Run on Windows
 
 Install Python, NumPy and Pillow (`py -3 -m pip install numpy "Pillow>=9.1"`). For a native mixed-language run, use Questa or a mixed-language ModelSim installation with `vsim`, `vlib`, `vlog` and `vcom` on PATH. Run these commands from this folder.

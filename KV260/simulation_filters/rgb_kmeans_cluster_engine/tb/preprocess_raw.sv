@@ -5,7 +5,8 @@ module preprocess_raw #(
     parameter int FRAME_WIDTH = 2048,
     parameter int FRAME_HEIGHT = 1152,
     parameter bit REFERENCE_BALANCE = 1,
-    parameter integer PRESERVE_CAMERA_GAIN = 0
+    parameter integer PRESERVE_CAMERA_GAIN = 0,
+    parameter bit MATTE_SIX = 0
 );
     localparam int PIXELS = FRAME_WIDTH * FRAME_HEIGHT;
     bit clk;
@@ -19,6 +20,40 @@ module preprocess_raw #(
 
     byte unsigned pixels [0:3*PIXELS-1];
     integer frames, dst, frame_out = 0, position = 0;
+
+    // The balance tap and the classifier input are independent captures.
+    if (MATTE_SIX) begin : g_matte
+        logic valid, sof, eol, eof;
+        logic [7:0] r, g, b;
+        integer out_fd, pos = 0, frame = 0;
+        rgb_matte_preconditioner #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) matte (
+            .clk, .rst_n, .s_valid(m_valid), .s_sof(m_sof), .s_eol(m_eol), .s_eof(m_eof),
+            .s_r(m_r), .s_g(m_g), .s_b(m_b),
+            .m_valid(valid), .m_sof(sof), .m_eol(eol), .m_eof(eof),
+            .m_r(r), .m_g(g), .m_b(b)
+        );
+        initial begin
+            out_fd = $fopen("rtl_matte.rgb","wb");
+            if (out_fd == 0) $fatal(1,"Cannot create rtl_matte.rgb");
+        end
+        always @(posedge clk) begin
+            #1;
+            if (rst_n && valid === 1'b1) begin
+                if (frame >= frames || sof !== (pos == 0) ||
+                    eol !== (pos % FRAME_WIDTH == FRAME_WIDTH-1) || eof !== (pos == PIXELS-1))
+                    $fatal(1,"Invalid matte stream in frame %0d at pixel %0d",frame+1,pos);
+                if ($isunknown({r,g,b})) $fatal(1,"Unknown matte pixel");
+                if (frame == frames-1) $fwrite(out_fd,"%c%c%c",r,g,b);
+                if (pos == PIXELS-1) begin frame++; pos = 0; end
+                else pos++;
+            end else if (rst_n && {valid,sof,eol,eof} !== 4'b0000)
+                $fatal(1,"Invalid matte control during blanking");
+        end
+        final begin
+            if (pos != 0 || frame != frames) $error("Incomplete matte frames");
+            $fclose(out_fd);
+        end
+    end
 
     task automatic blank(input int cycles);
         s_valid = 0;

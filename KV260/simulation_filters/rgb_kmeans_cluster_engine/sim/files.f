@@ -18,5 +18,7 @@ rtl/image_balance/rgb_edge_preserving_smoothing.sv
 rtl/image_balance/rgb_tetrahedral_lut.sv
 rtl/image_balance/rgb_reference_grade.sv
 rtl/image_balance/rgb_image_balance.sv
+rtl/matte/rgb_matte_preconditioner.sv
+rtl/matte/rgb_frame_palette_builder.vhd
 rtl/rgb_stream.vhd
 tb/tb_rgb_kmeans_cluster_engine.vhd
