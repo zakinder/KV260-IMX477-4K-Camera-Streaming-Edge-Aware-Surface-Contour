@@ -67,7 +67,8 @@ module rgb_black_level_pedestal_removal #(
     wire sof = s_valid && s_sof;
     wire rotate = sof && frame_seen && st == S_IDLE;
     wire write_bank = active ^ rotate;
-    wire [DW-1:0] pixel [3] = '{s_r, s_g, s_b};
+    wire [DW-1:0] pixel [3];
+    assign pixel = '{s_r, s_g, s_b};
     wire [CW-1:0] scan_bin [3];
 
     for (genvar c=0; c<3; c++) begin : g_hist

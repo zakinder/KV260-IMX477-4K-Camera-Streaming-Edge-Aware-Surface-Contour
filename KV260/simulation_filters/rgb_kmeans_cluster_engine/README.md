@@ -39,17 +39,54 @@ Full-size output is 2048 × 1152 for the included photos. The testbench repeats 
 | Order | Stage | Default in the wrapper |
 | --- | --- | --- |
 | 1 | Black-level removal | Estimate a low percentile, subtract a common RGB pedestal, and rescale the available range. |
-| 2 | Bad-pixel correction and noise reduction | A 3×3 window clamps isolated outliers and smooths similar neighbours. Image borders are replicated. |
+| 2 | Bad-pixel correction and noise reduction | A 3×3 window clamps isolated per-channel outliers (threshold 40). The sigma mean uses the same neighbours for R, G and B, admitting a neighbour only when all three differences are at most 12. Blend strength is 8/16. Image borders are replicated. |
 | 3 | Automatic white balance | Estimate red and blue gain from near-gray pixels, with a gray-world fallback. Green is the reference. |
 | 4 | Colour-correction matrix | Identity coefficients preserve the white-balanced RGB values. No measured IMX477 matrix is supplied. |
 | 5 | Automatic digital exposure | Target a centre-weighted mean luma of 110 and limit gain using a highlight target of 235. |
 | 6 | Histogram contrast | Use frame statistics to stretch contrast at half strength. |
 | 7 | Gamma / tone curve | Apply the supplied cartoon lookup table equally to R, G and B. |
 | 8 | Local contrast | Use a 16 × 8 grid of tile means to adjust local detail and brightness. |
-| 9 | Saturation balance | Adjust saturation automatically, with protection for dark and skin-tone regions. |
-| 10 | Edge-preserving smoothing | Run three 3×3 bilateral passes immediately before centroid comparison. |
+| 9 | Saturation balance | Use target 45, limit gain to 0.75–1.5×, taper weak shadow chroma and halve the boost for skin-like colours. |
+| 10 | Edge-preserving smoothing | Run three 3×3 bilateral passes with range shift 3. The final pass applies the optional green-surface profile described below. |
 
 Set `G_WIDTH` and `G_HEIGHT` to the active raster. The VHDL wrapper takes RGB888 from bits 9:2 of each incoming 10-bit channel. It presents corrected RGB in the same bit positions to the engine and on the diagnostic output `corrected_rgb`. Valid can pause between pixels. SOF accompanies the first valid pixel and EOL the last valid pixel of each line. Each stage forwards valid, SOF and EOL alongside its output pixel. The spatial filters replicate the image borders and drain the last row. EOF and raster coordinates are derived from the emitted stream after the last bilateral pass. Digital gains latch on a frame boundary.
+
+## Green-surface camera profile
+
+The supplied PIC1 already contains weak red-over-green regions after resizing. Stage 2
+rejects isolated sensor outliers, but the interior of a multi-pixel colour patch can
+agree with its neighbours. On this capture AWB, tone and saturation can make the small
+colour difference more visible. AWB and exposure continue to run automatically.
+
+The RGB888 wrapper enables `GREEN_SURFACES` for this camera grade. On the last of the
+three bilateral passes, at least five of nine taps must be similar to the centre
+(sum of absolute RGB differences ≤48) and support the muted surface hue. A bounded
+confidence ramp falls to zero for a strong red lead (R−G ≥22), strongly green or blue
+colours, and near clipping. Exact gray alone supplies no votes. The output correction
+gently separates G above R and R above B by up to two codes at a crossing. It leaves
+wider correctly ordered gaps alone and fades in uncertain colours. The correction is
+local and colour-based. Skin and objects with identical local RGB evidence cannot
+be distinguished reliably. Set `GREEN_SURFACES=0` on `rgb_image_balance` for the
+ordinary bilateral output. The standalone smoothing module defaults to that behaviour.
+
+At 960×540 the stage-10 regression uses the supplied PIC1. The table gives the
+percentage of pixels in each fixed crop. Black, gray and channel ties are included in
+the denominator. Crop coordinates are in `tools/check_pic1_surface_balance.py`.
+
+| PIC1 crop | Previous R>G>B | Updated R>G>B | Updated G>R>B |
+| --- | ---: | ---: | ---: |
+| Background behind chair | 27.33% | 0.00% | 77.27% |
+| Wall | 0.46% | 0.00% | 97.77% |
+| Jacket | 71.95% | 0.21% | 99.15% |
+| Chair | 85.12% | 0.22% | 99.13% |
+| Cheek | 100.00% | 100.00% | 0.00% |
+
+Reproduce the capture and check it with:
+
+```cmd
+run.cmd --no-clustering --960x540
+python tools/check_pic1_surface_balance.py
+```
 
 ## RTL source layout
 

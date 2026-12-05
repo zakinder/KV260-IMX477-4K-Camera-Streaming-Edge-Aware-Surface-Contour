@@ -4,7 +4,7 @@ usage: python rgb_bad_pixel_correction_noise_reduction_model.py in.bmp out.png [
 import sys, numpy as np
 from PIL import Image
 RECIP={2:2048,3:1365,4:1024,5:819,6:683,7:585,8:512,9:455,10:410}
-def run(a, dpc_th=40, nr_th=12, strength=16, dpc=True, nr=True):
+def run(a, dpc_th=40, nr_th=12, strength=16, dpc=True, nr=True, joint_rgb=False):
     # Process a strip at a time so full-resolution simulation does not
     # require eight full RGB neighbour arrays plus their arithmetic temporaries.
     height, width = a.shape[:2]
@@ -25,6 +25,8 @@ def run(a, dpc_th=40, nr_th=12, strength=16, dpc=True, nr=True):
             center = np.where(hot, high, np.where(dead, low, center))
         if nr:
             include = np.abs(neighbors - center) <= nr_th
+            if joint_rgb:
+                include = include.all(axis=3, keepdims=True)
             total = (neighbors * include).sum(0, dtype=np.int32) + 2 * center
             count = 2 + include.sum(0)
             avg = (total * reciprocals[count] + 2048) >> 12

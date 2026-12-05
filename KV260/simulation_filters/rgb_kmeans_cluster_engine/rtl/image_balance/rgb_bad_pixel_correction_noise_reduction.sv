@@ -26,7 +26,8 @@ module rgb_bad_pixel_correction_noise_reduction #(
     parameter int DW    = 8,
     parameter int MAX_W = 4096,
     parameter int XW    = $clog2(MAX_W+2),
-    parameter int YW    = 13
+    parameter int YW    = 13,
+    parameter bit JOINT_RGB = 0
 )(
     input  logic          clk,
     input  logic          rst_n,
@@ -76,6 +77,18 @@ module rgb_bad_pixel_correction_noise_reduction #(
     logic [DW+3:0] s3_sum [3]; logic [3:0] s3_cnt [3]; logic [DW-1:0] s3_c [3]; logic [DW-1:0] s3_o [3];
     logic s2_v,s2_sof,s2_eol,s3_v,s3_sof,s3_eol;
 
+    // Share one admission decision across channels to avoid constructing
+    // a pixel from different sides of a chromatic boundary.
+    logic [2:0] within_range [8];
+    always_comb begin
+        for (int i = 0; i < 8; i++)
+            for (int ch = 0; ch < 3; ch++) begin
+                logic [DW-1:0] a, b;
+                a = s2_n[ch][i]; b = s2_c[ch];
+                within_range[i][ch] = ((a > b) ? a-b : b-a) <= cfg_nr_th;
+            end
+    end
+
     always_ff @(posedge clk) begin
         for (int ch = 0; ch < 3; ch++) begin
             logic [DW-1:0] nb [8]; logic [DW-1:0] c, mx, mn;
@@ -91,11 +104,10 @@ module rgb_bad_pixel_correction_noise_reduction #(
             end
         end
         for (int ch = 0; ch < 3; ch++) begin
-            logic [DW+3:0] sum; logic [3:0] cnt; logic [DW-1:0] d;
+            logic [DW+3:0] sum; logic [3:0] cnt;
             sum = {s2_c[ch], 1'b0}; cnt = 4'd2;                     // centre weight 2
             for (int i = 0; i < 8; i++) begin
-                d = (s2_n[ch][i] > s2_c[ch]) ? s2_n[ch][i] - s2_c[ch] : s2_c[ch] - s2_n[ch][i];
-                if (d <= cfg_nr_th) begin sum = sum + s2_n[ch][i]; cnt = cnt + 1'b1; end
+                if (JOINT_RGB ? (&within_range[i]) : within_range[i][ch]) begin sum = sum + s2_n[ch][i]; cnt = cnt + 1'b1; end
             end
             s3_sum[ch] <= sum; s3_cnt[ch] <= cnt; s3_c[ch] <= s2_c[ch]; s3_o[ch] <= s2_o[ch];
         end

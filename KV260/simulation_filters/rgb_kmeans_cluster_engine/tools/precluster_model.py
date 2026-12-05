@@ -72,7 +72,7 @@ def corrected_frame(rgb, frames=FRAMES):
         level = 0 if i < 2 else black
         if level not in filtered:
             linear = pedestal.apply(rgb, [level]*3)[0] if level else rgb
-            denoised = spatial.run(linear, strength=8)[0]
+            denoised = spatial.run(linear, strength=8, joint_rgb=True)[0]
             r, _, b, _ = white_balance.gains(denoised)
             filtered[level] = denoised, r, b
         denoised, r, b = filtered[level]
@@ -83,7 +83,7 @@ def corrected_frame(rgb, frames=FRAMES):
         toned = lut[contrast.apply(exposed, offset, stretch)]
         enhanced = local.apply(toned, active_mean)
         if i+1 == frames:
-            return smoothing.run(saturation.apply(enhanced, sat_gain, shadow_chroma=True))
+            return smoothing.run(saturation.apply(enhanced, sat_gain, shadow_chroma=True), green_surfaces=True)
         low, high = contrast.measure(exposed)
         history.append((r, b, exposure_gain(balanced), low, high, saturation.estimate(enhanced)))
         target = local.tile_means(toned)

@@ -2,7 +2,8 @@
 // active raster size. Invalid clocks may appear between any two input pixels.
 module rgb_image_balance #(
     parameter integer FRAME_WIDTH  = 2048,
-    parameter integer FRAME_HEIGHT = 1152
+    parameter integer FRAME_HEIGHT = 1152,
+    parameter bit GREEN_SURFACES = 1
 )(
     input  logic       clk, rst_n,
     input  logic       s_valid, s_sof, s_eol,
@@ -38,7 +39,7 @@ module rgb_image_balance #(
     );
 
     rgb_bad_pixel_correction_noise_reduction #(
-        .MAX_W(FRAME_WIDTH), .XW(XW), .YW(YW)
+        .MAX_W(FRAME_WIDTH), .XW(XW), .YW(YW), .JOINT_RGB(1)
     ) noise_reduction (
         .clk, .rst_n, .cfg_enable(1'b1), .cfg_dpc_en(1'b1), .cfg_nr_en(1'b1),
         .cfg_width(WIDTH), .cfg_height(HEIGHT), .cfg_dpc_th(8'd40),
@@ -130,7 +131,7 @@ module rgb_image_balance #(
     );
 
     rgb_edge_preserving_smoothing #(
-        .MAX_W(FRAME_WIDTH), .XW(XW), .YW(YW), .N_PASS(3)
+        .MAX_W(FRAME_WIDTH), .XW(XW), .YW(YW), .N_PASS(3), .GREEN_SURFACES(GREEN_SURFACES)
     ) surface_smoothing (
         .clk, .rst_n, .cfg_enable(1'b1), .cfg_passes(3'd3),
         .cfg_width(WIDTH), .cfg_height(HEIGHT), .cfg_range_shift(4'd3),
