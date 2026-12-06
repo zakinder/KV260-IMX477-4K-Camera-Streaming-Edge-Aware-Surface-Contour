@@ -24,13 +24,33 @@ def fit(balanced, targets, output, images):
             rng=np.random.default_rng(27)
             use=((xx//64+3*(yy//64))%5!=0)&(rng.random((height,width))<1/16)
             features.append(x[use])
+            del x
             colors.append(np.asarray(target.convert('RGB'))[use])
-    tree=DecisionTreeRegressor(max_depth=12,min_samples_leaf=24,random_state=27).fit(
-        np.concatenate(features),np.concatenate(colors)).tree_
+    train_x = np.concatenate(features)
+    train_rgb = np.concatenate(colors)
+    model = DecisionTreeRegressor(max_depth=12, min_samples_leaf=24, random_state=27)
+    model.fit(train_x, train_rgb)
+    tree = model.tree_
+    # A leaf may straddle a contour. Use its median RGB so the less common
+    # surface cannot pull the emitted matte color toward the contour.
+    leaves = model.apply(train_x)
+    ordered = np.argsort(leaves)
+    ids, starts = np.unique(leaves[ordered], return_index=True)
+    leaf_colors = {}
+    for leaf, rows in zip(ids, np.split(ordered, starts[1:])):
+        samples = train_rgb[rows].astype(np.int32)
+        luma = (samples[:, 0] + 2*samples[:, 1] + samples[:, 2]) // 4
+        lower, upper = np.percentile(luma, [25, 75])
+        # Use the median on uniform surfaces. Where both light and dark detail
+        # are common, progressively retain the mean to preserve intermediate tones.
+        weight = np.clip((32 - (upper - lower)) / 24, 0, 1)
+        mean = tree.value[leaf, :, 0]
+        median = np.median(samples, axis=0)
+        leaf_colors[leaf] = np.rint(mean + weight * (median - mean)).astype(int)
     lines=[]
     for i,left in enumerate(tree.children_left):
         leaf=left<0
-        r,g,b=np.rint(tree.value[i,:,0]).astype(int)
+        r,g,b=leaf_colors[i] if leaf else np.rint(tree.value[i,:,0]).astype(int)
         node=(0 if leaf else tree.feature[i],0 if leaf else int(np.floor(tree.threshold[i])),
               i if leaf else left,i if leaf else tree.children_right[i],r*65536+g*256+b)
         lines.append('        (%d,%d,%d,%d,%d)'%node)

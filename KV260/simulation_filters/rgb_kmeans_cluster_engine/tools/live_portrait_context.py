@@ -7,7 +7,7 @@ MODEL = Path(__file__).resolve().parents[1]/'rtl/matte/rgb_live_portrait_table.v
 
 
 def descriptors(raw, width):
-    rgb = np.frombuffer(raw,np.uint8).reshape(-1,width,3).astype(np.int32)
+    rgb = np.frombuffer(raw,np.uint8).reshape(-1,width,3).astype(np.int16)
     height = len(rgb)
     # The streaming implementation replicates the first row and column.
     padded = np.pad(rgb, ((4,0),(4,0),(0,0)),mode='edge')
@@ -56,12 +56,18 @@ def queries(raw,width):
     nodes=np.array([tuple(map(int,m)) for m in re.findall(
         r'^\s*\((\d+),(-?\d+),(\d+),(\d+),(\d+)\)',MODEL.read_text(),re.M)])
     x=descriptors(raw,width).reshape(-1,18)
-    index=np.zeros(len(x),np.int32)
-    rows=np.arange(len(x))
-    for _ in range(12):
-        feature,cut,left,right,_=nodes[index].T
-        index=np.where(x[rows,feature]<=cut,left,right)
-    word=nodes[index,4]
+    # Walk a strip at a time so a full-HD frame does not require twelve
+    # full-frame batches of node records and RGB feature indices.
+    word = np.empty(len(x), dtype=np.int32)
+    for start in range(0, len(x), 65536):
+        block = x[start:start+65536]
+        index = np.zeros(len(block), dtype=np.int32)
+        rows = np.arange(len(block))
+        for _ in range(12):
+            feature, cut, left, right, _ = nodes[index].T
+            index = np.where(block[rows, feature] <= cut, left, right)
+        word[start:start+len(block)] = nodes[index, 4]
+    del x
     rgb=np.column_stack((word>>16,(word>>8)&255,word&255)).astype(np.int32)
     rgb=reconstruct(rgb.reshape(-1,width,3)).reshape(-1,3)
     family=color_families(rgb)

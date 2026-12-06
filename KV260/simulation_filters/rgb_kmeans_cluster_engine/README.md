@@ -34,6 +34,8 @@ The live path uses one compiled portrait model for every input frame.
 * The fitting tool uses balanced input BMPs and decoded reference JPEGs.
   To regenerate the compiled table with scikit-learn installed, run
   `python tools/fit_live_portrait.py <balanced-BMP-directory> <extracted-reference-directory> PIC1 PIC2 PIC3 PIC4 PIC5 PIC6 PIC7`.
+  Leaves use the reference median on uniform surfaces and blend toward the mean
+  as the interquartile luminance range grows from 8 to 32 RGB codes.
   One fifth of the 64×64 spatial blocks in each image is held out from
   fitting. Simulation and hardware do not read the reference images or use
   picture identifiers.
