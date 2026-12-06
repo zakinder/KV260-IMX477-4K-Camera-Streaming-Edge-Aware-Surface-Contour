@@ -12,15 +12,9 @@ entity rgb_live_palette is
 end entity;
 
 architecture rtl of rgb_live_palette is
-    type line_t is array (0 to WIDTH-1) of rgb8;
-    signal line : line_t;
-    signal left : rgb8;
-    signal pixel : channel;
-    signal raw_rgb, center, west, north, training_rgb : rgb8;
-    signal west_valid, north_valid : boolean;
-    signal resolved_family : natural range 0 to 7;
-    signal rendered : channel;
-    signal pixel_family : natural range 0 to 7;
+    signal raw_rgb, portrait_raw : rgb8;
+    signal portrait : channel;
+    signal portrait_family : natural range 0 to 7;
     constant MAX_SAMPLES : positive := (WIDTH*HEIGHT+15)/16;
     subtype accum is natural range 0 to MAX_SAMPLES*255;
     type sums_t is array (slot_t,0 to 2) of accum;
@@ -35,61 +29,17 @@ architecture rtl of rgb_live_palette is
     signal quotient : rgb8;
     type state_t is (idle, load, divide, publish);
     signal state : state_t;
-    function close_color(a,b : rgb8) return boolean is
-    begin
-        for k in 0 to 2 loop
-            if a(k)>b(k)+22 or b(k)>a(k)+22 then return false; end if;
-        end loop;
-        return true;
-    end;
 begin
-    -- Edge-stopped recursive average. Boundary gates invalidate line/left
-    -- history at SOF/EOL, including when valid has arbitrary bubbles.
-    process(clk)
-        variable c,v,h,m : rgb8;
-        variable x : natural range 0 to WIDTH-1;
-        variable f : natural range 0 to 7;
-    begin
-        if rising_edge(clk) then
-            pixel <= CHANNEL_ZERO;
-            if rst_n = '1' and source.valid = '1' then
-                x := source.xcnt;
-                c := unpack(source.red(9 downto 2) & source.green(9 downto 2) & source.blue(9 downto 2));
-                raw_rgb <= c;
-                v := c; h := c;
-                if source.ycnt > 0 and close_color(c,line(x)) then v := line(x); end if;
-                if x > 0 and close_color(c,left) then h := left; end if;
-                for k in 0 to 2 loop m(k) := (2*c(k)+7*v(k)+7*h(k)+8)/16; end loop;
-                line(x) <= m; left <= m;
-                center <= m;
-                west <= left; north <= line(x);
-                west_valid <= x>0; north_valid <= source.ycnt>0;
-                f := family(m); training_rgb <= grade(m,f);
-                pixel <= source;
-                pixel_family <= f;
-            end if;
-        end if;
-    end process;
-    confidence : entity work.rgb_live_skin_confidence
-        generic map (WIDTH => WIDTH, HEIGHT => HEIGHT)
-        port map (clk, rst_n, pixel, raw_rgb, center, west, north,
-                  west_valid, north_valid, pixel_family, resolved_family);
-
-    process(all)
-        variable c : rgb8;
-    begin
-        c := training_rgb;
-        if resolved_family /= pixel_family then c := grade(center,resolved_family); end if;
-        rendered <= pixel;
-        rendered.red <= std_logic_vector(to_unsigned(4*c(0),10));
-        rendered.green <= std_logic_vector(to_unsigned(4*c(1),10));
-        rendered.blue <= std_logic_vector(to_unsigned(4*c(2),10));
-    end process;
+    raw_rgb <= unpack(source.red(9 downto 2) & source.green(9 downto 2) & source.blue(9 downto 2));
+    context_grade : entity work.rgb_live_portrait_grade
+        generic map (WIDTH => WIDTH)
+        port map (clk => clk, rst_n => rst_n, base => source, raw => raw_rgb,
+                  result => portrait, aligned_raw => portrait_raw, result_family => portrait_family);
 
     highlights : entity work.rgb_live_highlights
         generic map (WIDTH => WIDTH)
-        port map (clk => clk, rst_n => rst_n, base => rendered, raw_rgb => raw_rgb,
-                  base_family => resolved_family, styled => styled, style_family => color_family);
+        port map (clk => clk, rst_n => rst_n, base => portrait, raw_rgb => portrait_raw,
+                  base_family => portrait_family, styled => styled, style_family => color_family);
     k_ind_w <= 61-slot when state=publish else 255;
     centroid_lut_in <= pack(quotient);
 
@@ -107,14 +57,14 @@ begin
                 counts <= (others => 0); sums <= (others => (others => 0));
                 quotient <= (others => 0);
             else
-                if pixel.valid='1' then
+                if portrait.valid='1' then
                     sample := phase=0;
                     phase <= (phase+1) mod 16;
                     if sample then
-                        c := training_rgb;
-                        i := training_slot(c,pixel_family);
+                        c := unpack(portrait.red(9 downto 2) & portrait.green(9 downto 2) & portrait.blue(9 downto 2));
+                        i := training_slot(c,portrait_family);
                     end if;
-                    if pixel.eof='1' then
+                    if portrait.eof='1' then
                         if state=idle then
                             population <= counts; snapshot <= sums;
                             if sample then

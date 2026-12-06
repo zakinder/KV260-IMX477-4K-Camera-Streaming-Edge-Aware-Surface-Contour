@@ -84,9 +84,13 @@ def resolve_skin(rgb, family, width, modes):
                  & (gb>=6) & (gb<=np.minimum(50,3*rg+5)) & (rg+gb>=18))
     weak_pale = ((y>=82) & (y<=186) & (rg>=np.maximum(5,y//20)) & (rg<=40)
                  & (gb>=1) & (gb<=rg+6) & (rg+gb>=9))
+    fringe_warm = ((y>=38) & (y<=160) & (rg>=3) & (rg<=50)
+                   & (gb>=6) & (gb<=np.minimum(50,4*rg+8)) & (rg+gb>=17))
+    fringe_pale = ((y>=80) & (y<=186) & (rg>=4) & (rg<=40)
+                   & (gb>=0) & (gb<=rg+6) & (rg+gb>=7))
     original = family.copy()
-    for active, group, (eligible,core), weak in zip(
-            modes,(3,1),confidence_masks(rgb),(weak_warm,weak_pale)):
+    for active, group, (eligible,core), weak, fringe in zip(
+            modes,(3,1),confidence_masks(rgb),(weak_warm,weak_pale),(fringe_warm,fringe_pale)):
         if not active:
             continue
         core = core.reshape(grid.shape[:2])
@@ -97,10 +101,14 @@ def resolve_skin(rgb, family, width, modes):
             return result
         seeds = (eligible & ((original==0) | (original==group))).reshape(core.shape) & connected(core)
         weak = (weak & (original==group)).reshape(core.shape)
+        fringe = (fringe & (original==group)).reshape(core.shape)
         reached = seeds
-        # A full-strength seed can cross at most eleven accepted pixel steps.
-        for _ in range(11):
-            reached = seeds | (weak & connected(reached))
+        for _ in range(23):
+            west = np.zeros_like(reached)
+            north = np.zeros_like(reached)
+            west[:,1:] = reached[:,:-1] & left_ok
+            north[1:] = reached[:-1] & upper_ok
+            reached = seeds | (weak & (west | north)) | (fringe & west & north)
         family[reached.ravel()] = 0
 
 
@@ -207,7 +215,8 @@ def strand_queries(raw, width, graded, families):
 
 
 def learn(raw, width):
-    rgb,family = features(raw,width)
+    from .live_portrait_context import queries
+    rgb,family = queries(raw,width)
     samples = rgb[::16]
     f = family[::16]
     y = luma(samples)
@@ -228,7 +237,9 @@ def check(previous, current, width, words, output):
     observed = np.array([list(bytes.fromhex(w)) for w in words])
     if not np.array_equal(palette,observed):
         raise ValueError("Live LUT readback differs from the preceding frame's learned centroids")
-    graded,family = highlight_queries(current, width, *features(current,width,scene_modes(previous)))
+    from .live_portrait_context import queries
+    base = queries(current,width)
+    graded,family = highlight_queries(current,width,*base)
     graded,family = strand_queries(current, width, graded, family)
     expected = np.empty_like(graded,dtype=np.uint8)
     for f in range(8):
