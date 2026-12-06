@@ -43,7 +43,8 @@ architecture rtl of rgb_live_strand_continuity is
     signal track1 : integer range -510 to 255;
     signal dense_support1 : boolean;
     signal context1, weight2 : natural range 0 to 16;
-    signal y2,base_y2,gain2 : byte_value;
+    signal y2,base_y2,gain2, strand_y2 : byte_value;
+    signal use_strand_y2 : boolean;
 
     function weight(v : integer) return natural is
     begin
@@ -58,7 +59,7 @@ begin
     process(clk)
         variable center : rgb8;
         variable ridge : ridge_t;
-        variable y, rg, gb, best, votes, hits, runs, query_y, lift, ridge_gain : integer;
+        variable y, rg, gb, best, votes, hits, runs, query_y, lift, ridge_gain, strand_y : integer;
         variable seed, edge_start, dense : std_logic;
         variable color : rgb8;
         variable packed : std_logic_vector(23 downto 0);
@@ -139,13 +140,27 @@ begin
                         gain2 <= ridge_gain;
                         weight2 <= 16;
                     end if;
+                    -- Guide a supported silver fibre from its measured luminance.
+                    -- Neutral crests may roll down from an over-bright grade;
+                    -- on warm surfaces require a corroborated low-chroma ridge.
+                    strand_y := y + y/2 + maximum(0,minimum(16,track1)) + 32;
+                    if family1=0 then strand_y := strand_y + 8; end if;
+                    strand_y := minimum(180,strand_y);
+                    strand_y2 <= strand_y;
+                    use_strand_y2 <= p1.xcnt>=21 and p1.xcnt<WIDTH-19 and p1.ycnt>=6 and
+                        rg>=1 and rg<=12 and gb>=0 and gb<=16 and y>=42 and y<=125 and
+                        ((family1=1 and dense_support1 and track1>=2 and strand_y>=query_y-24) or
+                         (family1=0 and rg<=gb and track1>=-4 and (dense_support1 or track1>=4)
+                          and strand_y>=query_y+8));
                 end if;
 
                 styled <= p2; style_family <= family2;
                 lift := (weight2*gain2)/16;
-                if p2.valid='1' and lift>=8 then
+                if p2.valid='1' and (lift>=8 or use_strand_y2) then
+                    strand_y := base_y2+lift;
+                    if use_strand_y2 then strand_y := strand_y2; end if;
                     for k in color'range loop
-                        color(k) := maximum(0,minimum(255,base_y2+lift+(raw2(k)-y2)/4));
+                        color(k) := maximum(0,minimum(255,strand_y+(raw2(k)-y2)/4));
                     end loop;
                     packed := pack(color);
                     styled.red <= packed(23 downto 16)&"00"; styled.green <= packed(15 downto 8)&"00";

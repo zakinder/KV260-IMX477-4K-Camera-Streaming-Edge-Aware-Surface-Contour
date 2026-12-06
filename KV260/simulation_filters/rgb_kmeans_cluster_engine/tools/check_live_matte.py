@@ -210,6 +210,14 @@ def strand_queries(raw, width, graded, families):
              & (gb >= 0) & (gb <= 14) & (y >= 42) & (y <= 125) & (crest_gain >= 8))
     lift = np.where(crest, crest_gain, lift)
     use |= crest
+    strand_y = np.minimum(180, y + y//2 + np.clip(track, 0, 16) + 32 + 8*(family == 0))
+    silver = ((rg >= 1) & (rg <= 12) & (gb >= 0) & (gb <= 16) & (y >= 42) & (y <= 125))
+    neutral = (family == 1) & (votes >= 1) & (track >= 2) & (strand_y >= base_y-24)
+    warm = ((family == 0) & (rg <= gb) & (track >= -4) & ((votes >= 1) | (track >= 4))
+            & (strand_y >= base_y+8))
+    guided = silver & (neutral | warm)
+    lift = np.where(guided, strand_y-base_y, lift)
+    use |= guided
     use[:6] = False
     use[:, :21] = False
     use[:, -19:] = False
