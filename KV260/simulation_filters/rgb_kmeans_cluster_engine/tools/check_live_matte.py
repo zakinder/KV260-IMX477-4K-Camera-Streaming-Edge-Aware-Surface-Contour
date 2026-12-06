@@ -129,7 +129,7 @@ def features(raw, width, modes=(False,False)):
     return np.clip(graded,0,255),family
 
 
-def highlight_queries(raw, width, graded, families):
+def highlight_queries(raw, width, graded, families, light_neutrals=False):
     """Apply detail only to search queries. Learn the LUT from the base grade."""
     rgb = np.frombuffer(raw, np.uint8).reshape(-1, width, 3).astype(np.int32)
     height = rgb.shape[0]
@@ -168,6 +168,17 @@ def highlight_queries(raw, width, graded, families):
     family = families.reshape(height, width)[4:, 10:]
     use = (center >= 44) & (((family == 1) & (lift >= 8)) |
                             ((family == 0) & (lift >= 24) & (rg <= center//6 + 6)))
+    if light_neutrals:
+        # A low-chroma, supported light sample can belong to the neutral ramp
+        # even when its camera luminance is well below the display midtones.
+        eligible = ((center >= 44) & (center <= 102) & (support >= center-3)
+                    & (rg >= -3) & (rg <= 11) & (gb >= -2) & (gb <= 11)
+                    & (floor <= 58) & (family <= 1)
+                    & (relief >= 8) & (base_y >= 65) & ((floor <= 45) | (turn >= 3)))
+        desired = np.minimum(base_y+46, np.minimum(176, 2*support+31))
+        promote = eligible & (desired > base_y+lift)
+        lift = np.where(promote, desired-base_y, lift)
+        use |= promote
     tint = np.trunc((source-center[:, :, None])/4).astype(np.int32)
     detail = np.clip((base_y + lift)[:, :, None] + tint, 0, 255)
     family[use] = 1

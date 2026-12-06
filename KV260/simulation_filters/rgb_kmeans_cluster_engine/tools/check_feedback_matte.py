@@ -25,7 +25,7 @@ def surface_queries(raw, width):
         # The detail functions update their inputs. Preserve original halo rows
         # for the following block by writing into separate buffers.
         block = raw[3*begin:3*end]
-        rgb, labels = highlight_queries(block, width, graded[begin:end].astype(np.int32), family[begin:end].copy())
+        rgb, labels = highlight_queries(block, width, graded[begin:end].astype(np.int32), family[begin:end].copy(), light_neutrals=True)
         rgb, labels = strand_queries(block, width, rgb, labels)
         detail[start:end] = rgb[start-begin:]
         detail_family[start:end] = labels[start-begin:]

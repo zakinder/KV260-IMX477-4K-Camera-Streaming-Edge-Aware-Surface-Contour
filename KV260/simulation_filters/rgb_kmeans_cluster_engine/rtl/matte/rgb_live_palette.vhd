@@ -37,7 +37,7 @@ begin
                   result => portrait, aligned_raw => portrait_raw, result_family => portrait_family);
 
     highlights : entity work.rgb_live_highlights
-        generic map (WIDTH => WIDTH)
+        generic map (WIDTH => WIDTH, LIGHT_NEUTRALS => not TRAIN_FIXED_BINS)
         port map (clk => clk, rst_n => rst_n, base => portrait, raw_rgb => portrait_raw,
                   base_family => portrait_family, styled => styled, style_family => color_family);
     trainer : if TRAIN_FIXED_BINS generate

@@ -18,6 +18,12 @@ and `G_PRESERVE_CAMERA_GAIN=1`. The existing ten-stage balance produces the inpu
 to the shared portrait grade, whose color mapping was fitted offline against the
 references. The hardware applies that mapping to the live stream.
 
+In feedback mode, the highlight stage can route a locally brighter, low-chroma
+sample to the neutral ramp. It requires support from an immediate neighbor and
+either a nearby dark sample or a luminance reversal. It limits the rise to 46
+display codes before the strand and surface passes. The same rule applies at
+every raster position.
+
 1. `rgb_feedback_surface` takes the graded pixel and its color family. Within a
    row and family, it blends three parts of the previous filtered pixel with one
    part of the current pixel when every RGB channel is within 64 codes. Stronger

@@ -8,7 +8,7 @@ use work.rgb_live_matte_pkg.all;
 -- balanced sample before recursive smoothing; base is the same pixel after
 -- smoothing and grading. Both advance on base.valid.
 entity rgb_live_highlights is
-    generic (WIDTH : positive);
+    generic (WIDTH : positive; LIGHT_NEUTRALS : boolean := false);
     port (
         clk, rst_n   : in std_logic;
         base         : in channel;
@@ -38,6 +38,7 @@ architecture rtl of rgb_live_highlights is
     signal eye_mix, strand_mix : weight;
     signal eye_gain, strand_gain, base_y : byte_value;
 
+    signal neutral_y : byte_value;
     signal highlighted : channel;
     signal highlighted_family : natural range 0 to 7;
     signal aligned_raw : rgb8;
@@ -118,6 +119,11 @@ begin
 
                     base_luma := luma(unpack(s1.pixel.red(9 downto 2) & s1.pixel.green(9 downto 2) &
                                             s1.pixel.blue(9 downto 2)));
+                    neutral_y <= 0;
+                    if LIGHT_NEUTRALS and s1.family_id<=1 and y>=44 and y<=102 and support+3>=y and
+                       rg>=-3 and gb>=-2 and gb<=11 and floor_y<=58 and relief>=8 and rg<=11 and base_luma>=65 and (floor_y<=45 or turn>=3) then
+                        neutral_y <= minimum(base_luma+46,minimum(176,2*support+31));
+                    end if;
                     base_y <= base_luma;
                     eye_gain <= maximum(0,minimum(170,2*support+minimum(32,relief))-base_luma);
                     strand_gain <= maximum(0,minimum(185,2*y+minimum(24,relief)+10)-base_luma);
@@ -129,8 +135,10 @@ begin
                 if s2.pixel.valid='1' and s2.pixel.xcnt>=10 and s2.pixel.ycnt>=4 then
                     lift := maximum(eye_mix*eye_gain,strand_mix*strand_gain)/16;
                     rg := s2.raw(0)-s2.raw(1);
-                    if s2.y>=44 and ((s2.family_id=1 and lift>=8) or
-                       (s2.family_id=0 and lift>=24 and rg<=s2.y/6+6)) then
+                    if (LIGHT_NEUTRALS and neutral_y>base_y+lift) or
+                       (s2.y>=44 and ((s2.family_id=1 and lift>=8) or
+                       (s2.family_id=0 and lift>=24 and rg<=s2.y/6+6))) then
+                        if LIGHT_NEUTRALS then lift := maximum(lift,neutral_y-base_y); end if;
                         for k in color'range loop
                             color(k) := minimum(255,maximum(0,base_y+lift+(s2.raw(k)-s2.y)/4));
                         end loop;
