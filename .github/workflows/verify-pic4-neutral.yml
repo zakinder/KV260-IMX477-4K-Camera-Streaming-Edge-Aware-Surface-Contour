@@ -1,0 +1,71 @@
+name: Verify PIC4 neutral detail
+on:
+  push:
+    branches: [verify/pic4-neutral-detail]
+permissions:
+  contents: read
+jobs:
+  pic4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /KV260/simulation_filters/rgb_kmeans_cluster_engine/rtl/
+            /KV260/simulation_filters/rgb_kmeans_cluster_engine/tb/
+            /KV260/simulation_filters/rgb_kmeans_cluster_engine/sim/
+            /KV260/simulation_filters/rgb_kmeans_cluster_engine/tools/
+            /KV260/simulation_filters/rgb_kmeans_cluster_engine/simulate.py
+            /KV260/simulation_filters/rgb_kmeans_cluster_engine/images/PIC4.JPG
+            /KV260/simulation_filters/Filter_Num_27_Questa/reference/PIC4_filtered.jpg
+      - name: Install HDL tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ghdl-llvm verilator python3-numpy python3-pil
+      - name: Simulate six PIC4 frames and compare each active bank and final RGB
+        working-directory: KV260/simulation_filters/rgb_kmeans_cluster_engine
+        run: /usr/bin/python3 simulate.py PIC4 --2048x1152 --feedback-matte --simulator ghdl
+      - name: Measure the RTL output against the registered reference
+        working-directory: KV260/simulation_filters/rgb_kmeans_cluster_engine
+        run: |
+          /usr/bin/python3 - <<'PY'
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image
+          def rgb(path):
+              image = Image.open(path)
+              assert image.size == (2048,1152)
+              return np.asarray(image.convert("RGB"), dtype=np.int16)
+          out = Path("results/2048x1152/feedback_matte")
+          ref = rgb("../Filter_Num_27_Questa/reference/PIC4_filtered.jpg")
+          result = rgb(out/"PIC4_filtered.bmp")
+          y = (ref[:,:,0]+2*ref[:,:,1]+ref[:,:,2])//4
+          eyes = np.zeros(y.shape,bool)
+          eyes[367:445,562:712] = True
+          eyes[391:479,909:1041] = True
+          eyes &= (y>=120)&(np.ptp(ref,axis=2)<=36)
+          chin = np.zeros_like(eyes)
+          chin[915:1087,594:892] = True
+          crest = chin & (y>=120) & (y>=6+np.maximum(np.roll(y,4,1),np.roll(y,-4,1)))
+          eye_area = np.zeros_like(eyes)
+          eye_area[340:488,500:1050] = True
+          diff = np.abs(result-ref)
+          metrics = [(label, float(diff[area].mean())) for label,area in [
+              ("Full frame",slice(None)),("Eye whites",eyes),("Chin crests",crest),
+              ("Other eye pixels",eye_area&~eyes),("Other chin pixels",chin&~crest),
+              ("Raised hand",np.s_[710:1070,1510:1900])]]
+          report = "\n".join(f"{label}: {mae:.6f}" for label,mae in metrics)
+          print(report)
+          (out/"PIC4_scores.txt").write_text(report+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PIC4-neutral-2048x1152
+          path: KV260/simulation_filters/rgb_kmeans_cluster_engine/results/2048x1152/feedback_matte/
+          if-no-files-found: warn
