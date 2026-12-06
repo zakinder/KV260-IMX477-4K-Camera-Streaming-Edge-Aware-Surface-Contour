@@ -41,7 +41,8 @@ port (
     k_ind_w        : in natural;
     k_ind_r        : in natural;
     pixel_out_rgb           : out channel;
-    live_color_family : in natural range 0 to 7 := 0);
+    live_color_family : in natural range 0 to 7 := 0;
+    live_winner : out natural range 1 to 30 := 1);
 end rgb_kmeans_cluster_engine;
 architecture arch of rgb_kmeans_cluster_engine is
     ------------------------------------------------------------------------------
@@ -461,9 +462,10 @@ begin
     live : if G_LIVE_MATTE generate
         quantizer : entity work.rgb_live_cluster
             port map (clk, rst_n, rgb_streaming_pixels, live_color_family, centroid_lut_in,
-                      k_ind_w, k_ind_r, centroid_lut_out, pixel_out_rgb);
+                      k_ind_w, k_ind_r, centroid_lut_out, pixel_out_rgb, live_winner);
     end generate;
     legacy : if not G_LIVE_MATTE generate
+    live_winner <= 1;
 ------------------------------------------------------------------------------
 -- PROCESS 01: Live-stream VALID alignment
 -- Aligns the video input pipeline valid flag with the delayed processed RGB path

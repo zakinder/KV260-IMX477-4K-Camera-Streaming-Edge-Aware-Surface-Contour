@@ -4,6 +4,57 @@ The hardware and testbench DUT is `rgb_stream`. It instantiates `rgb_image_balan
 
 The checked-in image examples are from the preceding color profile. Run the balance-only command below to regenerate the refined outputs from this revision.
 
+## Closed-loop live matte
+
+Run PIC4 with camera gain and the feedback palette from this directory.
+
+```cmd
+run.cmd PIC4 --2048x1152 --feedback-matte
+```
+
+The runner writes the two BMPs to `results/2048x1152/feedback_matte/`. On the KV260
+top `rgb_stream`, select `G_FEEDBACK_MATTE=true`, `G_PREPROCESSED_INPUT=false`
+and `G_PRESERVE_CAMERA_GAIN=1`. The existing ten-stage balance produces the input
+to the shared portrait grade, whose color mapping was fitted offline against the
+references. The hardware applies that mapping to the live stream.
+
+1. `rgb_feedback_surface` takes the graded pixel and its color family. Within a
+   row and family, it blends three parts of the previous filtered pixel with one
+   part of the current pixel when every RGB channel is within 64 codes. Stronger
+   edges and the first pixel in a row restart the filter.
+2. `rgb_live_cluster` finds the nearest centroid in the eligible family and returns
+   clustered RGB and its winning slot on the same cycle. The thirty slots reserve
+   six for skin, twelve for neutrals and two for each of six accent families.
+3. `rgb_feedback_palette` samples every sixteenth valid clustered pixel. It aligns
+   the corresponding filter input with the winner through the four-clock classifier.
+   That slot accumulates `(3 * filtered_RGB + clustered_RGB + 2) / 4` per channel
+   using integer division. The clustered RGB damps movement toward the new samples.
+4. At output EOF the learner snapshots its statistics, then reads entries 60 down
+   to 31 through `k_ind_r` and `centroid_lut_out`. Host reads have priority. A new
+   input SOF during that scan restarts the scan to keep readback coherent. Slots
+   with fewer than four samples retain their active color. Other slots move to the
+   sample mean, limited to 12 codes per channel per update.
+5. The learner writes thirty RGB888 words through `k_ind_w` and `centroid_lut_in`.
+   The engine activates a complete bank at the next accepted SOF. With short frame
+   blanking a bank can take an extra frame to appear. If readback or division is
+   still busy at EOF, the learner skips that frame's statistics and continues video.
+   The reset bank gives immediate first-frame output.
+
+For fast experiments from a saved balance BMP, the same independent integer model
+can preview six repeats of that balanced frame and score the result against a
+same-size JPEG. The reference is used only for scoring. The preview starts from
+seeds and repeats the supplied balance tap, so it can differ from a camera whose
+balance changes during startup.
+
+```cmd
+python -m tools.check_feedback_matte PIC4_image_balance.bmp PIC4_feedback_preview.png --reference PIC4_filtered.jpg
+```
+
+The drained-frame testbench reads back every active bank. The Python scoreboard
+recomputes those banks from the actual balance tap and compares every final RGB
+pixel. The packed-frame unit in `tb/unit/tb_feedback_palette.vhd` checks EOF
+sampling, valid gaps, a busy host read port and frame-boundary activation.
+
 ## Live adaptive six-tone matte
 
 Run either capture from this folder. Both commands select the same IMX477 camera-gain setting.

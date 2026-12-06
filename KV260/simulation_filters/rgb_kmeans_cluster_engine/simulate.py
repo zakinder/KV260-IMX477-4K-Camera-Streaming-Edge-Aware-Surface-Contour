@@ -237,7 +237,8 @@ def preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain=Fa
         raise ValueError("Truncated preprocessor output")
 
 
-def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False, matte_six=False, eye_whites=False, eye_curves=False, eye_glints=False, surface_grade=False, live_matte=False):
+def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_camera_gain=False, matte_six=False, eye_whites=False, eye_curves=False, eye_glints=False, surface_grade=False, live_matte=False, feedback_matte=False):
+    live_matte = live_matte or feedback_matte
     replay = name != "questa"
     if replay:
         preprocess_verilator(tools, size, frames, work, log, preserve_camera_gain, matte_six, eye_whites, eye_curves, eye_glints, surface_grade, all_frames=live_matte)
@@ -256,7 +257,7 @@ def simulate(name, tools, size, frames, work, log, save_image_balance, preserve_
                 "G_OUTPUT_FILE=output.rgb", "G_PALETTE_FILE=palette.hex",
                 "G_REFERENCE_FILE=corrected.rgb", f"G_BALANCE_OUTPUT_FILE={balance_output}",
                 f"G_PRESERVE_CAMERA_GAIN={int(preserve_camera_gain)}",
-                f"G_LIVE_MATTE={str(live_matte).lower()}",
+                f"G_LIVE_MATTE={str(live_matte).lower()}", f"G_FEEDBACK_MATTE={str(feedback_matte).lower()}",
                 f"G_MATTE_SIX={str(matte_six).lower()}",
                 f"G_EYE_WHITES={str(eye_whites).lower()}",
                 f"G_SURFACE_GRADE={int(surface_grade)}", f"G_EYE_CURVES={str(eye_curves).lower()}", f"G_EYE_GLINTS={str(eye_glints).lower()}"]
@@ -324,10 +325,11 @@ def native_eye_profile(source, size, profile, work):
     return staged
 
 
-def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False, eye_whites=False, surface_grade=False, profile_dir=MATTE_DIR, fit_matte=False, live_matte=False):
+def process_image(stem, path, max_width, simulator, tools, work, results, log, Image, save_image_balance, balance_only=False, resolution=None, balance_profile="fixture", matte_six=False, eye_whites=False, surface_grade=False, profile_dir=MATTE_DIR, fit_matte=False, live_matte=False, feedback_matte=False):
     from tools.precluster_model import camera_gain_capture, corrected_frame, FRAMES
     import numpy as np
 
+    live_matte = live_matte or feedback_matte
     with Image.open(path) as source:
         frame = source.convert("RGB")
     if resolution and frame.size != resolution:
@@ -345,13 +347,17 @@ def process_image(stem, path, max_width, simulator, tools, work, results, log, I
     if live_matte:
         (work / "corrected.rgb").write_bytes(reference)
         simulate(simulator, tools, size, FRAMES, work, log, save_image_balance,
-                 preserve_camera_gain, live_matte=True)
+                 preserve_camera_gain, live_matte=True, feedback_matte=feedback_matte)
         palette = (work / "live_palette.hex").read_text().splitlines()
         if len(palette) != 30:
             raise ValueError("Incomplete live palette readback")
-        from tools.check_live_matte import check
-        counts = check((work / "previous_balance.rgb").read_bytes(), reference, size[0],
-                       palette, (work / "output.rgb").read_bytes())
+        if feedback_matte:
+            from tools.check_feedback_matte import check_feedback
+            counts = check_feedback(work, size, FRAMES)
+        else:
+            from tools.check_live_matte import check
+            counts = check((work / "previous_balance.rgb").read_bytes(), reference, size[0],
+                           palette, (work / "output.rgb").read_bytes())
         say(f"{stem}: checked all 30 learned centroids and {size[0]*size[1]} output pixels", log)
         say(f"{stem} live skin centroids: " + " ".join(palette[:6]), log)
         say(f"{stem} skin-slot pixel counts: " + " ".join(map(str,counts)), log)
@@ -450,6 +456,8 @@ def main():
                         help="fit six skin and 24 scene colours per image, preserving the calibrated PIC4")
     parser.add_argument("--live-matte", action="store_true",
                         help="learn six skin and 24 scene centroids in streaming RTL")
+    parser.add_argument("--feedback-matte", action="store_true",
+                        help="train the live palette from clustered RGB and active-bank readback")
     grading = parser.add_mutually_exclusive_group()
     grading.add_argument("--surface-detail", dest="surface_grade", action="store_const", const=3,
                          help="use the compact fine-detail surface palette selector")
@@ -468,6 +476,7 @@ def main():
     parser.set_defaults(save_image_balance=None)
     parser.set_defaults(surface_grade=0)
     args = parser.parse_args()
+    args.live_matte |= args.feedback_matte
     if args.live_matte:
         if any((args.matte_six,args.adaptive_matte,args.matte_profile_dir,args.eye_whites,
                 args.surface_grade,args.no_clustering)):
@@ -518,7 +527,7 @@ def main():
     elif args.max_width:
         results /= f"preview_{args.max_width}"
     if args.live_matte:
-        results /= "live_matte"
+        results /= "feedback_matte" if args.feedback_matte else "live_matte"
     if args.matte_six:
         results /= "matte_six"
     if args.eye_whites:
@@ -568,7 +577,8 @@ def main():
                                   Image, args.save_image_balance, args.no_clustering, args.resolution,
                                   balance_profile, args.matte_six, args.eye_whites or use_pic4,
                                   3 if use_pic4 else args.surface_grade, profile_dir,
-                                  fit_matte=args.adaptive_matte and not use_pic4, live_matte=args.live_matte)
+                                  fit_matte=args.adaptive_matte and not use_pic4, live_matte=args.live_matte,
+                                  feedback_matte=args.feedback_matte)
             say(f"Completed {len(photos)} image(s).", log)
         except (OSError, ValueError, RuntimeError) as exc:
             say(f"ERROR: {exc}", log)

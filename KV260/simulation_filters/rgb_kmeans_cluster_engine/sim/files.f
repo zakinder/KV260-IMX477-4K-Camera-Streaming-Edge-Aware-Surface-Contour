@@ -10,6 +10,8 @@ rtl/matte/rgb_live_skin_confidence.vhd
 rtl/matte/rgb_live_portrait_table.vhd
 rtl/matte/rgb_live_portrait_grade.vhd
 rtl/matte/rgb_live_palette.vhd
+rtl/matte/rgb_feedback_surface.vhd
+rtl/matte/rgb_feedback_palette.vhd
 rtl/matte/rgb_live_cluster.vhd
 rtl/clustering/rgb_kmeans_cluster_engine.vhd
 rtl/image_balance/rgb_black_level_pedestal_removal.sv

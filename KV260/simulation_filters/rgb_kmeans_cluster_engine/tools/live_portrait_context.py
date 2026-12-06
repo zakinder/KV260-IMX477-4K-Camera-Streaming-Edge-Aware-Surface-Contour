@@ -6,11 +6,19 @@ import numpy as np
 MODEL = Path(__file__).resolve().parents[1]/'rtl/matte/rgb_live_portrait_table.vhd'
 
 
-def descriptors(raw, width):
+def descriptors(raw, width, history=None):
     rgb = np.frombuffer(raw,np.uint8).reshape(-1,width,3).astype(np.int16)
     height = len(rgb)
     # The streaming implementation replicates the first row and column.
-    padded = np.pad(rgb, ((4,0),(4,0),(0,0)),mode='edge')
+    if history is None:
+        padded = np.pad(rgb, ((4,0),(4,0),(0,0)),mode='edge')
+    else:
+        prior = history.get('camera')
+        if prior is None:
+            prior = np.repeat(rgb[:1], 4, axis=0)
+        extended = np.concatenate((prior, rgb))
+        history['camera'] = extended[-4:].copy()
+        padded = np.pad(extended, ((0,0),(4,0),(0,0)),mode='edge')
     fine = sum(padded[i:i+height,j:j+width] for i in range(5) for j in range(5))
     fine = (fine+12)//25
     def context(horizontal, vertical):
@@ -18,9 +26,15 @@ def descriptors(raw, width):
         for x in range(1,samples.shape[1]):
             left = samples[:,x-1]
             samples[:,x] = left+(samples[:,x]-left+horizontal//2)//horizontal
+        key = (horizontal, vertical)
+        if history is not None and key in history:
+            above = history[key]
+            samples[0] = above+(samples[0]-above+vertical//2)//vertical
         for y in range(1,height):
             above = samples[y-1]
             samples[y] = above+(samples[y]-above+vertical//2)//vertical
+        if history is not None:
+            history[key] = samples[-1].copy()
         return ((samples+32)//64).repeat(8,axis=1)[:,:width]
     broad = context(32,256)
     medium = context(4,16)
@@ -51,11 +65,11 @@ def reconstruct(colors):
     return result
 
 
-def queries(raw,width):
+def queries(raw,width,history=None):
     from .check_live_matte import color_families
     nodes=np.array([tuple(map(int,m)) for m in re.findall(
         r'^\s*\((\d+),(-?\d+),(\d+),(\d+),(\d+)\)',MODEL.read_text(),re.M)])
-    x=descriptors(raw,width).reshape(-1,18)
+    x=descriptors(raw,width,history).reshape(-1,18)
     # Walk a strip at a time so a full-HD frame does not require twelve
     # full-frame batches of node records and RGB feature indices.
     word = np.empty(len(x), dtype=np.int32)
@@ -69,7 +83,14 @@ def queries(raw,width):
         word[start:start+len(block)] = nodes[index, 4]
     del x
     rgb=np.column_stack((word>>16,(word>>8)&255,word&255)).astype(np.int32)
-    rgb=reconstruct(rgb.reshape(-1,width,3)).reshape(-1,3)
+    block = rgb.reshape(-1,width,3)
+    if history is None:
+        rgb = reconstruct(block).reshape(-1,3)
+    else:
+        prior = history.get('leaves', block[:0])
+        extended = np.concatenate((prior, block))
+        history['leaves'] = extended[-2:].copy()
+        rgb = reconstruct(extended)[len(prior):].reshape(-1,3)
     family=color_families(rgb)
     r,g,b=rgb.T
     skin=(r-g>=8)&(g-b>=1)&(g-b<=r-g+10)&(r-b>=21)&(r-g<=95)

@@ -11,14 +11,16 @@ entity rgb_live_cluster is
           color_family : in natural range 0 to 7;
           centroid_lut_in : in std_logic_vector(23 downto 0);
           k_ind_w, k_ind_r : in natural;
-          centroid_lut_out : out std_logic_vector(31 downto 0); result : out channel);
+          centroid_lut_out : out std_logic_vector(31 downto 0); result : out channel; winner : out slot_t := 1);
 end entity;
 architecture rtl of rgb_live_cluster is
     signal active, staging, complete : palette_t;
     signal ready : boolean;
-    type match_t is record color : rgb8; distance : natural range 0 to 3*255*255; end record;
+    type match_t is record color : rgb8; slot : slot_t; distance : natural range 0 to 3*255*255; end record;
     type matches_t is array (natural range <>) of match_t;
     type colors_t is array (0 to 11) of rgb8;
+    type slots_t is array (0 to 11) of slot_t;
+    signal candidate_slots : slots_t;
     signal candidates : colors_t;
     signal scored : matches_t(0 to 11);
     signal groups : matches_t(0 to 3);
@@ -39,7 +41,7 @@ begin
     begin
         if rising_edge(clk) then
             if rst_n='0' then
-                active <= SEEDS; staging <= SEEDS; ready <= false;
+                active <= SEEDS; staging <= SEEDS; ready <= false; winner <= 1;
                 p0 <= CHANNEL_ZERO; p1 <= CHANNEL_ZERO; p2 <= CHANNEL_ZERO; result <= CHANNEL_ZERO;
                 centroid_lut_out <= (others=>'0');
             else
@@ -63,7 +65,10 @@ begin
                     if color_family=0 then first:=1; last:=6;
                     elsif color_family=1 then first:=7; last:=18;
                     else first:=19+2*(color_family-2); last:=first+1; end if;
-                    for j in candidates'range loop candidates(j) <= table_now(minimum(first+j,last)); end loop;
+                    for j in candidates'range loop
+                        candidate_slots(j) <= minimum(first+j,last);
+                        candidates(j) <= table_now(minimum(first+j,last));
+                    end loop;
                 end if;
                 if p0.valid='1' then
                     for j in candidates'range loop
@@ -72,7 +77,7 @@ begin
                             delta:=query(k)-candidates(j)(k);
                             d:=d+delta*delta;
                         end loop;
-                        scored(j) <= (candidates(j),d);
+                        scored(j) <= (candidates(j),candidate_slots(j),d);
                     end loop;
                 end if;
                 if p1.valid='1' then
@@ -82,7 +87,7 @@ begin
                 end if;
                 if p2.valid='1' then
                     best:=nearer(nearer(groups(0),groups(1)),nearer(groups(2),groups(3)));
-                    word:=pack(best.color);
+                    word:=pack(best.color); winner <= best.slot;
                     result.red <= word(23 downto 16) & "00"; result.green <= word(15 downto 8) & "00";
                     result.blue <= word(7 downto 0) & "00";
                 end if;

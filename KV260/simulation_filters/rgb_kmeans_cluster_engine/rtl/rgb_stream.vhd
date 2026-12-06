@@ -13,7 +13,8 @@ entity rgb_stream is
         G_PRESERVE_CAMERA_GAIN : integer range 0 to 1 := 0;
         G_MATTE_SIX : boolean := false;
         G_SURFACE_GRADE : integer range 0 to 3 := 0;
-        G_LIVE_MATTE : boolean := false
+        G_LIVE_MATTE : boolean := false;
+        G_FEEDBACK_MATTE : boolean := false
     );
     port (
         clk, rst_n           : in std_logic;
@@ -72,7 +73,10 @@ architecture rtl of rgb_stream is
     end component;
     signal corrected, classifier_in, clustered : channel;
     signal palette_in : std_logic_vector(23 downto 0);
-    signal write_address : natural;
+    constant LIVE_ENABLED : boolean := G_LIVE_MATTE or G_FEEDBACK_MATTE;
+    signal read_address, write_address : natural;
+    signal readback : std_logic_vector(31 downto 0);
+    signal winner : natural range 1 to 30;
     signal color_family : natural range 0 to 7;
     subtype raster_x is natural range 0 to G_WIDTH-1;
     subtype raster_y is natural range 0 to G_HEIGHT-1;
@@ -130,7 +134,7 @@ begin
     corrected_rgb <= corrected;
 
     -- A split-language replay already contains the final classifier input.
-    matte_pixels : if not G_LIVE_MATTE and G_MATTE_SIX and not G_PREPROCESSED_INPUT generate
+    matte_pixels : if not LIVE_ENABLED and G_MATTE_SIX and not G_PREPROCESSED_INPUT generate
         signal r, g, b : std_logic_vector(7 downto 0);
         signal x : raster_x;
         signal y : raster_y;
@@ -166,24 +170,55 @@ begin
             end if;
         end process;
     end generate;
-    direct_pixels : if not G_LIVE_MATTE and (not G_MATTE_SIX or G_PREPROCESSED_INPUT) generate
+    direct_pixels : if not LIVE_ENABLED and (not G_MATTE_SIX or G_PREPROCESSED_INPUT) generate
         classifier_in <= corrected;
     end generate;
 
-    external_palette : if not G_LIVE_MATTE generate
+    external_palette : if not LIVE_ENABLED generate
         palette_in <= centroid_lut_in; write_address <= k_ind_w; color_family <= 0;
     end generate;
-    live_palette : if G_LIVE_MATTE generate
+    host_only : if not G_FEEDBACK_MATTE generate
+        read_address <= k_ind_r; centroid_lut_out <= readback;
+    end generate;
+    live_palette : if LIVE_ENABLED generate
+        signal styled : channel;
+        signal styled_family : natural range 0 to 7;
+        signal bin_address : natural;
+        signal bin_color : std_logic_vector(23 downto 0);
+    begin
         builder : entity work.rgb_live_palette
-            generic map (WIDTH => G_WIDTH, HEIGHT => G_HEIGHT)
-            port map (clk, rst_n, corrected, classifier_in, color_family, write_address, palette_in);
+            generic map (WIDTH => G_WIDTH, HEIGHT => G_HEIGHT, TRAIN_FIXED_BINS => not G_FEEDBACK_MATTE)
+            port map (clk, rst_n, corrected, styled, styled_family, bin_address, bin_color);
+        fixed_bins : if not G_FEEDBACK_MATTE generate
+            classifier_in <= styled; color_family <= styled_family;
+            write_address <= bin_address; palette_in <= bin_color;
+        end generate;
+        feedback : if G_FEEDBACK_MATTE generate
+            signal probe_address : natural;
+            signal host_read, host_response : boolean;
+        begin
+            surface : entity work.rgb_feedback_surface
+                port map (clk, rst_n, styled, styled_family, classifier_in, color_family);
+            trainer : entity work.rgb_feedback_palette
+                generic map (WIDTH => G_WIDTH, HEIGHT => G_HEIGHT)
+                port map (clk, rst_n, classifier_in, clustered, winner, not host_read,
+                          readback, probe_address, write_address, palette_in);
+            host_read <= k_ind_r>=31 and k_ind_r<=60;
+            read_address <= k_ind_r when host_read else probe_address;
+            process(clk)
+            begin
+                if rising_edge(clk) then host_response <= rst_n='1' and host_read; end if;
+            end process;
+            centroid_lut_out <= readback when host_response else (others => '0');
+        end generate;
     end generate;
     cluster : entity work.rgb_kmeans_cluster_engine
-        generic map (G_LIVE_MATTE => G_LIVE_MATTE)
+        generic map (G_LIVE_MATTE => LIVE_ENABLED)
         port map (
             clk => clk, rst_n => rst_n, rgb_streaming_pixels => classifier_in,
             centroid_lut_select => centroid_lut_select, centroid_lut_in => palette_in,
-            centroid_lut_out => centroid_lut_out, live_color_family => color_family, k_ind_w => write_address, k_ind_r => k_ind_r,
+            centroid_lut_out => readback, live_color_family => color_family, live_winner => winner,
+            k_ind_w => write_address, k_ind_r => read_address,
             pixel_out_rgb => clustered
         );
     process (clk, rst_n)
