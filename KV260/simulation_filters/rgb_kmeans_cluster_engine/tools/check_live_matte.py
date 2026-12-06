@@ -75,14 +75,33 @@ def scene_modes(previous):
 
 def resolve_skin(rgb, family, width, modes):
     grid = rgb.reshape(-1,width,3)
-    for active, group, (eligible,core) in zip(modes,(3,1),confidence_masks(rgb)):
+    left_ok = (np.abs(grid[:,1:]-grid[:,:-1]).max(axis=2)<=10)
+    upper_ok = (np.abs(grid[1:]-grid[:-1]).max(axis=2)<=10)
+    r, g, b = rgb.T
+    y = luma(rgb)
+    rg, gb = r-g, g-b
+    weak_warm = ((y>=38) & (y<=160) & (rg>=np.maximum(4,y//16)) & (rg<=50)
+                 & (gb>=6) & (gb<=np.minimum(50,3*rg+5)) & (rg+gb>=18))
+    weak_pale = ((y>=82) & (y<=186) & (rg>=np.maximum(5,y//20)) & (rg<=40)
+                 & (gb>=1) & (gb<=rg+6) & (rg+gb>=9))
+    original = family.copy()
+    for active, group, (eligible,core), weak in zip(
+            modes,(3,1),confidence_masks(rgb),(weak_warm,weak_pale)):
         if not active:
             continue
-        seeds = core.reshape(grid.shape[:2])
-        support = np.zeros_like(seeds)
-        support[:,1:] = seeds[:,:-1] & (np.abs(grid[:,1:]-grid[:,:-1]).max(axis=2)<=10)
-        support[1:] |= seeds[:-1] & (np.abs(grid[1:]-grid[:-1]).max(axis=2)<=10)
-        family[(family==group) & eligible & support.ravel()] = 0
+        core = core.reshape(grid.shape[:2])
+        def connected(mask):
+            result = np.zeros_like(mask)
+            result[:,1:] = mask[:,:-1] & left_ok
+            result[1:] |= mask[:-1] & upper_ok
+            return result
+        seeds = (eligible & ((original==0) | (original==group))).reshape(core.shape) & connected(core)
+        weak = (weak & (original==group)).reshape(core.shape)
+        reached = seeds
+        # A full-strength seed can cross at most eleven accepted pixel steps.
+        for _ in range(11):
+            reached = seeds | (weak & connected(reached))
+        family[reached.ravel()] = 0
 
 
 def features(raw, width, modes=(False,False)):

@@ -3,8 +3,8 @@ use ieee.std_logic_1164.all;
 use work.rgb_cluster_pkg.all;
 use work.rgb_live_matte_pkg.all;
 
--- Reuse the smoother's two causal taps. Recovered pixels never seed another
--- recovery. Only original camera samples vote on the next frame's settings.
+-- The two causal taps stop recovery at color edges. A bounded distance
+-- from a supported skin sample lets shallow chroma dips retain the skin family.
 entity rgb_live_skin_confidence is
     generic (WIDTH, HEIGHT : positive);
     port (clk, rst_n : in std_logic;
@@ -22,6 +22,22 @@ architecture rtl of rgb_live_skin_confidence is
     signal skin_count, yellow_count, bright_count, pale_count : count_t;
     signal phase : natural range 0 to 15;
     signal recover_yellow, recover_pale : boolean;
+    -- Strength decays on each accepted west/north step. Only an original
+    -- confidence match can recharge it. Keep yellow and pale paths separate.
+    constant REACH : positive := 12;
+    subtype strength_t is natural range 0 to REACH;
+    type support_t is record
+        yellow, pale : strength_t;
+    end record;
+    constant NO_SUPPORT : support_t := (0,0);
+    type support_row_t is array (0 to WIDTH-1) of support_t;
+    signal previous_row : support_row_t;
+    signal previous_column, next_support : support_t;
+
+    function extend(strength : strength_t) return strength_t is
+    begin
+        return maximum(0,strength-1);
+    end;
     function warm(c : rgb8; core : boolean) return boolean is
         variable y,rg,gb : integer;
     begin
@@ -47,18 +63,52 @@ architecture rtl of rgb_live_skin_confidence is
     end;
 begin
     process(all)
-        variable left_ok, upper_ok : boolean;
+        variable left_ok, upper_ok, yellow_match, pale_match : boolean;
+        variable west_chain, north_chain, result : support_t;
+        variable y,rg,gb : integer;
     begin
         resolved_family <= base_family;
-        left_ok := west_valid and compatible(center,west);
-        upper_ok := north_valid and compatible(center,north);
-        if recover_yellow and base_family=3 and warm(center,false) then
-            if (left_ok and warm(west,true)) or (upper_ok and warm(north,true)) then
-                resolved_family <= 0;
+        result := NO_SUPPORT;
+        if pixel.valid='1' then
+            y := luma(center); rg := center(0)-center(1); gb := center(1)-center(2);
+            left_ok := west_valid and compatible(center,west);
+            upper_ok := north_valid and compatible(center,north);
+            west_chain := NO_SUPPORT; north_chain := NO_SUPPORT;
+            if left_ok then west_chain := previous_column; end if;
+            if upper_ok then north_chain := previous_row(pixel.xcnt); end if;
+            yellow_match := warm(center,false) and
+                ((left_ok and warm(west,true)) or (upper_ok and warm(north,true)));
+            pale_match := pale(center,false) and
+                ((left_ok and pale(west,true)) or (upper_ok and pale(north,true)));
+            if recover_yellow then
+                if (base_family=3 or base_family=0) and yellow_match then
+                    result.yellow := REACH;
+                elsif base_family=3 and y>=38 and y<=160 and rg>=maximum(4,y/16)
+                      and rg<=50 and gb>=6 and gb<=minimum(50,3*rg+5) and rg+gb>=18 then
+                    result.yellow := extend(maximum(west_chain.yellow,north_chain.yellow));
+                end if;
             end if;
-        elsif recover_pale and base_family=1 and pale(center,false) then
-            if (left_ok and pale(west,true)) or (upper_ok and pale(north,true)) then
-                resolved_family <= 0;
+            if recover_pale then
+                if (base_family=1 or base_family=0) and pale_match then
+                    result.pale := REACH;
+                elsif base_family=1 and y>=82 and y<=186 and rg>=maximum(5,y/20)
+                      and rg<=40 and gb>=1 and gb<=rg+6 and rg+gb>=9 then
+                    result.pale := extend(maximum(west_chain.pale,north_chain.pale));
+                end if;
+            end if;
+            if result.yellow>0 or result.pale>0 then resolved_family <= 0; end if;
+        end if;
+        next_support <= result;
+    end process;
+
+    -- Row zero and column zero invalidate their respective histories through
+    -- the tap-valid flags, so the line store needs no frame clear.
+    process(clk)
+    begin
+        if rising_edge(clk) then
+            if rst_n='1' and pixel.valid='1' then
+                previous_row(pixel.xcnt) <= next_support;
+                previous_column <= next_support;
             end if;
         end if;
     end process;

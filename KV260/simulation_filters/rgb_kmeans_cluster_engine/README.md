@@ -24,7 +24,10 @@ The live branch requires no matte ROM, image identifier, eye coordinates or host
 * `rgb_live_skin_confidence` counts balanced samples in the preceding frame to
   detect yellow-shifted skin or pale skin highlights. For borderline pixels it
   checks the smoothed west and north taps for a stronger warm-color match within
-  ten RGB codes per channel. Recovery feeds the renderer. The original family
+  ten RGB codes per channel. A supported match can carry the skin decision up to
+  eleven valid west/north steps within a weaker chroma range. Each step must pass
+  the same color-edge test. Yellow and pale matches have separate histories and
+  a weak match cannot renew either history. Recovery feeds the renderer. The original family
   assignments train the palette, so recovered pixels cannot move its six skin
   entries. Reset starts with recovery disabled. Decisions change only at EOF.
 * `rgb_live_highlights` uses four rows of balanced luminance and short horizontal taps
