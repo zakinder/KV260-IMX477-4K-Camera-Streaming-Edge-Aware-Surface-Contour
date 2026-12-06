@@ -227,6 +227,23 @@ def strand_queries(raw, width, graded, families):
     return graded, families
 
 
+def tone_continuity(raw, width, graded, families):
+    """Smooth matte luminance along a connected vertical surface before lookup."""
+    camera = np.frombuffer(raw, np.uint8).reshape(-1, 3).astype(np.int16)
+    camera_y = luma(camera).reshape(-1, width)
+    matte_y = luma(graded).reshape(-1, width)
+    family = families.reshape(-1, width)
+    filtered = matte_y.copy()
+    for row in range(1, len(filtered)):
+        above = filtered[row-1]
+        same_surface = ((family[row] == family[row-1])
+                        & (np.abs(camera_y[row]-camera_y[row-1]) <= 12)
+                        & (np.abs(matte_y[row]-above) <= 72))
+        filtered[row] = np.where(same_surface, (3*above+matte_y[row]+2)//4, matte_y[row])
+    offset = (filtered-matte_y).reshape(-1, 1)
+    return np.clip(graded+offset, 0, 255)
+
+
 def learn(raw, width):
     from .live_portrait_context import queries
     rgb,family = queries(raw,width)
@@ -254,6 +271,7 @@ def check(previous, current, width, words, output):
     base = queries(current,width)
     graded,family = highlight_queries(current,width,*base)
     graded,family = strand_queries(current, width, graded, family)
+    graded = tone_continuity(current, width, graded, family)
     expected = np.empty_like(graded,dtype=np.uint8)
     for f in range(8):
         first,end = [(0,6),(6,18)][f] if f < 2 else (18+2*(f-2),20+2*(f-2))

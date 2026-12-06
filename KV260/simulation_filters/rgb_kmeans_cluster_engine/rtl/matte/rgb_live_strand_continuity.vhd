@@ -46,6 +46,17 @@ architecture rtl of rgb_live_strand_continuity is
     signal y2,base_y2,gain2, strand_y2 : byte_value;
     signal use_strand_y2 : boolean;
 
+    type tone_sample is record
+        camera_y, matte_y : byte_value;
+        family_id : natural range 0 to 7;
+    end record;
+    type tone_line is array (0 to WIDTH-1) of tone_sample;
+    signal tones : tone_line;
+    signal above : tone_sample;
+    signal strand_pixel : channel;
+    signal strand_family : natural range 0 to 7;
+    signal camera_y : byte_value;
+
     function weight(v : integer) return natural is
     begin
         return maximum(0,minimum(16,v));
@@ -67,7 +78,7 @@ begin
         if rising_edge(clk) then
             if rst_n='0' then
                 p0 <= CHANNEL_ZERO; p1 <= CHANNEL_ZERO; p2 <= CHANNEL_ZERO;
-                styled <= CHANNEL_ZERO; style_family <= 0;
+                strand_pixel <= CHANNEL_ZERO; strand_family <= 0;
                 seeds <= (others=>'0'); starts <= (others=>'0');
                 hit_count <= 0; run_count <= 0; write_valid <= false;
             else
@@ -154,7 +165,7 @@ begin
                           and strand_y>=query_y+8));
                 end if;
 
-                styled <= p2; style_family <= family2;
+                strand_pixel <= p2; strand_family <= family2; camera_y <= y2;
                 lift := (weight2*gain2)/16;
                 if p2.valid='1' and (lift>=8 or use_strand_y2) then
                     strand_y := base_y2+lift;
@@ -163,8 +174,56 @@ begin
                         color(k) := maximum(0,minimum(255,strand_y+(raw2(k)-y2)/4));
                     end loop;
                     packed := pack(color);
-                    styled.red <= packed(23 downto 16)&"00"; styled.green <= packed(15 downto 8)&"00";
-                    styled.blue <= packed(7 downto 0)&"00"; style_family <= 1;
+                    strand_pixel.red <= packed(23 downto 16)&"00"; strand_pixel.green <= packed(15 downto 8)&"00";
+                    strand_pixel.blue <= packed(7 downto 0)&"00"; strand_family <= 1;
+                end if;
+            end if;
+        end if;
+    end process;
+    -- Filter the query before quantization. Keep the active palette unchanged
+    -- and stop the recurrence at family boundaries or a strong luminance edge.
+    tone_continuity : process(clk)
+        variable color : rgb8;
+        variable current_y, filtered_y : byte_value;
+        variable sample : tone_sample;
+        variable packed : std_logic_vector(23 downto 0);
+    begin
+        if rising_edge(clk) then
+            if rst_n='0' then
+                styled <= CHANNEL_ZERO;
+                style_family <= 0;
+            else
+                styled <= strand_pixel;
+                style_family <= strand_family;
+                if strand_pixel.valid='1' then
+                    color := unpack(strand_pixel.red(9 downto 2) & strand_pixel.green(9 downto 2) &
+                                    strand_pixel.blue(9 downto 2));
+                    current_y := luma(color);
+                    filtered_y := current_y;
+                    if strand_pixel.ycnt>0 and above.family_id=strand_family and
+                       camera_y+12>=above.camera_y and camera_y<=above.camera_y+12 and
+                       current_y+72>=above.matte_y and current_y<=above.matte_y+72 then
+                        filtered_y := (3*above.matte_y + current_y + 2)/4;
+                    end if;
+                    sample := (camera_y, filtered_y, strand_family);
+                    tones(strand_pixel.xcnt) <= sample;
+                    for k in color'range loop
+                        color(k) := maximum(0, minimum(255, color(k)+filtered_y-current_y));
+                    end loop;
+                    packed := pack(color);
+                    styled.red <= packed(23 downto 16) & "00";
+                    styled.green <= packed(15 downto 8) & "00";
+                    styled.blue <= packed(7 downto 0) & "00";
+                end if;
+
+                -- Prefetch the preceding row for the pixel entering this stage.
+                -- Forward the new value on a same-address read (one-column raster).
+                if p2.valid='1' then
+                    if strand_pixel.valid='1' and strand_pixel.xcnt=p2.xcnt then
+                        above <= sample;
+                    else
+                        above <= tones(p2.xcnt);
+                    end if;
                 end if;
             end if;
         end if;

@@ -51,8 +51,13 @@ The live path uses one compiled portrait model for every input frame.
   diagonally from the preceding row. A 32-pixel strip must contain repeated light
   crests in multiple recent rows. The current balanced luminance limits the lift
   when the ridge crosses a dark gap. The pass uses the same learned neutral ramp
-  and adds four clocks. Its descriptor RAM uses one word per column. In the first
-  six rows and at incomplete horizontal windows this pass emits its input.
+  and adds four clocks. Its descriptor RAM uses one word per column.
+  A final registered stage smooths the query luminance within each color family.
+  For a camera luminance change of at most 12 codes and a matte luminance change
+  of at most 72, it blends three parts of the preceding row's filtered luminance
+  with one part of the current query. At a boundary or on the first row, the
+  current pixel starts a new history. This stage adds one clock and stores
+  19 bits per column. Palette learning taps the stream upstream of both stages.
 * The builder sends 30 RGB888 words through `centroid_lut_in` at addresses 60 down to 31.
   Slots 1–6 cover skin, 7–18 cover neutrals and 19–30 cover six chromatic families.
   Each populated bin uses its mean RGB. Bins with fewer than four samples use their style seed.
