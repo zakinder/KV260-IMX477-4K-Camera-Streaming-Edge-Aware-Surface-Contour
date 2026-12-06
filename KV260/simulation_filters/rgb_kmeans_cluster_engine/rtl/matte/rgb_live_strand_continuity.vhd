@@ -41,6 +41,7 @@ architecture rtl of rgb_live_strand_continuity is
     signal raw0,raw1,raw2 : rgb8;
     signal family0,family1,family2 : natural range 0 to 7;
     signal track1 : integer range -510 to 255;
+    signal dense_support1 : boolean;
     signal context1, weight2 : natural range 0 to 16;
     signal y2,base_y2,gain2 : byte_value;
 
@@ -57,7 +58,7 @@ begin
     process(clk)
         variable center : rgb8;
         variable ridge : ridge_t;
-        variable y, rg, gb, best, votes, hits, runs, query_y, lift : integer;
+        variable y, rg, gb, best, votes, hits, runs, query_y, lift, ridge_gain : integer;
         variable seed, edge_start, dense : std_logic;
         variable color : rgb8;
         variable packed : std_logic_vector(23 downto 0);
@@ -114,6 +115,7 @@ begin
                     track1 <= best;
                     votes := 0;
                     for j in prior.dense_rows'range loop votes := votes+bit_count(prior.dense_rows(j)); end loop;
+                    dense_support1 <= votes > 0;
                     context1 <= weight(minimum((votes-1)*6,(prior.hits+1)*3));
                 end if;
                 p2 <= p1; family2 <= family1; raw2 <= raw1;
@@ -126,6 +128,16 @@ begin
                     if p1.xcnt>=21 and p1.xcnt<WIDTH-19 and p1.ycnt>=6 and family1<=1 and
                        rg>=2 and rg<=26 and gb>=1 and gb<=16 and y>=38 and y<=108 then
                         weight2 <= weight(minimum(context1,minimum(2*(track1+8),4*(y/6+3-rg))));
+                    end if;
+                    -- A confirmed low-chroma crest can extend past a dense patch.
+                    -- Follow its measured height, with a lower ceiling than the
+                    -- broad texture lift so adjacent fibres retain separation.
+                    ridge_gain := minimum(172,2*y+minimum(16,track1))-query_y;
+                    if p1.xcnt>=21 and p1.xcnt<WIDTH-19 and p1.ycnt>=6 and family1<=1 and
+                       dense_support1 and track1>=2 and rg>=1 and rg<=12 and gb>=0 and
+                       gb<=14 and y>=42 and y<=125 and ridge_gain>=8 then
+                        gain2 <= ridge_gain;
+                        weight2 <= 16;
                     end if;
                 end if;
 

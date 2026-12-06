@@ -205,6 +205,11 @@ def strand_queries(raw, width, graded, families):
     lift = weight*np.maximum(0, target-base_y)//16
     use = ((lift >= 8) & (family <= 1) & (rg >= 2) & (rg <= 26) & (gb >= 1)
            & (gb <= 16) & (y >= 38) & (y <= 108))
+    crest_gain = np.minimum(172, 2*y + np.minimum(16, track)) - base_y
+    crest = ((votes >= 1) & (track >= 2) & (family <= 1) & (rg >= 1) & (rg <= 12)
+             & (gb >= 0) & (gb <= 14) & (y >= 42) & (y <= 125) & (crest_gain >= 8))
+    lift = np.where(crest, crest_gain, lift)
+    use |= crest
     use[:6] = False
     use[:, :21] = False
     use[:, -19:] = False
