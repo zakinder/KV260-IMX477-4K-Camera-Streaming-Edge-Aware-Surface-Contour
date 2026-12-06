@@ -7,6 +7,8 @@ rtl/matte/rgb_live_matte_pkg.vhd
 rtl/matte/rgb_live_strand_continuity.vhd
 rtl/matte/rgb_live_highlights.vhd
 rtl/matte/rgb_live_skin_confidence.vhd
+rtl/matte/rgb_live_portrait_table.vhd
+rtl/matte/rgb_live_portrait_grade.vhd
 rtl/matte/rgb_live_palette.vhd
 rtl/matte/rgb_live_cluster.vhd
 rtl/clustering/rgb_kmeans_cluster_engine.vhd

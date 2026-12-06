@@ -16,26 +16,33 @@ run.cmd PIC5 --960x540 --live-matte
 Outputs go to `results/960x540/live_matte/`. For hardware, instantiate `rgb_stream` with
 `G_LIVE_MATTE=true`, `G_PREPROCESSED_INPUT=false`, the camera dimensions and
 `G_PRESERVE_CAMERA_GAIN=1`. The existing channel interface consumes one pixel per valid clock.
-The live branch requires no matte ROM, image identifier, eye coordinates or host palette upload.
+The live path uses one compiled portrait model for every input frame.
 
-* `rgb_live_palette` smooths colour-compatible left and upper neighbours using one line of history.
-  A shared chroma classifier and tone curve grade the balanced pixels. Every sixteenth valid pixel
-  contributes to a luminance or hue bin. At EOF the builder snapshots RGB sums and counts.
-* `rgb_live_skin_confidence` counts balanced samples in the preceding frame to
-  detect yellow-shifted skin or pale skin highlights. For borderline pixels it
-  checks the smoothed west and north taps for a stronger warm-color match within
-  ten RGB codes per channel. A supported match can carry the skin decision up to
-  eleven valid west/north steps within a weaker chroma range. Each step must pass
-  the same color-edge test. Yellow and pale matches have separate histories and
-  a weak match cannot renew either history. Recovery feeds the renderer. The original family
-  assignments train the palette, so recovered pixels cannot move its six skin
-  entries. Reset starts with recovery disabled. Decisions change only at EOF.
+* `rgb_live_portrait_grade` applies a rounded 5×5 RGB mean, then updates
+  medium and broad RGB estimates every eighth column in Q8.6 arithmetic.
+  The medium estimate uses horizontal and vertical update weights of 1/4 and
+  1/16. The broad estimate uses 1/32 and 1/256. A shared twelve-level
+  decision tree uses these estimates, local RGB, luma and chroma to grade
+  each pixel. A 5-of-9 vote suppresses small breaks within compatible
+  colors. The windows follow accepted samples and replicate borders for the
+  mean. They require no look-ahead or stored frame.
+* `rgb_live_palette` trains all thirty centroids directly from the stream of
+  voted portrait colors, before highlight and strand refinement. One in
+  sixteen valid samples contributes to its color family's accumulator.
+  Palette construction and lookup therefore operate in the same color grade.
+  The first frame uses seed centroids until a learned bank is ready.
+* The fitting tool uses balanced input BMPs and decoded reference JPEGs.
+  To regenerate the compiled table with scikit-learn installed, run
+  `python tools/fit_live_portrait.py <balanced-BMP-directory> <extracted-reference-directory> PIC1 PIC2 PIC3 PIC4 PIC5 PIC6 PIC7`.
+  One fifth of the 64×64 spatial blocks in each image is held out from
+  fitting. Simulation and hardware do not read the reference images or use
+  picture identifiers.
 * `rgb_live_highlights` uses four rows of balanced luminance and short horizontal taps
   to refine the pixel sent to the classifier. A supported, low-chroma highlight next
   to a dark rim can recover a scleral crescent. A local peak or valley across a row
   can recover a narrow light strand in dark texture. Both responses select colours
   from the existing neutral ramp. The six skin centroids are still learned from
-  the smoothed base grade. Each valid pixel carries its timing through the added
+  the voted portrait grade. Each valid pixel carries its timing through the added
   four clocks. The first four rows and first ten columns use the base grade while
   the neighbourhood fills.
 * `rgb_live_strand_continuity` follows a bright ridge vertically or up to two pixels
