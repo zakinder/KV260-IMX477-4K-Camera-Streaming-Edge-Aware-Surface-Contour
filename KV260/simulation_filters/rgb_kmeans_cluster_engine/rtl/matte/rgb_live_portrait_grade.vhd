@@ -3,6 +3,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.rgb_cluster_pkg.all;
 use work.rgb_live_matte_pkg.all;
+use work.rgb_live_neutral_pkg.all;
 use work.rgb_live_portrait_table.all;
 
 -- Filter 27 portrait context adapted to the balanced live stream. The 5x5
@@ -11,7 +12,8 @@ entity rgb_live_portrait_grade is
     generic (WIDTH : positive);
     port (clk, rst_n : in std_logic;
           base : in channel; raw : in rgb8;
-          result : out channel; aligned_raw : out rgb8; result_family : out natural range 0 to 7);
+          result : out channel; aligned_raw : out rgb8; result_family : out natural range 0 to 7;
+          aligned_context : out light_context := NO_CONTEXT);
 end entity;
 
 architecture rtl of rgb_live_portrait_grade is
@@ -44,6 +46,7 @@ architecture rtl of rgb_live_portrait_grade is
     type window_t is array (0 to 8) of rgb8;
     signal vote_window : window_t;
     signal vote_side : sideband;
+    signal vote_context : light_context;
     signal full_window : boolean;
     function step(n : natural; f : features_t) return natural is
     begin
@@ -137,6 +140,9 @@ begin
 
                 vote_side<=pipe(pipe'high).side;
                 if pipe(pipe'high).side.p.valid='1' then
+                    f:=pipe(pipe'high).features;
+                    vote_context <= (f(5), (f(13)+2*f(14)+f(15))/4, (f(6)+2*f(7)+f(8))/4,
+                                     f(16), f(9), f(10));
                     x:=pipe(pipe'high).side.p.xcnt;
                     value:=unpack(std_logic_vector(to_unsigned(TREE(pipe(pipe'high).node).color,24)));
                     win(8):=value; win(5):=vote_line(x)(0); win(2):=vote_line(x)(1);
@@ -147,7 +153,7 @@ begin
                     vote_line(x)<=(value,win(5)); vote_window<=win;
                     full_window<=x>=2 and pipe(pipe'high).side.p.ycnt>=2;
                 end if;
-                p:=vote_side.p; result_family<=1; aligned_raw<=vote_side.raw;
+                p:=vote_side.p; result_family<=1; aligned_raw<=vote_side.raw; aligned_context<=vote_context;
                 if p.valid='1' then
                     chosen:=vote_window(8);
                     -- A strict majority must occur among the first five taps.

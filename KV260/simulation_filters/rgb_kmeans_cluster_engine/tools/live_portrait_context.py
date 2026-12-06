@@ -65,7 +65,7 @@ def reconstruct(colors):
     return result
 
 
-def queries(raw,width,history=None):
+def queries(raw,width,history=None,*,return_context=False):
     from .check_live_matte import color_families
     nodes=np.array([tuple(map(int,m)) for m in re.findall(
         r'^\s*\((\d+),(-?\d+),(\d+),(\d+),(\d+)\)',MODEL.read_text(),re.M)])
@@ -81,6 +81,9 @@ def queries(raw,width,history=None):
             feature, cut, left, right, _ = nodes[index].T
             index = np.where(block[rows, feature] <= cut, left, right)
         word[start:start+len(block)] = nodes[index, 4]
+    if return_context:
+        context = np.column_stack((x[:,5], (x[:,13]+2*x[:,14]+x[:,15])//4,
+                                   (x[:,6]+2*x[:,7]+x[:,8])//4, x[:,16], x[:,9], x[:,10]))
     del x
     rgb=np.column_stack((word>>16,(word>>8)&255,word&255)).astype(np.int32)
     block = rgb.reshape(-1,width,3)
@@ -95,4 +98,6 @@ def queries(raw,width,history=None):
     r,g,b=rgb.T
     skin=(r-g>=8)&(g-b>=1)&(g-b<=r-g+10)&(r-b>=21)&(r-g<=95)
     family[skin]=0
+    if return_context:
+        return rgb, family, context
     return rgb,family

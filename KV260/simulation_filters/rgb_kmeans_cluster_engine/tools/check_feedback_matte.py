@@ -1,43 +1,44 @@
 """Bit-exact scoreboard for drained-frame feedback simulation."""
 import numpy as np
 
-from .check_live_matte import SEEDS, highlight_queries, strand_queries, tone_continuity
+from .check_live_matte import SEEDS, luma
+from .live_neutral_detail import confirmed_queries
 from .live_portrait_context import queries
 
 
 def surface_queries(raw, width):
     height = len(raw) // (3*width)
-    graded = np.empty((height*width, 3), dtype=np.int16)
-    family = np.empty(height*width, dtype=np.uint8)
+    rgb = np.empty((height,width,3), dtype=np.int16)
+    labels = np.empty((height,width), dtype=np.uint8)
     history = {}
+    above_y = None
     for row in range(0, height, 32):
-        start = row*width
-        end = min(row+32, height)*width
-        graded[start:end], family[start:end] = queries(raw[3*start:3*end], width, history)
-    # Ten halo rows cover both the four-row highlight and six-row strand history.
-    # The portrait context and recursive tone pass retain full-frame history.
-    detail = np.empty_like(graded)
-    detail_family = np.empty_like(family)
-    for row in range(0, height, 32):
-        begin = max(0, row-10)*width
-        start = row*width
-        end = min(height, row+32)*width
-        # The detail functions update their inputs. Preserve original halo rows
-        # for the following block by writing into separate buffers.
-        block = raw[3*begin:3*end]
-        rgb, labels = highlight_queries(block, width, graded[begin:end].astype(np.int32), family[begin:end].copy(), light_neutrals=True)
-        rgb, labels = strand_queries(block, width, rgb, labels)
-        detail[start:end] = rgb[start-begin:]
-        detail_family[start:end] = labels[start-begin:]
-    del graded, family
-    rgb = tone_continuity(raw, width, detail, detail_family).astype(np.int16, copy=False).reshape(-1, width, 3)
-    labels = detail_family.reshape(-1, width)
+        end = min(height, row+32)
+        first = max(0, row-6)
+        strip = raw[3*row*width:3*end*width]
+        grade, family, context = queries(strip, width, history, return_context=True)
+        detail, groups = confirmed_queries(raw[3*first*width:3*end*width], width, row-first,
+                                           grade, family, context)
+        camera = np.frombuffer(strip, np.uint8).reshape(-1,width,3)
+        labels[row:end] = groups
+        # Vertical state uses the filtered luminance before per-channel clipping.
+        for k, colors in enumerate(detail):
+            r = row+k
+            cy = luma(camera[k].astype(np.int16))
+            matte_y = luma(colors)
+            filtered = matte_y
+            if r:
+                same = ((labels[r] == labels[r-1]) & (np.abs(cy-previous_camera_y) <= 12) &
+                        (np.abs(matte_y-above_y) <= 72))
+                filtered = np.where(same, (3*above_y+matte_y+2)//4, matte_y)
+            rgb[r] = np.clip(colors+(filtered-matte_y)[:,None], 0, 255)
+            above_y, previous_camera_y = filtered, cy
     for x in range(1, width):
         left = rgb[:, x-1]
         current = rgb[:, x]
         same = (labels[:, x] == labels[:, x-1]) & (np.abs(left-current).max(axis=1) <= 64)
         current[same] = (3*left[same]+current[same]+2)//4
-    return rgb.reshape(-1, 3), detail_family
+    return rgb.reshape(-1, 3), labels.ravel()
 
 
 def winners(rgb, labels, palette):

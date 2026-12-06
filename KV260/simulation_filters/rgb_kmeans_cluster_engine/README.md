@@ -18,11 +18,15 @@ and `G_PRESERVE_CAMERA_GAIN=1`. The existing ten-stage balance produces the inpu
 to the shared portrait grade, whose color mapping was fitted offline against the
 references. The hardware applies that mapping to the live stream.
 
-In feedback mode, the highlight stage can route a locally brighter, low-chroma
-sample to the neutral ramp. It requires support from an immediate neighbor and
-either a nearby dark sample or a luminance reversal. It limits the rise to 46
-display codes before the strand and surface passes. The same rule applies at
-every raster position.
+In feedback mode, both detail tests examine the balanced camera stream. The eye
+test looks for a low-chroma patch near a dark rim and requires two neighboring
+luminances within six codes. The strand test compares a sample with ridges and
+both flanks on the preceding row. Repeated texture and the existing fine, medium
+and broad portrait measurements guide a bounded brightness adjustment. The
+original graded RGB and family reach the selection stage together. A confirmed
+eye patch takes priority, followed by a supported strand. Other samples retain
+their graded RGB and family. The six skin slots and feedback update are shared
+by every frame. The coefficients were selected offline using PIC1, PIC4 and PIC5.
 
 1. `rgb_feedback_surface` takes the graded pixel and its color family. Within a
    row and family, it blends three parts of the previous filtered pixel with one

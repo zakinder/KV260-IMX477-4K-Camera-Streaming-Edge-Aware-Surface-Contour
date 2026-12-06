@@ -3,6 +3,7 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.rgb_cluster_pkg.all;
 use work.rgb_live_matte_pkg.all;
+use work.rgb_live_neutral_pkg.all;
 
 entity rgb_live_palette is
     generic (WIDTH, HEIGHT : positive; TRAIN_FIXED_BINS : boolean := true);
@@ -13,6 +14,7 @@ end entity;
 
 architecture rtl of rgb_live_palette is
     signal raw_rgb, portrait_raw : rgb8;
+    signal portrait_context : light_context;
     signal portrait : channel;
     signal portrait_family : natural range 0 to 7;
     constant MAX_SAMPLES : positive := (WIDTH*HEIGHT+15)/16;
@@ -34,12 +36,13 @@ begin
     context_grade : entity work.rgb_live_portrait_grade
         generic map (WIDTH => WIDTH)
         port map (clk => clk, rst_n => rst_n, base => source, raw => raw_rgb,
-                  result => portrait, aligned_raw => portrait_raw, result_family => portrait_family);
+                  result => portrait, aligned_raw => portrait_raw, result_family => portrait_family,
+                  aligned_context => portrait_context);
 
     highlights : entity work.rgb_live_highlights
         generic map (WIDTH => WIDTH, LIGHT_NEUTRALS => not TRAIN_FIXED_BINS)
         port map (clk => clk, rst_n => rst_n, base => portrait, raw_rgb => portrait_raw,
-                  base_family => portrait_family, styled => styled, style_family => color_family);
+                  base_family => portrait_family, field => portrait_context, styled => styled, style_family => color_family);
     trainer : if TRAIN_FIXED_BINS generate
     k_ind_w <= 61-slot when state=publish else 255;
     centroid_lut_in <= pack(quotient);

@@ -3,15 +3,17 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.rgb_cluster_pkg.all;
 use work.rgb_live_matte_pkg.all;
+use work.rgb_live_neutral_pkg.all;
 
 -- A muted bright fibre may lean two pixels between rows. Describe each completed
 -- row using transverse ridges; match these to the present pixel without looking
 -- ahead in the incoming video or feeding enhanced pixels back into the detector.
 entity rgb_live_strand_continuity is
-    generic (WIDTH : positive);
+    generic (WIDTH : positive; CONFIRM_NEUTRALS : boolean := false);
     port (clk, rst_n : in std_logic; base : in channel; raw_rgb : in rgb8;
           base_family : in natural range 0 to 7;
-          styled : out channel; style_family : out natural range 0 to 7);
+          styled : out channel; style_family : out natural range 0 to 7;
+          evidence : in neutral_cue := NO_CUE);
 end entity;
 
 architecture rtl of rgb_live_strand_continuity is
@@ -41,7 +43,9 @@ architecture rtl of rgb_live_strand_continuity is
     signal raw0,raw1,raw2 : rgb8;
     signal family0,family1,family2 : natural range 0 to 7;
     signal track1 : integer range -510 to 255;
-    signal dense_support1 : boolean;
+    signal dense_support1, repeated1 : boolean;
+    signal cue0, cue1 : neutral_cue;
+    signal confirmed2 : optional_luma;
     signal context1, weight2 : natural range 0 to 16;
     signal y2,base_y2,gain2, strand_y2 : byte_value;
     signal use_strand_y2 : boolean;
@@ -72,6 +76,9 @@ begin
         variable ridge : ridge_t;
         variable y, rg, gb, best, votes, hits, runs, query_y, lift, ridge_gain, strand_y : integer;
         variable seed, edge_start, dense : std_logic;
+        variable estimate, delta : integer;
+        variable fiber, neutral : boolean;
+        variable field : light_context;
         variable color : rgb8;
         variable packed : std_logic_vector(23 downto 0);
     begin
@@ -87,9 +94,10 @@ begin
                 p0 <= base;
                 if base.valid='1' then
                     prior <= line(base.xcnt);
+                    cue0 <= evidence;
                     raw0 <= raw_rgb; family0 <= base_family;
                 end if;
-                p1 <= p0; family1 <= family0; raw1 <= raw0;
+                p1 <= p0; cue1 <= cue0; family1 <= family0; raw1 <= raw0;
                 if p0.valid='1' then
                     y := luma(raw0);
                     center := raw_history(4);
@@ -128,6 +136,7 @@ begin
                     votes := 0;
                     for j in prior.dense_rows'range loop votes := votes+bit_count(prior.dense_rows(j)); end loop;
                     dense_support1 <= votes > 0;
+                    repeated1 <= votes >= 2;
                     context1 <= weight(minimum((votes-1)*6,(prior.hits+1)*3));
                 end if;
                 p2 <= p1; family2 <= family1; raw2 <= raw1;
@@ -163,13 +172,37 @@ begin
                         ((family1=1 and dense_support1 and track1>=2 and strand_y>=query_y-24) or
                          (family1=0 and rg<=gb and track1>=-4 and (dense_support1 or track1>=4)
                           and strand_y>=query_y+8));
+                    if CONFIRM_NEUTRALS then
+                        -- Both flanks of the matched crest were seen on the prior row.
+                        field := cue1.field;
+                        estimate := cue1.prediction + regional_offset(field,dense_support1);
+                        if dense_support1 and track1>=2 and field.broad_rg>=6 and
+                           field.broad_y>=field.medium_y+8 and field.medium_rg<=14 and rg<=15 then
+                            estimate := estimate+maximum(0,minimum(24,y-field.medium_y+track1));
+                        end if;
+                        fiber := p1.xcnt>=21 and p1.xcnt<WIDTH-19 and p1.ycnt>=6 and
+                                 family1<=1 and y>=36 and y<=128 and rg>=-3 and rg<=22 and gb>=-3 and gb<=18 and
+                                 (dense_support1 or track1>=2 or
+                                  (y>=field.medium_y+3 and cue1.supported_patch and field.broad_rg>=5));
+                        neutral := family1=1 or
+                            (estimate>=cue1.grade_y+12 and rg<=13 and gb<=13 and (track1>=2 or repeated1)) or
+                            (estimate>=cue1.grade_y+8 and rg<=16 and gb<=16 and field.broad_rg>=5 and
+                             (track1>=2 or dense_support1 or y>=field.medium_y+6));
+                        confirmed2 <= cue1.eye_y;
+                        if cue1.eye_y<0 and fiber and neutral then
+                            delta := maximum(-35,minimum(74,estimate-cue1.grade_y));
+                            confirmed2 <= maximum(0,minimum(224,cue1.grade_y+delta));
+                        end if;
+                    end if;
                 end if;
 
                 strand_pixel <= p2; strand_family <= family2; camera_y <= y2;
                 lift := (weight2*gain2)/16;
-                if p2.valid='1' and (lift>=8 or use_strand_y2) then
+                if p2.valid='1' and ((CONFIRM_NEUTRALS and confirmed2>=0) or
+                   (not CONFIRM_NEUTRALS and (lift>=8 or use_strand_y2))) then
                     strand_y := base_y2+lift;
                     if use_strand_y2 then strand_y := strand_y2; end if;
+                    if CONFIRM_NEUTRALS then strand_y := confirmed2; end if;
                     for k in color'range loop
                         color(k) := maximum(0,minimum(255,strand_y+(raw2(k)-y2)/4));
                     end loop;

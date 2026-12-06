@@ -186,15 +186,8 @@ def highlight_queries(raw, width, graded, families, light_neutrals=False):
     return graded, families
 
 
-def strand_queries(raw, width, graded, families):
-    """Compare the present sample with three nearby crests in the prior row."""
-    rgb = np.frombuffer(raw, np.uint8).reshape(-1, width, 3).astype(np.int32)
-    height = len(rgb)
-    if width <= 40 or height <= 6:
-        return graded, families
-    y = luma(rgb.reshape(-1, 3)).reshape(height, width)
-    rg = rgb[:, :, 0] - rgb[:, :, 1]
-    gb = rgb[:, :, 1] - rgb[:, :, 2]
+def ridge_support(y, rg, gb):
+    """Per-row seed count, six-row texture votes and best two-flank crest match."""
     flank = np.maximum(np.roll(y, 4, axis=1), np.roll(y, -4, axis=1))
     seed = ((y >= flank+5) & (rg >= 4) & (rg <= 24) & (gb >= 2) & (gb <= 14)
             & (y >= 45) & (y <= 112))
@@ -208,6 +201,19 @@ def strand_queries(raw, width, graded, families):
         np.minimum(y, np.roll(y, (1, dx), axis=(0, 1))) -
         np.roll(flank, (1, dx), axis=(0, 1)) for dx in (-2, 0, 2)
     ])
+    return hits, votes, track
+
+
+def strand_queries(raw, width, graded, families):
+    """Compare the present sample with three nearby crests in the prior row."""
+    rgb = np.frombuffer(raw, np.uint8).reshape(-1, width, 3).astype(np.int32)
+    height = len(rgb)
+    if width <= 40 or height <= 6:
+        return graded, families
+    y = luma(rgb.reshape(-1, 3)).reshape(height, width)
+    rg = rgb[:, :, 0] - rgb[:, :, 1]
+    gb = rgb[:, :, 1] - rgb[:, :, 2]
+    hits, votes, track = ridge_support(y, rg, gb)
     weight = np.clip(np.minimum.reduce([(votes-1)*6, (np.roll(hits, 1, axis=0)+1)*3,
                                         2*(track+8), 4*(y//6+3-rg)]), 0, 16)
     family = families.reshape(height, width)
