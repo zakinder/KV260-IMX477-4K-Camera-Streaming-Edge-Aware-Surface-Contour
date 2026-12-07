@@ -71,6 +71,25 @@ architecture rtl of pic2_filter_axis is
   signal stage_data : pixel_bus_t;
   signal stage_valid, stage_ready, stage_sof, stage_eol : std_logic_vector(0 to 4);
 
+  -- Causal spatial region propagation after tone and contour processing.
+  -- Store both measured RGB and the inherited region representative.
+  type region_line_t is array (0 to G_WIDTH-1) of std_logic_vector(23 downto 0);
+  signal measured_line, region_line : region_line_t;
+  signal x_pos : natural range 0 to G_WIDTH-1 := 0;
+  signal above_valid, left_valid : std_logic := '0';
+  signal left_measured, left_region : std_logic_vector(23 downto 0);
+  signal fill_rgb : std_logic_vector(23 downto 0);
+  signal fill_valid, fill_sof, fill_eol, fill_ready : std_logic := '0';
+  function rgb_distance(a,b : std_logic_vector(23 downto 0)) return natural is
+    variable d, mx : integer := 0;
+  begin
+    for k in 0 to 2 loop
+      d := abs(to_integer(unsigned(a(8*k+7 downto 8*k))) -
+               to_integer(unsigned(b(8*k+7 downto 8*k))));
+      if d > mx then mx := d; end if;
+    end loop;
+    return mx;
+  end function;
 begin
 
   -- ---------------------------------------------------------------------------
@@ -82,11 +101,67 @@ begin
   sof(0)        <= s_axis_tuser;
   eol(0)        <= s_axis_tlast;
 
-  m_axis_tdata  <= p(5);
-  m_axis_tvalid <= v(5);
-  r(5)          <= m_axis_tready;
-  m_axis_tuser  <= sof(5);
-  m_axis_tlast  <= eol(5);
+  m_axis_tdata <= fill_rgb;
+  m_axis_tvalid <= fill_valid;
+  m_axis_tuser <= fill_sof;
+  m_axis_tlast <= fill_eol;
+  fill_ready <= not fill_valid or m_axis_tready;
+  r(5) <= fill_ready;
+
+  region_fill : process(aclk)
+    variable current, chosen : std_logic_vector(23 downto 0);
+    variable dl, du : natural;
+    variable left_ok, up_ok : boolean;
+  begin
+    if rising_edge(aclk) then
+      if aresetn='0' then
+        fill_valid <= '0'; x_pos <= 0;
+        above_valid <= '0'; left_valid <= '0';
+      elsif fill_ready='1' then
+        fill_valid <= v(5);
+        if v(5)='1' then
+          current := p(5); chosen := current;
+          dl := 256; du := 256;
+          if left_valid='1' and sof(5)='0' then
+            dl := rgb_distance(current,left_measured);
+          end if;
+          if above_valid='1' and sof(5)='0' then
+            du := rgb_distance(current,measured_line(x_pos));
+          end if;
+          -- Require agreement with measured neighbors, not just a palette.
+          -- Bound drift from the region seed to preserve shading.
+          left_ok := false; up_ok := false;
+          if dl <= 5 then
+            left_ok := rgb_distance(current,left_region) <= 18;
+          end if;
+          if du <= 5 then
+            up_ok := rgb_distance(current,region_line(x_pos)) <= 18;
+          end if;
+          -- Strong evidence in either direction protects the boundary.
+          if dl < 13 or dl=256 then
+            if du < 13 or du=256 then
+              if left_ok and up_ok then
+                if rgb_distance(left_region,region_line(x_pos)) <= 8 then
+                  chosen := region_line(x_pos);
+                end if;
+              elsif left_ok then chosen := left_region;
+              elsif up_ok then chosen := region_line(x_pos);
+              end if;
+            end if;
+          end if;
+          fill_rgb <= chosen; fill_sof <= sof(5); fill_eol <= eol(5);
+          measured_line(x_pos) <= current; region_line(x_pos) <= chosen;
+          left_measured <= current; left_region <= chosen;
+          left_valid <= not eol(5);
+          if sof(5)='1' then above_valid <= '0'; end if;
+          if eol(5)='1' then
+            x_pos <= 0; above_valid <= '1';
+          elsif x_pos < G_WIDTH-1 then x_pos <= x_pos+1;
+          end if;
+        end if;
+      end if;
+    end if;
+  end process;
 
   -- ---------------------------------------------------------------------------
   -- An empty skid buffer forwards the current beat. When the receiver stalls,
