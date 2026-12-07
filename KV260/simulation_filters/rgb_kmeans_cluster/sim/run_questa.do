@@ -46,16 +46,19 @@ proc jpeg_dimensions {name} {
     error "Expected an 8-bit baseline JPEG"
 }
 
-set lut config/centroids.txt
+set lut {}
 if {[info exists 2]} {set lut [set 2]}
 set input images/PIC1.JPG
 if {[info exists 1]} {set input [set 1]}
 lassign [jpeg_dimensions $input] width height
 set output [file join results "[file rootname [file tail $input]]_filtered.bmp"]
-vsim -onfinish stop -voptargs=+acc -gG_GAPS=false -gG_LUT=$lut -gG_INPUT=$input -gG_OUTPUT=$output -gG_WIDTH=$width -gG_HEIGHT=$height work.tb_image
+set bench tb_surface_image
+set options {}
+if {$lut ne ""} {set bench tb_image; lappend options -gG_LUT=$lut}
+vsim -onfinish stop -voptargs=+acc -gG_GAPS=false {*}$options -gG_INPUT=$input -gG_OUTPUT=$output -gG_WIDTH=$width -gG_HEIGHT=$height work.$bench
 set BreakOnAssertion 2
 run -all
-if {[string trim [examine -radix binary sim:/tb_image/test_passed] "'"] ne "1"} {
+if {[string trim [examine -radix binary sim:/$bench/test_passed] "'"] ne "1"} {
     echo "FAIL: testbench did not complete"
     quit -code 1
 }

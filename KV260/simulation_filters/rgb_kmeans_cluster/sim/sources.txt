@@ -5,6 +5,16 @@ rtl/dynamic_lut_remap.vhd
 rtl/rgb_cluster_core.vhd
 rtl/rgb_kmeans_cluster_engine.vhd
 rtl/pic2_types.vhd
+rtl/axis_window5.vhd
+rtl/axis_surface_pass.vhd
+rtl/axis_tone_contour.vhd
+rtl/axis_contour_finish.vhd
+rtl/surface_palette.vhd
+rtl/axis_surface_cluster.vhd
+rtl/pic2_filter_axis.vhd
+rtl/surface_contour_select.vhd
 tb/jpeg_reader_pkg.vhd
 tb/bmp_writer_pkg.vhd
 tb/tb_image.vhd
+tb/tb_surface_image.vhd
+tb/tb_surface_cluster.vhd

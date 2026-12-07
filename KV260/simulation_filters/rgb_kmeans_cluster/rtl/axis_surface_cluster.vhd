@@ -1,0 +1,75 @@
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.rgb_cluster_pkg.all;
+
+entity axis_surface_cluster is
+  generic (G_WIDTH, G_HEIGHT : positive);
+  port (clk, rst_n : in std_logic;
+        active_height : in std_logic_vector(15 downto 0);
+        surface_mean, s_data : in std_logic_vector(23 downto 0);
+        s_valid, s_sof, s_eol : in std_logic;
+        s_ready : out std_logic;
+        m_data : out std_logic_vector(23 downto 0);
+        m_valid, m_sof, m_eol : out std_logic;
+        m_ready : in std_logic);
+end;
+
+architecture rtl of axis_surface_cluster is
+  -- Reserve a FIFO slot when a pixel enters the free-running cluster pipeline.
+  constant DEPTH : positive := 64;
+  type fifo_t is array (0 to DEPTH-1) of std_logic_vector(25 downto 0);
+  signal fifo : fifo_t;
+  signal head, tail : natural range 0 to DEPTH-1 := 0;
+  signal reserved, filled : natural range 0 to DEPTH := 0;
+  signal line : natural range 0 to G_HEIGHT-1 := 0;
+  signal accept, pop, push, last_pixel, collecting, trained : std_logic;
+  signal entry : std_logic_vector(25 downto 0);
+  signal src : channel := CHANNEL_ZERO;
+  signal dst : channel;
+  signal wa, ra : natural;
+  signal wd : std_logic_vector(23 downto 0);
+  signal rd : std_logic_vector(31 downto 0);
+begin
+  s_ready <= '1' when rst_n='1' and collecting='1' and reserved < DEPTH else '0';
+  accept <= s_valid and s_ready;
+  last_pixel <= '1' when s_eol='1' and line+1=to_integer(unsigned(active_height)) else '0';
+
+  builder : entity work.surface_palette
+    generic map (MAX_PIXELS => G_WIDTH*G_HEIGHT)
+    port map (clk, rst_n, accept, last_pixel, surface_mean, collecting, trained, wa, ra, wd, rd);
+  src.valid <= accept and trained;
+  src.sof <= s_sof and src.valid; src.eol <= s_eol and src.valid;
+  src.eof <= last_pixel and src.valid;
+  src.red <= s_data(23 downto 16) & "00"; src.green <= s_data(15 downto 8) & "00";
+  src.blue <= s_data(7 downto 0) & "00";
+  engine : entity work.rgb_kmeans_cluster_engine
+    port map (clk, rst_n, src, 16, wd, rd, wa, ra, dst);
+
+  -- The first frame passes through while training. The 64-clock bin clear
+  -- after reset also flushes stale valid bits from the cluster engine.
+  push <= accept when trained='0' else dst.valid;
+  entry <= s_sof & s_eol & s_data when trained='0' else dst.sof & dst.eol &
+           dst.red(9 downto 2) & dst.green(9 downto 2) & dst.blue(9 downto 2);
+  m_valid <= '1' when filled > 0 else '0';
+  m_sof <= fifo(head)(25); m_eol <= fifo(head)(24); m_data <= fifo(head)(23 downto 0);
+  pop <= m_valid and m_ready;
+
+  process(clk)
+  begin
+    if rising_edge(clk) then
+      if rst_n='0' then head <= 0; tail <= 0; filled <= 0; reserved <= 0; line <= 0;
+      else
+        if accept='1' and s_eol='1' then
+          if last_pixel='1' then line <= 0; else line <= line+1; end if;
+        end if;
+        if push='1' then fifo(tail) <= entry; tail <= (tail+1) mod DEPTH; end if;
+        if pop='1' then head <= (head+1) mod DEPTH; end if;
+        if push='1' and pop='0' then filled <= filled+1;
+        elsif push='0' and pop='1' then filled <= filled-1; end if;
+        if accept='1' and pop='0' then reserved <= reserved+1;
+        elsif accept='0' and pop='1' then reserved <= reserved-1; end if;
+      end if;
+    end if;
+  end process;
+end;
