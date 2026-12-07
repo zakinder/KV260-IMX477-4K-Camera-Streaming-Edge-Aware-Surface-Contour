@@ -1,0 +1,7 @@
+Region,x0,y0,x1_exclusive,y1_exclusive,Previous_RGB_MAE,Updated_RGB_MAE
+Full frame,0,0,2048,1152,8.20918,7.71972
+Face crop,300,90,1070,835,10.15891,9.61278
+Hand crop,1280,460,2048,1152,8.07820,7.29817
+Eyes crop,563,375,1040,485,12.58053,12.37675
+Beard and mouth crop,360,745,956,1060,14.87822,14.41187
+Wall shadow crop,1065,650,1290,960,1.00348,1.09849

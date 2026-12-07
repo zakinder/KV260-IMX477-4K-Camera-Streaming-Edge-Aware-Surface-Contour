@@ -1,0 +1,34 @@
+** Note: 49435275ns+0: PASS surface contour: 2359296 pixels
+   Process :tb_surface_portrait:_p1 at tb/tb_surface_portrait.vhd:51
+** Note: 49435275ns+1: FINISH called
+   Procedure FINISH [] at lib/std.08/env-body.vhd:42
+   Process :tb_surface_portrait:_p1 at tb/tb_surface_portrait.vhd:145
+** Note: 49428745ns+0: PASS surface contour: 2359296 pixels
+   Process :tb_surface_portrait:_p1 at tb/tb_surface_portrait.vhd:51
+** Note: 49428745ns+1: FINISH called
+   Procedure FINISH [] at lib/std.08/env-body.vhd:42
+   Process :tb_surface_portrait:_p1 at tb/tb_surface_portrait.vhd:145
+** Note: 6606ns+1: PASS: current-frame Lloyd means, iteration count, feedback, tie, empty cluster, stalls and legacy LUT
+   Process :tb_kmeans_features:_p2 at tb/tb_kmeans_features.vhd:271
+** Note: 6606ns+2: FINISH called
+   Procedure FINISH [] at lib/std.08/env-body.vhd:42
+   Process :tb_kmeans_features:_p2 at tb/tb_kmeans_features.vhd:275
+** Note: 106075ns+0: PASS: bypass/surface/bypass, all pixels and borders, independent Lloyd and SOF seed snapshot
+   Process :tb_surface_route:check_frames at tb/tb_surface_route.vhd:211
+** Note: 106075ns+1: FINISH called
+   Procedure FINISH [] at lib/std.08/env-body.vhd:42
+   Process :tb_surface_route:check_frames at tb/tb_surface_route.vhd:243
+** Note: 415ns+0: PASS one-pixel frames: update, cut reset, deadband
+   Process :tb_feedback_cut:_p1 at tb/tb_feedback_cut.vhd:19
+** Note: 415ns+1: FINISH called
+   Procedure FINISH [] at lib/std.08/env-body.vhd:42
+   Process :tb_feedback_cut:_p1 at tb/tb_feedback_cut.vhd:44
+Full frame               8.21 ->   7.72
+Face crop               10.16 ->   9.61
+Hand crop                8.08 ->   7.30
+Eyes crop               12.58 ->  12.38
+Beard and mouth crop    14.88 ->  14.41
+Wall shadow crop         1.00 ->   1.10
+Sclera / iris mean luma: 160.9 / 35.2
+Sclera / iris mean luma: 164.4 / 37.2
+PASS: PIC1 bit-exact; 24 palette entries; 2,359,296 PIC4 pixels
