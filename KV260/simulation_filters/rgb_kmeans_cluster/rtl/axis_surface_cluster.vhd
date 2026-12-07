@@ -22,16 +22,31 @@ architecture rtl of axis_surface_cluster is
   signal fifo : fifo_t;
   type surface_fifo_t is array (0 to DEPTH-1) of std_logic_vector(23 downto 0);
   signal surfaces : surface_fifo_t;
+  type confidence_fifo_t is array (0 to DEPTH-1) of natural range 0 to 2;
+  signal confidence : confidence_fifo_t;
+  signal previous_rgb : std_logic_vector(23 downto 0);
+  signal previous_valid : std_logic := '0';
+  function distance(a,b : std_logic_vector(23 downto 0)) return natural is
+    variable d, m : integer := 0;
+  begin
+    for k in 0 to 2 loop
+      d := abs(to_integer(unsigned(a(8*k+7 downto 8*k))) - to_integer(unsigned(b(8*k+7 downto 8*k))));
+      if d > m then m := d; end if;
+    end loop;
+    return m;
+  end function;
   signal input_slot : natural range 0 to DEPTH-1 := 0;
 
   -- Pull each surface channel gently toward the winner. Limit the pull
   -- across large palette gaps and round symmetrically in both directions.
-  function guide(surface, centroid : std_logic_vector(7 downto 0)) return std_logic_vector is
+  function guide(surface, centroid : std_logic_vector(7 downto 0); strength : natural) return std_logic_vector is
     variable base, delta, step : integer;
   begin
     base := to_integer(unsigned(surface));
     delta := to_integer(unsigned(centroid)) - base;
-    if delta >= 20 then step := 3;
+    if strength = 0 then step := 0;
+    elsif strength = 2 then step := delta;
+    elsif delta >= 20 then step := 3;
     elsif delta <= -20 then step := -3;
     elsif delta < 0 then step := -((4-delta)/8);
     else step := (4+delta)/8;
@@ -72,25 +87,41 @@ begin
   pop <= m_valid and m_ready;
 
   process(clk)
+    variable winner : std_logic_vector(23 downto 0);
+    variable strength : natural range 0 to 2;
   begin
     if rising_edge(clk) then
-      if rst_n='0' then input_slot <= 0; head <= 0; tail <= 0; filled <= 0; reserved <= 0; line <= 0;
+      if rst_n='0' then input_slot <= 0; head <= 0; tail <= 0; filled <= 0; reserved <= 0; line <= 0; previous_valid <= '0';
       else
         if accept='1' and s_eol='1' then
           if last_pixel='1' then line <= 0; else line <= line+1; end if;
         end if;
         if accept='1' then
           surfaces(input_slot) <= s_data;
+          -- Current-frame evidence: reject strong local transitions.
+          strength := 1;
+          if distance(s_data,surface_mean) > 12 then strength := 0;
+          elsif distance(s_data,surface_mean) <= 4 then strength := 2; end if;
+          if previous_valid='1' and s_sof='0' then
+            if distance(s_data,previous_rgb) > 12 then strength := 0; end if;
+          end if;
+          confidence(input_slot) <= strength;
+          previous_rgb <= s_data;
+          previous_valid <= not s_eol;
           input_slot <= (input_slot+1) mod DEPTH;
         end if;
         if push='1' then
           if trained='0' then
             fifo(tail) <= s_sof & s_eol & s_data;
           else
+            winner := dst.red(9 downto 2) & dst.green(9 downto 2) & dst.blue(9 downto 2);
+            strength := confidence(tail);
+            -- Reject a distant previous-frame palette after scene changes.
+            if distance(surfaces(tail),winner) > 32 then strength := 0; end if;
             fifo(tail) <= dst.sof & dst.eol &
-              guide(surfaces(tail)(23 downto 16), dst.red(9 downto 2)) &
-              guide(surfaces(tail)(15 downto 8), dst.green(9 downto 2)) &
-              guide(surfaces(tail)(7 downto 0), dst.blue(9 downto 2));
+              guide(surfaces(tail)(23 downto 16), dst.red(9 downto 2), strength) &
+              guide(surfaces(tail)(15 downto 8), dst.green(9 downto 2), strength) &
+              guide(surfaces(tail)(7 downto 0), dst.blue(9 downto 2), strength);
           end if;
           tail <= (tail+1) mod DEPTH;
         end if;
