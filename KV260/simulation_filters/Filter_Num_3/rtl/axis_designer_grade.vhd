@@ -271,7 +271,12 @@ begin
           else
             -- rev H: minimum band gain in shadows, faded in over Y 96..128
             level8 <= y; color8 <= c7;
-            gain8 <= 8 + ((clamp(12+u,8,24)-8)*clamp(y-96,0,32))/32;
+            -- COLOR UPDATE (rev I): flat near-neutral gradients stay smooth
+            if gp >= 8 and ctx(7).span < 12 then
+              gain8 <= 8;
+            else
+              gain8 <= 8 + ((clamp(12+u,8,24)-8)*clamp(y-96,0,32))/32;
+            end if;
           end if;
         end if;
         if valid(8)='1' then
