@@ -488,13 +488,13 @@ static void poll_capture(XTime now)
 int jpeg_pipeline_start(void)
 {
     XTime now;
-    if (active || tx_jpeg_in_use || fault_latched || VIDEO1_COLUMNS != 3840 || VIDEO1_ROWS != 2160)
+    if (active || tx_jpeg_in_use || fault_latched)
         return 0;
     vdma_config = XAxiVdma_LookupConfig(XPAR_AXIVDMA_0_DEVICE_ID);
     if (!vdma_config ||
         (Xil_In32(vdma_config->BaseAddress + MM2S_CONTROL) & CIRCULAR_GENLOCK_CONTROL) != CIRCULAR_GENLOCK_CONTROL ||
 		(Xil_In32(vdma_config->BaseAddress + S2MM_CONTROL) & 0x03U) != 0x03U) {
-        printf("JPEG pipeline requires the working 4K circular VDMA.\r\n");
+        printf("JPEG pipeline requires the working circular VDMA.\r\n");
         return 0;
     }
     for (unsigned int i = 0; i < WORKERS; ++i)

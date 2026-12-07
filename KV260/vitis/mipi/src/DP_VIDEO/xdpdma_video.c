@@ -70,8 +70,8 @@
 #define AVBUF_BASEADDR		XPAR_PSU_DP_BASEADDR
 #define DPDMA_BASEADDR		XPAR_PSU_DPDMA_BASEADDR
 
-#define BUFFERSIZE			VIDEO1_MAX_FRAME		/* HTotal * VTotal * BPP */
-#define LINESIZE			VIDEO1_STRIDE			/* HTotal * BPP */
+#define BUFFERSIZE			DISPLAY_FRAME_BYTES		/* HTotal * VTotal * BPP */
+#define LINESIZE			DISPLAY_LINE_BYTES			/* HTotal * BPP */
 #define STRIDE				LINESIZE			    /* The stride value should
 													be aligned to 256*/
 

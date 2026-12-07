@@ -242,8 +242,8 @@ size_t jpeg_snapshot_capture(const unsigned char **data)
     unsigned int store;
     XTime capture_start, capture_end, invalidate_end, copy_end, encode_start, encode_end;
 
-    if (!config || VIDEO1_COLUMNS != 3840 || VIDEO1_ROWS != 2160) {
-        printf("JPEG requires the 4K platform.\r\n");
+    if (!config) {
+        printf("JPEG capture VDMA unavailable.\r\n");
         return 0;
     }
     UINTPTR base = config->BaseAddress;
@@ -280,8 +280,8 @@ size_t jpeg_snapshot_capture(const unsigned char **data)
            (unsigned long)stb_size, elapsed_us(stb_start, stb_end),
            (unsigned long)jpeg_size, elapsed_us(encode_start, encode_end));
 #endif
-    printf("JPEG 3840x2160: %lu bytes, VDMA capture %lu us, cache invalidate %lu us, "
-           "RGB copy %lu us, encode %lu us\r\n",
+    printf("JPEG %ux%u: %lu bytes, VDMA capture %lu us, cache invalidate %lu us, "
+           "RGB copy %lu us, encode %lu us\r\n", VIDEO1_COLUMNS, VIDEO1_ROWS,
            (unsigned long)jpeg_size,
            elapsed_us(capture_start, capture_end),
            elapsed_us(capture_end, invalidate_end),

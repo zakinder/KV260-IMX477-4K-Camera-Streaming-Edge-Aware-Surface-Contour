@@ -78,11 +78,11 @@ static void bmp_write_le32(char field[4], u32 value)
 
 #if P540 == 1
 #define STREAM_PIXEL_BYTES (VIDEO2_MAX_FRAME / 2)
-#define STREAM_BMP_TEMPLATE BMODE_1920x540
+#define STREAM_BMP_TEMPLATE BMODE_CAPTURE
 #define STREAM_PACKET_DELAY_US 40
 #else
 #define STREAM_PIXEL_BYTES VIDEO2_MAX_FRAME
-#define STREAM_BMP_TEMPLATE BMODE_1920x1080
+#define STREAM_BMP_TEMPLATE BMODE_CAPTURE
 #define STREAM_PACKET_DELAY_US DEFAULT_BMP_PACKET_DELAY_US
 #endif
 
@@ -502,6 +502,7 @@ void lwip_stream_poll(void)
         WriteOneFrameEnd[0] = stream_it;
         frame_target = target_addr;
         memcpy(bmpbufs, pFrames1[0], STREAM_PIXEL_BYTES);
+        bmp_write_le32(header.bm_height, STREAM_PIXEL_BYTES / VIDEO2_STRIDE);
         bmp_write_le32(header.bm_len, sizeof(header) + STREAM_PIXEL_BYTES);
         bmp_write_le32(header.bm_bytes, STREAM_PIXEL_BYTES);
         frame_offset = 0;

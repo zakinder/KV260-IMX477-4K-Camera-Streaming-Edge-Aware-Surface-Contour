@@ -97,6 +97,21 @@ static const BmpMode BMODE_1280x720 = {
     .index_num = {0x00, 0x00, 0x00, 0x00}
 };
 
+#include "../config.h"
+#define BMP_LE32(v) {(char)((v) & 255), (char)(((v) >> 8) & 255), (char)(((v) >> 16) & 255), (char)(((v) >> 24) & 255)}
+static const BmpMode BMODE_CAPTURE = {
+    .bm_header = {'B', 'M'},
+    .bm_len = BMP_LE32(54 + VIDEO2_MAX_FRAME),
+    .offset = BMP_LE32(54),
+    .bm_infolen = BMP_LE32(40),
+    .bm_width = BMP_LE32(VIDEO2_COLUMNS),
+    .bm_height = BMP_LE32(VIDEO2_ROWS),
+    .color_plane = {1, 0},
+    .pixel_width = {24, 0},
+    .bm_bytes = BMP_LE32(VIDEO2_MAX_FRAME)
+};
+#undef BMP_LE32
+
 static const BmpMode BMODE_1920x1080 = {
 	.bm_header      = {0x42, 0x4d},
 	.bm_len         = {0x36, 0xa4, 0x1f, 0x00},	/* file length 8294400+54 bytes */

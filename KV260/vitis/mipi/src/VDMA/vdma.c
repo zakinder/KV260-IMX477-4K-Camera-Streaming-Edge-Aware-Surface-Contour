@@ -1,3 +1,4 @@
+#include "../config.h"
 #include "vdma.h"
 
 #include <sys/_stdint.h>
@@ -136,8 +137,10 @@ int vdma_write_init(short DeviceID,short HoriSizeInput,short VertSizeInput,short
 			return XST_FAILURE;
 	}
 	vdmaDMA.FrameDelay = 1;
-	Status = XAxiVdma_DmaConfig(&Vdma, XAXIVDMA_READ, &(vdmaDMA));
-	Status = XAxiVdma_DmaConfig(&Vdma, XAXIVDMA_READ, &(vdmaDMA));
+    /* MM2S reads a 1080p viewport at the full capture stride. */
+    vdmaDMA.HoriSizeInput = DISPLAY_LINE_BYTES;
+    vdmaDMA.VertSizeInput = DISPLAY_ROWS;
+    Status = XAxiVdma_DmaConfig(&Vdma, XAXIVDMA_READ, &(vdmaDMA));
 	if (Status != XST_SUCCESS) {
 		xdbg_printf(XDBG_DEBUG_ERROR,"Read channel config failed %d\r\n", Status);
 			return XST_FAILURE;

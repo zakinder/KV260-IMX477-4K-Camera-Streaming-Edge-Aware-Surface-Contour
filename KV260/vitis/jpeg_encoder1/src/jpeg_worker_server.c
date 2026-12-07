@@ -9,8 +9,9 @@
 #include "xtime_l.h"
 #include "jpeg_worker_mailbox.h"
 
-#define IMAGE_WIDTH 3840U
-#define IMAGE_HEIGHT 2160U
+#include "../../mipi/src/config.h"
+#define IMAGE_WIDTH VIDEO1_COLUMNS
+#define IMAGE_HEIGHT VIDEO1_ROWS
 #define ROW_BYTES (IMAGE_WIDTH * 3U)
 #define IMAGE_BYTES (ROW_BYTES * IMAGE_HEIGHT)
 #define JPEG_CAPACITY (8U * 1024U * 1024U)

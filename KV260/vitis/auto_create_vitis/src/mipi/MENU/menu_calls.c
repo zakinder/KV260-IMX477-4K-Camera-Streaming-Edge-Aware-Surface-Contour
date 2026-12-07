@@ -250,8 +250,8 @@ void menu_calls(int ON_OFF,char *head_buf, char *data_buf, u32 stride,int connec
             cmds_menu();
             printf("f + Enter   Live video filters\r\n"
                    "lwip + Enter   Start UDP video and return to this menu\r\n"
-                   "j + Enter   Send one 4K JPEG to UDP port 8081\r\n"
-                   "k + Enter   Start or stop continuous 4K JPEG over UDP 8081\r\n");
+                   "j + Enter   Send one JPEG to UDP port 8081\r\n"
+                   "k + Enter   Start or stop continuous JPEG over UDP 8081\r\n");
             if (connected_camera == 477)
                 printf("t + Enter   IMX477 exposure, brightness, and DOL status\r\n");
             current_state = menu_select;
@@ -292,7 +292,7 @@ void menu_calls(int ON_OFF,char *head_buf, char *data_buf, u32 stride,int connec
         case 'j':
         case 'J': {
             int status = lwip_jpeg_request();
-            printf("%s\r\n", status == 0 ? "4K JPEG queued." :
+            printf("%s\r\n", status == 0 ? "JPEG queued." :
                    status > 0 ? "JPEG already pending or continuous mode active." : "Ethernet initialization failed.");
             current_state = mainmenu;
             break;
@@ -300,8 +300,8 @@ void menu_calls(int ON_OFF,char *head_buf, char *data_buf, u32 stride,int connec
         case 'k':
         case 'K': {
             int status = lwip_mjpeg_toggle();
-            printf("%s\r\n", status == 1 ? "Continuous 4K JPEG started." :
-                   status == 0 ? "Continuous 4K JPEG stopped after current frame." :
+            printf("%s\r\n", status == 1 ? "Continuous JPEG started." :
+                   status == 0 ? "Continuous JPEG stopped after current frame." :
                    status == -2 ? "JPEG pending. Try again after it sends." :
                    "Ethernet initialization failed.");
             current_state = mainmenu;

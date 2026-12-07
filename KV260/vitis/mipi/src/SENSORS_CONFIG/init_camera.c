@@ -72,11 +72,7 @@ int init_camera()
   	if (Status != XST_SUCCESS) {
   		print("OV5640 Camera Sensor Not connected\n\r");
   	}
-#if p3840x2160 == 1
-  	Status = imx477_sensor_init(&iic_cam,14);
-#else
-	Status = imx477_sensor_init(&iic_cam,3);
-#endif
+    Status = imx477_sensor_init(&iic_cam,14);
   	if (Status == 477) {
   		return 477;
   	}

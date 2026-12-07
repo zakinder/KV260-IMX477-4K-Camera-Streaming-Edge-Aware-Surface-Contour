@@ -26,6 +26,7 @@
 #define VFP_SURFACE_CONTOUR_ENABLE               0x48  /* bit 0, applied at next frame */
 #define VFP_UNUSED_18                            VFP_SURFACE_CONTOUR_ENABLE /* legacy alias */
 #define VFP_FRAME_DIMENSIONS                     0x4C  /* Height [31:16], width [15:0]. */
+#define VFP_REV3_CONTROL                         0x50  /* Bit 0 requests paired correction. */
 #define VFP_CENTROID_LUT_READ_INDEX              0x50
 #define VFP_IMAGE_ADJUST_SELECTOR_VALUE          0x54  /* Adjustment selector [31:16], value [15:0]. */
 #define VFP_UNUSED_22                            0x58

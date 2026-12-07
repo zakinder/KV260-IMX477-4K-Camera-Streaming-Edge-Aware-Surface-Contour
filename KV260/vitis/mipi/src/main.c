@@ -99,23 +99,20 @@ static void report_vdma_rotation(UINTPTR base)
 
 int main()
 {
-	per_write_reg(VFP_FRAME_DIMENSIONS,((0x00FFFF & VIDEO1_ROWS)<<16) | ((VIDEO1_COLUMNS)));
+	per_write_reg(VFP_REV3_CONTROL, 0); /* Fixed 4K correction core: capture in bypass. */
+    per_write_reg(VFP_FRAME_DIMENSIONS,((0x00FFFF & VIDEO1_ROWS)<<16) | ((VIDEO1_COLUMNS)));
 	XVidC_VideoTiming const *TimingPtr;
 	XVidC_VideoStream VidStream;
 	VidStream.PixPerClk = 1;
 	VidStream.ColorFormatId = XVIDC_CSF_RGB;
 	VidStream.ColorDepth = 8;
-#if p3840x2160 == 1
-	VidStream.VmId = XVIDC_VM_3840x2160_30_P;
-#else
-	VidStream.VmId = XVIDC_VM_1920x1080_60_P;
-#endif
+    VidStream.VmId = XVIDC_VM_1920x1080_60_P;
 	XClk_Wiz_dynamic_reconfig(&ClkWizInst, XPAR_PS_VIDEO_TO_PS_CLK_WIZ_0_DEVICE_ID,VidStream.VmId);
 	TimingPtr = XVidC_GetTimingInfo(VidStream.VmId);
 	VidStream.Timing = *TimingPtr;
 	VidStream.FrameRate = XVidC_GetFrameRate(VidStream.VmId);
 	xil_printf("\r\n********************************************\r\n");
-	printf("Test Input Stream: %s (%s)\r\n",
+	printf("DisplayPort timing: %s (%s)\r\n",
 			XVidC_GetVideoModeStr(VidStream.VmId),
 			XVidC_GetColorFormatStr(VidStream.ColorFormatId));
 	xil_printf("********************************************\r\n");
@@ -150,13 +147,13 @@ int main()
         return 1;
     }
 	/* Graphics DMA owns a separate DDR buffer outside the VDMA stores. */
-    memset(DpGraphicsFrame, 0, VIDEO1_MAX_FRAME);
-    Xil_DCacheFlushRange((UINTPTR)DpGraphicsFrame, VIDEO1_MAX_FRAME);
+    memset(DpGraphicsFrame, 0, DISPLAY_FRAME_BYTES);
+    Xil_DCacheFlushRange((UINTPTR)DpGraphicsFrame, DISPLAY_FRAME_BYTES);
     run_dppsu(DpGraphicsFrame, VidStream.VmId);
     report_vdma_rotation(XPAR_PS_VIDEO_V_DMA_AXI_VDMA_0_BASEADDR);
-    printf("Rotating 4K MJPEG test ready.\r\n");
+    printf("%ux%u capture ready.\r\n", VIDEO1_COLUMNS, VIDEO1_ROWS);
     for (;;) {
-        menu_calls(TRUE, (char *)&BMODE_1920x1080, pFrames1[0],
+        menu_calls(TRUE, (char *)&BMODE_CAPTURE, pFrames1[0],
                    VIDEO2_STRIDE, connected_camera);
     }
 }
