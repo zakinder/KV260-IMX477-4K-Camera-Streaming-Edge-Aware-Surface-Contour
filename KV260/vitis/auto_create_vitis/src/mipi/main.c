@@ -99,9 +99,10 @@ static void report_vdma_rotation(UINTPTR base)
 
 int main()
 {
-	/* Select Rev3 before starting the sensor or the paired-frame reader. */
+	/* Select the boot mode from the hardware exported to the BSP. */
     per_write_reg(VFP_FRAME_DIMENSIONS,((0x00FFFF & VIDEO1_ROWS)<<16) | ((VIDEO1_COLUMNS)));
-	per_write_reg(VFP_REV3_CONTROL, 1);
+	const int rev3_available = rev3_capture_available();
+    per_write_reg(VFP_REV3_CONTROL, rev3_available);
     XVidC_VideoTiming const *TimingPtr;
 	XVidC_VideoStream VidStream;
 	VidStream.PixPerClk = 1;
@@ -124,10 +125,12 @@ int main()
         xil_printf("Preview VDMA could not start.\r\n");
         return 1;
     }
-    if (!rev3_capture_start()) {
+    if (rev3_available && !rev3_capture_start()) {
         xil_printf("Rev3 camera DMA reset failed.\r\n");
         return 1;
     }
+    if (!rev3_available)
+        xil_printf("Rev3 DMA unavailable in BSP. Camera bypass selected.\r\n");
     gpio_init();
 	int i,connected_camera;
     connected_camera=init_camera();

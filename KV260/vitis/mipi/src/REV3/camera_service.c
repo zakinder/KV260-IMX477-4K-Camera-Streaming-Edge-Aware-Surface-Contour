@@ -10,9 +10,10 @@
 #include "xparameters.h"
 #include <stdio.h>
 
-#ifndef XPAR_PS_VIDEO_V_DMA_ZZ_REV3_DMA_BASEADDR
-#error "Re-export the Rev3 Vivado XSA and regenerate the Vitis BSP"
-#endif
+#ifdef XPAR_PS_VIDEO_V_DMA_ZZ_REV3_DMA_BASEADDR
+int rev3_capture_available(void) {
+    return 1;
+}
 #define DMA XPAR_PS_VIDEO_V_DMA_ZZ_REV3_DMA_BASEADDR
 enum {
     READ_CR = 0,
@@ -125,3 +126,17 @@ void rev3_camera_poll(void) {
     switching = 0;
     busy = 0;
 }
+
+#else
+int rev3_capture_available(void) {
+    return 0;
+}
+
+int rev3_capture_start(void) {
+    return 0;
+}
+
+void rev3_camera_poll(void) {
+    /* The exported hardware has no Rev3 DMA to service. */
+}
+#endif

@@ -1,4 +1,5 @@
 #include "menu_calls.h"
+#include "../REV3/camera_service.h"
 #include <stdio.h>
 #include <xiicps.h>
 #include <xil_printf.h>
@@ -36,6 +37,10 @@ static void filter_menu(unsigned int *enabled)
             *enabled = !*enabled;
         else
             continue;
+        if (*enabled && !rev3_capture_available()) {
+            *enabled = 0;
+            printf("Rev3 DMA unavailable. Import the Rev3 XSA to enable filtering.\r\n");
+        }
         per_write_reg(VFP_REV3_CONTROL, *enabled);
     }
 }
