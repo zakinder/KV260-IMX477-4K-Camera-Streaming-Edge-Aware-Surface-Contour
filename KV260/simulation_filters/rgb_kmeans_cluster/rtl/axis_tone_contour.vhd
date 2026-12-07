@@ -90,19 +90,16 @@ architecture rtl of axis_tone_contour is
   end function clamp_int;
 
   -- Function: tone
-  -- Interpolates the 17-anchor shadow-lifting curve and blends 3 parts linear
-  -- curve (T) with 1 part 8-step quantized level (S)
+  -- Interpolate the shadow-lifting curve at every input luma level.
   function tone(y_in : integer) return integer is
     variable idx : integer range 0 to 15;
     variable frc : integer range 0 to 15;
     variable t   : integer;
-    variable s   : integer;
   begin
     idx := y_in / 16;
     frc := y_in mod 16;
     t   := clamp_int(ANCHORS(idx) + ((frc * (ANCHORS(idx + 1) - ANCHORS(idx)) + 8) / 16), 0, 255);
-    s   := clamp_int(8 * ((t + 4) / 8), 0, 255);
-    return (3 * t + s + 2) / 4;
+    return t;
   end function tone;
   type curve_t is array (0 to 255) of integer range 0 to 255;
   function build_curve return curve_t is

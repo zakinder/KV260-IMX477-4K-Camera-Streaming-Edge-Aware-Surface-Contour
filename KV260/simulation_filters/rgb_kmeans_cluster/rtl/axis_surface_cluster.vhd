@@ -20,11 +20,29 @@ architecture rtl of axis_surface_cluster is
   constant DEPTH : positive := 64;
   type fifo_t is array (0 to DEPTH-1) of std_logic_vector(25 downto 0);
   signal fifo : fifo_t;
+  type surface_fifo_t is array (0 to DEPTH-1) of std_logic_vector(23 downto 0);
+  signal surfaces : surface_fifo_t;
+  signal input_slot : natural range 0 to DEPTH-1 := 0;
+
+  -- Pull each surface channel gently toward the winner. Limit the pull
+  -- across large palette gaps and round symmetrically in both directions.
+  function guide(surface, centroid : std_logic_vector(7 downto 0)) return std_logic_vector is
+    variable base, delta, step : integer;
+  begin
+    base := to_integer(unsigned(surface));
+    delta := to_integer(unsigned(centroid)) - base;
+    if delta >= 20 then step := 3;
+    elsif delta <= -20 then step := -3;
+    elsif delta < 0 then step := -((4-delta)/8);
+    else step := (4+delta)/8;
+    end if;
+    return std_logic_vector(to_unsigned(base+step,8));
+  end function;
   signal head, tail : natural range 0 to DEPTH-1 := 0;
   signal reserved, filled : natural range 0 to DEPTH := 0;
   signal line : natural range 0 to G_HEIGHT-1 := 0;
   signal accept, pop, push, last_pixel, collecting, trained : std_logic;
-  signal entry : std_logic_vector(25 downto 0);
+
   signal src : channel := CHANNEL_ZERO;
   signal dst : channel;
   signal wa, ra : natural;
@@ -49,8 +67,6 @@ begin
   -- The first frame passes through while training. The 64-clock bin clear
   -- after reset also flushes stale valid bits from the cluster engine.
   push <= accept when trained='0' else dst.valid;
-  entry <= s_sof & s_eol & s_data when trained='0' else dst.sof & dst.eol &
-           dst.red(9 downto 2) & dst.green(9 downto 2) & dst.blue(9 downto 2);
   m_valid <= '1' when filled > 0 else '0';
   m_sof <= fifo(head)(25); m_eol <= fifo(head)(24); m_data <= fifo(head)(23 downto 0);
   pop <= m_valid and m_ready;
@@ -58,12 +74,26 @@ begin
   process(clk)
   begin
     if rising_edge(clk) then
-      if rst_n='0' then head <= 0; tail <= 0; filled <= 0; reserved <= 0; line <= 0;
+      if rst_n='0' then input_slot <= 0; head <= 0; tail <= 0; filled <= 0; reserved <= 0; line <= 0;
       else
         if accept='1' and s_eol='1' then
           if last_pixel='1' then line <= 0; else line <= line+1; end if;
         end if;
-        if push='1' then fifo(tail) <= entry; tail <= (tail+1) mod DEPTH; end if;
+        if accept='1' then
+          surfaces(input_slot) <= s_data;
+          input_slot <= (input_slot+1) mod DEPTH;
+        end if;
+        if push='1' then
+          if trained='0' then
+            fifo(tail) <= s_sof & s_eol & s_data;
+          else
+            fifo(tail) <= dst.sof & dst.eol &
+              guide(surfaces(tail)(23 downto 16), dst.red(9 downto 2)) &
+              guide(surfaces(tail)(15 downto 8), dst.green(9 downto 2)) &
+              guide(surfaces(tail)(7 downto 0), dst.blue(9 downto 2));
+          end if;
+          tail <= (tail+1) mod DEPTH;
+        end if;
         if pop='1' then head <= (head+1) mod DEPTH; end if;
         if push='1' and pop='0' then filled <= filled+1;
         elsif push='0' and pop='1' then filled <= filled-1; end if;

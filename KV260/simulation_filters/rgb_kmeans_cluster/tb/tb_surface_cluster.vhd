@@ -60,9 +60,11 @@ begin
         end loop;
         expected(25 downto 24) := flag(n=0) & flag(n mod WIDTH=WIDTH-1);
         if frame=0 then expected(23 downto 0) := query(n);
-        elsif frame=2 then expected(23 downto 0) := x"1010e0";
-        elsif n mod 3=0 then expected(23 downto 0) := x"e01010";
-        else expected(23 downto 0) := x"10e010"; end if;
+        elsif frame=2 then
+          if n mod 3=0 then expected(23 downto 0) := x"f71013";
+          else expected(23 downto 0) := x"10f713"; end if;
+        elsif n mod 3=0 then expected(23 downto 0) := x"f71010";
+        else expected(23 downto 0) := x"10f710"; end if;
         assert (ms & ml & md)=expected report "Pixel mismatch, frame " & integer'image(frame)
           & " pixel " & integer'image(n) & " actual " & to_hstring(md) severity failure;
       end loop;

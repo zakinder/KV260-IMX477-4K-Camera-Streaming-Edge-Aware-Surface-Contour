@@ -22,7 +22,7 @@ entity pic2_filter_axis is
     G_MEDIUM_STEP : positive := 3;
     G_COARSE_STEP : positive := 6;
     G_CONTOUR_STEP : positive := 6;
-    G_CHROMA_Q8 : natural range 256 to 384 := 384
+    G_CHROMA_Q8 : natural range 256 to 384 := 256
   );
   port (
     -- Clock, Synchronous Active-Low Reset, and Active Frame Geometry
