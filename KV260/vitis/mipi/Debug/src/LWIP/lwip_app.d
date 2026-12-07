@@ -46,7 +46,8 @@ src/LWIP/lwip_app.o src/LWIP/lwip_app.o: ../src/LWIP/lwip_app.c \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/lwip/inet.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xil_cache.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/lwip/dhcp.h \
- ../src/LWIP/../SDCARD/bmp.h ../src/LWIP/../VDMA/vdma.h \
+ ../src/LWIP/../SDCARD/bmp.h r:\kv260\vitis\mipi\src\config.h \
+ ../src/LWIP/../VDMA/vdma.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xaxivdma.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xaxivdma_hw.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xil_io.h \
@@ -117,6 +118,7 @@ R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wra
 R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xil_cache.h:
 R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/lwip/dhcp.h:
 ../src/LWIP/../SDCARD/bmp.h:
+r:\kv260\vitis\mipi\src\config.h:
 ../src/LWIP/../VDMA/vdma.h:
 R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xaxivdma.h:
 R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xaxivdma_hw.h:

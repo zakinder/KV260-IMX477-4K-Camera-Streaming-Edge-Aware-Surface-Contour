@@ -67,13 +67,13 @@
     <Option Name="WTVcsLaunchSim" Val="0"/>
     <Option Name="WTRivieraLaunchSim" Val="0"/>
     <Option Name="WTActivehdlLaunchSim" Val="0"/>
-    <Option Name="WTXSimExportSim" Val="9"/>
-    <Option Name="WTModelSimExportSim" Val="9"/>
-    <Option Name="WTQuestaExportSim" Val="9"/>
+    <Option Name="WTXSimExportSim" Val="11"/>
+    <Option Name="WTModelSimExportSim" Val="11"/>
+    <Option Name="WTQuestaExportSim" Val="11"/>
     <Option Name="WTIesExportSim" Val="0"/>
-    <Option Name="WTVcsExportSim" Val="9"/>
-    <Option Name="WTRivieraExportSim" Val="9"/>
-    <Option Name="WTActivehdlExportSim" Val="9"/>
+    <Option Name="WTVcsExportSim" Val="11"/>
+    <Option Name="WTRivieraExportSim" Val="11"/>
+    <Option Name="WTActivehdlExportSim" Val="11"/>
     <Option Name="GenerateIPUpgradeLog" Val="TRUE"/>
     <Option Name="XSimRadix" Val="hex"/>
     <Option Name="XSimTimeUnit" Val="ns"/>
@@ -97,29 +97,11 @@
           <Attr Name="UsedIn" Val="implementation"/>
           <Attr Name="UsedIn" Val="simulation"/>
         </FileInfo>
-        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/kv260_video_vfp_0_0/kv260_video_vfp_0_0.xci">
-          <Proxy FileSetName="kv260_video_vfp_0_0"/>
-        </CompFileExtendedInfo>
-        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/kv260_video_clk_wiz_0_0/kv260_video_clk_wiz_0_0.xci">
-          <Proxy FileSetName="kv260_video_clk_wiz_0_0"/>
-        </CompFileExtendedInfo>
-        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_2/bd_c4a8_rx_0.xci">
-          <Proxy FileSetName="bd_c4a8_rx_0"/>
-        </CompFileExtendedInfo>
-        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_3/bd_c4a8_phy_0.xci">
-          <Proxy FileSetName="bd_c4a8_phy_0"/>
-        </CompFileExtendedInfo>
-        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_4/bd_c4a8_vfb_0_0.xci">
-          <Proxy FileSetName="bd_c4a8_vfb_0_0"/>
-        </CompFileExtendedInfo>
-        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_0/bd_c4a8_r_sync_0.xci">
-          <Proxy FileSetName="bd_c4a8_r_sync_0"/>
-        </CompFileExtendedInfo>
-        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_1/bd_c4a8_vfb_sync_0.xci">
-          <Proxy FileSetName="bd_c4a8_vfb_sync_0"/>
-        </CompFileExtendedInfo>
         <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/kv260_video_mipi_csi2_rx_subsyst_0_0/kv260_video_mipi_csi2_rx_subsyst_0_0.xci">
           <Proxy FileSetName="kv260_video_mipi_csi2_rx_subsyst_0_0"/>
+        </CompFileExtendedInfo>
+        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_3/bd_04f9_vfb_0_0.xci">
+          <Proxy FileSetName="bd_04f9_vfb_0_0"/>
         </CompFileExtendedInfo>
         <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_2/bd_04f9_phy_0.xci">
           <Proxy FileSetName="bd_04f9_phy_0"/>
@@ -127,8 +109,23 @@
         <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_1/bd_04f9_rx_0.xci">
           <Proxy FileSetName="bd_04f9_rx_0"/>
         </CompFileExtendedInfo>
-        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_3/bd_04f9_vfb_0_0.xci">
-          <Proxy FileSetName="bd_04f9_vfb_0_0"/>
+        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_4/bd_c4a8_vfb_0_0.xci">
+          <Proxy FileSetName="bd_c4a8_vfb_0_0"/>
+        </CompFileExtendedInfo>
+        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_1/bd_c4a8_vfb_sync_0.xci">
+          <Proxy FileSetName="bd_c4a8_vfb_sync_0"/>
+        </CompFileExtendedInfo>
+        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_0/bd_c4a8_r_sync_0.xci">
+          <Proxy FileSetName="bd_c4a8_r_sync_0"/>
+        </CompFileExtendedInfo>
+        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_3/bd_c4a8_phy_0.xci">
+          <Proxy FileSetName="bd_c4a8_phy_0"/>
+        </CompFileExtendedInfo>
+        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/ip_2/bd_c4a8_rx_0.xci">
+          <Proxy FileSetName="bd_c4a8_rx_0"/>
+        </CompFileExtendedInfo>
+        <CompFileExtendedInfo CompFileName="kv260_video.bd" FileRelPathName="ip/kv260_video_clk_wiz_0_0/kv260_video_clk_wiz_0_0.xci">
+          <Proxy FileSetName="kv260_video_clk_wiz_0_0"/>
         </CompFileExtendedInfo>
       </File>
       <File Path="$PGENDIR/sources_1/bd/kv260_video/hdl/kv260_video_wrapper.vhd">
@@ -246,12 +243,6 @@
         <Option Name="UseBlackboxStub" Val="1"/>
       </Config>
     </FileSet>
-    <FileSet Name="kv260_video_vfp_0_0" Type="BlockSrcs" RelSrcDir="$PSRCDIR/kv260_video_vfp_0_0" RelGenDir="$PGENDIR/kv260_video_vfp_0_0">
-      <Config>
-        <Option Name="TopModule" Val="kv260_video_vfp_0_0"/>
-        <Option Name="UseBlackboxStub" Val="1"/>
-      </Config>
-    </FileSet>
   </FileSets>
   <Simulators>
     <Simulator Name="XSim">
@@ -284,9 +275,7 @@
     </Run>
     <Run Id="kv260_video_clk_wiz_0_0_synth_1" Type="Ft3:Synth" SrcSet="kv260_video_clk_wiz_0_0" Part="xck26-sfvc784-2LV-c" ConstrsSet="kv260_video_clk_wiz_0_0" Description="Vivado Synthesis Defaults" AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" Dir="$PRUNDIR/kv260_video_clk_wiz_0_0_synth_1" IncludeInArchive="true" IsChild="false" AutoIncrementalDir="$PSRCDIR/utils_1/imports/kv260_video_clk_wiz_0_0_synth_1" AutoRQSDir="$PSRCDIR/utils_1/imports/kv260_video_clk_wiz_0_0_synth_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022">
-          <Desc>Vivado Synthesis Defaults</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022"/>
         <Step Id="synth_design"/>
       </Strategy>
       <GeneratedRun Dir="$PRUNDIR" File="gen_run.xml"/>
@@ -296,9 +285,7 @@
     </Run>
     <Run Id="bd_c4a8_rx_0_synth_1" Type="Ft3:Synth" SrcSet="bd_c4a8_rx_0" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_c4a8_rx_0" Description="Vivado Synthesis Defaults" AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" Dir="$PRUNDIR/bd_c4a8_rx_0_synth_1" IncludeInArchive="true" IsChild="false" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_c4a8_rx_0_synth_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_c4a8_rx_0_synth_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022">
-          <Desc>Vivado Synthesis Defaults</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022"/>
         <Step Id="synth_design"/>
       </Strategy>
       <GeneratedRun Dir="$PRUNDIR" File="gen_run.xml"/>
@@ -308,9 +295,7 @@
     </Run>
     <Run Id="bd_c4a8_phy_0_synth_1" Type="Ft3:Synth" SrcSet="bd_c4a8_phy_0" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_c4a8_phy_0" Description="Vivado Synthesis Defaults" AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" Dir="$PRUNDIR/bd_c4a8_phy_0_synth_1" IncludeInArchive="true" IsChild="false" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_c4a8_phy_0_synth_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_c4a8_phy_0_synth_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022">
-          <Desc>Vivado Synthesis Defaults</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022"/>
         <Step Id="synth_design"/>
       </Strategy>
       <GeneratedRun Dir="$PRUNDIR" File="gen_run.xml"/>
@@ -320,9 +305,7 @@
     </Run>
     <Run Id="bd_c4a8_vfb_0_0_synth_1" Type="Ft3:Synth" SrcSet="bd_c4a8_vfb_0_0" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_c4a8_vfb_0_0" Description="Vivado Synthesis Defaults" AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" Dir="$PRUNDIR/bd_c4a8_vfb_0_0_synth_1" IncludeInArchive="true" IsChild="false" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_c4a8_vfb_0_0_synth_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_c4a8_vfb_0_0_synth_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022">
-          <Desc>Vivado Synthesis Defaults</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022"/>
         <Step Id="synth_design"/>
       </Strategy>
       <GeneratedRun Dir="$PRUNDIR" File="gen_run.xml"/>
@@ -332,9 +315,7 @@
     </Run>
     <Run Id="bd_c4a8_r_sync_0_synth_1" Type="Ft3:Synth" SrcSet="bd_c4a8_r_sync_0" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_c4a8_r_sync_0" Description="Vivado Synthesis Defaults" AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" Dir="$PRUNDIR/bd_c4a8_r_sync_0_synth_1" IncludeInArchive="true" IsChild="false" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_c4a8_r_sync_0_synth_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_c4a8_r_sync_0_synth_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022">
-          <Desc>Vivado Synthesis Defaults</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022"/>
         <Step Id="synth_design"/>
       </Strategy>
       <GeneratedRun Dir="$PRUNDIR" File="gen_run.xml"/>
@@ -344,9 +325,7 @@
     </Run>
     <Run Id="bd_c4a8_vfb_sync_0_synth_1" Type="Ft3:Synth" SrcSet="bd_c4a8_vfb_sync_0" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_c4a8_vfb_sync_0" Description="Vivado Synthesis Defaults" AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" Dir="$PRUNDIR/bd_c4a8_vfb_sync_0_synth_1" IncludeInArchive="true" IsChild="false" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_c4a8_vfb_sync_0_synth_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_c4a8_vfb_sync_0_synth_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022">
-          <Desc>Vivado Synthesis Defaults</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022"/>
         <Step Id="synth_design"/>
       </Strategy>
       <GeneratedRun Dir="$PRUNDIR" File="gen_run.xml"/>
@@ -356,9 +335,7 @@
     </Run>
     <Run Id="kv260_video_mipi_csi2_rx_subsyst_0_0_synth_1" Type="Ft3:Synth" SrcSet="kv260_video_mipi_csi2_rx_subsyst_0_0" Part="xck26-sfvc784-2LV-c" ConstrsSet="kv260_video_mipi_csi2_rx_subsyst_0_0" Description="Vivado Synthesis Defaults" AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" Dir="$PRUNDIR/kv260_video_mipi_csi2_rx_subsyst_0_0_synth_1" IncludeInArchive="true" IsChild="false" AutoIncrementalDir="$PSRCDIR/utils_1/imports/kv260_video_mipi_csi2_rx_subsyst_0_0_synth_1" AutoRQSDir="$PSRCDIR/utils_1/imports/kv260_video_mipi_csi2_rx_subsyst_0_0_synth_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022">
-          <Desc>Vivado Synthesis Defaults</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022"/>
         <Step Id="synth_design"/>
       </Strategy>
       <GeneratedRun Dir="$PRUNDIR" File="gen_run.xml"/>
@@ -368,9 +345,7 @@
     </Run>
     <Run Id="bd_04f9_phy_0_synth_1" Type="Ft3:Synth" SrcSet="bd_04f9_phy_0" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_04f9_phy_0" Description="Vivado Synthesis Defaults" AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" Dir="$PRUNDIR/bd_04f9_phy_0_synth_1" IncludeInArchive="true" IsChild="false" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_04f9_phy_0_synth_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_04f9_phy_0_synth_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022">
-          <Desc>Vivado Synthesis Defaults</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022"/>
         <Step Id="synth_design"/>
       </Strategy>
       <GeneratedRun Dir="$PRUNDIR" File="gen_run.xml"/>
@@ -380,9 +355,7 @@
     </Run>
     <Run Id="bd_04f9_rx_0_synth_1" Type="Ft3:Synth" SrcSet="bd_04f9_rx_0" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_04f9_rx_0" Description="Vivado Synthesis Defaults" AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" Dir="$PRUNDIR/bd_04f9_rx_0_synth_1" IncludeInArchive="true" IsChild="false" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_04f9_rx_0_synth_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_04f9_rx_0_synth_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022">
-          <Desc>Vivado Synthesis Defaults</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022"/>
         <Step Id="synth_design"/>
       </Strategy>
       <GeneratedRun Dir="$PRUNDIR" File="gen_run.xml"/>
@@ -392,21 +365,7 @@
     </Run>
     <Run Id="bd_04f9_vfb_0_0_synth_1" Type="Ft3:Synth" SrcSet="bd_04f9_vfb_0_0" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_04f9_vfb_0_0" Description="Vivado Synthesis Defaults" AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" Dir="$PRUNDIR/bd_04f9_vfb_0_0_synth_1" IncludeInArchive="true" IsChild="false" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_04f9_vfb_0_0_synth_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_04f9_vfb_0_0_synth_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022">
-          <Desc>Vivado Synthesis Defaults</Desc>
-        </StratHandle>
-        <Step Id="synth_design"/>
-      </Strategy>
-      <GeneratedRun Dir="$PRUNDIR" File="gen_run.xml"/>
-      <ReportStrategy Name="Vivado Synthesis Default Reports" Flow="Vivado Synthesis 2022"/>
-      <Report Name="ROUTE_DESIGN.REPORT_METHODOLOGY" Enabled="1"/>
-      <RQSFiles/>
-    </Run>
-    <Run Id="kv260_video_vfp_0_0_synth_1" Type="Ft3:Synth" SrcSet="kv260_video_vfp_0_0" Part="xck26-sfvc784-2LV-c" ConstrsSet="kv260_video_vfp_0_0" Description="Vivado Synthesis Defaults" AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" Dir="$PRUNDIR/kv260_video_vfp_0_0_synth_1" IncludeInArchive="true" IsChild="false" AutoIncrementalDir="$PSRCDIR/utils_1/imports/kv260_video_vfp_0_0_synth_1" AutoRQSDir="$PSRCDIR/utils_1/imports/kv260_video_vfp_0_0_synth_1">
-      <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022">
-          <Desc>Vivado Synthesis Defaults</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2022"/>
         <Step Id="synth_design"/>
       </Strategy>
       <GeneratedRun Dir="$PRUNDIR" File="gen_run.xml"/>
@@ -434,9 +393,7 @@
     </Run>
     <Run Id="kv260_video_clk_wiz_0_0_impl_1" Type="Ft2:EntireDesign" Part="xck26-sfvc784-2LV-c" ConstrsSet="kv260_video_clk_wiz_0_0" Description="Default settings for Implementation." AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" SynthRun="kv260_video_clk_wiz_0_0_synth_1" IncludeInArchive="false" IsChild="false" GenFullBitstream="true" AutoIncrementalDir="$PSRCDIR/utils_1/imports/kv260_video_clk_wiz_0_0_impl_1" AutoRQSDir="$PSRCDIR/utils_1/imports/kv260_video_clk_wiz_0_0_impl_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022">
-          <Desc>Default settings for Implementation.</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022"/>
         <Step Id="init_design"/>
         <Step Id="opt_design"/>
         <Step Id="power_opt_design"/>
@@ -453,9 +410,7 @@
     </Run>
     <Run Id="bd_c4a8_rx_0_impl_1" Type="Ft2:EntireDesign" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_c4a8_rx_0" Description="Default settings for Implementation." AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" SynthRun="bd_c4a8_rx_0_synth_1" IncludeInArchive="false" IsChild="false" GenFullBitstream="true" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_c4a8_rx_0_impl_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_c4a8_rx_0_impl_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022">
-          <Desc>Default settings for Implementation.</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022"/>
         <Step Id="init_design"/>
         <Step Id="opt_design"/>
         <Step Id="power_opt_design"/>
@@ -472,9 +427,7 @@
     </Run>
     <Run Id="bd_c4a8_phy_0_impl_1" Type="Ft2:EntireDesign" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_c4a8_phy_0" Description="Default settings for Implementation." AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" SynthRun="bd_c4a8_phy_0_synth_1" IncludeInArchive="false" IsChild="false" GenFullBitstream="true" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_c4a8_phy_0_impl_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_c4a8_phy_0_impl_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022">
-          <Desc>Default settings for Implementation.</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022"/>
         <Step Id="init_design"/>
         <Step Id="opt_design"/>
         <Step Id="power_opt_design"/>
@@ -491,9 +444,7 @@
     </Run>
     <Run Id="bd_c4a8_vfb_0_0_impl_1" Type="Ft2:EntireDesign" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_c4a8_vfb_0_0" Description="Default settings for Implementation." AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" SynthRun="bd_c4a8_vfb_0_0_synth_1" IncludeInArchive="false" IsChild="false" GenFullBitstream="true" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_c4a8_vfb_0_0_impl_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_c4a8_vfb_0_0_impl_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022">
-          <Desc>Default settings for Implementation.</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022"/>
         <Step Id="init_design"/>
         <Step Id="opt_design"/>
         <Step Id="power_opt_design"/>
@@ -510,9 +461,7 @@
     </Run>
     <Run Id="bd_c4a8_r_sync_0_impl_1" Type="Ft2:EntireDesign" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_c4a8_r_sync_0" Description="Default settings for Implementation." AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" SynthRun="bd_c4a8_r_sync_0_synth_1" IncludeInArchive="false" IsChild="false" GenFullBitstream="true" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_c4a8_r_sync_0_impl_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_c4a8_r_sync_0_impl_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022">
-          <Desc>Default settings for Implementation.</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022"/>
         <Step Id="init_design"/>
         <Step Id="opt_design"/>
         <Step Id="power_opt_design"/>
@@ -529,9 +478,7 @@
     </Run>
     <Run Id="bd_c4a8_vfb_sync_0_impl_1" Type="Ft2:EntireDesign" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_c4a8_vfb_sync_0" Description="Default settings for Implementation." AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" SynthRun="bd_c4a8_vfb_sync_0_synth_1" IncludeInArchive="false" IsChild="false" GenFullBitstream="true" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_c4a8_vfb_sync_0_impl_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_c4a8_vfb_sync_0_impl_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022">
-          <Desc>Default settings for Implementation.</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022"/>
         <Step Id="init_design"/>
         <Step Id="opt_design"/>
         <Step Id="power_opt_design"/>
@@ -548,9 +495,7 @@
     </Run>
     <Run Id="kv260_video_mipi_csi2_rx_subsyst_0_0_impl_1" Type="Ft2:EntireDesign" Part="xck26-sfvc784-2LV-c" ConstrsSet="kv260_video_mipi_csi2_rx_subsyst_0_0" Description="Default settings for Implementation." AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" SynthRun="kv260_video_mipi_csi2_rx_subsyst_0_0_synth_1" IncludeInArchive="false" IsChild="false" GenFullBitstream="true" AutoIncrementalDir="$PSRCDIR/utils_1/imports/kv260_video_mipi_csi2_rx_subsyst_0_0_impl_1" AutoRQSDir="$PSRCDIR/utils_1/imports/kv260_video_mipi_csi2_rx_subsyst_0_0_impl_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022">
-          <Desc>Default settings for Implementation.</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022"/>
         <Step Id="init_design"/>
         <Step Id="opt_design"/>
         <Step Id="power_opt_design"/>
@@ -567,9 +512,7 @@
     </Run>
     <Run Id="bd_04f9_phy_0_impl_1" Type="Ft2:EntireDesign" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_04f9_phy_0" Description="Default settings for Implementation." AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" SynthRun="bd_04f9_phy_0_synth_1" IncludeInArchive="false" IsChild="false" GenFullBitstream="true" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_04f9_phy_0_impl_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_04f9_phy_0_impl_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022">
-          <Desc>Default settings for Implementation.</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022"/>
         <Step Id="init_design"/>
         <Step Id="opt_design"/>
         <Step Id="power_opt_design"/>
@@ -586,9 +529,7 @@
     </Run>
     <Run Id="bd_04f9_rx_0_impl_1" Type="Ft2:EntireDesign" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_04f9_rx_0" Description="Default settings for Implementation." AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" SynthRun="bd_04f9_rx_0_synth_1" IncludeInArchive="false" IsChild="false" GenFullBitstream="true" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_04f9_rx_0_impl_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_04f9_rx_0_impl_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022">
-          <Desc>Default settings for Implementation.</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022"/>
         <Step Id="init_design"/>
         <Step Id="opt_design"/>
         <Step Id="power_opt_design"/>
@@ -605,28 +546,7 @@
     </Run>
     <Run Id="bd_04f9_vfb_0_0_impl_1" Type="Ft2:EntireDesign" Part="xck26-sfvc784-2LV-c" ConstrsSet="bd_04f9_vfb_0_0" Description="Default settings for Implementation." AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" SynthRun="bd_04f9_vfb_0_0_synth_1" IncludeInArchive="false" IsChild="false" GenFullBitstream="true" AutoIncrementalDir="$PSRCDIR/utils_1/imports/bd_04f9_vfb_0_0_impl_1" AutoRQSDir="$PSRCDIR/utils_1/imports/bd_04f9_vfb_0_0_impl_1">
       <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022">
-          <Desc>Default settings for Implementation.</Desc>
-        </StratHandle>
-        <Step Id="init_design"/>
-        <Step Id="opt_design"/>
-        <Step Id="power_opt_design"/>
-        <Step Id="place_design"/>
-        <Step Id="post_place_power_opt_design"/>
-        <Step Id="phys_opt_design"/>
-        <Step Id="route_design"/>
-        <Step Id="post_route_phys_opt_design"/>
-        <Step Id="write_bitstream"/>
-      </Strategy>
-      <ReportStrategy Name="Vivado Implementation Default Reports" Flow="Vivado Implementation 2022"/>
-      <Report Name="ROUTE_DESIGN.REPORT_METHODOLOGY" Enabled="1"/>
-      <RQSFiles/>
-    </Run>
-    <Run Id="kv260_video_vfp_0_0_impl_1" Type="Ft2:EntireDesign" Part="xck26-sfvc784-2LV-c" ConstrsSet="kv260_video_vfp_0_0" Description="Default settings for Implementation." AutoIncrementalCheckpoint="false" WriteIncrSynthDcp="false" SynthRun="kv260_video_vfp_0_0_synth_1" IncludeInArchive="false" IsChild="false" GenFullBitstream="true" AutoIncrementalDir="$PSRCDIR/utils_1/imports/kv260_video_vfp_0_0_impl_1" AutoRQSDir="$PSRCDIR/utils_1/imports/kv260_video_vfp_0_0_impl_1">
-      <Strategy Version="1" Minor="2">
-        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022">
-          <Desc>Default settings for Implementation.</Desc>
-        </StratHandle>
+        <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2022"/>
         <Step Id="init_design"/>
         <Step Id="opt_design"/>
         <Step Id="power_opt_design"/>

@@ -23,7 +23,7 @@ eval( EAInclude(ISEJScriptLib) );
 
 
 // pre-commands:
-ISETouchFile( "write_bitstream", "begin" );
+ISETouchFile( "init_design", "begin" );
 ISEStep( "vivado",
          "-log kv260_video_wrapper.vdi -applog -m64 -product Vivado -messageDb vivado.pb -mode batch -source kv260_video_wrapper.tcl -notrace" );
 

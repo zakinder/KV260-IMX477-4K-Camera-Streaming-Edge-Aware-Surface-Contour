@@ -1,4 +1,5 @@
-src/VDMA/vdma.o src/VDMA/vdma.o: ../src/VDMA/vdma.c ../src/VDMA/vdma.h \
+src/VDMA/vdma.o src/VDMA/vdma.o: ../src/VDMA/vdma.c \
+ ../src/VDMA/../config.h ../src/VDMA/vdma.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xaxivdma.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xaxivdma_hw.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xil_types.h \
@@ -23,6 +24,7 @@ src/VDMA/vdma.o src/VDMA/vdma.o: ../src/VDMA/vdma.c ../src/VDMA/vdma.h \
  ../src/VDMA/../MENU/vfp_registers.h ../src/VDMA/../UART/uartio.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xil_types.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xil_io.h
+../src/VDMA/../config.h:
 ../src/VDMA/vdma.h:
 R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xaxivdma.h:
 R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xaxivdma_hw.h:

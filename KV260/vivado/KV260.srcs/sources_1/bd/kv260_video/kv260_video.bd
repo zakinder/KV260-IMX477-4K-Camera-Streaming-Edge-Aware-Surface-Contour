@@ -7,8 +7,7 @@
       "name": "kv260_video",
       "rev_ctrl_bd_flag": "RevCtrlBdOff",
       "synth_flow_mode": "Hierarchical",
-      "tool_version": "2022.1",
-      "validated": "true"
+      "tool_version": "2022.1"
     },
     "design_tree": {
       "PS_VIDEO": {
@@ -55,8 +54,6 @@
           "rst_clk_wiz_ctrl": ""
         },
         "VIDEO_PIPELINE": {
-          "ila_0": "",
-          "ila_1": "",
           "v_axi4s_vid_out_0": "",
           "v_tc_0": "",
           "xlconstant_0": ""
@@ -537,10 +534,10 @@
                 "inst_hier_path": "PS_VIDEO/RX_VIDEO/vfp_0",
                 "parameters": {
                   "FRAME_HEIGHT": {
-                    "value": "2160"
+                    "value": "3040"
                   },
                   "FRAME_WIDTH": {
-                    "value": "3840"
+                    "value": "4096"
                   },
                   "revision_number": {
                     "value": "0x12032022"
@@ -4330,52 +4327,6 @@
               }
             },
             "components": {
-              "ila_0": {
-                "vlnv": "xilinx.com:ip:ila:6.2",
-                "xci_name": "kv260_video_ila_0_1",
-                "xci_path": "ip\\kv260_video_ila_0_1\\kv260_video_ila_0_1.xci",
-                "inst_hier_path": "PS_VIDEO/VIDEO_PIPELINE/ila_0",
-                "parameters": {
-                  "C_DATA_DEPTH": {
-                    "value": "8192"
-                  },
-                  "C_NUM_OF_PROBES": {
-                    "value": "9"
-                  },
-                  "C_SLOT_0_AXI_PROTOCOL": {
-                    "value": "AXI4S"
-                  }
-                }
-              },
-              "ila_1": {
-                "vlnv": "xilinx.com:ip:ila:6.2",
-                "xci_name": "kv260_video_ila_1_0",
-                "xci_path": "ip\\kv260_video_ila_1_0\\kv260_video_ila_1_0.xci",
-                "inst_hier_path": "PS_VIDEO/VIDEO_PIPELINE/ila_1",
-                "parameters": {
-                  "ALL_PROBE_SAME_MU_CNT": {
-                    "value": "1"
-                  },
-                  "C_DATA_DEPTH": {
-                    "value": "8192"
-                  },
-                  "C_ENABLE_ILA_AXI_MON": {
-                    "value": "false"
-                  },
-                  "C_MONITOR_TYPE": {
-                    "value": "Native"
-                  },
-                  "C_NUM_OF_PROBES": {
-                    "value": "4"
-                  },
-                  "C_PROBE0_MU_CNT": {
-                    "value": "1"
-                  },
-                  "C_PROBE1_WIDTH": {
-                    "value": "36"
-                  }
-                }
-              },
               "v_axi4s_vid_out_0": {
                 "vlnv": "xilinx.com:ip:v_axi4s_vid_out:4.0",
                 "xci_name": "kv260_video_v_axi4s_vid_out_0_0",
@@ -4427,8 +4378,7 @@
               "axis_subset_converter_0_M_AXIS": {
                 "interface_ports": [
                   "video_in",
-                  "v_axi4s_vid_out_0/video_in",
-                  "ila_0/SLOT_0_AXIS"
+                  "v_axi4s_vid_out_0/video_in"
                 ]
               },
               "ps8_0_axi_periph_M05_AXI": {
@@ -4448,7 +4398,6 @@
               "clk_wiz_0_clk_out1": {
                 "ports": [
                   "vid_io_out_clk",
-                  "ila_1/clk",
                   "v_axi4s_vid_out_0/vid_io_out_clk",
                   "v_tc_0/clk"
                 ]
@@ -4463,29 +4412,25 @@
               "v_axi4s_vid_out_0_vid_active_video": {
                 "ports": [
                   "v_axi4s_vid_out_0/vid_active_video",
-                  "vid_active_video",
-                  "ila_1/probe0"
+                  "vid_active_video"
                 ]
               },
               "v_axi4s_vid_out_0_vid_data": {
                 "ports": [
                   "v_axi4s_vid_out_0/vid_data",
-                  "vid_data",
-                  "ila_1/probe1"
+                  "vid_data"
                 ]
               },
               "v_axi4s_vid_out_0_vid_hsync": {
                 "ports": [
                   "v_axi4s_vid_out_0/vid_hsync",
-                  "vid_hsync",
-                  "ila_1/probe2"
+                  "vid_hsync"
                 ]
               },
               "v_axi4s_vid_out_0_vid_vsync": {
                 "ports": [
                   "v_axi4s_vid_out_0/vid_vsync",
-                  "vid_vsync",
-                  "ila_1/probe3"
+                  "vid_vsync"
                 ]
               },
               "v_axi4s_vid_out_0_vtg_ce": {
@@ -4506,7 +4451,6 @@
               "zynq_ultra_ps_e_0_pl_clk0": {
                 "ports": [
                   "s_axi_aclk",
-                  "ila_0/clk",
                   "v_axi4s_vid_out_0/aclk",
                   "v_tc_0/s_axi_aclk"
                 ]

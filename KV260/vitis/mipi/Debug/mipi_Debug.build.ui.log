@@ -1,6 +1,578 @@
-2026-11-20T21:57:46.930389900255-21:57:46 **** Incremental Build of configuration Debug for project mipi ****
+2026-12-07T02:33:21.755741800255-02:33:21 **** Incremental Build of configuration Debug for project mipi ****
 000-make all 
-000-make: Nothing to be done for 'all'.
+000-'Building file: ../src/VTC/vtc.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/VTC/vtc.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/VTC/vtc.d" -MT"src/VTC/vtc.o" -o "src/VTC/vtc.o" "../src/VTC/vtc.c"
+000-'Finished building: ../src/VTC/vtc.c'
+000-' '
+000-'Building file: ../src/VDMA/vdma.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/VDMA/vdma.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/VDMA/vdma.d" -MT"src/VDMA/vdma.o" -o "src/VDMA/vdma.o" "../src/VDMA/vdma.c"
+000-In file included from ../src/VDMA/vdma.c:6:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-../src/VDMA/vdma.c: In function 'vdma_write':
+000/mipi/src/VDMA/vdma.c181-1-1unused variable 'FrameCfg' [-Wunused-variable]1-../src/VDMA/vdma.c:181:31: warning: unused variable 'FrameCfg' [-Wunused-variable]
+000-  181 |         XAxiVdma_FrameCounter FrameCfg;
+000-      |                               ^~~~~~~~
+000-../src/VDMA/vdma.c: In function 'fetch_rgb_data':
+000/mipi/src/VDMA/vdma.c251-1-1cast to pointer from integer of different size [-Wint-to-pointer-cast]1-../src/VDMA/vdma.c:251:30: warning: cast to pointer from integer of different size [-Wint-to-pointer-cast]
+000-  251 |         Xuint32 *pS2MM_Mem = (Xuint32 *)XAxiVdma_ReadReg(XPAR_PS_VIDEO_V_DMA_AXI_VDMA_0_BASEADDR, XAXIVDMA_S2MM_ADDR_OFFSET+XAXIVDMA_START_ADDR_OFFSET);
+000-      |                              ^
+000/mipi/src/VDMA/vdma.c252-1-1cast to pointer from integer of different size [-Wint-to-pointer-cast]1-../src/VDMA/vdma.c:252:30: warning: cast to pointer from integer of different size [-Wint-to-pointer-cast]
+000-  252 |         Xuint32 *pMM2S_Mem = (Xuint32 *)XAxiVdma_ReadReg(XPAR_PS_VIDEO_V_DMA_AXI_VDMA_0_BASEADDR, XAXIVDMA_MM2S_ADDR_OFFSET+XAXIVDMA_START_ADDR_OFFSET+4);
+000-      |                              ^
+000/mipi/src/VDMA/vdma.c253-1-1cast to pointer from integer of different size [-Wint-to-pointer-cast]1-../src/VDMA/vdma.c:253:30: warning: cast to pointer from integer of different size [-Wint-to-pointer-cast]
+000-  253 |         Xuint32 *pMM2S2Mem = (Xuint32 *)XAxiVdma_ReadReg(XPAR_PS_VIDEO_V_DMA_AXI_VDMA_0_BASEADDR, XAXIVDMA_MM2S_ADDR_OFFSET+XAXIVDMA_START_ADDR_OFFSET+8);
+000-      |                              ^
+000/mipi/src/VDMA/vdma.c253-1-1unused variable 'pMM2S2Mem' [-Wunused-variable]1-../src/VDMA/vdma.c:253:18: warning: unused variable 'pMM2S2Mem' [-Wunused-variable]
+000-  253 |         Xuint32 *pMM2S2Mem = (Xuint32 *)XAxiVdma_ReadReg(XPAR_PS_VIDEO_V_DMA_AXI_VDMA_0_BASEADDR, XAXIVDMA_MM2S_ADDR_OFFSET+XAXIVDMA_START_ADDR_OFFSET+8);
+000-      |                  ^~~~~~~~~
+000/mipi/src/VDMA/vdma.c237-1-1unused variable 'Status' [-Wunused-variable]1-../src/VDMA/vdma.c:237:13: warning: unused variable 'Status' [-Wunused-variable]
+000-  237 |         int Status;
+000-      |             ^~~~~~
+000/mipi/src/VDMA/vdma.c236-1-1unused variable 'vdmaDMA' [-Wunused-variable]1-../src/VDMA/vdma.c:236:27: warning: unused variable 'vdmaDMA' [-Wunused-variable]
+000-  236 |         XAxiVdma_DmaSetup vdmaDMA;
+000-      |                           ^~~~~~~
+000/mipi/src/VDMA/vdma.c235-1-1unused variable 'Config' [-Wunused-variable]1-../src/VDMA/vdma.c:235:26: warning: unused variable 'Config' [-Wunused-variable]
+000-  235 |         XAxiVdma_Config *Config;
+000-      |                          ^~~~~~
+000/mipi/src/VDMA/vdma.c234-1-1unused variable 'Vdma' [-Wunused-variable]1-../src/VDMA/vdma.c:234:18: warning: unused variable 'Vdma' [-Wunused-variable]
+000-  234 |         XAxiVdma Vdma;
+000-      |                  ^~~~
+000-'Finished building: ../src/VDMA/vdma.c'
+000-' '
+000-'Building file: ../src/UART/uartio.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/UART/uartio.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/UART/uartio.d" -MT"src/UART/uartio.o" -o "src/UART/uartio.o" "../src/UART/uartio.c"
+000-../src/UART/uartio.c: In function 'char_to_uart':
+000/mipi/src/UART/uartio.c105-1-1too many arguments for format [-Wformat-extra-args]1-../src/UART/uartio.c:105:12: warning: too many arguments for format [-Wformat-extra-args]
+000-  105 |     printf("\r>>\r\n", nReturnVal);
+000-      |            ^~~~~~~~~~
+000/mipi/src/UART/uartio.c106-1-1returning 'char' from a function with return type 'char *' makes pointer from integer without a cast [-Wint-conversion]1-../src/UART/uartio.c:106:12: warning: returning 'char' from a function with return type 'char *' makes pointer from integer without a cast [-Wint-conversion]
+000-  106 |     return (nReturnVal);
+000-      |            ^
+000-../src/UART/uartio.c: In function 'uart_prompt_io':
+000/mipi/src/UART/uartio.c196-1-1too many arguments for format [-Wformat-extra-args]1-../src/UART/uartio.c:196:12: warning: too many arguments for format [-Wformat-extra-args]
+000-  196 |     printf("\r>>\r\n", nReturnVal);
+000-      |            ^~~~~~~~~~
+000-../src/UART/uartio.c: In function 'uartvalue':
+000/mipi/src/UART/uartio.c270-1-1format '%s' expects argument of type 'char *', but argument 2 has type 'u32' {aka 'unsigned int'} [-Wformat=]1-../src/UART/uartio.c:270:27: warning: format '%s' expects argument of type 'char *', but argument 2 has type 'u32' {aka 'unsigned int'} [-Wformat=]
+000-  270 |     printf("uarttester = %s\r\n", ascii_char);
+000-      |                          ~^       ~~~~~~~~~~
+000-      |                           |       |
+000-      |                           char *  u32 {aka unsigned int}
+000-      |                          %d
+000-../src/UART/uartio.c: In function 'keyArrow1Select':
+000/mipi/src/UART/uartio.c392-1-1variable 'filterNumber' set but not used [-Wunused-but-set-variable]1-../src/UART/uartio.c:392:9: warning: variable 'filterNumber' set but not used [-Wunused-but-set-variable]
+000-  392 |     int filterNumber = 0;
+000-      |         ^~~~~~~~~~~~
+000-'Finished building: ../src/UART/uartio.c'
+000-' '
+000-'Building file: ../src/SENSORS_CONFIG/OV5647/ov5647.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/SENSORS_CONFIG/OV5647/ov5647.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/SENSORS_CONFIG/OV5647/ov5647.d" -MT"src/SENSORS_CONFIG/OV5647/ov5647.o" -o "src/SENSORS_CONFIG/OV5647/ov5647.o" "../src/SENSORS_CONFIG/OV5647/ov5647.c"
+000-'Finished building: ../src/SENSORS_CONFIG/OV5647/ov5647.c'
+000-' '
+000-'Building file: ../src/SENSORS_CONFIG/OV5640/ov5640.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/SENSORS_CONFIG/OV5640/ov5640.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/SENSORS_CONFIG/OV5640/ov5640.d" -MT"src/SENSORS_CONFIG/OV5640/ov5640.o" -o "src/SENSORS_CONFIG/OV5640/ov5640.o" "../src/SENSORS_CONFIG/OV5640/ov5640.c"
+000-'Finished building: ../src/SENSORS_CONFIG/OV5640/ov5640.c'
+000-' '
+000-'Building file: ../src/SENSORS_CONFIG/IMX682/imx682.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/SENSORS_CONFIG/IMX682/imx682.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/SENSORS_CONFIG/IMX682/imx682.d" -MT"src/SENSORS_CONFIG/IMX682/imx682.o" -o "src/SENSORS_CONFIG/IMX682/imx682.o" "../src/SENSORS_CONFIG/IMX682/imx682.c"
+000-In file included from ../src/SENSORS_CONFIG/IMX682/imx682.h:2,
+000-                 from ../src/SENSORS_CONFIG/IMX682/imx682.c:9:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-../src/SENSORS_CONFIG/IMX682/imx682.c: In function 'imx682_sensor_init':
+000/mipi/src/SENSORS_CONFIG/IMX682/imx682.c6104-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/IMX682/imx682.c:6104:1: warning: control reaches end of non-void function [-Wreturn-type]
+000- 6104 | }
+000-      | ^
+000-'Finished building: ../src/SENSORS_CONFIG/IMX682/imx682.c'
+000-' '
+000-'Building file: ../src/SENSORS_CONFIG/IMX519/imx519.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/SENSORS_CONFIG/IMX519/imx519.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/SENSORS_CONFIG/IMX519/imx519.d" -MT"src/SENSORS_CONFIG/IMX519/imx519.o" -o "src/SENSORS_CONFIG/IMX519/imx519.o" "../src/SENSORS_CONFIG/IMX519/imx519.c"
+000-In file included from ../src/SENSORS_CONFIG/IMX519/imx519.h:3,
+000-                 from ../src/SENSORS_CONFIG/IMX519/imx519.c:10:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-../src/SENSORS_CONFIG/IMX519/imx519.c: In function 'imx519_sensor_init':
+000/mipi/src/SENSORS_CONFIG/IMX519/imx519.c759-1-1implicit declaration of function 'imx_477_sensor_write_array'; did you mean 'imx_519_sensor_write_array'? [-Wimplicit-function-declaration]1-../src/SENSORS_CONFIG/IMX519/imx519.c:759:13: warning: implicit declaration of function 'imx_477_sensor_write_array'; did you mean 'imx_519_sensor_write_array'? [-Wimplicit-function-declaration]
+000-  759 |             imx_477_sensor_write_array(IicInstance,cfg_imx519_mode_2328x1748_regs);
+000-      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~
+000-      |             imx_519_sensor_write_array
+000/mipi/src/SENSORS_CONFIG/IMX519/imx519.c774-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/IMX519/imx519.c:774:1: warning: control reaches end of non-void function [-Wreturn-type]
+000-  774 | }
+000-      | ^
+000-'Finished building: ../src/SENSORS_CONFIG/IMX519/imx519.c'
+000-' '
+000-'Building file: ../src/SENSORS_CONFIG/IMX477/imx477.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/SENSORS_CONFIG/IMX477/imx477.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/SENSORS_CONFIG/IMX477/imx477.d" -MT"src/SENSORS_CONFIG/IMX477/imx477.o" -o "src/SENSORS_CONFIG/IMX477/imx477.o" "../src/SENSORS_CONFIG/IMX477/imx477.c"
+000-In file included from ../src/SENSORS_CONFIG/IMX477/imx477.h:3,
+000-                 from ../src/SENSORS_CONFIG/IMX477/imx477.c:9:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-../src/SENSORS_CONFIG/IMX477/imx477.c: In function 'imx477_sensor_init':
+000/mipi/src/SENSORS_CONFIG/IMX477/imx477.c3384-1-1implicit declaration of function 'scan_read' [-Wimplicit-function-declaration]1-../src/SENSORS_CONFIG/IMX477/imx477.c:3384:8: warning: implicit declaration of function 'scan_read' [-Wimplicit-function-declaration]
+000- 3384 |        scan_read(IicInstance, REG_MODEL_ID_MSB, &sensor_id[0],address);
+000-      |        ^~~~~~~~~
+000/mipi/src/SENSORS_CONFIG/IMX477/imx477.c3380-1-1variable 'flag' set but not used [-Wunused-but-set-variable]1-../src/SENSORS_CONFIG/IMX477/imx477.c:3380:9: warning: variable 'flag' set but not used [-Wunused-but-set-variable]
+000- 3380 |     int flag = 0;
+000-      |         ^~~~
+000/mipi/src/SENSORS_CONFIG/IMX477/imx477.c3439-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/IMX477/imx477.c:3439:1: warning: control reaches end of non-void function [-Wreturn-type]
+000- 3439 | }
+000-      | ^
+000-'Finished building: ../src/SENSORS_CONFIG/IMX477/imx477.c'
+000-' '
+000-'Building file: ../src/SENSORS_CONFIG/IMX219/imx219.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/SENSORS_CONFIG/IMX219/imx219.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/SENSORS_CONFIG/IMX219/imx219.d" -MT"src/SENSORS_CONFIG/IMX219/imx219.o" -o "src/SENSORS_CONFIG/IMX219/imx219.o" "../src/SENSORS_CONFIG/IMX219/imx219.c"
+000-In file included from ../src/SENSORS_CONFIG/IMX219/imx219.h:2,
+000-                 from ../src/SENSORS_CONFIG/IMX219/imx219.c:10:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-../src/SENSORS_CONFIG/IMX219/imx219.c: In function 'read_imx219_camera_reg':
+000/mipi/src/SENSORS_CONFIG/IMX219/imx219.c392-1-1variable 'Status' set but not used [-Wunused-but-set-variable]1-../src/SENSORS_CONFIG/IMX219/imx219.c:392:9: warning: variable 'Status' set but not used [-Wunused-but-set-variable]
+000-  392 |     int Status;
+000-      |         ^~~~~~
+000-../src/SENSORS_CONFIG/IMX219/imx219.c: In function 'write_imx219_camera_reg':
+000/mipi/src/SENSORS_CONFIG/IMX219/imx219.c389-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/IMX219/imx219.c:389:1: warning: control reaches end of non-void function [-Wreturn-type]
+000-  389 | }
+000-      | ^
+000-../src/SENSORS_CONFIG/IMX219/imx219.c: In function 'read_imx219_camera_reg':
+000/mipi/src/SENSORS_CONFIG/IMX219/imx219.c396-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/IMX219/imx219.c:396:1: warning: control reaches end of non-void function [-Wreturn-type]
+000-  396 | }
+000-      | ^
+000-../src/SENSORS_CONFIG/IMX219/imx219.c: In function 'write_read_imx219_camera_reg':
+000/mipi/src/SENSORS_CONFIG/IMX219/imx219.c401-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/IMX219/imx219.c:401:1: warning: control reaches end of non-void function [-Wreturn-type]
+000-  401 | }
+000-      | ^
+000-../src/SENSORS_CONFIG/IMX219/imx219.c: In function 'imx219_camera_sensor_init':
+000/mipi/src/SENSORS_CONFIG/IMX219/imx219.c493-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/IMX219/imx219.c:493:1: warning: control reaches end of non-void function [-Wreturn-type]
+000-  493 | }
+000-      | ^
+000-'Finished building: ../src/SENSORS_CONFIG/IMX219/imx219.c'
+000-' '
+000-'Building file: ../src/SENSORS_CONFIG/AR1335/ar1335.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/SENSORS_CONFIG/AR1335/ar1335.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/SENSORS_CONFIG/AR1335/ar1335.d" -MT"src/SENSORS_CONFIG/AR1335/ar1335.o" -o "src/SENSORS_CONFIG/AR1335/ar1335.o" "../src/SENSORS_CONFIG/AR1335/ar1335.c"
+000-In file included from ../src/SENSORS_CONFIG/AR1335/ar1335.h:2,
+000-                 from ../src/SENSORS_CONFIG/AR1335/ar1335.c:10:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-../src/SENSORS_CONFIG/AR1335/ar1335.c: In function 'ar1335_2bytes_read':
+000/mipi/src/SENSORS_CONFIG/AR1335/ar1335.c973-1-1implicit declaration of function 'i2c_reg16_2read'; did you mean 'i2c_reg16_read'? [-Wimplicit-function-declaration]1-../src/SENSORS_CONFIG/AR1335/ar1335.c:973:19: warning: implicit declaration of function 'i2c_reg16_2read'; did you mean 'i2c_reg16_read'? [-Wimplicit-function-declaration]
+000-  973 |         *read_buf=i2c_reg16_2read(IicInstance,IIC_AR1335_ADDR,addr);
+000-      |                   ^~~~~~~~~~~~~~~
+000-      |                   i2c_reg16_read
+000-../src/SENSORS_CONFIG/AR1335/ar1335.c: In function 'read_ar1335_camera_reg':
+000/mipi/src/SENSORS_CONFIG/AR1335/ar1335.c995-1-1variable 'Status' set but not used [-Wunused-but-set-variable]1-../src/SENSORS_CONFIG/AR1335/ar1335.c:995:9: warning: variable 'Status' set but not used [-Wunused-but-set-variable]
+000-  995 |     int Status;
+000-      |         ^~~~~~
+000-../src/SENSORS_CONFIG/AR1335/ar1335.c: In function 'write_ar1335_camera_reg':
+000/mipi/src/SENSORS_CONFIG/AR1335/ar1335.c992-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/AR1335/ar1335.c:992:1: warning: control reaches end of non-void function [-Wreturn-type]
+000-  992 | }
+000-      | ^
+000-../src/SENSORS_CONFIG/AR1335/ar1335.c: In function 'read_ar1335_camera_reg':
+000/mipi/src/SENSORS_CONFIG/AR1335/ar1335.c999-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/AR1335/ar1335.c:999:1: warning: control reaches end of non-void function [-Wreturn-type]
+000-  999 | }
+000-      | ^
+000-../src/SENSORS_CONFIG/AR1335/ar1335.c: In function 'write_read_ar1335_camera_reg':
+000/mipi/src/SENSORS_CONFIG/AR1335/ar1335.c1004-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/AR1335/ar1335.c:1004:1: warning: control reaches end of non-void function [-Wreturn-type]
+000- 1004 | }
+000-      | ^
+000-../src/SENSORS_CONFIG/AR1335/ar1335.c: In function 'ar1335_camera_sensor_init':
+000/mipi/src/SENSORS_CONFIG/AR1335/ar1335.c1029-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/AR1335/ar1335.c:1029:1: warning: control reaches end of non-void function [-Wreturn-type]
+000- 1029 | }
+000-      | ^
+000-'Finished building: ../src/SENSORS_CONFIG/AR1335/ar1335.c'
+000-' '
+000-'Building file: ../src/SENSORS_CONFIG/AP1302/ap1302.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/SENSORS_CONFIG/AP1302/ap1302.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/SENSORS_CONFIG/AP1302/ap1302.d" -MT"src/SENSORS_CONFIG/AP1302/ap1302.o" -o "src/SENSORS_CONFIG/AP1302/ap1302.o" "../src/SENSORS_CONFIG/AP1302/ap1302.c"
+000-In file included from ../src/SENSORS_CONFIG/AP1302/ap1302.h:2,
+000-                 from ../src/SENSORS_CONFIG/AP1302/ap1302.c:10:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-../src/SENSORS_CONFIG/AP1302/ap1302.c: In function 'read_ap1302_camera_reg':
+000/mipi/src/SENSORS_CONFIG/AP1302/ap1302.c388-1-1variable 'Status' set but not used [-Wunused-but-set-variable]1-../src/SENSORS_CONFIG/AP1302/ap1302.c:388:9: warning: variable 'Status' set but not used [-Wunused-but-set-variable]
+000-  388 |     int Status;
+000-      |         ^~~~~~
+000-../src/SENSORS_CONFIG/AP1302/ap1302.c: In function 'write_ap1302_camera_reg':
+000/mipi/src/SENSORS_CONFIG/AP1302/ap1302.c385-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/AP1302/ap1302.c:385:1: warning: control reaches end of non-void function [-Wreturn-type]
+000-  385 | }
+000-      | ^
+000-../src/SENSORS_CONFIG/AP1302/ap1302.c: In function 'read_ap1302_camera_reg':
+000/mipi/src/SENSORS_CONFIG/AP1302/ap1302.c392-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/AP1302/ap1302.c:392:1: warning: control reaches end of non-void function [-Wreturn-type]
+000-  392 | }
+000-      | ^
+000-../src/SENSORS_CONFIG/AP1302/ap1302.c: In function 'write_read_ap1302_camera_reg':
+000/mipi/src/SENSORS_CONFIG/AP1302/ap1302.c397-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/AP1302/ap1302.c:397:1: warning: control reaches end of non-void function [-Wreturn-type]
+000-  397 | }
+000-      | ^
+000-../src/SENSORS_CONFIG/AP1302/ap1302.c: In function 'ap1302_camera_sensor_init':
+000/mipi/src/SENSORS_CONFIG/AP1302/ap1302.c489-1-1control reaches end of non-void function [-Wreturn-type]1-../src/SENSORS_CONFIG/AP1302/ap1302.c:489:1: warning: control reaches end of non-void function [-Wreturn-type]
+000-  489 | }
+000-      | ^
+000-'Finished building: ../src/SENSORS_CONFIG/AP1302/ap1302.c'
+000-' '
+000-'Building file: ../src/SENSORS_CONFIG/I2c_transections.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/SENSORS_CONFIG/I2c_transections.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/SENSORS_CONFIG/I2c_transections.d" -MT"src/SENSORS_CONFIG/I2c_transections.o" -o "src/SENSORS_CONFIG/I2c_transections.o" "../src/SENSORS_CONFIG/I2c_transections.c"
+000-../src/SENSORS_CONFIG/I2c_transections.c: In function 'i2c_reg16_2read':
+000/mipi/src/SENSORS_CONFIG/I2c_transections.c67-1-1implicit declaration of function 'printf' [-Wimplicit-function-declaration]1-../src/SENSORS_CONFIG/I2c_transections.c:67:9: warning: implicit declaration of function 'printf' [-Wimplicit-function-declaration]
+000-   67 |         printf("ID %x : %x %x\r\n",IIC_ADDR, RxBuffer[0], RxBuffer[1]);
+000-      |         ^~~~~~
+000/mipi/src/SENSORS_CONFIG/I2c_transections.c3-1-1include '<stdio.h>' or provide a declaration of 'printf'0-../src/SENSORS_CONFIG/I2c_transections.c:3:1: note: include '<stdio.h>' or provide a declaration of 'printf'
+000-    2 | #include "xil_printf.h"
+000-  +++ |+#include <stdio.h>
+000-    3 | int i2c_reg8_write(XIicPs *InstancePtr, char IIC_ADDR, char Addr, char Data)
+000/mipi/src/SENSORS_CONFIG/I2c_transections.c67-1-1incompatible implicit declaration of built-in function 'printf' [-Wbuiltin-declaration-mismatch]1-../src/SENSORS_CONFIG/I2c_transections.c:67:9: warning: incompatible implicit declaration of built-in function 'printf' [-Wbuiltin-declaration-mismatch]
+000-   67 |         printf("ID %x : %x %x\r\n",IIC_ADDR, RxBuffer[0], RxBuffer[1]);
+000-      |         ^~~~~~
+000/mipi/src/SENSORS_CONFIG/I2c_transections.c67-1-1include '<stdio.h>' or provide a declaration of 'printf'0-../src/SENSORS_CONFIG/I2c_transections.c:67:9: note: include '<stdio.h>' or provide a declaration of 'printf'
+000-'Finished building: ../src/SENSORS_CONFIG/I2c_transections.c'
+000-' '
+000-'Building file: ../src/SENSORS_CONFIG/init_camera.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/SENSORS_CONFIG/init_camera.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/SENSORS_CONFIG/init_camera.d" -MT"src/SENSORS_CONFIG/init_camera.o" -o "src/SENSORS_CONFIG/init_camera.o" "../src/SENSORS_CONFIG/init_camera.c"
+000-In file included from ../src/SENSORS_CONFIG/IMX219/imx219.h:2,
+000-                 from ../src/SENSORS_CONFIG/init_camera.c:19:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-../src/SENSORS_CONFIG/init_camera.c: In function 'init_camera':
+000/mipi/src/SENSORS_CONFIG/init_camera.c48-1-1implicit declaration of function 'ar1335_camera_sensor_init'; did you mean 'ov5647_camera_sensor_init'? [-Wimplicit-function-declaration]1-../src/SENSORS_CONFIG/init_camera.c:48:14: warning: implicit declaration of function 'ar1335_camera_sensor_init'; did you mean 'ov5647_camera_sensor_init'? [-Wimplicit-function-declaration]
+000-   48 |     Status = ar1335_camera_sensor_init(&iic_cam);
+000-      |              ^~~~~~~~~~~~~~~~~~~~~~~~~
+000-      |              ov5647_camera_sensor_init
+000-../src/SENSORS_CONFIG/init_camera.c: In function 'scan_sensor1':
+000/mipi/src/SENSORS_CONFIG/init_camera.c158-1-1implicit declaration of function 'scan_read' [-Wimplicit-function-declaration]1-../src/SENSORS_CONFIG/init_camera.c:158:25: warning: implicit declaration of function 'scan_read' [-Wimplicit-function-declaration]
+000-  158 |                         scan_read(IicInstance, 0x300A, &sensor_id[0],address);
+000-      |                         ^~~~~~~~~
+000-'Finished building: ../src/SENSORS_CONFIG/init_camera.c'
+000-' '
+000-'Building file: ../src/SDCARD/bmp.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/SDCARD/bmp.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/SDCARD/bmp.d" -MT"src/SDCARD/bmp.o" -o "src/SDCARD/bmp.o" "../src/SDCARD/bmp.c"
+000-In file included from ../src/SDCARD/bmp.c:7:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-'Finished building: ../src/SDCARD/bmp.c'
+000-' '
+000-'Building file: ../src/SDCARD/sdReadWrite.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/SDCARD/sdReadWrite.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/SDCARD/sdReadWrite.d" -MT"src/SDCARD/sdReadWrite.o" -o "src/SDCARD/sdReadWrite.o" "../src/SDCARD/sdReadWrite.c"
+000-In file included from ../src/SDCARD/sdReadWrite.c:8:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-../src/SDCARD/sdReadWrite.c: In function 'WrFrData':
+000/mipi/src/SDCARD/sdReadWrite.c67-1-1'return' with no value, in function returning non-void [-Wreturn-type]1-../src/SDCARD/sdReadWrite.c:67:25: warning: 'return' with no value, in function returning non-void [-Wreturn-type]
+000-   67 |                         return ;
+000-      |                         ^~~~~~
+000/mipi/src/SDCARD/sdReadWrite.c35-1-1declared here0-../src/SDCARD/sdReadWrite.c:35:5: note: declared here
+000-   35 | int WrFrData()
+000-      |     ^~~~~~~~
+000/mipi/src/SDCARD/sdReadWrite.c93-1-1'return' with no value, in function returning non-void [-Wreturn-type]1-../src/SDCARD/sdReadWrite.c:93:25: warning: 'return' with no value, in function returning non-void [-Wreturn-type]
+000-   93 |                         return ;
+000-      |                         ^~~~~~
+000/mipi/src/SDCARD/sdReadWrite.c35-1-1declared here0-../src/SDCARD/sdReadWrite.c:35:5: note: declared here
+000-   35 | int WrFrData()
+000-      |     ^~~~~~~~
+000/mipi/src/SDCARD/sdReadWrite.c100-1-1'return' with no value, in function returning non-void [-Wreturn-type]1-../src/SDCARD/sdReadWrite.c:100:25: warning: 'return' with no value, in function returning non-void [-Wreturn-type]
+000-  100 |                         return ;
+000-      |                         ^~~~~~
+000/mipi/src/SDCARD/sdReadWrite.c35-1-1declared here0-../src/SDCARD/sdReadWrite.c:35:5: note: declared here
+000-   35 | int WrFrData()
+000-      |     ^~~~~~~~
+000-../src/SDCARD/sdReadWrite.c: In function 'Wr_Data_Sd':
+000/mipi/src/SDCARD/sdReadWrite.c118-1-1unused variable 'tmp' [-Wunused-variable]1-../src/SDCARD/sdReadWrite.c:118:19: warning: unused variable 'tmp' [-Wunused-variable]
+000-  118 |     unsigned char tmp;
+000-      |                   ^~~
+000-../src/SDCARD/sdReadWrite.c: In function 'Rd_WR_Data_Sd':
+000/mipi/src/SDCARD/sdReadWrite.c157-1-1unused variable 'nHeight' [-Wunused-variable]1-../src/SDCARD/sdReadWrite.c:157:9: warning: unused variable 'nHeight' [-Wunused-variable]
+000-  157 |     int nHeight;
+000-      |         ^~~~~~~
+000-../src/SDCARD/sdReadWrite.c: In function 'Rd_Data_Sd':
+000/mipi/src/SDCARD/sdReadWrite.c285-1-1unused variable 'pRed' [-Wunused-variable]1-../src/SDCARD/sdReadWrite.c:285:8: warning: unused variable 'pRed' [-Wunused-variable]
+000-  285 |     u8 pRed;
+000-      |        ^~~~
+000/mipi/src/SDCARD/sdReadWrite.c284-1-1unused variable 'pBle' [-Wunused-variable]1-../src/SDCARD/sdReadWrite.c:284:8: warning: unused variable 'pBle' [-Wunused-variable]
+000-  284 |     u8 pBle;
+000-      |        ^~~~
+000/mipi/src/SDCARD/sdReadWrite.c283-1-1unused variable 'pGrn' [-Wunused-variable]1-../src/SDCARD/sdReadWrite.c:283:8: warning: unused variable 'pGrn' [-Wunused-variable]
+000-  283 |     u8 pGrn;
+000-      |        ^~~~
+000/mipi/src/SDCARD/sdReadWrite.c282-1-1unused variable 'pGrReNx' [-Wunused-variable]1-../src/SDCARD/sdReadWrite.c:282:9: warning: unused variable 'pGrReNx' [-Wunused-variable]
+000-  282 |     u16 pGrReNx;
+000-      |         ^~~~~~~
+000/mipi/src/SDCARD/sdReadWrite.c281-1-1unused variable 'pBlRe' [-Wunused-variable]1-../src/SDCARD/sdReadWrite.c:281:9: warning: unused variable 'pBlRe' [-Wunused-variable]
+000-  281 |     u16 pBlRe;
+000-      |         ^~~~~
+000/mipi/src/SDCARD/sdReadWrite.c280-1-1unused variable 'pGrRe' [-Wunused-variable]1-../src/SDCARD/sdReadWrite.c:280:9: warning: unused variable 'pGrRe' [-Wunused-variable]
+000-  280 |     u16 pGrRe;
+000-      |         ^~~~~
+000/mipi/src/SDCARD/sdReadWrite.c276-1-1unused variable 'imageData' [-Wunused-variable]1-../src/SDCARD/sdReadWrite.c:276:20: warning: unused variable 'imageData' [-Wunused-variable]
+000-  276 |     unsigned char *imageData;
+000-      |                    ^~~~~~~~~
+000/mipi/src/SDCARD/sdReadWrite.c272-1-1variable 'len' set but not used [-Wunused-but-set-variable]1-../src/SDCARD/sdReadWrite.c:272:9: warning: variable 'len' set but not used [-Wunused-but-set-variable]
+000-  272 |     int len;
+000-      |         ^~~
+000-../src/SDCARD/sdReadWrite.c: In function 'writeRawFrameData':
+000/mipi/src/SDCARD/sdReadWrite.c490-1-1too many arguments for format [-Wformat-extra-args]1-../src/SDCARD/sdReadWrite.c:490:12: warning: too many arguments for format [-Wformat-extra-args]
+000-  490 |     printf("adrSof[%x]=0x317BF00\n",(unsigned) adrSof,0x317BF00);
+000-      |            ^~~~~~~~~~~~~~~~~~~~~~~~
+000-../src/SDCARD/sdReadWrite.c: In function 'Write_HD_Data_Sd':
+000/mipi/src/SDCARD/sdReadWrite.c541-1-1variable 'len' set but not used [-Wunused-but-set-variable]1-../src/SDCARD/sdReadWrite.c:541:9: warning: variable 'len' set but not used [-Wunused-but-set-variable]
+000-  541 |     int len;
+000-      |         ^~~
+000-'Finished building: ../src/SDCARD/sdReadWrite.c'
+000-' '
+000-'Building file: ../src/PLATFORM/platform.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/PLATFORM/platform.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/PLATFORM/platform.d" -MT"src/PLATFORM/platform.o" -o "src/PLATFORM/platform.o" "../src/PLATFORM/platform.c"
+000-'Finished building: ../src/PLATFORM/platform.c'
+000-' '
+000-'Building file: ../src/PLATFORM/platform_zynqmp.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/PLATFORM/platform_zynqmp.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/PLATFORM/platform_zynqmp.d" -MT"src/PLATFORM/platform_zynqmp.o" -o "src/PLATFORM/platform_zynqmp.o" "../src/PLATFORM/platform_zynqmp.c"
+000-'Finished building: ../src/PLATFORM/platform_zynqmp.c'
+000-' '
+000-'Building file: ../src/PLATFORM/zynq_interrupt.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/PLATFORM/zynq_interrupt.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/PLATFORM/zynq_interrupt.d" -MT"src/PLATFORM/zynq_interrupt.o" -o "src/PLATFORM/zynq_interrupt.o" "../src/PLATFORM/zynq_interrupt.c"
+000-'Finished building: ../src/PLATFORM/zynq_interrupt.c'
+000-' '
+000-'Building file: ../src/MIPI/mipi.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/MIPI/mipi.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/MIPI/mipi.d" -MT"src/MIPI/mipi.o" -o "src/MIPI/mipi.o" "../src/MIPI/mipi.c"
+000-'Finished building: ../src/MIPI/mipi.c'
+000-' '
+000-'Building file: ../src/MENU/menu_calls.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/MENU/menu_calls.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/MENU/menu_calls.d" -MT"src/MENU/menu_calls.o" -o "src/MENU/menu_calls.o" "../src/MENU/menu_calls.c"
+000-In file included from ../src/MENU/../SENSORS_CONFIG/IMX477/imx477.h:3,
+000-                 from ../src/MENU/menu_calls.c:12:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-../src/MENU/menu_calls.c: In function 'menu_calls':
+000/mipi/src/MENU/menu_calls.c290-1-1implicit declaration of function 'fetch_rgb_data' [-Wimplicit-function-declaration]1-../src/MENU/menu_calls.c:290:17: warning: implicit declaration of function 'fetch_rgb_data' [-Wimplicit-function-declaration]
+000-  290 |                 fetch_rgb_data();
+000-      |                 ^~~~~~~~~~~~~~
+000/mipi/src/MENU/menu_calls.c335-1-1implicit declaration of function 'bmp_write'; did you mean 'f_write'? [-Wimplicit-function-declaration]1-../src/MENU/menu_calls.c:335:17: warning: implicit declaration of function 'bmp_write'; did you mean 'f_write'? [-Wimplicit-function-declaration]
+000-  335 |                 bmp_write(PhotoName,head_buf,(char *)&photobufs,stride,&fil);
+000-      |                 ^~~~~~~~~
+000-      |                 f_write
+000/mipi/src/MENU/menu_calls.c444-1-1implicit declaration of function 'write_imx682_reg'; did you mean 'write_imx219_reg'? [-Wimplicit-function-declaration]1-../src/MENU/menu_calls.c:444:17: warning: implicit declaration of function 'write_imx682_reg'; did you mean 'write_imx219_reg'? [-Wimplicit-function-declaration]
+000-  444 |                 write_imx682_reg(k_number,k_number_value);
+000-      |                 ^~~~~~~~~~~~~~~~
+000-      |                 write_imx219_reg
+000/mipi/src/MENU/menu_calls.c458-1-1implicit declaration of function 'read_imx682_reg'; did you mean 'read_imx219_reg'? [-Wimplicit-function-declaration]1-../src/MENU/menu_calls.c:458:17: warning: implicit declaration of function 'read_imx682_reg'; did you mean 'read_imx219_reg'? [-Wimplicit-function-declaration]
+000-  458 |                 read_imx682_reg(k_number);
+000-      |                 ^~~~~~~~~~~~~~~
+000-      |                 read_imx219_reg
+000-'Finished building: ../src/MENU/menu_calls.c'
+000-' '
+000-'Building file: ../src/LWIP/gui_control.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/LWIP/gui_control.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/LWIP/gui_control.d" -MT"src/LWIP/gui_control.o" -o "src/LWIP/gui_control.o" "../src/LWIP/gui_control.c"
+000-In file included from ../src/LWIP/../SENSORS_CONFIG/IMX477/imx477.h:3,
+000-                 from ../src/LWIP/gui_control.c:21:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-'Finished building: ../src/LWIP/gui_control.c'
+000-' '
+000-'Building file: ../src/LWIP/jpeg_pipeline.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/LWIP/jpeg_pipeline.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/LWIP/jpeg_pipeline.d" -MT"src/LWIP/jpeg_pipeline.o" -o "src/LWIP/jpeg_pipeline.o" "../src/LWIP/jpeg_pipeline.c"
+000-'Finished building: ../src/LWIP/jpeg_pipeline.c'
+000-' '
+000-'Building file: ../src/LWIP/jpeg_snapshot.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O2 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/LWIP/jpeg_snapshot.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/LWIP/jpeg_snapshot.d" -MT"src/LWIP/jpeg_snapshot.d" -o "src/LWIP/jpeg_snapshot.o" "../src/LWIP/jpeg_snapshot.c"
+000-'Finished building: ../src/LWIP/jpeg_snapshot.c'
+000-' '
+000-'Building file: ../src/LWIP/lwip_app.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/LWIP/lwip_app.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/LWIP/lwip_app.d" -MT"src/LWIP/lwip_app.o" -o "src/LWIP/lwip_app.o" "../src/LWIP/lwip_app.c"
+000-../src/LWIP/lwip_app.c: In function 'udp_recive':
+000/mipi/src/LWIP/lwip_app.c580-1-1implicit declaration of function 'per_write_reg' [-Wimplicit-function-declaration]1-../src/LWIP/lwip_app.c:580:17: warning: implicit declaration of function 'per_write_reg' [-Wimplicit-function-declaration]
+000-  580 |                 per_write_reg(VFP_DARK_CCM_PRESET_SELECT,(int)pData[1]);
+000-      |                 ^~~~~~~~~~~~~
+000/mipi/src/LWIP/lwip_app.c634-1-1implicit declaration of function 'per_read_rgb_reg' [-Wimplicit-function-declaration]1-../src/LWIP/lwip_app.c:634:17: warning: implicit declaration of function 'per_read_rgb_reg' [-Wimplicit-function-declaration]
+000-  634 |                 per_read_rgb_reg((int)pData[1]);
+000-      |                 ^~~~~~~~~~~~~~~~
+000-'Finished building: ../src/LWIP/lwip_app.c'
+000-' '
+000-'Building file: ../src/DP_VIDEO/xdpdma.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/DP_VIDEO/xdpdma.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/DP_VIDEO/xdpdma.d" -MT"src/DP_VIDEO/xdpdma.o" -o "src/DP_VIDEO/xdpdma.o" "../src/DP_VIDEO/xdpdma.c"
+000-'Finished building: ../src/DP_VIDEO/xdpdma.c'
+000-' '
+000-'Building file: ../src/DP_VIDEO/xdpdma_video.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/DP_VIDEO/xdpdma_video.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/DP_VIDEO/xdpdma_video.d" -MT"src/DP_VIDEO/xdpdma_video.o" -o "src/DP_VIDEO/xdpdma_video.o" "../src/DP_VIDEO/xdpdma_video.c"
+000-../src/DP_VIDEO/xdpdma_video.c: In function 'InitDpDmaSubsystem':
+000/mipi/src/DP_VIDEO/xdpdma_video.c246-1-1passing argument 1 of 'XAVBuf_SetInputLiveVideoFormat' from incompatible pointer type [-Wincompatible-pointer-types]1-../src/DP_VIDEO/xdpdma_video.c:246:40: warning: passing argument 1 of 'XAVBuf_SetInputLiveVideoFormat' from incompatible pointer type [-Wincompatible-pointer-types]
+000-  246 |         XAVBuf_SetInputLiveVideoFormat(&AVBufPtr, XVIDC_BPC_8);
+000-      |                                        ^~~~~~~~~
+000-      |                                        |
+000-      |                                        XAVBuf **
+000-In file included from ../src/DP_VIDEO/xdpdma.h:43,
+000-                 from ../src/DP_VIDEO/xdpdma_video.h:58,
+000-                 from ../src/DP_VIDEO/xdpdma_video.c:57:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xavbuf.h243-1-1expected 'XAVBuf *' but argument is of type 'XAVBuf **'0-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xavbuf.h:243:44: note: expected 'XAVBuf *' but argument is of type 'XAVBuf **'
+000-  243 | int XAVBuf_SetInputLiveVideoFormat(XAVBuf *InstancePtr,
+000-      |                                    ~~~~~~~~^~~~~~~~~~~
+000/mipi/src/DP_VIDEO/xdpdma_video.c247-1-1passing argument 1 of 'XAVBuf_EnableVideoBuffers' from incompatible pointer type [-Wincompatible-pointer-types]1-../src/DP_VIDEO/xdpdma_video.c:247:35: warning: passing argument 1 of 'XAVBuf_EnableVideoBuffers' from incompatible pointer type [-Wincompatible-pointer-types]
+000-  247 |         XAVBuf_EnableVideoBuffers(&AVBufPtr, 1);
+000-      |                                   ^~~~~~~~~
+000-      |                                   |
+000-      |                                   XAVBuf **
+000-In file included from ../src/DP_VIDEO/xdpdma.h:43,
+000-                 from ../src/DP_VIDEO/xdpdma_video.h:58,
+000-                 from ../src/DP_VIDEO/xdpdma_video.c:57:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xavbuf.h275-1-1expected 'XAVBuf *' but argument is of type 'XAVBuf **'0-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xavbuf.h:275:40: note: expected 'XAVBuf *' but argument is of type 'XAVBuf **'
+000-  275 | void XAVBuf_EnableVideoBuffers(XAVBuf *InstancePtr, u8 Enable);
+000-      |                                ~~~~~~~~^~~~~~~~~~~
+000-'Finished building: ../src/DP_VIDEO/xdpdma_video.c'
+000-' '
+000-'Building file: ../src/DP_VIDEO/xdppsu_interrupt.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/DP_VIDEO/xdppsu_interrupt.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/DP_VIDEO/xdppsu_interrupt.d" -MT"src/DP_VIDEO/xdppsu_interrupt.o" -o "src/DP_VIDEO/xdppsu_interrupt.o" "../src/DP_VIDEO/xdppsu_interrupt.c"
+000-'Finished building: ../src/DP_VIDEO/xdppsu_interrupt.c'
+000-' '
+000-'Building file: ../src/DP_CLOCK/clk_wiz.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/DP_CLOCK/clk_wiz.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/DP_CLOCK/clk_wiz.d" -MT"src/DP_CLOCK/clk_wiz.o" -o "src/DP_CLOCK/clk_wiz.o" "../src/DP_CLOCK/clk_wiz.c"
+000-../src/DP_CLOCK/clk_wiz.c: In function 'XClk_Wiz_dynamic_reconfig':
+000/mipi/src/DP_CLOCK/clk_wiz.c63-1-1unused variable 'Divide2_Frac' [-Wunused-variable]1-../src/DP_CLOCK/clk_wiz.c:63:9: warning: unused variable 'Divide2_Frac' [-Wunused-variable]
+000-   63 |     u32 Divide2_Frac = 0;
+000-      |         ^~~~~~~~~~~~
+000/mipi/src/DP_CLOCK/clk_wiz.c62-1-1unused variable 'Divide2_Int' [-Wunused-variable]1-../src/DP_CLOCK/clk_wiz.c:62:9: warning: unused variable 'Divide2_Int' [-Wunused-variable]
+000-   62 |     u32 Divide2_Int = 0;
+000-      |         ^~~~~~~~~~~
+000/mipi/src/DP_CLOCK/clk_wiz.c61-1-1unused variable 'Divide1_Frac' [-Wunused-variable]1-../src/DP_CLOCK/clk_wiz.c:61:9: warning: unused variable 'Divide1_Frac' [-Wunused-variable]
+000-   61 |     u32 Divide1_Frac = 0;
+000-      |         ^~~~~~~~~~~~
+000/mipi/src/DP_CLOCK/clk_wiz.c60-1-1unused variable 'Divide1_Int' [-Wunused-variable]1-../src/DP_CLOCK/clk_wiz.c:60:9: warning: unused variable 'Divide1_Int' [-Wunused-variable]
+000-   60 |     u32 Divide1_Int = 0;
+000-      |         ^~~~~~~~~~~
+000-'Finished building: ../src/DP_CLOCK/clk_wiz.c'
+000-' '
+000-'Building file: ../src/DEMOSAIC/demosaic.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/DEMOSAIC/demosaic.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/DEMOSAIC/demosaic.d" -MT"src/DEMOSAIC/demosaic.o" -o "src/DEMOSAIC/demosaic.o" "../src/DEMOSAIC/demosaic.c"
+000-'Finished building: ../src/DEMOSAIC/demosaic.c'
+000-' '
+000-'Building file: ../src/DEMOSAIC/demosaic1.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/DEMOSAIC/demosaic1.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/DEMOSAIC/demosaic1.d" -MT"src/DEMOSAIC/demosaic1.o" -o "src/DEMOSAIC/demosaic1.o" "../src/DEMOSAIC/demosaic1.c"
+000-'Finished building: ../src/DEMOSAIC/demosaic1.c'
+000-' '
+000-'Building file: ../src/DEMOSAIC/demosaic2.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/DEMOSAIC/demosaic2.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/DEMOSAIC/demosaic2.d" -MT"src/DEMOSAIC/demosaic2.o" -o "src/DEMOSAIC/demosaic2.o" "../src/DEMOSAIC/demosaic2.c"
+000-'Finished building: ../src/DEMOSAIC/demosaic2.c'
+000-' '
+000-'Building file: ../src/main.c'
+000-'Invoking: ARM v8 gcc compiler'
+000-aarch64-none-elf-gcc -DKV260_JPEG_MODE=1 -Wall -O0 -g3 -I"R:\KV260\third_party\libjpeg-turbo-3.0.4" -I"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -c -fmessage-length=0 -MT"src/main.o" -IR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include -MMD -MP -MF"src/main.d" -MT"src/main.o" -o "src/main.o" "../src/main.c"
+000-In file included from ../src/SENSORS_CONFIG/IMX477/imx477.h:3,
+000-                 from ../src/imx477_startup_settings.h:5,
+000-                 from ../src/main.c:42:
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h102-1-1#warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:102:2: warning: #warning The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert. [-Wcpp]
+000-  102 | #warning  The xbasics_type.h file is deprecated and users should use xil_types.h and xil_assert.
+000-      |  ^~~~~~~
+000/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h103-1-1#warning Please refer the Standalone BSP UG647 for further details [-Wcpp]1-R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xbasic_types.h:103:2: warning: #warning Please refer the Standalone BSP UG647 for further details [-Wcpp]
+000-  103 | #warning  Please refer the Standalone BSP UG647 for further details
+000-      |  ^~~~~~~
+000-../src/main.c: In function 'main':
+000/mipi/src/main.c122-1-1cast from pointer to integer of different size [-Wpointer-to-int-cast]1-../src/main.c:122:35: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]
+000-  122 |                    VIDEO2_STRIDE, (unsigned int)pFrames1[0]) != XST_SUCCESS) {
+000-      |                                   ^
+000/mipi/src/main.c144-1-1cast from pointer to integer of different size [-Wpointer-to-int-cast]1-../src/main.c:144:40: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]
+000-  144 |                         VIDEO1_STRIDE, (unsigned int)pFrames[0],
+000-      |                                        ^
+000/mipi/src/main.c145-1-1cast from pointer to integer of different size [-Wpointer-to-int-cast]1-../src/main.c:145:25: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]
+000-  145 |                         (unsigned int)pFrames[1], (unsigned int)pFrames[2]) != 0) {
+000-      |                         ^
+000/mipi/src/main.c145-1-1cast from pointer to integer of different size [-Wpointer-to-int-cast]1-../src/main.c:145:51: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]
+000-  145 |                         (unsigned int)pFrames[1], (unsigned int)pFrames[2]) != 0) {
+000-      |                                                   ^
+000/mipi/src/main.c156-1-1passing argument 3 of 'menu_calls' from incompatible pointer type [-Wincompatible-pointer-types]1-../src/main.c:156:58: warning: passing argument 3 of 'menu_calls' from incompatible pointer type [-Wincompatible-pointer-types]
+000-  156 |         menu_calls(TRUE, (char *)&BMODE_CAPTURE, pFrames1[0],
+000-      |                                                  ~~~~~~~~^~~
+000-      |                                                          |
+000-      |                                                          u32 * {aka unsigned int *}
+000-In file included from ../src/main.c:33:
+000/mipi/src/MENU/menu_calls.h13-1-1expected 'char *' but argument is of type 'u32 *' {aka 'unsigned int *'}0-../src/MENU/menu_calls.h:13:50: note: expected 'char *' but argument is of type 'u32 *' {aka 'unsigned int *'}
+000-   13 | void menu_calls(int ON_OFF,char *head_buf, char *data_buf, u32 stride, int connected_camera);
+000-      |                                            ~~~~~~^~~~~~~~
+000-'Finished building: ../src/main.c'
+000-' '
+000-'Building target: mipi.elf'
+000-'Invoking: ARM v8 gcc linker'
+000-aarch64-none-elf-gcc -L"R:\KV260\jpeg_benchmark\build-kv260-arm64-notls" -Wl,-Map=mipi.map -Wl,-T -Wl,../src/lscript.ld -LR:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bsplib/lib -o "mipi.elf"  ./src/VTC/vtc.o  ./src/VDMA/vdma.o  ./src/UART/uartio.o  ./src/SENSORS_CONFIG/OV5647/ov5647.o  ./src/SENSORS_CONFIG/OV5640/ov5640.o  ./src/SENSORS_CONFIG/IMX682/imx682.o  ./src/SENSORS_CONFIG/IMX519/imx519.o  ./src/SENSORS_CONFIG/IMX477/imx477.o  ./src/SENSORS_CONFIG/IMX219/imx219.o  ./src/SENSORS_CONFIG/AR1335/ar1335.o  ./src/SENSORS_CONFIG/AP1302/ap1302.o  ./src/SENSORS_CONFIG/I2c_transections.o ./src/SENSORS_CONFIG/init_camera.o  ./src/SDCARD/bmp.o ./src/SDCARD/sdReadWrite.o  ./src/PLATFORM/platform.o ./src/PLATFORM/platform_zynqmp.o ./src/PLATFORM/zynq_interrupt.o  ./src/MIPI/mipi.o  ./src/MENU/menu_calls.o  ./src/LWIP/gui_control.o ./src/LWIP/jpeg_pipeline.o ./src/LWIP/jpeg_snapshot.o ./src/LWIP/lwip_app.o  ./src/DP_VIDEO/xdpdma.o ./src/DP_VIDEO/xdpdma_video.o ./src/DP_VIDEO/xdppsu_interrupt.o  ./src/DP_CLOCK/clk_wiz.o  ./src/DEMOSAIC/demosaic.o ./src/DEMOSAIC/demosaic1.o ./src/DEMOSAIC/demosaic2.o  ./src/main.o   -ljpeg -Wl,--start-group,-lxil,-lgcc,-lc,--end-group -Wl,--start-group,-lxilffs,-lxil,-lgcc,-lc,--end-group -Wl,--start-group,-lxil,-llwip4,-lgcc,-lc,--end-group
+000-'Finished building target: mipi.elf'
+000-' '
+000-'Invoking: ARM v8 Print Size'
+000-aarch64-none-elf-size mipi.elf  |tee "mipi.elf.size"
+000-   text	   data	    bss	    dec	    hex	filename
+000- 300555	  49784	201722333	202072672	c0b6260	mipi.elf
+000-'Finished building: mipi.elf.size'
+000-' '
 00255-
-21:57:47 Build Finished (took 804ms)
+02:33:53 Build Finished (took 32s.120ms)
 

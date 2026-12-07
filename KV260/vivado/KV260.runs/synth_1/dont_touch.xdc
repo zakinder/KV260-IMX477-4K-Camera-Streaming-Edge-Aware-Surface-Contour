@@ -48,11 +48,8 @@ set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video
 # IP: bd/kv260_video/ip/kv260_video_zynq_ultra_ps_e_0_0/kv260_video_zynq_ultra_ps_e_0_0.xci
 set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video_zynq_ultra_ps_e_0_0 || ORIG_REF_NAME==kv260_video_zynq_ultra_ps_e_0_0} -quiet] -quiet
 
-# IP: bd/kv260_video/ip/kv260_video_ila_0_1/kv260_video_ila_0_1.xci
-set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video_ila_0_1 || ORIG_REF_NAME==kv260_video_ila_0_1} -quiet] -quiet
-
-# IP: bd/kv260_video/ip/kv260_video_ila_1_0/kv260_video_ila_1_0.xci
-set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video_ila_1_0 || ORIG_REF_NAME==kv260_video_ila_1_0} -quiet] -quiet
+# IP: bd/kv260_video/ip/kv260_video_rst_clk_wiz_ctrl_0/kv260_video_rst_clk_wiz_ctrl_0.xci
+set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video_rst_clk_wiz_ctrl_0 || ORIG_REF_NAME==kv260_video_rst_clk_wiz_ctrl_0} -quiet] -quiet
 
 # IP: bd/kv260_video/ip/kv260_video_v_axi4s_vid_out_0_0/kv260_video_v_axi4s_vid_out_0_0.xci
 set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video_v_axi4s_vid_out_0_0 || ORIG_REF_NAME==kv260_video_v_axi4s_vid_out_0_0} -quiet] -quiet
@@ -71,9 +68,6 @@ set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video
 
 # IP: bd/kv260_video/ip/kv260_video_axi_vdma_1_0/kv260_video_axi_vdma_1_0.xci
 set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video_axi_vdma_1_0 || ORIG_REF_NAME==kv260_video_axi_vdma_1_0} -quiet] -quiet
-
-# IP: bd/kv260_video/ip/kv260_video_rst_clk_wiz_ctrl_0/kv260_video_rst_clk_wiz_ctrl_0.xci
-set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video_rst_clk_wiz_ctrl_0 || ORIG_REF_NAME==kv260_video_rst_clk_wiz_ctrl_0} -quiet] -quiet
 
 # IP: bd/kv260_video/ip/kv260_video_auto_ds_0/kv260_video_auto_ds_0.xci
 set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video_auto_ds_0 || ORIG_REF_NAME==kv260_video_auto_ds_0} -quiet] -quiet
