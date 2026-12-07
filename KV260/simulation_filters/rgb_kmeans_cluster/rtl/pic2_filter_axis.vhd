@@ -71,13 +71,17 @@ architecture rtl of pic2_filter_axis is
   signal stage_data : pixel_bus_t;
   signal stage_valid, stage_ready, stage_sof, stage_eol : std_logic_vector(0 to 4);
 
-  -- Causal spatial region propagation after tone and contour processing.
-  -- Store both measured RGB and the inherited region representative.
-  type region_line_t is array (0 to G_WIDTH-1) of std_logic_vector(23 downto 0);
-  signal measured_line, region_line : region_line_t;
-  signal x_pos : natural range 0 to G_WIDTH-1 := 0;
-  signal above_valid, left_valid : std_logic := '0';
-  signal left_measured, left_region : std_logic_vector(23 downto 0);
+  subtype rgb_t is std_logic_vector(23 downto 0);
+  type counts_t is array (0 to 63) of natural range 0 to G_WIDTH*G_HEIGHT;
+  type samples_t is array (0 to 63) of rgb_t;
+  signal counts : counts_t := (others => 0);
+  signal samples : samples_t;
+  signal peak : natural range 0 to G_WIDTH*G_HEIGHT := 0;
+  signal winner : natural range 0 to 63 := 0;
+  signal anchor : rgb_t;
+  signal anchor_valid : boolean := false;
+  signal taps : std_logic_vector(599 downto 0);
+  signal wvalid, wsof, weol : std_logic;
   signal fill_rgb : std_logic_vector(23 downto 0);
   signal fill_valid, fill_sof, fill_eol, fill_ready : std_logic := '0';
   function rgb_distance(a,b : std_logic_vector(23 downto 0)) return natural is
@@ -106,62 +110,79 @@ begin
   m_axis_tuser <= fill_sof;
   m_axis_tlast <= fill_eol;
   fill_ready <= not fill_valid or m_axis_tready;
-  r(5) <= fill_ready;
+  neighborhood : entity work.axis_window5
+    generic map (G_WIDTH, G_HEIGHT, 1)
+    port map (aclk, aresetn, active_width, active_height,
+              p(5), v(5), r(5), sof(5), eol(5),
+              taps, wvalid, fill_ready, wsof, weol);
 
+  -- Vote with smooth interiors only. Hold the winning representative for
+  -- the entire next frame. No rendered pixel feeds a spatial neighbour.
   region_fill : process(aclk)
-    variable current, chosen : std_logic_vector(23 downto 0);
-    variable dl, du : natural;
-    variable left_ok, up_ok : boolean;
+    variable pixel, target : rgb_t;
+    variable bin_id, detail, votes : natural;
+    variable use_target : boolean;
+    variable dr, dg, db : integer;
   begin
     if rising_edge(aclk) then
       if aresetn='0' then
-        fill_valid <= '0'; x_pos <= 0;
-        above_valid <= '0'; left_valid <= '0';
+        fill_valid <= '0';
+        counts <= (others => 0);
+        peak <= 0;
+        anchor_valid <= false;
       elsif fill_ready='1' then
-        fill_valid <= v(5);
-        if v(5)='1' then
-          current := p(5); chosen := current;
-          dl := 256; du := 256;
-          if left_valid='1' and sof(5)='0' then
-            dl := rgb_distance(current,left_measured);
+        fill_valid <= wvalid;
+        if wvalid='1' then
+          pixel := taps(311 downto 288);
+          detail := 0;
+          for i in 0 to 24 loop
+            votes := rgb_distance(pixel,taps(24*i+23 downto 24*i));
+            if votes > detail then detail := votes; end if;
+          end loop;
+          target := anchor;
+          use_target := anchor_valid;
+          if wsof='1' then
+            use_target := peak > 0;
+            if use_target then target := samples(winner); end if;
+            anchor <= target;
+            anchor_valid <= use_target;
+            counts <= (others => 0);
+            peak <= 0;
           end if;
-          if above_valid='1' and sof(5)='0' then
-            du := rgb_distance(current,measured_line(x_pos));
-          end if;
-          -- Require agreement with measured neighbors, not just a palette.
-          -- Bound drift from the region seed to preserve shading.
-          left_ok := false; up_ok := false;
-          if dl <= 5 then
-            left_ok := rgb_distance(current,left_region) <= 18;
-          end if;
-          if du <= 5 then
-            up_ok := rgb_distance(current,region_line(x_pos)) <= 18;
-          end if;
-          -- Strong evidence in either direction protects the boundary.
-          if dl < 13 or dl=256 then
-            if du < 13 or du=256 then
-              if left_ok and up_ok then
-                if rgb_distance(left_region,region_line(x_pos)) <= 8 then
-                  chosen := region_line(x_pos);
-                end if;
-              elsif left_ok then chosen := left_region;
-              elsif up_ok then chosen := region_line(x_pos);
-              end if;
+          dr := to_integer(unsigned(pixel(23 downto 16)));
+          dg := to_integer(unsigned(pixel(15 downto 8)));
+          db := to_integer(unsigned(pixel(7 downto 0)));
+          if detail <= 8 and dr >= 144 and dg >= 144 and db >= 144 and
+             abs(dr-dg)<=36 and abs(dg-db)<=36 and abs(dr-db)<=36 then
+            bin_id := to_integer(unsigned(pixel(23 downto 22))) * 16 +
+                      to_integer(unsigned(pixel(15 downto 14))) * 4 +
+                      to_integer(unsigned(pixel(7 downto 6)));
+            if wsof='1' then votes := 1;
+            else votes := counts(bin_id)+1; end if;
+            counts(bin_id) <= votes;
+            if votes=1 then samples(bin_id) <= pixel; end if;
+            if wsof='1' or votes > peak then
+              peak <= votes;
+              winner <= bin_id;
             end if;
           end if;
-          fill_rgb <= chosen; fill_sof <= sof(5); fill_eol <= eol(5);
-          measured_line(x_pos) <= current; region_line(x_pos) <= chosen;
-          left_measured <= current; left_region <= chosen;
-          left_valid <= not eol(5);
-          if sof(5)='1' then above_valid <= '0'; end if;
-          if eol(5)='1' then
-            x_pos <= 0; above_valid <= '1';
-          elsif x_pos < G_WIDTH-1 then x_pos <= x_pos+1;
+          fill_rgb <= pixel;
+          if use_target and detail <= 10 then
+            dr := to_integer(unsigned(pixel(23 downto 16)))-to_integer(unsigned(target(23 downto 16)));
+            dg := to_integer(unsigned(pixel(15 downto 8)))-to_integer(unsigned(target(15 downto 8)));
+            db := to_integer(unsigned(pixel(7 downto 0)))-to_integer(unsigned(target(7 downto 0)));
+            if rgb_distance(pixel,target)<=48 and abs(dr-dg)<=12 and
+               abs(dg-db)<=12 and abs(dr-db)<=12 then
+              fill_rgb <= target;
+            end if;
           end if;
+          fill_sof <= wsof;
+          fill_eol <= weol;
         end if;
       end if;
     end if;
   end process;
+
 
   -- ---------------------------------------------------------------------------
   -- An empty skid buffer forwards the current beat. When the receiver stalls,
