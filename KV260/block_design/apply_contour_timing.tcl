@@ -7,6 +7,7 @@ update_ip_catalog -rebuild
 set vfp [get_bd_cells -quiet /PS_VIDEO/RX_VIDEO/vfp_0]
 if {![llength $vfp]} {error "No VFP IP found. Check the project's IP repository path."}
 upgrade_bd_cells $vfp
+set_property -dict [list CONFIG.FRAME_WIDTH 3840 CONFIG.FRAME_HEIGHT 2160] $vfp
 validate_bd_design
 save_bd_design
 generate_target all $bd

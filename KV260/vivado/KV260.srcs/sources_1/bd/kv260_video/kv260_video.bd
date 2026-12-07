@@ -537,10 +537,10 @@
                 "inst_hier_path": "PS_VIDEO/RX_VIDEO/vfp_0",
                 "parameters": {
                   "FRAME_HEIGHT": {
-                    "value": "3040"
+                    "value": "2160"
                   },
                   "FRAME_WIDTH": {
-                    "value": "4096"
+                    "value": "3840"
                   },
                   "revision_number": {
                     "value": "0x12032022"

@@ -1552,8 +1552,8 @@ proc create_hier_cell_RX_VIDEO { parentCell nameHier } {
   # Create instance: vfp_0, and set properties
   set vfp_0 [ create_bd_cell -type ip -vlnv xilinx.com:user:vfp:2.0 vfp_0 ]
   set_property -dict [ list \
-   CONFIG.FRAME_HEIGHT {3040} \
-   CONFIG.FRAME_WIDTH {4096} \
+   CONFIG.FRAME_HEIGHT {2160} \
+   CONFIG.FRAME_WIDTH {3840} \
    CONFIG.revision_number {0x12032022} \
  ] $vfp_0
 
