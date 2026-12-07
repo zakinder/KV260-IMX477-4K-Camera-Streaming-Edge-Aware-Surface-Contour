@@ -5,7 +5,7 @@ use work.jpeg_reader_pkg.all;
 use work.bmp_writer_pkg.all;
 
 entity tb_surface_image is
-  generic (G_INPUT, G_OUTPUT : string; G_WIDTH, G_HEIGHT : positive; G_GAPS : boolean := false);
+  generic (G_INPUT, G_OUTPUT : string; G_WIDTH, G_HEIGHT : positive; G_GAPS : boolean := false; G_DECODED_BMP : string := "");
 end;
 architecture bench of tb_surface_image is
   signal clk, rst_n, test_passed : std_logic := '0';
@@ -30,7 +30,7 @@ begin
     variable img : frame_ptr;
     variable w,h : natural;
   begin
-    read_jpeg(G_INPUT,img,w,h);
+    read_image(G_INPUT,G_DECODED_BMP,img,w,h);
     assert w=G_WIDTH and h=G_HEIGHT severity failure;
     wait until falling_edge(clk); rst_n <= '1';
     for frame in 1 to 2 loop

@@ -7,7 +7,7 @@ use work.bmp_writer_pkg.all;
 use work.rgb_cluster_pkg.all;
 
 entity tb_image is
-  generic (G_INPUT,G_OUTPUT,G_LUT : string; G_WIDTH,G_HEIGHT : positive; G_GAPS : boolean := false);
+  generic (G_INPUT,G_OUTPUT,G_LUT : string; G_WIDTH,G_HEIGHT : positive; G_GAPS : boolean := false; G_DECODED_BMP : string := "");
 end;
 architecture bench of tb_image is
   signal clk,rst_n,test_passed : std_logic := '0';
@@ -44,7 +44,7 @@ begin
     end loop;
     addr <= 255;
     for i in 1 to 40 loop wait until rising_edge(clk); end loop;
-    read_jpeg(G_INPUT,img,w,h);
+    read_image(G_INPUT,G_DECODED_BMP,img,w,h);
     assert w=G_WIDTH and h=G_HEIGHT severity failure;
     for y in 0 to h-1 loop
       for x in 0 to w-1 loop

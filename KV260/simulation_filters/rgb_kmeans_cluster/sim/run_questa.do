@@ -50,18 +50,41 @@ set lut {}
 if {[info exists 2]} {set lut [set 2]}
 set input images/PIC1.JPG
 if {[info exists 1]} {set input [set 1]}
-lassign [jpeg_dimensions $input] width height
+set is_bmp [string equal -nocase [file extension $input] ".bmp"]
+if {$is_bmp} {
+    set fd [open $input rb]
+    set header [read $fd 54]
+    close $fd
+    if {[string length $header] != 54 || [string range $header 0 1] ne "BM"} {
+        error "Invalid BMP header"
+    }
+    binary scan $header @18ii width signed_height
+    set height [expr {abs($signed_height)}]
+    if {$width < 1 || $height < 1} {error "Invalid BMP dimensions"}
+} else {
+    lassign [jpeg_dimensions $input] width height
+}
 set output [file join results "[file rootname [file tail $input]]_filtered.bmp"]
 set bench tb_surface_image
 set options {}
+if {!$is_bmp} {
+    set fixture [file join build "[file rootname [file tail $input]]_decoded.bmp"]
+    lappend options -gG_DECODED_BMP=$fixture
+}
 if {$lut ne ""} {set bench tb_image; lappend options -gG_LUT=$lut}
 vsim -onfinish stop -voptargs=+acc -gG_GAPS=false {*}$options -gG_INPUT=$input -gG_OUTPUT=$output -gG_WIDTH=$width -gG_HEIGHT=$height work.$bench
 set BreakOnAssertion 2
+set load_start [clock milliseconds]
+run 1 ns
+set stream_start [clock milliseconds]
 run -all
+echo "Image loading (including fixture write on JPEG runs): [expr {$stream_start-$load_start}] ms"
+echo "RTL simulation and output: [expr {[clock milliseconds]-$stream_start}] ms"
 if {[string trim [examine -radix binary sim:/$bench/test_passed] "'"] ne "1"} {
     echo "FAIL: testbench did not complete"
     quit -code 1
 }
+if {!$is_bmp} {echo "Exact decoded input for repeat runs: $fixture"}
 echo "PASS: $output"
 quit -code 0
 

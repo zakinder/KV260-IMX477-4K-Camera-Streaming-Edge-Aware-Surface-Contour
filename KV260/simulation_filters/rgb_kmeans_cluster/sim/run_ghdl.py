@@ -42,7 +42,15 @@ def main():
     ghdl = shutil.which(os.environ.get("GHDL", "ghdl"))
     if not ghdl:
         parser.error("Put ghdl on PATH or set GHDL to the executable path")
-    width, height = jpeg_dimensions(opts.input)
+    if opts.input.suffix.lower() == ".bmp":
+        with opts.input.open("rb") as stream:
+            header = stream.read(54)
+        if len(header) != 54 or header[:2] != b"BM":
+            parser.error("Invalid BMP header")
+        width = int.from_bytes(header[18:22], "little", signed=True)
+        height = abs(int.from_bytes(header[22:26], "little", signed=True))
+    else:
+        width, height = jpeg_dimensions(opts.input)
     build = ROOT / "build/ghdl"
     build.mkdir(parents=True, exist_ok=True)
     output = (opts.output or ROOT / "results" / (opts.input.stem + "_filtered.bmp")).resolve()
