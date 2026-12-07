@@ -84,6 +84,20 @@ module axis_live_matte #(
         end
     end
 
+    // Lift learned display centroids into the available RGB8 highlight range.
+    // Integer square root is evaluated only during inter-frame palette fitting.
+    function automatic logic [7:0] lift(input logic [7:0] value);
+        logic [15:0] target, square;
+        logic [7:0] root, candidate;
+        target = {8'b0,value} * 8'hff;
+        root = 0;
+        for (int bit_index=7; bit_index>=0; bit_index--) begin
+            candidate = root | (8'b1 << bit_index);
+            square = candidate * candidate;
+            if (square <= target) root = candidate;
+        end
+        return root;
+    endfunction
     wire [10:0] addr = state == STREAM ? {kind,sample_level} : {scan_class,scan_level};
     wire stats_t bin_data = hist[addr];
     stats_t merged;
@@ -151,8 +165,8 @@ module axis_live_matte #(
                 if (state == LEARN && bin_data.n != 0) begin
                     seen <= seen+1'b1;
                     if (close_group) begin
-                        palette[scan_class][slot] <= {8'(merged.r/merged.n),
-                            8'(merged.g/merged.n),8'(merged.b/merged.n)};
+                        palette[scan_class][slot] <= {lift(8'(merged.r/merged.n)),
+                            lift(8'(merged.g/merged.n)),lift(8'(merged.b/merged.n))};
                         upper_bound[scan_class][slot] <= scan_level;
                         assigned <= assigned+merged.n;
                         slot <= slot+1'b1;
