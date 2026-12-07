@@ -45,7 +45,10 @@ architecture rtl of axis_surface_cluster is
     base := to_integer(unsigned(surface));
     delta := to_integer(unsigned(centroid)) - base;
     if strength = 0 then step := 0;
-    elsif strength = 2 then step := delta;
+    elsif strength = 2 then
+      if delta > 12 then step := 6;
+      elsif delta < -12 then step := -6;
+      else step := delta / 2; end if;
     elsif delta >= 20 then step := 3;
     elsif delta <= -20 then step := -3;
     elsif delta < 0 then step := -((4-delta)/8);
