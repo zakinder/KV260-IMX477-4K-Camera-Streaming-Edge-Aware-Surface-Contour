@@ -116,7 +116,7 @@ begin
                 else value:=camera(n mod 15);
                     assert keep(stream)="101" and strb(stream)="001" severity failure;
                 end if;
-                if stream=1 then value:=value(15 downto 0)&value(23 downto 16);end if;
+                if stream=0 then value:=value(23 downto 16)&value(7 downto 0)&value(15 downto 8);end if;
                 assert data(stream)=value report "Output color at beat "&integer'image(n) severity failure;
                 assert (sof(stream)='1')=(n mod 15=0) and (eol(stream)='1')=(n mod 5=4)
                     report "Output frame markers" severity failure;

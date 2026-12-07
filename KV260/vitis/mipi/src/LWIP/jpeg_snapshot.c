@@ -33,11 +33,11 @@
 #define JPEG_WORKER1_TEST 1
 #define JPEG_CAPACITY (8U * 1024U * 1024U)
 #define JPEG_QUALITY 65
-/* VFP ovideo packs B:R:G from MSB to LSB, so DDR byte order is G,R,B.
+/* VFP ovideo packs R:B:G from MSB to LSB, so DDR byte order is G,B,R.
  * Adjust these indices if the deployed bitstream uses a different packing. */
-#define JPEG_RED_BYTE 1
+#define JPEG_RED_BYTE 2
 #define JPEG_GREEN_BYTE 0
-#define JPEG_BLUE_BYTE 2
+#define JPEG_BLUE_BYTE 1
 #define JPEG_FLIP_VERTICAL 0
 
 #define MM2S_STATUS 0x04U

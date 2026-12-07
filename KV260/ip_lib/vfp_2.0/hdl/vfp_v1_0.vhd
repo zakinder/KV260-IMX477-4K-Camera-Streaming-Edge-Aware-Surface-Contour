@@ -16,8 +16,8 @@ entity vfp_v1_0 is
         C_oVideo_START_COUNT      : integer    := 32;
         C_iVideo_TDATA_WIDTH      : integer    := 32;
         FRAME_PIXEL_DEPTH         : integer    := 10;
-        FRAME_WIDTH               : natural    := 3840;
-        FRAME_HEIGHT              : natural    := 2160);
+        FRAME_WIDTH               : natural    := 2048;
+        FRAME_HEIGHT              : natural    := 1152);
     port (
         vfpconfig_aclk            : in std_logic;
         vfpconfig_aresetn         : in std_logic;
@@ -192,6 +192,7 @@ begin
                      ready and bypass_beat when state=pass_frame else
                      baseline_tvalid and (core_ready or not markers_ok) when state=correct_frame else '0';
     baseline_tready <= '0' when resetn='0' else
+                       ready and bypass_beat and ivideo_tvalid when state=pass_frame else
                        not baseline_tuser when state=align_baseline else
                        ivideo_tvalid and (core_ready or not markers_ok) when state=correct_frame else '0';
     pixels <= core_rgb when filtered='1' else ivideo_tdata(29 downto 0);
@@ -311,8 +312,9 @@ begin
         end if;
     end process;
 
-    ovideo_tdata <= rgb;
-    o1video_tdata <= rgb(15 downto 0) & rgb(23 downto 16);
+    -- Main VDMA/DisplayPort uses AXI video R:B:G. Preview DDR is BMP B,G,R.
+    ovideo_tdata <= rgb(23 downto 16) & rgb(7 downto 0) & rgb(15 downto 8);
+    o1video_tdata <= rgb;
     ovideo_tvalid <= pending_rgb;
     o1video_tvalid <= pending_gbr;
     ovideo_tuser <= start_of_frame;

@@ -35,6 +35,7 @@ src/SENSORS_CONFIG/OV5640 \
 src/SENSORS_CONFIG/OV5647 \
 src/UART \
 src/VDMA \
+src/REV3 \
 src/VTC \
 src \
 

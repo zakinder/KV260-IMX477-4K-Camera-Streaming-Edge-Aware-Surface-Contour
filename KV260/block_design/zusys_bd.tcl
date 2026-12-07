@@ -1552,8 +1552,8 @@ proc create_hier_cell_RX_VIDEO { parentCell nameHier } {
   # Create instance: vfp_0, and set properties
   set vfp_0 [ create_bd_cell -type ip -vlnv xilinx.com:user:vfp:2.0 vfp_0 ]
   set_property -dict [ list \
-   CONFIG.FRAME_HEIGHT {2160} \
-   CONFIG.FRAME_WIDTH {3840} \
+   CONFIG.FRAME_HEIGHT {1152} \
+   CONFIG.FRAME_WIDTH {2048} \
    CONFIG.revision_number {0x12032022} \
  ] $vfp_0
 
@@ -1770,6 +1770,7 @@ proc create_root_design { parentCell } {
   current_bd_instance $oldCurInst
 
   source [file join [file dirname [info script]] contour_control_clock.tcl]
+  source [file join [file dirname [info script]] rev3_camera_path.tcl]
   validate_bd_design
   save_bd_design
 }

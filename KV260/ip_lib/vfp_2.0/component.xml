@@ -1965,12 +1965,12 @@
       <spirit:modelParameter spirit:dataType="integer">
         <spirit:name>FRAME_WIDTH</spirit:name>
         <spirit:displayName>Frame Width</spirit:displayName>
-        <spirit:value spirit:format="long" spirit:resolve="generated" spirit:id="MODELPARAM_VALUE.FRAME_WIDTH" spirit:minimum="0" spirit:rangeType="long">3840</spirit:value>
+        <spirit:value spirit:format="long" spirit:resolve="generated" spirit:id="MODELPARAM_VALUE.FRAME_WIDTH" spirit:minimum="0" spirit:rangeType="long">2048</spirit:value>
       </spirit:modelParameter>
       <spirit:modelParameter spirit:dataType="integer">
         <spirit:name>FRAME_HEIGHT</spirit:name>
         <spirit:displayName>Frame Height</spirit:displayName>
-        <spirit:value spirit:format="long" spirit:resolve="generated" spirit:id="MODELPARAM_VALUE.FRAME_HEIGHT" spirit:minimum="0" spirit:rangeType="long">2160</spirit:value>
+        <spirit:value spirit:format="long" spirit:resolve="generated" spirit:id="MODELPARAM_VALUE.FRAME_HEIGHT" spirit:minimum="0" spirit:rangeType="long">1152</spirit:value>
       </spirit:modelParameter>
       <spirit:modelParameter spirit:dataType="integer">
         <spirit:name>FRAME_PIXEL_DEPTH</spirit:name>
@@ -2195,12 +2195,12 @@
     <spirit:parameter>
       <spirit:name>FRAME_WIDTH</spirit:name>
       <spirit:displayName>Frame Width</spirit:displayName>
-      <spirit:value spirit:format="long" spirit:resolve="user" spirit:id="PARAM_VALUE.FRAME_WIDTH" spirit:minimum="0" spirit:rangeType="long">3840</spirit:value>
+      <spirit:value spirit:format="long" spirit:resolve="user" spirit:id="PARAM_VALUE.FRAME_WIDTH" spirit:minimum="0" spirit:rangeType="long">2048</spirit:value>
     </spirit:parameter>
     <spirit:parameter>
       <spirit:name>FRAME_HEIGHT</spirit:name>
       <spirit:displayName>Frame Height</spirit:displayName>
-      <spirit:value spirit:format="long" spirit:resolve="user" spirit:id="PARAM_VALUE.FRAME_HEIGHT" spirit:minimum="0" spirit:rangeType="long">2160</spirit:value>
+      <spirit:value spirit:format="long" spirit:resolve="user" spirit:id="PARAM_VALUE.FRAME_HEIGHT" spirit:minimum="0" spirit:rangeType="long">1152</spirit:value>
     </spirit:parameter>
     <spirit:parameter>
       <spirit:name>FRAME_PIXEL_DEPTH</spirit:name>
@@ -2217,7 +2217,7 @@
         <xilinx:taxonomy>AXI_Peripheral</xilinx:taxonomy>
       </xilinx:taxonomies>
       <xilinx:displayName>vfp_v2.0</xilinx:displayName>
-      <xilinx:coreRevision>171</xilinx:coreRevision>
+      <xilinx:coreRevision>172</xilinx:coreRevision>
       <xilinx:upgrades>
         <xilinx:canUpgradeFrom>xilinx.com:user:vfp:1.0</xilinx:canUpgradeFrom>
       </xilinx:upgrades>

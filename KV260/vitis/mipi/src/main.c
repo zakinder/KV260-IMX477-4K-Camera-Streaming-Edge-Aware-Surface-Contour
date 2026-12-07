@@ -27,6 +27,7 @@
 #include <xil_types.h>
 #include <xparameters.h>
 #include "config.h"
+#include "REV3/camera_service.h"
 #include "DEMOSAIC/demosaic.h"
 #include "DP_VIDEO/video_modes.h"
 #include "DP_VIDEO/xdpdma_video.h"
@@ -99,9 +100,10 @@ static void report_vdma_rotation(UINTPTR base)
 
 int main()
 {
-	per_write_reg(VFP_REV3_CONTROL, 0); /* Fixed 4K correction core: capture in bypass. */
+	/* Select Rev3 before starting the sensor or the paired-frame reader. */
     per_write_reg(VFP_FRAME_DIMENSIONS,((0x00FFFF & VIDEO1_ROWS)<<16) | ((VIDEO1_COLUMNS)));
-	XVidC_VideoTiming const *TimingPtr;
+	per_write_reg(VFP_REV3_CONTROL, 1);
+    XVidC_VideoTiming const *TimingPtr;
 	XVidC_VideoStream VidStream;
 	VidStream.PixPerClk = 1;
 	VidStream.ColorFormatId = XVIDC_CSF_RGB;
@@ -121,6 +123,10 @@ int main()
     if (vdma_write(XPAR_AXIVDMA_1_DEVICE_ID, VIDEO2_STRIDE, VIDEO2_ROWS,
                    VIDEO2_STRIDE, (unsigned int)pFrames1[0]) != XST_SUCCESS) {
         xil_printf("Preview VDMA could not start.\r\n");
+        return 1;
+    }
+    if (!rev3_capture_start()) {
+        xil_printf("Rev3 camera DMA reset failed.\r\n");
         return 1;
     }
     gpio_init();

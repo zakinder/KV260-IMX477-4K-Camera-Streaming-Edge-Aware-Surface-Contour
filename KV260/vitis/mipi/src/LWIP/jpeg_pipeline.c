@@ -338,18 +338,18 @@ static void copy_row(unsigned int slot, unsigned int row)
     for (; x + 16U <= VIDEO1_COLUMNS; x += 16U) {
         uint8x16x3_t input = vld3q_u8(source);
         uint8x16x3_t output;
-        output.val[0] = input.val[1];
+        output.val[0] = input.val[2];
         output.val[1] = input.val[0];
-        output.val[2] = input.val[2];
+        output.val[2] = input.val[1];
         vst3q_u8(destination, output);
         source += 48U;
         destination += 48U;
     }
 #endif
     for (; x < VIDEO1_COLUMNS; ++x) {
-        destination[0] = source[1];
+        destination[0] = source[2];
         destination[1] = source[0];
-        destination[2] = source[2];
+        destination[2] = source[1];
         source += 3;
         destination += 3;
     }

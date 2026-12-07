@@ -288,8 +288,11 @@ int lwip_stream_start(void)
     return 0;
 }
 
+#include "../REV3/camera_service.h"
+
 void lwip_stream_poll(void)
 {
+    rev3_camera_poll();
     XTime now;
     int chunk;
 

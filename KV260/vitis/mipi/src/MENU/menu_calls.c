@@ -19,10 +19,10 @@ u8 photobufs[VIDEO2_MAX_FRAME];
 static void filter_menu(unsigned int *enabled)
 {
     printf("\r\n1  Camera bypass\r\n"
-           "8  Edge-aware surface contour filter\r\n"
+           "8  Rev3 correction\r\n"
            "A/D or Left/Right  Toggle   R  Restore bypass   Q  Return\r\n");
     for (;;) {
-        printf("Selected: %s\r\n> ", *enabled ? "Surface contour" : "Camera bypass");
+        printf("Selected: %s\r\n> ", *enabled ? "Rev3 correction" : "Camera bypass");
         fflush(stdout);
         unsigned int key = keypress_to_uart(UART_BASEADDR);
         if (key == 'Q')
@@ -36,7 +36,7 @@ static void filter_menu(unsigned int *enabled)
             *enabled = !*enabled;
         else
             continue;
-        per_write_reg(VFP_SURFACE_CONTOUR_ENABLE, *enabled);
+        per_write_reg(VFP_REV3_CONTROL, *enabled);
     }
 }
 
@@ -232,13 +232,13 @@ void menu_calls(int ON_OFF,char *head_buf, char *data_buf, u32 stride,int connec
     int menu_calls_enable = ON_OFF;
     unsigned int uart_io;
     u32 current_state = mainmenu;
-    unsigned int contour_enabled = 0;
+    static unsigned int contour_enabled = 1;
     u32 k_number;
     u32 k_number_value;
 
 	FRESULT rc;
 	char PhotoName[40];
-    per_write_reg(VFP_SURFACE_CONTOUR_ENABLE, contour_enabled);
+
     if (connected_camera == 219 || connected_camera == 519 || connected_camera == 682)
         current_state = lwip;
     while (menu_calls_enable == TRUE)
