@@ -1,4 +1,5 @@
 library ieee;
+use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.pic2_types.all;
 use work.jpeg_reader_pkg.all;
