@@ -88,12 +88,12 @@ module tb_live_matte #(
                 end
             end
             @(posedge aclk);
-            if ($isunknown({m_axis_tvalid, s_axis_tready}))
+            if (((^{m_axis_tvalid, s_axis_tready}) === 1'bx))
                 $fatal(1, "Unknown AXI control at cycle %0d", cycles);
             if (sink_held && (m_axis_tvalid !== 1'b1 ||
                 {m_axis_tuser,m_axis_tlast,m_axis_tdata} !== saved_output))
                 $fatal(1, "DUT changed output under backpressure at cycle %0d", cycles);
-            if (m_axis_tvalid && $isunknown({m_axis_tuser,m_axis_tlast,m_axis_tdata}))
+            if (m_axis_tvalid && ((^{m_axis_tuser,m_axis_tlast,m_axis_tdata}) === 1'bx))
                 $fatal(1, "Unknown valid output at cycle %0d", cycles);
 
             source_held = s_axis_tvalid && !s_axis_tready;

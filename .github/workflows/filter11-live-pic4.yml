@@ -3,7 +3,8 @@ on:
   push:
     branches: [feature/filter-11-live-six-tone]
     paths:
-      - 'KV260/simulation_filters/Filter_Num_11/live_adaptive/**'
+      - 'KV260/simulation_filters/Filter_Num_11/live_adaptive/*.sv'
+      - 'KV260/simulation_filters/Filter_Num_11/live_adaptive/run_pic4.py'
       - '.github/workflows/filter11-live-pic4.yml'
 permissions:
   contents: read
@@ -18,7 +19,3 @@ jobs:
             KV260/simulation_filters/Filter_Num_11
       - run: sudo apt-get update -qq && sudo apt-get install -y iverilog python3-pil
       - run: /usr/bin/python3 KV260/simulation_filters/Filter_Num_11/live_adaptive/run_pic4.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: PIC4-live-RTL
-          path: KV260/simulation_filters/Filter_Num_11/live_adaptive/results
