@@ -16,7 +16,8 @@ entity surface_contour_select is
     G_MAX_WIDTH  : positive := 2048; -- Maximum supported horizontal frame width
     G_MAX_HEIGHT : positive := 1152; -- Maximum supported vertical frame height
     DATA_WIDTH : positive := 32;
-    G_PORTRAIT : boolean := true
+    G_PORTRAIT : boolean := true;
+    G_LEGACY_PORTRAIT : boolean := false
   );
   port (
     -- Clock, Reset, and Frame Control
@@ -100,7 +101,17 @@ begin
   -- ---------------------------------------------------------------------------
   run_core <= aresetn when state /= ST_BYPASS else '0';
   filtered <= run_core;
-  portrait_mode : if G_PORTRAIT generate
+  global_mode : if G_PORTRAIT and not G_LEGACY_PORTRAIT generate
+    core : entity work.axis_surface_global
+      generic map (MAX_WIDTH=>G_MAX_WIDTH)
+      port map (clk=>aclk,rst_n=>run_core,src=>core_s_tdata,
+                valid=>core_s_tvalid,ready=>core_s_tready,
+                sof=>s_axis_tuser,eol=>s_axis_tlast,
+                dst=>core_m_tdata,out_valid=>core_m_tvalid,sink=>core_m_tready,
+                out_sof=>core_m_tuser,out_eol=>core_m_tlast);
+  end generate;
+
+  portrait_mode : if G_PORTRAIT and G_LEGACY_PORTRAIT generate
     signal detail_data : std_logic_vector(23 downto 0);
     signal dv,dr,ds,de : std_logic;
     signal lift : natural range 0 to 7;

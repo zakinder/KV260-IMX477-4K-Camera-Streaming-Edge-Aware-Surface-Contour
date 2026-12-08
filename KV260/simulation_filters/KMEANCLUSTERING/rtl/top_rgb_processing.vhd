@@ -33,7 +33,8 @@ entity top_rgb_processing is
         COLORS            : positive range 1 to 30 := preset_colors(FILTER_ID);
         ITERATIONS        : positive := 5;
         G_INCLUDE_SURFACE : boolean := FILTER_ID = 4;
-        G_SURFACE_PORTRAIT : boolean := false
+        G_SURFACE_PORTRAIT : boolean := false;
+        G_SURFACE_LEGACY_PORTRAIT : boolean := false
     );
     port (
         clk                  : in  std_logic;
@@ -86,7 +87,8 @@ begin
 
         surface_filter : entity work.surface_contour_select
             generic map (G_MAX_WIDTH => FRAME_WIDTH, G_MAX_HEIGHT => FRAME_HEIGHT,
-                         G_PORTRAIT => G_SURFACE_PORTRAIT)
+                         G_PORTRAIT => G_SURFACE_PORTRAIT,
+                         G_LEGACY_PORTRAIT => G_SURFACE_LEGACY_PORTRAIT)
             port map (
                 aclk => clk, aresetn => rst_n, enable => use_surface,
                 dimensions => dimensions,

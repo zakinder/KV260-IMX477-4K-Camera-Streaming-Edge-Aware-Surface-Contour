@@ -21,6 +21,7 @@ rtl/muted_matte_painterly_smoothing_filter/pic2_filter_axis.vhd
 rtl/muted_matte_painterly_smoothing_filter/axis_portrait_eye_detail.vhd
 rtl/muted_matte_painterly_smoothing_filter/surface_matte_grade.vhd
 rtl/muted_matte_painterly_smoothing_filter/axis_surface_portrait.vhd
+rtl/muted_matte_painterly_smoothing_filter/axis_surface_global.vhd
 rtl/muted_matte_painterly_smoothing_filter/surface_contour_select.vhd
 rtl/top_rgb_processing.vhd
 tb/tb_kmeans.vhd
@@ -30,3 +31,4 @@ tb/tb_feedback.vhd
 tb/tb_feedback_cut.vhd
 tb/tb_live_cluster.vhd
 tb/tb_surface_portrait.vhd
+tb/tb_surface_global.vhd

@@ -7,7 +7,7 @@ set "KMEANS_PASSES="
 set "KMEANS_COLORS="
 :parse
 if "%~1"=="" goto simulate
-for %%F in (--Filter1 --Filter2 --Filter3 --Filter4 --FilterAll --all --surface-portrait --live --feedback-portrait --feedback-rank --feedback-resize --check-features) do (
+for %%F in (--Filter1 --Filter2 --Filter3 --Filter4 --FilterAll --all --surface-portrait --surface-portrait-legacy --live --feedback-portrait --feedback-rank --feedback-resize --check-features) do (
     if /i "%~1"=="%%F" (
         set "KMEANS_SELECTION=%%F"
         goto next
@@ -33,7 +33,7 @@ if /i "%~1"=="--colors" (
     goto next
 )
 :usage
-echo Usage: run.cmd [--Filter1 ^| --Filter2 ^| --Filter3 ^| --Filter4 ^| --FilterAll ^| --surface-portrait ^| --live ^| --feedback-portrait ^| --feedback-rank ^| --feedback-resize ^| --check-features] [--input path.bmp] [--passes count] [--colors 1..30]
+echo Usage: run.cmd [--Filter1 ^| --Filter2 ^| --Filter3 ^| --Filter4 ^| --FilterAll ^| --surface-portrait ^| --surface-portrait-legacy ^| --live ^| --feedback-portrait ^| --feedback-rank ^| --feedback-resize ^| --check-features] [--input path.bmp] [--passes count] [--colors 1..30]
 exit /b 2
 :next
 shift

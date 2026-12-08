@@ -11,7 +11,8 @@ entity tb_surface_portrait is
         G_OUTPUT : string := "results/PIC1_SurfacePortrait.bmp";
         W : positive := 2048;
         H : positive := 1152;
-        PORTRAIT : boolean := true
+        PORTRAIT : boolean := true;
+        LEGACY_PORTRAIT : boolean := false
     );
 end entity;
 
@@ -40,7 +41,7 @@ architecture bench of tb_surface_portrait is
 begin
     clk <= not clk after 5 ns;
     dut : entity work.surface_contour_select
-        generic map (G_MAX_WIDTH=>W,G_MAX_HEIGHT=>H,G_PORTRAIT=>PORTRAIT)
+        generic map (G_MAX_WIDTH=>W,G_MAX_HEIGHT=>H,G_PORTRAIT=>PORTRAIT,G_LEGACY_PORTRAIT=>LEGACY_PORTRAIT)
         port map (aclk=>clk,aresetn=>reset_n,enable=>'1',
                   dimensions=>std_logic_vector(to_unsigned(H,16)) & std_logic_vector(to_unsigned(W,16)),
                   s_axis_tdata=>"00" & src.red & src.green & src.blue,s_axis_tvalid=>src.valid,

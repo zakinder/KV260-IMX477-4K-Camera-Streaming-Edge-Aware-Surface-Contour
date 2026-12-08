@@ -1,10 +1,36 @@
 # KMEANCLUSTERING
 
-## Standalone surface portrait
+## Standalone global matte surface
 
-Run `run.cmd --surface-portrait --input images/PIC4.bmp` to capture the master AXI stream directly from `surface_contour_select`. The default input is the balanced PIC1 BMP. The result is saved as `results/<stem>_SurfacePortrait.bmp`.
+Run `run.cmd --surface-portrait --input images/PIC4.bmp` to capture the master AXI stream directly from `surface_contour_select`. The default input is the balanced PIC1 BMP. The result is saved as `results/<stem>_SurfacePortrait.bmp`. This command now selects `axis_surface_global`, not the previous PIC99/PIC1 classifier.
 
-The standalone selector defaults to `G_PORTRAIT=true`. It captures the first input line, chooses a grade once, then replays that line. More than one eighth olive/yellow samples selects the calibrated PIC1 grade. Other frames use the PIC99 matte grade. The first-line test is inherited from the previous design and an unrepresentative top border can select the wrong style.
+The default route applies the same scene-independent operation to every pixel of each camera frame:
+
+1. Compare the source pixel with the accepted left and upper source pixels; smooth only across low-contrast neighbours (maximum RGB difference 24, and maximum difference to the smoothed neighbour 32).
+2. Classify warm, neutral, red, yellow, green, cyan, blue or magenta from the local RGB. Strong colour transitions are classified from the source pixel rather than the smoothed estimate.
+3. Select the closest luma band **within that family**, from a fixed bank of 24 muted RGB888 swatches: six warm, six neutral and two per remaining hue family.
+4. Suppress small patches by retaining a neighbouring palette index only when both source colours differ by at most 12 RGB codes, the family matches and the luma error is within eight codes of the optimum.
+
+This is a hue-constrained streaming quantizer, not frame-trained k-means. The source image determines the labels; the 24 swatches are fixed. There is no first-row style selection, portrait detector, image-specific coordinate or repeated frame. One registered ready/valid output stage and two RGB history lines plus a five-bit index line (13,568 bytes of logical history at width 2048) replace the large portrait buffer. A pixel can be accepted each clock when the downstream accepts output; FPGA timing, RAM mapping and sustained 4K throughput still require Vivado validation.
+
+### Validation
+
+GHDL 5.0.1 ran all four original 2048 x 1152 BMPs through `tb_surface_portrait` with periodic source bubbles and output stalls. Each run passed the full pixel-count, SOF/EOL and stable-stalled-output checks. The following measurements compare the new simulated outputs to the pre-change checked-in BMPs (4-connected identical-RGB regions; tiny regions contain 1–4 pixels):
+
+| Input | New distinct colors | Regions before | Regions after | Tiny-region area before | Tiny-region area after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PIC4 | 21 | 48,932 | 6,910 | 2.483% | 0.281% |
+| PIC5 | 21 | 66,781 | 15,525 | 3.432% | 0.609% |
+| PIC8 | 23 | 43,744 | 11,367 | 2.239% | 0.466% |
+| PIC12 | 24 | 6,482 | 2,114 | 0.325% | 0.094% |
+
+For the saturated green/blue-dominant source pixels (channel spread ≥40), the prior output contained no corresponding saturated green/blue-dominant pixels. The new output retains that property at 99.9% of those source locations in PIC8 and 88.2% in PIC12. This metric is not exact hue fidelity. The new `tb_surface_global` feature test also checks all eight hue families and two consecutive frames with different stripe ordering.
+
+The existing checked-in comparison images, palette CSVs and BMPs are historical legacy results; regenerate the new images with the command above.
+
+## Legacy calibrated portrait mode
+
+For the original PIC1/PIC99 calibrated style, run `run.cmd --surface-portrait-legacy --input images/PIC4.bmp` (output `results/<stem>_SurfacePortraitLegacy.bmp`). The legacy selector captures the first input line, chooses a grade once, then replays that line. More than one eighth olive/yellow samples selects the calibrated PIC1 grade. Other frames use the PIC99 matte grade. An unrepresentative top border can select the wrong style.
 
 ### PIC99 matte grade
 
@@ -19,8 +45,8 @@ The original surround and texture means use four 12-bit states per column (12 Ki
 ### Reproduce the comparison
 
 ```bat
-run.cmd --surface-portrait --input images/PIC4.bmp
-run.cmd --surface-portrait
+run.cmd --surface-portrait-legacy --input images/PIC4.bmp
+run.cmd --surface-portrait-legacy
 run.cmd --check-features
 python tools/verify_surface_eyes.py
 ```
@@ -33,7 +59,7 @@ The previous BMP in `results/previous/` is the preceding PIC99-style surface out
 
 ![Refined PIC4 comparison and palette](results/PIC4_PIC99_Match_Palette.png)
 
-`G_PORTRAIT=false` selects the classic five-stage surface core. In `top_rgb_processing`, Filter 4 explicitly defaults to that classic core. Set `G_SURFACE_PORTRAIT=true` in a surface-enabled build to send portrait output onward to frame clustering. Use the standalone command above for the direct 24-color output.
+`G_PORTRAIT=false` selects the classic five-stage surface core. In `top_rgb_processing`, Filter 4 explicitly defaults to that classic core. Set `G_SURFACE_PORTRAIT=true` in a surface-enabled build to send global matte output onward to frame clustering. Set `G_LEGACY_PORTRAIT=true` on the selector (or `G_SURFACE_LEGACY_PORTRAIT=true` on the top) together with portrait enable to restore the calibrated route.
 
 ### Paired eye detail and multiscale painterly balance
 
@@ -41,7 +67,7 @@ The portrait route adds `axis_portrait_eye_detail` ahead of `axis_surface_portra
 
 At 2048 pixels wide the detector uses 8×8 tiles and a 168-line rolling RGB buffer (1,032,192 bytes), plus descriptors and smoothing histories. Detection and band output backpressure the input. The pipeline is intended for a ready/valid source; continuous-camera throughput, memory inference and FPGA timing have not been validated. The detector targets a single near-frontal portrait; closed eyes, strong tilt, small faces and glasses can reduce or misdirect the response.
 
-Run the surface command on both bundled inputs, then `python tools/verify_surface_eyes.py` to check PIC1 and the four PIC4 eye-region probes. The probe coordinates are used only by the verification tool.
+Run the legacy surface command on both bundled inputs, then `python tools/verify_surface_eyes.py` to check PIC1 and the four PIC4 eye-region probes. The probe coordinates are used only by the verification tool.
 
 ## Direct RTL paths
 

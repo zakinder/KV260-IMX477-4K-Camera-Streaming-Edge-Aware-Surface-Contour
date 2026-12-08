@@ -1,4 +1,4 @@
-"""Check full-raster AXI portrait output against PIC99 and the PIC1 golden."""
+"""Check legacy portrait output (run --surface-portrait-legacy) against PIC99 and PIC1."""
 from hashlib import sha256
 from pathlib import Path
 import csv
@@ -34,10 +34,10 @@ def palette_histogram(path):
 def verify():
     golden = (RESULTS / "PIC1_Filter1.bmp").read_bytes()
     assert sha256(golden).hexdigest() == PIC1_GOLDEN
-    assert (RESULTS / "PIC1_SurfacePortrait.bmp").read_bytes() == golden
+    assert (RESULTS / "PIC1_SurfacePortraitLegacy.bmp").read_bytes() == golden
     target = read_rgb(ROOT / "reference/PIC99.webp")
     before_path = RESULTS / "previous/PIC4_SurfacePortrait.bmp"
-    after_path = RESULTS / "PIC4_SurfacePortrait.bmp"
+    after_path = RESULTS / "PIC4_SurfacePortraitLegacy.bmp"
     old, new = read_rgb(before_path), read_rgb(after_path)
     grade = ROOT / "rtl/muted_matte_painterly_smoothing_filter/surface_matte_grade.vhd"
     entries = re.findall(r"^\s*\d+ => \(\s*(\d+),\s*(\d+),\s*(\d+)\)", grade.read_text(), re.M)

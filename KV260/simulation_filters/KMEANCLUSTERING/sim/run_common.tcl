@@ -1,6 +1,6 @@
 # Shared by the Questa and NVC front ends. All paths are relative to the project.
 proc usage {} {
-    return "Options: --Filter1 | --Filter2 | --Filter3 | --Filter4 | --FilterAll | --surface-portrait | --live | --feedback-portrait | --feedback-rank | --check-features; --input <BMP>; --passes <positive integer>; --colors <1..30>."
+    return "Options: --Filter1 | --Filter2 | --Filter3 | --Filter4 | --FilterAll | --surface-portrait | --surface-portrait-legacy | --live | --feedback-portrait | --feedback-rank | --check-features; --input <BMP>; --passes <positive integer>; --colors <1..30>."
 }
 
 proc parse_options {args} {
@@ -15,7 +15,7 @@ proc parse_options {args} {
             {^--filter[1-4]$} {set selection [string index $option end]}
             {^--(filterall|all)$} {set selection {1 2 3 4}}
             {^--feedback-(portrait|rank|resize)$} {set selection [string range $option 2 end]}
-            {^--surface-portrait$} {set selection surface-portrait}
+            {^--surface-portrait(-legacy)?$} {set selection [string range $option 2 end]}
             {^--live$} {set selection live}
             {^--check-features$} {set selection features}
             {^--(passes|input|colors)$} {
@@ -68,6 +68,7 @@ proc execute_selection {selection input passes colors} {
     if {$selection eq "features"} {
         simulate tb_kmeans_features {}
         simulate tb_surface_route {}
+        simulate tb_surface_global {}
         simulate tb_feedback_cut {}
         return
     }
@@ -84,8 +85,10 @@ proc execute_selection {selection input passes colors} {
     }
     set stem [file rootname [file tail $input]]
     if {$stem eq "PIC1_reference_balanced_2048x1152"} {set stem PIC1}
-    if {$selection eq "surface-portrait"} {
-        simulate tb_surface_portrait [list "-gG_INPUT=[file normalize $input]" "-gG_OUTPUT=[file normalize [file join results ${stem}_SurfacePortrait.bmp]]" "-gW=$width" "-gH=$height"]
+    if {$selection eq "surface-portrait" || $selection eq "surface-portrait-legacy"} {
+        set legacy [expr {$selection eq "surface-portrait-legacy" ? "true" : "false"}]
+        set suffix [expr {$legacy eq "true" ? "SurfacePortraitLegacy" : "SurfacePortrait"}]
+        simulate tb_surface_portrait [list "-gG_INPUT=[file normalize $input]" "-gG_OUTPUT=[file normalize [file join results ${stem}_${suffix}.bmp]]" "-gW=$width" "-gH=$height" "-gLEGACY_PORTRAIT=$legacy"]
         return
     }
     if {$selection eq "live"} {
