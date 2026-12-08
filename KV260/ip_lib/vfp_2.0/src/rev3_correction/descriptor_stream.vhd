@@ -13,6 +13,8 @@ end;
 architecture rtl of descriptor_stream is
   type ram_type is array(0 to 33*cols-1) of std_logic_vector(71 downto 0);
   signal ram:ram_type;
+  attribute ram_style : string;
+  attribute ram_style of ram : signal is "ultra";
   type phase is (collect,read_center,read_tap,send_fields);
   signal state:phase:=collect;
   signal gx,out_x:natural range 0 to cols-1:=0;

@@ -19,6 +19,8 @@ architecture rtl of correction_axis is
   type fifo_type is array(0 to depth-1) of std_logic_vector(47 downto 0);
   type grid_type is array(0 to 2*cols-1) of rgb;
   signal fifo:fifo_type;
+  attribute ram_style : string;
+  attribute ram_style of fifo : signal is "ultra";
   signal grid:grid_type;
   signal wr,rd:natural range 0 to depth-1:=0;
   signal used:natural range 0 to depth:=0;
