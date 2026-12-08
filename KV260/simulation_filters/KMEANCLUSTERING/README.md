@@ -1,5 +1,7 @@
 # KMEANCLUSTERING
 
+See [Repository features](repository_features.md) for the architecture overview, RTL source map, palette figures, simulation modes and measured global surface results.
+
 ## Standalone global matte surface
 
 Run `run.cmd --surface-portrait --input images/PIC4.bmp` to capture the master AXI stream directly from `surface_contour_select`. The default input is the balanced PIC1 BMP. The result is saved as `results/<stem>_SurfacePortrait.bmp`. This command now selects `axis_surface_global`, not the previous PIC99/PIC1 classifier.
