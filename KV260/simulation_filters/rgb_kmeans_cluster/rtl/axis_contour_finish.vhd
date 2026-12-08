@@ -2,7 +2,7 @@
 -- Module      : axis_contour_finish
 -- Description : Stage 5 color-limited 5x5 binomial smoothing stage for
 --               pic2_filter_axis. Replaces neighbor taps whose max channel
---               distance from center tap 12 exceeds 28 with their midpoint,
+--               distance from center tap 12 exceeds 28 with the center,
 --               then applies separable [1, 4, 6, 4, 1] binomial weights across
 --               a 7-cycle stalled-ready arithmetic pipeline.
 -- =============================================================================
@@ -16,7 +16,7 @@ entity axis_contour_finish is
     G_WIDTH       : positive := 2048; -- Maximum hardware frame width
     G_HEIGHT      : positive := 1152; -- Maximum hardware frame height
     G_SPACING     : positive := 1;    -- Tap spacing s (1 = 5x5 footprint)
-    G_DIFF_THRESH : natural  := 28    -- Max channel difference threshold before midpoint clamp
+    G_DIFF_THRESH : natural  := 28    -- Max channel difference threshold before center substitution
   );
   port (
     -- Clock, Reset, and Active Frame Geometry
@@ -55,7 +55,7 @@ architecture rtl of axis_contour_finish is
   type tap_array_t is array (0 to 24) of rgb8_t;
   type delta_array_t is array (0 to 24, 0 to 2) of integer range -255 to 255;
   signal delta : delta_array_t;
-  signal original, midpoint, limited : tap_array_t;
+  signal original, limited : tap_array_t;
   constant PIPE_DEPTH : positive := 7;
 
   -- Unpack 24-bit vector into RGB integer record
@@ -144,13 +144,10 @@ begin
           delta(i,1) <= sample.g - center.g;
           delta(i,2) <= sample.b - center.b;
           original(i) <= sample;
-          midpoint(i) <= ((sample.r + center.r + 1)/2,
-                          (sample.g + center.g + 1)/2,
-                          (sample.b + center.b + 1)/2);
           if delta(i,0) > G_DIFF_THRESH or delta(i,0) < -G_DIFF_THRESH or
              delta(i,1) > G_DIFF_THRESH or delta(i,1) < -G_DIFF_THRESH or
              delta(i,2) > G_DIFF_THRESH or delta(i,2) < -G_DIFF_THRESH then
-            limited(i) <= midpoint(i);
+            limited(i) <= original(12);
           else
             limited(i) <= original(i);
           end if;

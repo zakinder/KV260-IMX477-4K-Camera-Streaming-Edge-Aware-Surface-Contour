@@ -122,7 +122,7 @@ architecture rtl of axis_tone_contour is
   signal soft_delay, ink_delay, light_delay, min_delay : integer range 0 to 255;
   signal ink_part, ridge_part : integer range 0 to 255;
   signal light_part : integer range 0 to 19;
-  signal curve_part, min_part, max_part : integer range 0 to 255;
+  signal source_y_part, curve_part, min_part, max_part : integer range 0 to 255;
   signal center_part, offset_rgb, output_rgb : rgb8_t;
   signal offset_y, offset_target, offset_room, output_offset : integer range 0 to 255;
   signal gain_delay : integer range 256 to 384;
@@ -302,7 +302,7 @@ begin
         -- STAGES 5-6: Compute tone target luma and center channel span / Q8 gain
         -- ---------------------------------------------------------------------
         curve_part <= CURVE(s1_y_center);
-        soft_delay <= curve_part;
+        source_y_part <= s1_y_center;
 
         if s1_dark_d <= 1 then
           v_ink := 0;
@@ -336,6 +336,10 @@ begin
         max_part <= v_c_max;
         center_part <= s1_center;
         v_span := max_part - min_part;
+        -- As chroma approaches full scale, taper the shadow lift before RGB
+        -- reconstruction runs out of headroom on the brightest channel.
+        soft_delay <= work.pic2_types.smallest(curve_part, source_y_part +
+          (255-v_span)/4 + work.pic2_types.largest(128-v_span,0));
         center_delay <= center_part;
         min_delay <= min_part;
         gain_delay <= 256 + clamp_int(255 - v_span, 0, G_CHROMA_Q8 - 256);

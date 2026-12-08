@@ -55,6 +55,13 @@ architecture rtl of axis_surface_pass is
     b : integer range 0 to 255;
   end record rgb8_t;
 
+  function similar(a,b : rgb8_t) return boolean is
+  begin
+    return abs(a.r-b.r)<=16 and abs(a.g-b.g)<=16 and abs(a.b-b.b)<=16;
+  end function;
+
+  -- One flag per enabled stage from strip_rgb to blend_center.
+  signal supported : boolean_vector(0 to 8);
   type tap_array_t  is array (0 to 24) of rgb8_t;
   type rgb4_array_t is array (0 to 3)  of rgb8_t;
   type int4_array_t is array (0 to 3)  of integer range 0 to 2047;
@@ -162,7 +169,7 @@ architecture rtl of axis_surface_pass is
   signal s3_best_score : integer range 0 to 1275;
 
   -- Stage 4 Register: Packed output RGB888 pixel
-  signal half_blend, surface_blend : rgb8_t;
+  signal edge_blend, surface_blend : rgb8_t;
   signal edge_r, edge_g, edge_b : boolean;
   signal s4_tdata      : std_logic_vector(23 downto 0) := (others => '0');
 
@@ -245,6 +252,12 @@ begin
         for i in 0 to 24 loop
           strip_luma(i) <= luma_y(win_taps(i));
         end loop;
+        -- Opposing neighbors along any tangent support a narrow contour.
+        supported(0) <= (similar(strip_rgb(12),strip_rgb(7)) and similar(strip_rgb(12),strip_rgb(17))) or
+                        (similar(strip_rgb(12),strip_rgb(11)) and similar(strip_rgb(12),strip_rgb(13))) or
+                        (similar(strip_rgb(12),strip_rgb(6)) and similar(strip_rgb(12),strip_rgb(18))) or
+                        (similar(strip_rgb(12),strip_rgb(8)) and similar(strip_rgb(12),strip_rgb(16)));
+        supported(1 to 8) <= supported(0 to 7);
         s1_center    <= strip_rgb(12);
         s1_strips(0) <= strip(strip_rgb(0), strip_rgb(1), strip_rgb(2), strip_luma(0), strip_luma(1), strip_luma(2));  -- Row 0 Left
         s1_strips(1) <= strip(strip_rgb(2), strip_rgb(3), strip_rgb(4), strip_luma(2), strip_luma(3), strip_luma(4));  -- Row 0 Right
@@ -348,15 +361,19 @@ begin
         edge_b <= abs(blend_mean.b - blend_center.b) > 24;
         mean_q <= std_logic_vector(to_unsigned(blend_mean.r,8)) & std_logic_vector(to_unsigned(blend_mean.g,8)) & std_logic_vector(to_unsigned(blend_mean.b,8));
         m_surface_mean <= mean_q; -- aligned with s4_tdata under the same advance
-        half_blend.r <= (blend_mean.r + blend_center.r + 1) / 2;
-        half_blend.g <= (blend_mean.g + blend_center.g + 1) / 2;
-        half_blend.b <= (blend_mean.b + blend_center.b + 1) / 2;
+        if supported(8) then
+          edge_blend <= blend_center;
+        else
+          edge_blend.r <= (blend_mean.r + blend_center.r + 1) / 2;
+          edge_blend.g <= (blend_mean.g + blend_center.g + 1) / 2;
+          edge_blend.b <= (blend_mean.b + blend_center.b + 1) / 2;
+        end if;
         surface_blend.r <= (7 * blend_mean.r + blend_center.r + 4) / 8;
         surface_blend.g <= (7 * blend_mean.g + blend_center.g + 4) / 8;
         surface_blend.b <= (7 * blend_mean.b + blend_center.b + 4) / 8;
 
         if edge_r or edge_g or edge_b then
-          v_out_rgb := half_blend;
+          v_out_rgb := edge_blend;
         else
           v_out_rgb := surface_blend;
         end if;
