@@ -11,12 +11,14 @@ entity surface_palette is
         collecting, trained : out std_logic;
         write_addr, read_addr : out natural;
         write_rgb : out std_logic_vector(23 downto 0);
-        readback : in std_logic_vector(31 downto 0));
+        readback : in std_logic_vector(31 downto 0);
+        query_rgb : in std_logic_vector(23 downto 0) := (others => '0');
+        separation : out natural range 0 to 255 := 0);
 end entity;
 
 architecture rtl of surface_palette is
   type phase_t is (clear_bins, collect, scan, choose, divide, program_entry,
-                   commit_last, request_read, check_read);
+                   commit_last, request_read, check_read, measure_spacing);
   signal phase : phase_t := clear_bins;
   type counts_t is array (0 to 63) of natural range 0 to MAX_PIXELS;
   signal counts : counts_t;
@@ -32,6 +34,16 @@ architecture rtl of surface_palette is
   type sums_t is array (0 to 63) of totals_t;
   signal sums : sums_t;
   type palette_t is array (0 to 29) of std_logic_vector(23 downto 0);
+  -- Each occupied histogram bin produces one mean inside that same bin.
+  type spacing_table_t is array (0 to 63) of natural range 0 to 255;
+  signal spacing_table : spacing_table_t;
+  signal peer : natural range 0 to 29;
+  signal closest : natural range 0 to 255;
+  function bin_of(rgb : std_logic_vector(23 downto 0)) return natural is
+  begin
+    return 16*to_integer(unsigned(rgb(23 downto 22))) +
+           4*to_integer(unsigned(rgb(15 downto 14))) + to_integer(unsigned(rgb(7 downto 6)));
+  end;
   signal palette : palette_t;
   signal slot : natural range 0 to 29;
   signal idx, winner : natural range 0 to 63;
@@ -47,12 +59,14 @@ architecture rtl of surface_palette is
     return (i/32)*4 + ((i/8) mod 2)*2 + ((i/2) mod 2);
   end;
 begin
+  separation <= spacing_table(bin_of(query_rgb));
   collecting <= '1' when phase = collect else '0';
   write_addr <= 60-slot when phase = program_entry or phase = commit_last else 255;
   write_rgb <= palette(slot);
   read_addr <= 60-slot;
   process(clk)
     variable bin_num : natural range 0 to 63;
+    variable nearest, delta, channel_delta : natural;
     variable fresh : boolean;
     variable trial : total_t;
     variable next_color : std_logic_vector(23 downto 0);
@@ -121,8 +135,24 @@ begin
             assert readback = x"00" & palette(slot)
               report "Active palette mismatch, lane " & integer'image(slot+1) severity failure;
             -- synthesis translate_on
-            if slot = 29 then trained <= '1'; phase <= clear_bins;
+            if slot = 29 then slot <= 0; peer <= 0; closest <= 255; phase <= measure_spacing;
             else slot <= slot+1; phase <= request_read; end if;
+          when measure_spacing =>
+            -- Compare only distinct colors; spare engine lanes duplicate slot zero.
+            delta := 0;
+            for c in 0 to 2 loop
+              channel_delta := abs(to_integer(unsigned(palette(slot)(8*c+7 downto 8*c))) -
+                                   to_integer(unsigned(palette(peer)(8*c+7 downto 8*c))));
+              if channel_delta > delta then delta := channel_delta; end if;
+            end loop;
+            nearest := closest;
+            if delta > 0 and delta < nearest then nearest := delta; end if;
+            if peer = 29 then
+              spacing_table(bin_of(palette(slot))) <= nearest;
+              closest <= 255; peer <= 0;
+              if slot = 29 then trained <= '1'; phase <= clear_bins;
+              else slot <= slot+1; end if;
+            else closest <= nearest; peer <= peer+1; end if;
         end case;
       end if;
     end if;

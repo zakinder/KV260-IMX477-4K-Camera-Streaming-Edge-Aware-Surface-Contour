@@ -22,7 +22,8 @@ entity pic2_filter_axis is
     G_MEDIUM_STEP : positive := 3;
     G_COARSE_STEP : positive := 6;
     G_CONTOUR_STEP : positive := 6;
-    G_CHROMA_Q8 : natural range 256 to 384 := 256
+    G_CHROMA_Q8 : natural range 256 to 384 := 256;
+    G_EXACT_FILL : boolean := true
   );
   port (
     -- Clock, Synchronous Active-Low Reset, and Active Frame Geometry
@@ -65,6 +66,7 @@ architecture rtl of pic2_filter_axis is
   signal sof : std_logic_vector(0 to 5);     -- Start-of-Frame sidebands sof(0)..sof(5)
   signal eol : std_logic_vector(0 to 5);     -- End-of-Line sidebands eol(0)..eol(5)
 
+  signal interior : boolean_vector(0 to 2);
   signal surface_mean : pixel_bus_t;
   signal pass_rgb : pixel_bus_t;
   signal pass_valid, pass_ready, pass_sof, pass_eol : std_logic_vector(0 to 2);
@@ -240,6 +242,7 @@ begin
         s_axis_tuser  => stage_sof(idx),
         s_axis_tlast  => stage_eol(idx),
         m_surface_mean => surface_mean(idx),
+        m_interior => interior(idx),
         m_axis_tdata  => pass_rgb(idx),
         m_axis_tvalid => pass_valid(idx),
         m_axis_tready => pass_ready(idx),
@@ -261,10 +264,10 @@ begin
   -- ---------------------------------------------------------------------------
   -- Consume pass 3 before the next skid buffer so mean and RGB share a transfer.
   cluster : entity work.axis_surface_cluster
-    generic map (G_WIDTH => G_WIDTH, G_HEIGHT => G_HEIGHT)
+    generic map (G_WIDTH => G_WIDTH, G_HEIGHT => G_HEIGHT, G_EXACT_FILL => G_EXACT_FILL)
     port map (
       clk => aclk, rst_n => aresetn, active_height => active_height,
-      surface_mean => surface_mean(2), s_data => pass_rgb(2), s_valid => pass_valid(2),
+      s_interior => interior(2), surface_mean => surface_mean(2), s_data => pass_rgb(2), s_valid => pass_valid(2),
       s_ready => pass_ready(2), s_sof => pass_sof(2), s_eol => pass_eol(2),
       m_data => p(3), m_valid => v(3), m_ready => r(3),
       m_sof => sof(3), m_eol => eol(3));

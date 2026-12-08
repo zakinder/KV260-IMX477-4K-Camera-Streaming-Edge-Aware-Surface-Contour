@@ -4,7 +4,7 @@ use ieee.numeric_std.all;
 use work.rgb_cluster_pkg.all;
 
 entity axis_surface_cluster is
-  generic (G_WIDTH, G_HEIGHT : positive);
+  generic (G_WIDTH, G_HEIGHT : positive; G_EXACT_FILL : boolean := true);
   port (clk, rst_n : in std_logic;
         active_height : in std_logic_vector(15 downto 0);
         surface_mean, s_data : in std_logic_vector(23 downto 0);
@@ -12,7 +12,7 @@ entity axis_surface_cluster is
         s_ready : out std_logic;
         m_data : out std_logic_vector(23 downto 0);
         m_valid, m_sof, m_eol : out std_logic;
-        m_ready : in std_logic);
+        m_ready : in std_logic; s_interior : in boolean := false);
 end;
 
 architecture rtl of axis_surface_cluster is
@@ -21,6 +21,9 @@ architecture rtl of axis_surface_cluster is
   type fifo_t is array (0 to DEPTH-1) of std_logic_vector(25 downto 0);
   signal fifo : fifo_t;
   type surface_fifo_t is array (0 to DEPTH-1) of std_logic_vector(23 downto 0);
+  signal interior : boolean_vector(0 to DEPTH-1);
+  signal winner_rgb : std_logic_vector(23 downto 0);
+  signal separation : natural range 0 to 255;
   signal surfaces : surface_fifo_t;
   type confidence_fifo_t is array (0 to DEPTH-1) of natural range 0 to 2;
   signal confidence : confidence_fifo_t;
@@ -71,9 +74,10 @@ begin
   accept <= s_valid and s_ready;
   last_pixel <= '1' when s_eol='1' and line+1=to_integer(unsigned(active_height)) else '0';
 
+  winner_rgb <= dst.red(9 downto 2) & dst.green(9 downto 2) & dst.blue(9 downto 2);
   builder : entity work.surface_palette
     generic map (MAX_PIXELS => G_WIDTH*G_HEIGHT)
-    port map (clk, rst_n, accept, last_pixel, surface_mean, collecting, trained, wa, ra, wd, rd);
+    port map (clk, rst_n, accept, last_pixel, surface_mean, collecting, trained, wa, ra, wd, rd, winner_rgb, separation);
   src.valid <= accept and trained;
   src.sof <= s_sof and src.valid; src.eol <= s_eol and src.valid;
   src.eof <= last_pixel and src.valid;
@@ -100,6 +104,7 @@ begin
           if last_pixel='1' then line <= 0; else line <= line+1; end if;
         end if;
         if accept='1' then
+          interior(input_slot) <= s_interior;
           surfaces(input_slot) <= s_data;
           -- Current-frame evidence: reject strong local transitions.
           strength := 1;
@@ -117,14 +122,22 @@ begin
           if trained='0' then
             fifo(tail) <= s_sof & s_eol & s_data;
           else
-            winner := dst.red(9 downto 2) & dst.green(9 downto 2) & dst.blue(9 downto 2);
+            winner := winner_rgb;
             strength := confidence(tail);
             -- Reject a distant previous-frame palette after scene changes.
             if distance(surfaces(tail),winner) > 32 then strength := 0; end if;
-            fifo(tail) <= dst.sof & dst.eol &
+            if G_EXACT_FILL and not interior(tail) then strength := 0; end if;
+            -- Triangle inequality: every distinct competitor is at least
+            -- separation - distance away in the max-channel metric.
+            if G_EXACT_FILL and strength = 2 and interior(tail) and
+               2*distance(surfaces(tail),winner)+8 <= separation then
+              fifo(tail) <= dst.sof & dst.eol & winner;
+            else
+              fifo(tail) <= dst.sof & dst.eol &
               guide(surfaces(tail)(23 downto 16), dst.red(9 downto 2), strength) &
               guide(surfaces(tail)(15 downto 8), dst.green(9 downto 2), strength) &
               guide(surfaces(tail)(7 downto 0), dst.blue(9 downto 2), strength);
+            end if;
           end if;
           tail <= (tail+1) mod DEPTH;
         end if;

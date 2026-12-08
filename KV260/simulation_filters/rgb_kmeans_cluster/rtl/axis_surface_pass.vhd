@@ -39,7 +39,8 @@ entity axis_surface_pass is
     m_axis_tvalid : out std_logic;                     -- Output data valid
     m_axis_tready : in  std_logic;                     -- Downstream ready
     m_axis_tuser  : out std_logic;                     -- Output SOF marker
-    m_axis_tlast  : out std_logic                      -- Output EOL marker
+    m_axis_tlast  : out std_logic;
+    m_interior : out boolean := false
   );
 end entity axis_surface_pass;
 
@@ -61,6 +62,7 @@ architecture rtl of axis_surface_pass is
   end function;
 
   -- One flag per enabled stage from strip_rgb to blend_center.
+  signal interior : boolean_vector(0 to 9);
   signal supported : boolean_vector(0 to 8);
   type tap_array_t  is array (0 to 24) of rgb8_t;
   type rgb4_array_t is array (0 to 3)  of rgb8_t;
@@ -253,6 +255,11 @@ begin
           strip_luma(i) <= luma_y(win_taps(i));
         end loop;
         -- Opposing neighbors along any tangent support a narrow contour.
+        -- Axial agreement at the pass spacing guards both sides of a contour.
+        interior(0) <= similar(strip_rgb(12),strip_rgb(7)) and similar(strip_rgb(12),strip_rgb(17)) and
+                       similar(strip_rgb(12),strip_rgb(11)) and similar(strip_rgb(12),strip_rgb(13));
+        interior(1 to 9) <= interior(0 to 8);
+        m_interior <= interior(9);
         supported(0) <= (similar(strip_rgb(12),strip_rgb(7)) and similar(strip_rgb(12),strip_rgb(17))) or
                         (similar(strip_rgb(12),strip_rgb(11)) and similar(strip_rgb(12),strip_rgb(13))) or
                         (similar(strip_rgb(12),strip_rgb(6)) and similar(strip_rgb(12),strip_rgb(18))) or

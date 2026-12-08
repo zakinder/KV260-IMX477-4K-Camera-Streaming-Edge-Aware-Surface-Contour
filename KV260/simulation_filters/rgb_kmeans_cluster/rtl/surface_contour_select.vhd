@@ -15,7 +15,8 @@ entity surface_contour_select is
   generic (
     G_MAX_WIDTH  : positive := 2048; -- Maximum supported horizontal frame width
     G_MAX_HEIGHT : positive := 1152; -- Maximum supported vertical frame height
-    DATA_WIDTH : positive := 32
+    DATA_WIDTH : positive := 32;
+    G_EXACT_FILL : boolean := true
   );
   port (
     -- Clock, Reset, and Frame Control
@@ -104,6 +105,7 @@ begin
   core : entity work.pic2_filter_axis
     generic map (
       G_WIDTH       => G_MAX_WIDTH,
+      G_EXACT_FILL  => G_EXACT_FILL,
       G_HEIGHT      => G_MAX_HEIGHT
     )
     port map (

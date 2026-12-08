@@ -5,7 +5,7 @@ use work.jpeg_reader_pkg.all;
 use work.bmp_writer_pkg.all;
 
 entity tb_surface_image is
-  generic (G_INPUT, G_OUTPUT : string; G_WIDTH, G_HEIGHT : positive; G_GAPS : boolean := false; G_DECODED_BMP : string := "");
+  generic (G_INPUT, G_OUTPUT : string; G_WIDTH, G_HEIGHT : positive; G_GAPS : boolean := false; G_DECODED_BMP : string := ""; G_EXACT_FILL : boolean := true);
 end;
 architecture bench of tb_surface_image is
   signal clk, rst_n, test_passed : std_logic := '0';
@@ -23,7 +23,7 @@ begin
   in10 <= "00" & sd(23 downto 16) & "00" & sd(15 downto 8) & "00" & sd(7 downto 0) & "00";
   md <= out10(29 downto 22) & out10(19 downto 12) & out10(9 downto 2);
   dut : entity work.surface_contour_select
-    generic map (G_MAX_WIDTH => G_WIDTH, G_MAX_HEIGHT => G_HEIGHT)
+    generic map (G_MAX_WIDTH => G_WIDTH, G_MAX_HEIGHT => G_HEIGHT, G_EXACT_FILL => G_EXACT_FILL)
     port map (clk, rst_n, '1', std_logic_vector(to_unsigned(G_HEIGHT,16) & to_unsigned(G_WIDTH,16)),
               in10, sv, sr, ss, sl, out10, mv, mr, ms, open, ml);
   process

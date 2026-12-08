@@ -72,6 +72,12 @@ if {!$is_bmp} {
     lappend options -gG_DECODED_BMP=$fixture
 }
 if {$lut ne ""} {set bench tb_image; lappend options -gG_LUT=$lut}
+if {$bench eq "tb_surface_image" && [info exists ::env(PIC_EXACT_FILL)]} {
+    set exact $::env(PIC_EXACT_FILL)
+    if {$exact ni {true false}} {error "PIC_EXACT_FILL must be true or false"}
+    lappend options -gG_EXACT_FILL=$exact
+    if {$exact eq "false"} {set output [file join results "[file rootname [file tail $input]]_bounded.bmp"]}
+}
 vsim -onfinish stop -voptargs=+acc -gG_GAPS=false {*}$options -gG_INPUT=$input -gG_OUTPUT=$output -gG_WIDTH=$width -gG_HEIGHT=$height work.$bench
 set BreakOnAssertion 2
 set load_start [clock milliseconds]
