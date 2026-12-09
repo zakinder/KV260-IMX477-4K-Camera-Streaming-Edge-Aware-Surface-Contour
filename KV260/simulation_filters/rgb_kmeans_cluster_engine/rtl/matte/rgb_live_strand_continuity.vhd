@@ -41,8 +41,21 @@ architecture rtl of rgb_live_strand_continuity is
     signal raw0,raw1,raw2 : rgb8;
     signal family0,family1,family2 : natural range 0 to 7;
     signal track1 : integer range -510 to 255;
+    signal dense_support1 : boolean;
     signal context1, weight2 : natural range 0 to 16;
-    signal y2,base_y2,gain2 : byte_value;
+    signal y2,base_y2,gain2, strand_y2 : byte_value;
+    signal use_strand_y2 : boolean;
+
+    type tone_sample is record
+        camera_y, matte_y : byte_value;
+        family_id : natural range 0 to 7;
+    end record;
+    type tone_line is array (0 to WIDTH-1) of tone_sample;
+    signal tones : tone_line;
+    signal above : tone_sample;
+    signal strand_pixel : channel;
+    signal strand_family : natural range 0 to 7;
+    signal camera_y : byte_value;
 
     function weight(v : integer) return natural is
     begin
@@ -57,7 +70,7 @@ begin
     process(clk)
         variable center : rgb8;
         variable ridge : ridge_t;
-        variable y, rg, gb, best, votes, hits, runs, query_y, lift : integer;
+        variable y, rg, gb, best, votes, hits, runs, query_y, lift, ridge_gain, strand_y : integer;
         variable seed, edge_start, dense : std_logic;
         variable color : rgb8;
         variable packed : std_logic_vector(23 downto 0);
@@ -65,7 +78,7 @@ begin
         if rising_edge(clk) then
             if rst_n='0' then
                 p0 <= CHANNEL_ZERO; p1 <= CHANNEL_ZERO; p2 <= CHANNEL_ZERO;
-                styled <= CHANNEL_ZERO; style_family <= 0;
+                strand_pixel <= CHANNEL_ZERO; strand_family <= 0;
                 seeds <= (others=>'0'); starts <= (others=>'0');
                 hit_count <= 0; run_count <= 0; write_valid <= false;
             else
@@ -114,6 +127,7 @@ begin
                     track1 <= best;
                     votes := 0;
                     for j in prior.dense_rows'range loop votes := votes+bit_count(prior.dense_rows(j)); end loop;
+                    dense_support1 <= votes > 0;
                     context1 <= weight(minimum((votes-1)*6,(prior.hits+1)*3));
                 end if;
                 p2 <= p1; family2 <= family1; raw2 <= raw1;
@@ -127,17 +141,89 @@ begin
                        rg>=2 and rg<=26 and gb>=1 and gb<=16 and y>=38 and y<=108 then
                         weight2 <= weight(minimum(context1,minimum(2*(track1+8),4*(y/6+3-rg))));
                     end if;
+                    -- A confirmed low-chroma crest can extend past a dense patch.
+                    -- Follow its measured height, with a lower ceiling than the
+                    -- broad texture lift so adjacent fibres retain separation.
+                    ridge_gain := minimum(172,2*y+minimum(16,track1))-query_y;
+                    if p1.xcnt>=21 and p1.xcnt<WIDTH-19 and p1.ycnt>=6 and family1<=1 and
+                       dense_support1 and track1>=2 and rg>=1 and rg<=12 and gb>=0 and
+                       gb<=14 and y>=42 and y<=125 and ridge_gain>=8 then
+                        gain2 <= ridge_gain;
+                        weight2 <= 16;
+                    end if;
+                    -- Guide a supported silver fibre from its measured luminance.
+                    -- Neutral crests may roll down from an over-bright grade;
+                    -- on warm surfaces require a corroborated low-chroma ridge.
+                    strand_y := y + y/2 + maximum(0,minimum(16,track1)) + 32;
+                    if family1=0 then strand_y := strand_y + 8; end if;
+                    strand_y := minimum(180,strand_y);
+                    strand_y2 <= strand_y;
+                    use_strand_y2 <= p1.xcnt>=21 and p1.xcnt<WIDTH-19 and p1.ycnt>=6 and
+                        rg>=1 and rg<=12 and gb>=0 and gb<=16 and y>=42 and y<=125 and
+                        ((family1=1 and dense_support1 and track1>=2 and strand_y>=query_y-24) or
+                         (family1=0 and rg<=gb and track1>=-4 and (dense_support1 or track1>=4)
+                          and strand_y>=query_y+8));
                 end if;
 
-                styled <= p2; style_family <= family2;
+                strand_pixel <= p2; strand_family <= family2; camera_y <= y2;
                 lift := (weight2*gain2)/16;
-                if p2.valid='1' and lift>=8 then
+                if p2.valid='1' and (lift>=8 or use_strand_y2) then
+                    strand_y := base_y2+lift;
+                    if use_strand_y2 then strand_y := strand_y2; end if;
                     for k in color'range loop
-                        color(k) := maximum(0,minimum(255,base_y2+lift+(raw2(k)-y2)/4));
+                        color(k) := maximum(0,minimum(255,strand_y+(raw2(k)-y2)/4));
                     end loop;
                     packed := pack(color);
-                    styled.red <= packed(23 downto 16)&"00"; styled.green <= packed(15 downto 8)&"00";
-                    styled.blue <= packed(7 downto 0)&"00"; style_family <= 1;
+                    strand_pixel.red <= packed(23 downto 16)&"00"; strand_pixel.green <= packed(15 downto 8)&"00";
+                    strand_pixel.blue <= packed(7 downto 0)&"00"; strand_family <= 1;
+                end if;
+            end if;
+        end if;
+    end process;
+    -- Filter the query before quantization. Keep the active palette unchanged
+    -- and stop the recurrence at family boundaries or a strong luminance edge.
+    tone_continuity : process(clk)
+        variable color : rgb8;
+        variable current_y, filtered_y : byte_value;
+        variable sample : tone_sample;
+        variable packed : std_logic_vector(23 downto 0);
+    begin
+        if rising_edge(clk) then
+            if rst_n='0' then
+                styled <= CHANNEL_ZERO;
+                style_family <= 0;
+            else
+                styled <= strand_pixel;
+                style_family <= strand_family;
+                if strand_pixel.valid='1' then
+                    color := unpack(strand_pixel.red(9 downto 2) & strand_pixel.green(9 downto 2) &
+                                    strand_pixel.blue(9 downto 2));
+                    current_y := luma(color);
+                    filtered_y := current_y;
+                    if strand_pixel.ycnt>0 and above.family_id=strand_family and
+                       camera_y+12>=above.camera_y and camera_y<=above.camera_y+12 and
+                       current_y+72>=above.matte_y and current_y<=above.matte_y+72 then
+                        filtered_y := (3*above.matte_y + current_y + 2)/4;
+                    end if;
+                    sample := (camera_y, filtered_y, strand_family);
+                    tones(strand_pixel.xcnt) <= sample;
+                    for k in color'range loop
+                        color(k) := maximum(0, minimum(255, color(k)+filtered_y-current_y));
+                    end loop;
+                    packed := pack(color);
+                    styled.red <= packed(23 downto 16) & "00";
+                    styled.green <= packed(15 downto 8) & "00";
+                    styled.blue <= packed(7 downto 0) & "00";
+                end if;
+
+                -- Prefetch the preceding row for the pixel entering this stage.
+                -- Forward the new value on a same-address read (one-column raster).
+                if p2.valid='1' then
+                    if strand_pixel.valid='1' and strand_pixel.xcnt=p2.xcnt then
+                        above <= sample;
+                    else
+                        above <= tones(p2.xcnt);
+                    end if;
                 end if;
             end if;
         end if;

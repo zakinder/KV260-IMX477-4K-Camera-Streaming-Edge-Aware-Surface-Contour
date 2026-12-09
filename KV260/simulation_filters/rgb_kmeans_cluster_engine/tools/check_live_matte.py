@@ -129,7 +129,7 @@ def features(raw, width, modes=(False,False)):
     return np.clip(graded,0,255),family
 
 
-def highlight_queries(raw, width, graded, families):
+def highlight_queries(raw, width, graded, families, light_neutrals=False):
     """Apply detail only to search queries. Learn the LUT from the base grade."""
     rgb = np.frombuffer(raw, np.uint8).reshape(-1, width, 3).astype(np.int32)
     height = rgb.shape[0]
@@ -168,6 +168,17 @@ def highlight_queries(raw, width, graded, families):
     family = families.reshape(height, width)[4:, 10:]
     use = (center >= 44) & (((family == 1) & (lift >= 8)) |
                             ((family == 0) & (lift >= 24) & (rg <= center//6 + 6)))
+    if light_neutrals:
+        # A low-chroma, supported light sample can belong to the neutral ramp
+        # even when its camera luminance is well below the display midtones.
+        eligible = ((center >= 44) & (center <= 102) & (support >= center-3)
+                    & (rg >= -3) & (rg <= 11) & (gb >= -2) & (gb <= 11)
+                    & (floor <= 58) & (family <= 1)
+                    & (relief >= 8) & (base_y >= 65) & ((floor <= 45) | (turn >= 3)))
+        desired = np.minimum(base_y+46, np.minimum(176, 2*support+31))
+        promote = eligible & (desired > base_y+lift)
+        lift = np.where(promote, desired-base_y, lift)
+        use |= promote
     tint = np.trunc((source-center[:, :, None])/4).astype(np.int32)
     detail = np.clip((base_y + lift)[:, :, None] + tint, 0, 255)
     family[use] = 1
@@ -205,6 +216,19 @@ def strand_queries(raw, width, graded, families):
     lift = weight*np.maximum(0, target-base_y)//16
     use = ((lift >= 8) & (family <= 1) & (rg >= 2) & (rg <= 26) & (gb >= 1)
            & (gb <= 16) & (y >= 38) & (y <= 108))
+    crest_gain = np.minimum(172, 2*y + np.minimum(16, track)) - base_y
+    crest = ((votes >= 1) & (track >= 2) & (family <= 1) & (rg >= 1) & (rg <= 12)
+             & (gb >= 0) & (gb <= 14) & (y >= 42) & (y <= 125) & (crest_gain >= 8))
+    lift = np.where(crest, crest_gain, lift)
+    use |= crest
+    strand_y = np.minimum(180, y + y//2 + np.clip(track, 0, 16) + 32 + 8*(family == 0))
+    silver = ((rg >= 1) & (rg <= 12) & (gb >= 0) & (gb <= 16) & (y >= 42) & (y <= 125))
+    neutral = (family == 1) & (votes >= 1) & (track >= 2) & (strand_y >= base_y-24)
+    warm = ((family == 0) & (rg <= gb) & (track >= -4) & ((votes >= 1) | (track >= 4))
+            & (strand_y >= base_y+8))
+    guided = silver & (neutral | warm)
+    lift = np.where(guided, strand_y-base_y, lift)
+    use |= guided
     use[:6] = False
     use[:, :21] = False
     use[:, -19:] = False
@@ -212,6 +236,23 @@ def strand_queries(raw, width, graded, families):
     graded.reshape(height, width, 3)[use] = np.clip((base_y+lift)[:, :, None]+tint, 0, 255)[use]
     family[use] = 1
     return graded, families
+
+
+def tone_continuity(raw, width, graded, families):
+    """Smooth matte luminance along a connected vertical surface before lookup."""
+    camera = np.frombuffer(raw, np.uint8).reshape(-1, 3).astype(np.int16)
+    camera_y = luma(camera).reshape(-1, width)
+    matte_y = luma(graded).reshape(-1, width)
+    family = families.reshape(-1, width)
+    filtered = matte_y.copy()
+    for row in range(1, len(filtered)):
+        above = filtered[row-1]
+        same_surface = ((family[row] == family[row-1])
+                        & (np.abs(camera_y[row]-camera_y[row-1]) <= 12)
+                        & (np.abs(matte_y[row]-above) <= 72))
+        filtered[row] = np.where(same_surface, (3*above+matte_y[row]+2)//4, matte_y[row])
+    offset = (filtered-matte_y).reshape(-1, 1)
+    return np.clip(graded+offset, 0, 255)
 
 
 def learn(raw, width):
@@ -241,6 +282,7 @@ def check(previous, current, width, words, output):
     base = queries(current,width)
     graded,family = highlight_queries(current,width,*base)
     graded,family = strand_queries(current, width, graded, family)
+    graded = tone_continuity(current, width, graded, family)
     expected = np.empty_like(graded,dtype=np.uint8)
     for f in range(8):
         first,end = [(0,6),(6,18)][f] if f < 2 else (18+2*(f-2),20+2*(f-2))

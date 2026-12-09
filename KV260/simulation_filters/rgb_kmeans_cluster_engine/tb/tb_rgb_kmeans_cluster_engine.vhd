@@ -26,11 +26,13 @@ entity tb_rgb_kmeans_cluster_engine is
         G_EYE_WHITES : boolean := false;
         G_EYE_CURVES : boolean := false;
         G_EYE_GLINTS : boolean := false;
-        G_SURFACE_GRADE : integer range 0 to 3 := 0
+        G_SURFACE_GRADE : integer range 0 to 3 := 0;
+        G_FEEDBACK_MATTE : boolean := false
     );
 end entity;
 
 architecture sim of tb_rgb_kmeans_cluster_engine is
+    constant LIVE_ENABLED : boolean := G_LIVE_MATTE or G_FEEDBACK_MATTE;
     constant FRAME_PIXELS : positive := G_WIDTH * G_HEIGHT;
     -- DPC and the bilateral passes drain rows after input EOF. On small
     -- images the tile-map solver also needs time to finish its divisions.
@@ -215,7 +217,7 @@ begin
         generic map (G_WIDTH => G_WIDTH, G_HEIGHT => G_HEIGHT,
                      G_PREPROCESSED_INPUT => G_PREPROCESSED_INPUT,
                      G_PRESERVE_CAMERA_GAIN => G_PRESERVE_CAMERA_GAIN,
-                     G_LIVE_MATTE => G_LIVE_MATTE, G_MATTE_SIX => G_MATTE_SIX, G_SURFACE_GRADE => G_SURFACE_GRADE)
+                     G_FEEDBACK_MATTE => G_FEEDBACK_MATTE, G_LIVE_MATTE => G_LIVE_MATTE, G_MATTE_SIX => G_MATTE_SIX, G_SURFACE_GRADE => G_SURFACE_GRADE)
         port map (
             clk => clk, rst_n => rst_n,
             rgb_streaming_pixels => pixel_in, pixel_out_rgb => pixel_out, corrected_rgb => corrected_rgb,
@@ -239,7 +241,7 @@ begin
         variable row : line;
         variable probe_index, probe_x, probe_y : natural;
     begin
-        if not G_LIVE_MATTE then
+        if not LIVE_ENABLED then
             words := load_palette;
             loaded_palette <= words;
         end if;
@@ -272,7 +274,7 @@ begin
                     report "Stale corrected or clustered pixel after reset" severity failure;
             end loop;
         end if;
-        if not G_LIVE_MATTE then
+        if not LIVE_ENABLED then
             load_window <= '1';
             load_start <= '1';
             wait until falling_edge(clk);
@@ -296,9 +298,12 @@ begin
         for i in 1 to 1024 loop
             wait until falling_edge(clk);
         end loop;
+        if G_FEEDBACK_MATTE and not G_PACKED_FRAMES then
+            file_open(palette_dump, "feedback_banks.hex", write_mode);
+        end if;
         checking <= true;
         for frame in 1 to G_FRAMES loop
-            if frame=1 or not (G_LIVE_MATTE and G_PREPROCESSED_INPUT) then
+            if frame=1 or not (LIVE_ENABLED and G_PREPROCESSED_INPUT) then
                 file_open(src, G_INPUT_FILE, read_mode);
             end if;
             for y in 0 to G_HEIGHT - 1 loop
@@ -318,7 +323,7 @@ begin
                     wait until falling_edge(clk);
                 end loop;
             end loop;
-            if frame=G_FRAMES or not (G_LIVE_MATTE and G_PREPROCESSED_INPUT) then
+            if frame=G_FRAMES or not (LIVE_ENABLED and G_PREPROCESSED_INPUT) then
                 assert endfile(src) report "Input exceeds configured geometry" severity failure;
                 file_close(src);
             end if;
@@ -330,8 +335,18 @@ begin
                 assert captured(0) = frame * FRAME_PIXELS report "Incomplete corrected frame" severity failure;
                 assert captured(1) = frame * FRAME_PIXELS report "Incomplete clustered frame" severity failure;
             end if;
+            if G_FEEDBACK_MATTE and not G_PACKED_FRAMES then
+                for i in words'range loop
+                    read_addr <= 61-i;
+                    wait until falling_edge(clk);
+                    assert not is_x(lut_out) report "Unknown feedback centroid" severity failure;
+                    hwrite(row,lut_out(23 downto 0)); writeline(palette_dump,row);
+                end loop;
+                read_addr <= IDLE_ADDRESS;
+            end if;
         end loop;
-        if G_LIVE_MATTE then
+        if G_FEEDBACK_MATTE and not G_PACKED_FRAMES then file_close(palette_dump); end if;
+        if LIVE_ENABLED then
             file_open(palette_dump, "live_palette.hex", write_mode);
             for i in words'range loop
                 read_addr <= 61-i;
@@ -377,11 +392,13 @@ begin
             elsif G_SAVE_IMAGE_BALANCE then
                 file_open(dst, G_BALANCE_OUTPUT_FILE, write_mode);
             end if;
-            if G_LIVE_MATTE and stage=0 then
+            if G_FEEDBACK_MATTE and stage=0 then
+                file_open(previous_frame, "feedback_balance.rgb", write_mode);
+            elsif LIVE_ENABLED and stage=0 then
                 file_open(previous_frame, "previous_balance.rgb", write_mode);
             end if;
             wait until checking;
-            if not G_LIVE_MATTE then
+            if not LIVE_ENABLED then
                 words := loaded_palette;
                 colors := unpack(words);
             end if;
@@ -398,12 +415,14 @@ begin
                         severity failure;
                     assert sample.xcnt = x and sample.ycnt = y
                         report "Incorrect coordinates at stage " & integer'image(stage) severity failure;
-                    if G_LIVE_MATTE and stage=0 and count / FRAME_PIXELS = G_FRAMES-2 then
+                    if LIVE_ENABLED and stage=0 and (G_FEEDBACK_MATTE or count / FRAME_PIXELS = G_FRAMES-2) then
                         actual := sample.red(9 downto 2) & sample.green(9 downto 2) & sample.blue(9 downto 2);
                         for i in 2 downto 0 loop
                             write(previous_frame, character'val(to_integer(unsigned(actual(8*i+7 downto 8*i)))));
                         end loop;
-                        if index=FRAME_PIXELS-1 then file_close(previous_frame); end if;
+                        if index=FRAME_PIXELS-1 and (not G_FEEDBACK_MATTE or count+1=FRAME_PIXELS*G_FRAMES) then
+                            file_close(previous_frame);
+                        end if;
                     end if;
                     if count >= (G_FRAMES - 1) * FRAME_PIXELS then
                         reference_pixel := read_rgb(reference_src);
@@ -411,11 +430,11 @@ begin
                             expected := std_logic_vector(to_unsigned(reference_pixel.r, 8)) &
                                         std_logic_vector(to_unsigned(reference_pixel.g, 8)) &
                                         std_logic_vector(to_unsigned(reference_pixel.b, 8));
-                        elsif not G_LIVE_MATTE then
+                        elsif not LIVE_ENABLED then
                             expected := expected_word(reference_pixel, words, colors);
                         end if;
                         actual := sample.red(9 downto 2) & sample.green(9 downto 2) & sample.blue(9 downto 2);
-                        assert not is_x(actual) and (actual = expected or (stage=1 and G_LIVE_MATTE)) and
+                        assert not is_x(actual) and (actual = expected or (stage=1 and LIVE_ENABLED)) and
                              (sample.red(1 downto 0) & sample.green(1 downto 0) & sample.blue(1 downto 0)) = "000000"
                             report "RGB mismatch at stage " & integer'image(stage) & " (" & integer'image(x) &
                                    "," & integer'image(y) & "): expected " & to_hstring(expected) & " got " & to_hstring(actual)

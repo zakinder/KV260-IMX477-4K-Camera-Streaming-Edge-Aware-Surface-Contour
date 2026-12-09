@@ -5,7 +5,7 @@ use work.rgb_cluster_pkg.all;
 use work.rgb_live_matte_pkg.all;
 
 entity rgb_live_palette is
-    generic (WIDTH, HEIGHT : positive);
+    generic (WIDTH, HEIGHT : positive; TRAIN_FIXED_BINS : boolean := true);
     port (clk, rst_n : in std_logic; source : in channel;
           styled : out channel; color_family : out natural range 0 to 7;
           k_ind_w : out natural; centroid_lut_in : out std_logic_vector(23 downto 0));
@@ -37,9 +37,10 @@ begin
                   result => portrait, aligned_raw => portrait_raw, result_family => portrait_family);
 
     highlights : entity work.rgb_live_highlights
-        generic map (WIDTH => WIDTH)
+        generic map (WIDTH => WIDTH, LIGHT_NEUTRALS => not TRAIN_FIXED_BINS)
         port map (clk => clk, rst_n => rst_n, base => portrait, raw_rgb => portrait_raw,
                   base_family => portrait_family, styled => styled, style_family => color_family);
+    trainer : if TRAIN_FIXED_BINS generate
     k_ind_w <= 61-slot when state=publish else 255;
     centroid_lut_in <= pack(quotient);
 
@@ -103,4 +104,8 @@ begin
             end if;
         end if;
     end process;
+    end generate;
+    no_trainer : if not TRAIN_FIXED_BINS generate
+        k_ind_w <= 255; centroid_lut_in <= (others => '0');
+    end generate;
 end architecture;
