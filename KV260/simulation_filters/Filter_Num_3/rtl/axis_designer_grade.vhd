@@ -59,6 +59,14 @@ architecture rtl of axis_designer_grade is
     return curve;
   end function;
   constant TONE : tone_curve_t := tone_curve;
+  -- COLOR UPDATE (rev J) cartoon / cel-shading controls
+  constant CARTOON  : boolean := true;
+  constant CEL_STEP : positive := 32;  -- luma band width (8 tones)
+  constant CEL_MIX  : natural  := 13;  -- /16 strength of band snap
+  constant CEL_SAT  : natural  := 20;  -- /16 chroma gain on colour
+  constant INK_EDGE : natural  := 36;  -- edge span threshold
+  constant INK_SIDE : natural  := 14;  -- darker-side threshold
+  constant INK_KEEP : natural  := 4;   -- /16 brightness kept on ink
 
   constant N_TERMS : positive := 21;
   type weights_t is array(0 to 2,0 to N_TERMS-1) of integer range -1023 to 1023;
@@ -135,6 +143,7 @@ begin
     variable sk : integer;  -- COLOR UPDATE (rev C) skin weight 0..16
     variable u7, v7, yb, fv, fu, kk : integer;  -- COLOR UPDATE (rev D)
     variable us, vs : integer;  -- COLOR UPDATE (rev E) luma-normalised chroma
+    variable yc, lq : integer;  -- rev J
     variable c7 : rgb_t;
   begin
     if rising_edge(aclk) then
@@ -263,6 +272,25 @@ begin
           -- COLOR UPDATE (rev G): cancel the grade matrix's constant blue
           -- bias (+12/64ths of B) in deep shadows: -10 at Y=0 .. 0 at Y>=96.
           c7(2) := clamp(c7(2) - (clamp(96-y,0,96)*10)/96,0,255);
+          -- COLOR UPDATE (rev J) cartoon: flat colour, cel bands, ink lines
+          if CARTOON then
+            yc := luma(c7);
+            if gp < 8 then
+              for ch in 0 to 2 loop
+                c7(ch) := clamp(yc + ((c7(ch)-yc)*CEL_SAT)/16,0,255);
+              end loop;
+              yc := luma(c7);
+            end if;
+            lq := clamp((yc/CEL_STEP)*CEL_STEP + CEL_STEP/2,0,255);
+            for ch in 0 to 2 loop
+              c7(ch) := clamp(c7(ch) + ((lq-yc)*CEL_MIX)/16,0,255);
+            end loop;
+            if ctx(7).span > INK_EDGE and ctx(7).detail < -integer(INK_SIDE) then
+              for ch in 0 to 2 loop
+                c7(ch) := (c7(ch)*INK_KEEP)/16;
+              end loop;
+            end if;
+          end if;
           -- Band (posterise) gain was 14+3u (up to 52): it grew with R-G and
           -- blotched skin. Capped at 24 for smoother faces.
           -- rev C: skin gets the smoothest band gain (8) to remove blotches.
