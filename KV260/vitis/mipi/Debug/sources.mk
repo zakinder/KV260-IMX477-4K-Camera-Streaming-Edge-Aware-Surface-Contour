@@ -23,6 +23,7 @@ src/LWIP \
 src/MENU \
 src/MIPI \
 src/PLATFORM \
+src/REV3 \
 src/SDCARD \
 src/SENSORS_CONFIG/AP1302 \
 src/SENSORS_CONFIG/AR1335 \
@@ -35,7 +36,6 @@ src/SENSORS_CONFIG/OV5640 \
 src/SENSORS_CONFIG/OV5647 \
 src/UART \
 src/VDMA \
-src/REV3 \
 src/VTC \
 src \
 

@@ -75,3 +75,85 @@ report_ip_status -name ip_status
 launch_runs impl_1 -to_step write_bitstream -jobs 8
 wait_on_run impl_1
 write_hw_platform -fixed -include_bit -force -file R:/KV260/vitis/kv260_video_wrapper.xsa
+update_ip_catalog -rebuild -scan_changes
+report_ip_status -name ip_status
+upgrade_ip -vlnv xilinx.com:user:vfp:2.0 [get_ips  kv260_video_vfp_0_0] -log ip_upgrade.log
+export_ip_user_files -of_objects [get_ips kv260_video_vfp_0_0] -no_script -sync -force -quiet
+generate_target all [get_files  R:/KV260/vivado/KV260.srcs/sources_1/bd/kv260_video/kv260_video.bd]
+catch { config_ip_cache -export [get_ips -all kv260_video_vfp_0_0] }
+catch { config_ip_cache -export [get_ips -all kv260_video_axi_smc_0] }
+catch { config_ip_cache -export [get_ips -all kv260_video_auto_ds_0] }
+catch { config_ip_cache -export [get_ips -all kv260_video_auto_pc_0] }
+catch { config_ip_cache -export [get_ips -all kv260_video_auto_ds_1] }
+catch { config_ip_cache -export [get_ips -all kv260_video_auto_pc_1] }
+catch { config_ip_cache -export [get_ips -all kv260_video_m03_regslice_0] }
+catch { config_ip_cache -export [get_ips -all kv260_video_auto_cc_0] }
+export_ip_user_files -of_objects [get_files R:/KV260/vivado/KV260.srcs/sources_1/bd/kv260_video/kv260_video.bd] -no_script -sync -force -quiet
+create_ip_run [get_files -of_objects [get_fileset sources_1] R:/KV260/vivado/KV260.srcs/sources_1/bd/kv260_video/kv260_video.bd]
+launch_runs kv260_video_vfp_0_0_synth_1 kv260_video_auto_ds_0_synth_1 kv260_video_auto_pc_0_synth_1 kv260_video_auto_ds_1_synth_1 kv260_video_auto_pc_1_synth_1 -jobs 8
+wait_on_run kv260_video_vfp_0_0_synth_1
+wait_on_run kv260_video_auto_ds_0_synth_1
+wait_on_run kv260_video_auto_pc_0_synth_1
+wait_on_run kv260_video_auto_ds_1_synth_1
+wait_on_run kv260_video_auto_pc_1_synth_1
+export_simulation -of_objects [get_files R:/KV260/vivado/KV260.srcs/sources_1/bd/kv260_video/kv260_video.bd] -directory R:/KV260/vivado/KV260.ip_user_files/sim_scripts -ip_user_files_dir R:/KV260/vivado/KV260.ip_user_files -ipstatic_source_dir R:/KV260/vivado/KV260.ip_user_files/ipstatic -lib_map_path [list {modelsim=R:/KV260/vivado/KV260.cache/compile_simlib/modelsim} {questa=R:/KV260/vivado/KV260.cache/compile_simlib/questa} {riviera=R:/KV260/vivado/KV260.cache/compile_simlib/riviera} {activehdl=R:/KV260/vivado/KV260.cache/compile_simlib/activehdl}] -use_ip_compiled_libs -force -quiet
+report_ip_status -name ip_status 
+reset_run synth_1
+launch_runs impl_1 -to_step write_bitstream -jobs 8
+wait_on_run impl_1
+file mkdir R:/KV260/vivtis
+write_hw_platform -fixed -include_bit -force -file R:/KV260/vivtis/kv260_video_wrapper.xsa
+write_hw_platform -fixed -include_bit -force -file R:/KV260/vitis/kv260_video_wrapper.xsa
+puts "Rev3 DMA count = [llength [get_bd_cells -quiet /PS_VIDEO/V_DMA/zz_rev3_dma]]"
+source R:/KV260/block_design/apply_contour_timing.tcl
+update_compile_order -fileset sources_1
+puts "Rev3 DMA count = [llength [get_bd_cells -quiet /PS_VIDEO/V_DMA/zz_rev3_dma]]"
+source R:/KV260/block_design/apply_contour_timing.tcl
+puts "Rev3 DMA count = [llength [get_bd_cells -quiet /PS_VIDEO/V_DMA/zz_rev3_dma]]"
+set rev3_regs [get_bd_addr_segs -quiet /PS_VIDEO/V_DMA/zz_rev3_dma/S_AXI_LITE/*]
+set ps_data [get_bd_addr_spaces -quiet /PS_VIDEO/TO_PS/zynq_ultra_ps_e_0/Data]
+puts "Rev3 register segments: $rev3_regs"
+puts "PS data address space: $ps_data"
+if {[llength $ps_data]} {
+    foreach seg [get_bd_addr_segs -quiet -of_objects $ps_data] {
+        if {[string match -nocase *rev3* $seg]} {
+            puts "Mapped: $seg at [get_property OFFSET $seg]"
+        }
+    }
+}
+assign_bd_address
+validate_bd_design
+save_bd_design
+reset_run synth_1
+reset_run kv260_video_vfp_0_0_synth_1
+launch_runs impl_1 -to_step write_bitstream -jobs 8
+wait_on_run impl_1
+report_ip_status -name ip_status 
+close_bd_design [get_bd_designs kv260_video]
+open_checkpoint R:/KV260/vivado/KV260.runs/impl_1/kv260_video_wrapper_opt.dcp
+report_utilization -hierarchical -hierarchical_depth 10 \
+    -file R:/KV260/vivado/rev3_util_hier.rpt
+close_design
+update_ip_catalog -rebuild -scan_changes
+report_ip_status -name ip_status
+upgrade_ip -vlnv xilinx.com:user:vfp:2.0 [get_ips  kv260_video_vfp_0_0] -log ip_upgrade.log
+export_ip_user_files -of_objects [get_ips kv260_video_vfp_0_0] -no_script -sync -force -quiet
+generate_target all [get_files  R:/KV260/vivado/KV260.srcs/sources_1/bd/kv260_video/kv260_video.bd]
+catch { config_ip_cache -export [get_ips -all kv260_video_vfp_0_0] }
+catch { config_ip_cache -export [get_ips -all kv260_video_axi_smc_0] }
+catch { [ delete_ip_run [get_ips -all kv260_video_axi_smc_0] ] }
+catch { config_ip_cache -export [get_ips -all kv260_video_auto_ds_0] }
+catch { config_ip_cache -export [get_ips -all kv260_video_auto_pc_0] }
+catch { config_ip_cache -export [get_ips -all kv260_video_auto_ds_1] }
+catch { config_ip_cache -export [get_ips -all kv260_video_auto_pc_1] }
+catch { config_ip_cache -export [get_ips -all kv260_video_m03_regslice_0] }
+catch { config_ip_cache -export [get_ips -all kv260_video_auto_cc_0] }
+export_ip_user_files -of_objects [get_files R:/KV260/vivado/KV260.srcs/sources_1/bd/kv260_video/kv260_video.bd] -no_script -sync -force -quiet
+create_ip_run [get_files -of_objects [get_fileset sources_1] R:/KV260/vivado/KV260.srcs/sources_1/bd/kv260_video/kv260_video.bd]
+launch_runs kv260_video_vfp_0_0_synth_1 kv260_video_auto_ds_0_synth_1 kv260_video_auto_pc_0_synth_1 kv260_video_auto_ds_1_synth_1 kv260_video_auto_pc_1_synth_1 -jobs 8
+wait_on_run kv260_video_vfp_0_0_synth_1
+wait_on_run kv260_video_auto_ds_0_synth_1
+wait_on_run kv260_video_auto_pc_0_synth_1
+wait_on_run kv260_video_auto_ds_1_synth_1
+wait_on_run kv260_video_auto_pc_1_synth_1
+export_simulation -of_objects [get_files R:/KV260/vivado/KV260.srcs/sources_1/bd/kv260_video/kv260_video.bd] -directory R:/KV260/vivado/KV260.ip_user_files/sim_scripts -ip_user_files_dir R:/KV260/vivado/KV260.ip_user_files -ipstatic_source_dir R:/KV260/vivado/KV260.ip_user_files/ipstatic -lib_map_path [list {modelsim=R:/KV260/vivado/KV260.cache/compile_simlib/modelsim} {questa=R:/KV260/vivado/KV260.cache/compile_simlib/questa} {riviera=R:/KV260/vivado/KV260.cache/compile_simlib/riviera} {activehdl=R:/KV260/vivado/KV260.cache/compile_simlib/activehdl}] -use_ip_compiled_libs -force -quiet

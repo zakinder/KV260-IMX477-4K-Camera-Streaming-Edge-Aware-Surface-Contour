@@ -61,7 +61,7 @@
 
 
 #ifdef XILINX_SIMULATOR
-kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) : kv260_video_axi_smc_0_sc(nm), aclk("aclk"), aresetn("aresetn"), S00_AXI_araddr("S00_AXI_araddr"), S00_AXI_arlen("S00_AXI_arlen"), S00_AXI_arsize("S00_AXI_arsize"), S00_AXI_arburst("S00_AXI_arburst"), S00_AXI_arlock("S00_AXI_arlock"), S00_AXI_arcache("S00_AXI_arcache"), S00_AXI_arprot("S00_AXI_arprot"), S00_AXI_arqos("S00_AXI_arqos"), S00_AXI_arvalid("S00_AXI_arvalid"), S00_AXI_arready("S00_AXI_arready"), S00_AXI_rdata("S00_AXI_rdata"), S00_AXI_rresp("S00_AXI_rresp"), S00_AXI_rlast("S00_AXI_rlast"), S00_AXI_rvalid("S00_AXI_rvalid"), S00_AXI_rready("S00_AXI_rready"), S01_AXI_awaddr("S01_AXI_awaddr"), S01_AXI_awlen("S01_AXI_awlen"), S01_AXI_awsize("S01_AXI_awsize"), S01_AXI_awburst("S01_AXI_awburst"), S01_AXI_awlock("S01_AXI_awlock"), S01_AXI_awcache("S01_AXI_awcache"), S01_AXI_awprot("S01_AXI_awprot"), S01_AXI_awqos("S01_AXI_awqos"), S01_AXI_awvalid("S01_AXI_awvalid"), S01_AXI_awready("S01_AXI_awready"), S01_AXI_wdata("S01_AXI_wdata"), S01_AXI_wstrb("S01_AXI_wstrb"), S01_AXI_wlast("S01_AXI_wlast"), S01_AXI_wvalid("S01_AXI_wvalid"), S01_AXI_wready("S01_AXI_wready"), S01_AXI_bresp("S01_AXI_bresp"), S01_AXI_bvalid("S01_AXI_bvalid"), S01_AXI_bready("S01_AXI_bready"), S02_AXI_awaddr("S02_AXI_awaddr"), S02_AXI_awlen("S02_AXI_awlen"), S02_AXI_awsize("S02_AXI_awsize"), S02_AXI_awburst("S02_AXI_awburst"), S02_AXI_awlock("S02_AXI_awlock"), S02_AXI_awcache("S02_AXI_awcache"), S02_AXI_awprot("S02_AXI_awprot"), S02_AXI_awqos("S02_AXI_awqos"), S02_AXI_awvalid("S02_AXI_awvalid"), S02_AXI_awready("S02_AXI_awready"), S02_AXI_wdata("S02_AXI_wdata"), S02_AXI_wstrb("S02_AXI_wstrb"), S02_AXI_wlast("S02_AXI_wlast"), S02_AXI_wvalid("S02_AXI_wvalid"), S02_AXI_wready("S02_AXI_wready"), S02_AXI_bresp("S02_AXI_bresp"), S02_AXI_bvalid("S02_AXI_bvalid"), S02_AXI_bready("S02_AXI_bready"), M00_AXI_awaddr("M00_AXI_awaddr"), M00_AXI_awlen("M00_AXI_awlen"), M00_AXI_awsize("M00_AXI_awsize"), M00_AXI_awburst("M00_AXI_awburst"), M00_AXI_awlock("M00_AXI_awlock"), M00_AXI_awcache("M00_AXI_awcache"), M00_AXI_awprot("M00_AXI_awprot"), M00_AXI_awqos("M00_AXI_awqos"), M00_AXI_awvalid("M00_AXI_awvalid"), M00_AXI_awready("M00_AXI_awready"), M00_AXI_wdata("M00_AXI_wdata"), M00_AXI_wstrb("M00_AXI_wstrb"), M00_AXI_wlast("M00_AXI_wlast"), M00_AXI_wvalid("M00_AXI_wvalid"), M00_AXI_wready("M00_AXI_wready"), M00_AXI_bresp("M00_AXI_bresp"), M00_AXI_bvalid("M00_AXI_bvalid"), M00_AXI_bready("M00_AXI_bready"), M00_AXI_araddr("M00_AXI_araddr"), M00_AXI_arlen("M00_AXI_arlen"), M00_AXI_arsize("M00_AXI_arsize"), M00_AXI_arburst("M00_AXI_arburst"), M00_AXI_arlock("M00_AXI_arlock"), M00_AXI_arcache("M00_AXI_arcache"), M00_AXI_arprot("M00_AXI_arprot"), M00_AXI_arqos("M00_AXI_arqos"), M00_AXI_arvalid("M00_AXI_arvalid"), M00_AXI_arready("M00_AXI_arready"), M00_AXI_rdata("M00_AXI_rdata"), M00_AXI_rresp("M00_AXI_rresp"), M00_AXI_rlast("M00_AXI_rlast"), M00_AXI_rvalid("M00_AXI_rvalid"), M00_AXI_rready("M00_AXI_rready"),mp_S00_AXI_wr_socket_stub(nullptr),mp_S01_AXI_rd_socket_stub(nullptr),mp_S02_AXI_rd_socket_stub(nullptr)
+kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) : kv260_video_axi_smc_0_sc(nm), aclk("aclk"), aresetn("aresetn"), S00_AXI_araddr("S00_AXI_araddr"), S00_AXI_arlen("S00_AXI_arlen"), S00_AXI_arsize("S00_AXI_arsize"), S00_AXI_arburst("S00_AXI_arburst"), S00_AXI_arlock("S00_AXI_arlock"), S00_AXI_arcache("S00_AXI_arcache"), S00_AXI_arprot("S00_AXI_arprot"), S00_AXI_arqos("S00_AXI_arqos"), S00_AXI_arvalid("S00_AXI_arvalid"), S00_AXI_arready("S00_AXI_arready"), S00_AXI_rdata("S00_AXI_rdata"), S00_AXI_rresp("S00_AXI_rresp"), S00_AXI_rlast("S00_AXI_rlast"), S00_AXI_rvalid("S00_AXI_rvalid"), S00_AXI_rready("S00_AXI_rready"), S01_AXI_awaddr("S01_AXI_awaddr"), S01_AXI_awlen("S01_AXI_awlen"), S01_AXI_awsize("S01_AXI_awsize"), S01_AXI_awburst("S01_AXI_awburst"), S01_AXI_awlock("S01_AXI_awlock"), S01_AXI_awcache("S01_AXI_awcache"), S01_AXI_awprot("S01_AXI_awprot"), S01_AXI_awqos("S01_AXI_awqos"), S01_AXI_awvalid("S01_AXI_awvalid"), S01_AXI_awready("S01_AXI_awready"), S01_AXI_wdata("S01_AXI_wdata"), S01_AXI_wstrb("S01_AXI_wstrb"), S01_AXI_wlast("S01_AXI_wlast"), S01_AXI_wvalid("S01_AXI_wvalid"), S01_AXI_wready("S01_AXI_wready"), S01_AXI_bresp("S01_AXI_bresp"), S01_AXI_bvalid("S01_AXI_bvalid"), S01_AXI_bready("S01_AXI_bready"), S02_AXI_awaddr("S02_AXI_awaddr"), S02_AXI_awlen("S02_AXI_awlen"), S02_AXI_awsize("S02_AXI_awsize"), S02_AXI_awburst("S02_AXI_awburst"), S02_AXI_awlock("S02_AXI_awlock"), S02_AXI_awcache("S02_AXI_awcache"), S02_AXI_awprot("S02_AXI_awprot"), S02_AXI_awqos("S02_AXI_awqos"), S02_AXI_awvalid("S02_AXI_awvalid"), S02_AXI_awready("S02_AXI_awready"), S02_AXI_wdata("S02_AXI_wdata"), S02_AXI_wstrb("S02_AXI_wstrb"), S02_AXI_wlast("S02_AXI_wlast"), S02_AXI_wvalid("S02_AXI_wvalid"), S02_AXI_wready("S02_AXI_wready"), S02_AXI_bresp("S02_AXI_bresp"), S02_AXI_bvalid("S02_AXI_bvalid"), S02_AXI_bready("S02_AXI_bready"), S03_AXI_awaddr("S03_AXI_awaddr"), S03_AXI_awlen("S03_AXI_awlen"), S03_AXI_awsize("S03_AXI_awsize"), S03_AXI_awburst("S03_AXI_awburst"), S03_AXI_awlock("S03_AXI_awlock"), S03_AXI_awcache("S03_AXI_awcache"), S03_AXI_awprot("S03_AXI_awprot"), S03_AXI_awqos("S03_AXI_awqos"), S03_AXI_awvalid("S03_AXI_awvalid"), S03_AXI_awready("S03_AXI_awready"), S03_AXI_wdata("S03_AXI_wdata"), S03_AXI_wstrb("S03_AXI_wstrb"), S03_AXI_wlast("S03_AXI_wlast"), S03_AXI_wvalid("S03_AXI_wvalid"), S03_AXI_wready("S03_AXI_wready"), S03_AXI_bresp("S03_AXI_bresp"), S03_AXI_bvalid("S03_AXI_bvalid"), S03_AXI_bready("S03_AXI_bready"), S04_AXI_araddr("S04_AXI_araddr"), S04_AXI_arlen("S04_AXI_arlen"), S04_AXI_arsize("S04_AXI_arsize"), S04_AXI_arburst("S04_AXI_arburst"), S04_AXI_arlock("S04_AXI_arlock"), S04_AXI_arcache("S04_AXI_arcache"), S04_AXI_arprot("S04_AXI_arprot"), S04_AXI_arqos("S04_AXI_arqos"), S04_AXI_arvalid("S04_AXI_arvalid"), S04_AXI_arready("S04_AXI_arready"), S04_AXI_rdata("S04_AXI_rdata"), S04_AXI_rresp("S04_AXI_rresp"), S04_AXI_rlast("S04_AXI_rlast"), S04_AXI_rvalid("S04_AXI_rvalid"), S04_AXI_rready("S04_AXI_rready"), M00_AXI_awaddr("M00_AXI_awaddr"), M00_AXI_awlen("M00_AXI_awlen"), M00_AXI_awsize("M00_AXI_awsize"), M00_AXI_awburst("M00_AXI_awburst"), M00_AXI_awlock("M00_AXI_awlock"), M00_AXI_awcache("M00_AXI_awcache"), M00_AXI_awprot("M00_AXI_awprot"), M00_AXI_awqos("M00_AXI_awqos"), M00_AXI_awvalid("M00_AXI_awvalid"), M00_AXI_awready("M00_AXI_awready"), M00_AXI_wdata("M00_AXI_wdata"), M00_AXI_wstrb("M00_AXI_wstrb"), M00_AXI_wlast("M00_AXI_wlast"), M00_AXI_wvalid("M00_AXI_wvalid"), M00_AXI_wready("M00_AXI_wready"), M00_AXI_bresp("M00_AXI_bresp"), M00_AXI_bvalid("M00_AXI_bvalid"), M00_AXI_bready("M00_AXI_bready"), M00_AXI_araddr("M00_AXI_araddr"), M00_AXI_arlen("M00_AXI_arlen"), M00_AXI_arsize("M00_AXI_arsize"), M00_AXI_arburst("M00_AXI_arburst"), M00_AXI_arlock("M00_AXI_arlock"), M00_AXI_arcache("M00_AXI_arcache"), M00_AXI_arprot("M00_AXI_arprot"), M00_AXI_arqos("M00_AXI_arqos"), M00_AXI_arvalid("M00_AXI_arvalid"), M00_AXI_arready("M00_AXI_arready"), M00_AXI_rdata("M00_AXI_rdata"), M00_AXI_rresp("M00_AXI_rresp"), M00_AXI_rlast("M00_AXI_rlast"), M00_AXI_rvalid("M00_AXI_rvalid"), M00_AXI_rready("M00_AXI_rready"),mp_S00_AXI_wr_socket_stub(nullptr),mp_S01_AXI_rd_socket_stub(nullptr),mp_S02_AXI_rd_socket_stub(nullptr),mp_S03_AXI_rd_socket_stub(nullptr),mp_S04_AXI_wr_socket_stub(nullptr)
 {
 
   // initialize pins
@@ -75,6 +75,10 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   mp_S01_AXI_awlock_converter = NULL;
   mp_S02_AXI_transactor = NULL;
   mp_S02_AXI_awlock_converter = NULL;
+  mp_S03_AXI_transactor = NULL;
+  mp_S03_AXI_awlock_converter = NULL;
+  mp_S04_AXI_transactor = NULL;
+  mp_S04_AXI_arlock_converter = NULL;
   mp_M00_AXI_transactor = NULL;
   mp_M00_AXI_awlock_converter = NULL;
   mp_M00_AXI_arlock_converter = NULL;
@@ -83,6 +87,8 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   mp_S00_AXI_wr_socket_stub = NULL;
   mp_S01_AXI_rd_socket_stub = NULL;
   mp_S02_AXI_rd_socket_stub = NULL;
+  mp_S03_AXI_rd_socket_stub = NULL;
+  mp_S04_AXI_wr_socket_stub = NULL;
 
 }
 
@@ -317,6 +323,161 @@ void kv260_video_axi_smc_0::before_end_of_elaboration()
 
     mp_impl->S02_AXI_tlm_aximm_read_socket->bind(mp_S02_AXI_rd_socket_stub->initiator_socket);
     mp_impl->S02_AXI_tlm_aximm_write_socket->bind(*(mp_S02_AXI_transactor->wr_socket));
+  }
+  else
+  {
+  }
+
+  // configure 'S03_AXI' transactor
+
+  if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S03_AXI_TLM_MODE") != 1)
+  {
+    // Instantiate Socket Stubs
+    mp_S03_AXI_rd_socket_stub = new xtlm::xtlm_aximm_initiator_stub("rd_socket", 0);
+
+  // 'S03_AXI' transactor parameters
+    xsc::common_cpp::properties S03_AXI_transactor_param_props;
+    S03_AXI_transactor_param_props.addLong("DATA_WIDTH", "64");
+    S03_AXI_transactor_param_props.addLong("FREQ_HZ", "299997000");
+    S03_AXI_transactor_param_props.addLong("ID_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("ADDR_WIDTH", "32");
+    S03_AXI_transactor_param_props.addLong("AWUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("ARUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("WUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("RUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("BUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_BURST", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_LOCK", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_PROT", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_CACHE", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_QOS", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_REGION", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_WSTRB", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_BRESP", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_RRESP", "0");
+    S03_AXI_transactor_param_props.addLong("SUPPORTS_NARROW_BURST", "0");
+    S03_AXI_transactor_param_props.addLong("NUM_READ_OUTSTANDING", "2");
+    S03_AXI_transactor_param_props.addLong("NUM_WRITE_OUTSTANDING", "2");
+    S03_AXI_transactor_param_props.addLong("MAX_BURST_LENGTH", "8");
+    S03_AXI_transactor_param_props.addLong("NUM_READ_THREADS", "1");
+    S03_AXI_transactor_param_props.addLong("NUM_WRITE_THREADS", "1");
+    S03_AXI_transactor_param_props.addLong("RUSER_BITS_PER_BYTE", "0");
+    S03_AXI_transactor_param_props.addLong("WUSER_BITS_PER_BYTE", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_SIZE", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_RESET", "1");
+    S03_AXI_transactor_param_props.addFloat("PHASE", "0.0");
+    S03_AXI_transactor_param_props.addString("PROTOCOL", "AXI4");
+    S03_AXI_transactor_param_props.addString("READ_WRITE_MODE", "WRITE_ONLY");
+    S03_AXI_transactor_param_props.addString("CLK_DOMAIN", "kv260_video_clk_wiz_1_0_clk_out1");
+
+    mp_S03_AXI_transactor = new xtlm::xaximm_pin2xtlm_t<64,32,1,1,1,1,1,1>("S03_AXI_transactor", S03_AXI_transactor_param_props);
+
+    // S03_AXI' transactor ports
+
+    mp_S03_AXI_transactor->AWADDR(S03_AXI_awaddr);
+    mp_S03_AXI_transactor->AWLEN(S03_AXI_awlen);
+    mp_S03_AXI_transactor->AWSIZE(S03_AXI_awsize);
+    mp_S03_AXI_transactor->AWBURST(S03_AXI_awburst);
+    mp_S03_AXI_awlock_converter = new xsc::common::vectorN2scalar_converter<1>("S03_AXI_awlock_converter");
+    mp_S03_AXI_awlock_converter->vector_in(S03_AXI_awlock);
+    mp_S03_AXI_awlock_converter->scalar_out(m_S03_AXI_awlock_converter_signal);
+    mp_S03_AXI_transactor->AWLOCK(m_S03_AXI_awlock_converter_signal);
+    mp_S03_AXI_transactor->AWCACHE(S03_AXI_awcache);
+    mp_S03_AXI_transactor->AWPROT(S03_AXI_awprot);
+    mp_S03_AXI_transactor->AWQOS(S03_AXI_awqos);
+    mp_S03_AXI_transactor->AWVALID(S03_AXI_awvalid);
+    mp_S03_AXI_transactor->AWREADY(S03_AXI_awready);
+    mp_S03_AXI_transactor->WDATA(S03_AXI_wdata);
+    mp_S03_AXI_transactor->WSTRB(S03_AXI_wstrb);
+    mp_S03_AXI_transactor->WLAST(S03_AXI_wlast);
+    mp_S03_AXI_transactor->WVALID(S03_AXI_wvalid);
+    mp_S03_AXI_transactor->WREADY(S03_AXI_wready);
+    mp_S03_AXI_transactor->BRESP(S03_AXI_bresp);
+    mp_S03_AXI_transactor->BVALID(S03_AXI_bvalid);
+    mp_S03_AXI_transactor->BREADY(S03_AXI_bready);
+    mp_S03_AXI_transactor->CLK(aclk);
+    mp_S03_AXI_transactor->RST(aresetn);
+
+    // S03_AXI' transactor sockets
+
+    mp_impl->S03_AXI_tlm_aximm_read_socket->bind(mp_S03_AXI_rd_socket_stub->initiator_socket);
+    mp_impl->S03_AXI_tlm_aximm_write_socket->bind(*(mp_S03_AXI_transactor->wr_socket));
+  }
+  else
+  {
+  }
+
+  // configure 'S04_AXI' transactor
+
+  if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S04_AXI_TLM_MODE") != 1)
+  {
+    // Instantiate Socket Stubs
+    mp_S04_AXI_wr_socket_stub = new xtlm::xtlm_aximm_initiator_stub("wr_socket", 0);
+
+  // 'S04_AXI' transactor parameters
+    xsc::common_cpp::properties S04_AXI_transactor_param_props;
+    S04_AXI_transactor_param_props.addLong("DATA_WIDTH", "64");
+    S04_AXI_transactor_param_props.addLong("FREQ_HZ", "299997000");
+    S04_AXI_transactor_param_props.addLong("ID_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("ADDR_WIDTH", "32");
+    S04_AXI_transactor_param_props.addLong("AWUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("ARUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("WUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("RUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("BUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_BURST", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_LOCK", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_PROT", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_CACHE", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_QOS", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_REGION", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_WSTRB", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_BRESP", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_RRESP", "1");
+    S04_AXI_transactor_param_props.addLong("SUPPORTS_NARROW_BURST", "0");
+    S04_AXI_transactor_param_props.addLong("NUM_READ_OUTSTANDING", "2");
+    S04_AXI_transactor_param_props.addLong("NUM_WRITE_OUTSTANDING", "2");
+    S04_AXI_transactor_param_props.addLong("MAX_BURST_LENGTH", "8");
+    S04_AXI_transactor_param_props.addLong("NUM_READ_THREADS", "1");
+    S04_AXI_transactor_param_props.addLong("NUM_WRITE_THREADS", "1");
+    S04_AXI_transactor_param_props.addLong("RUSER_BITS_PER_BYTE", "0");
+    S04_AXI_transactor_param_props.addLong("WUSER_BITS_PER_BYTE", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_SIZE", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_RESET", "1");
+    S04_AXI_transactor_param_props.addFloat("PHASE", "0.0");
+    S04_AXI_transactor_param_props.addString("PROTOCOL", "AXI4");
+    S04_AXI_transactor_param_props.addString("READ_WRITE_MODE", "READ_ONLY");
+    S04_AXI_transactor_param_props.addString("CLK_DOMAIN", "kv260_video_clk_wiz_1_0_clk_out1");
+
+    mp_S04_AXI_transactor = new xtlm::xaximm_pin2xtlm_t<64,32,1,1,1,1,1,1>("S04_AXI_transactor", S04_AXI_transactor_param_props);
+
+    // S04_AXI' transactor ports
+
+    mp_S04_AXI_transactor->ARADDR(S04_AXI_araddr);
+    mp_S04_AXI_transactor->ARLEN(S04_AXI_arlen);
+    mp_S04_AXI_transactor->ARSIZE(S04_AXI_arsize);
+    mp_S04_AXI_transactor->ARBURST(S04_AXI_arburst);
+    mp_S04_AXI_arlock_converter = new xsc::common::vectorN2scalar_converter<1>("S04_AXI_arlock_converter");
+    mp_S04_AXI_arlock_converter->vector_in(S04_AXI_arlock);
+    mp_S04_AXI_arlock_converter->scalar_out(m_S04_AXI_arlock_converter_signal);
+    mp_S04_AXI_transactor->ARLOCK(m_S04_AXI_arlock_converter_signal);
+    mp_S04_AXI_transactor->ARCACHE(S04_AXI_arcache);
+    mp_S04_AXI_transactor->ARPROT(S04_AXI_arprot);
+    mp_S04_AXI_transactor->ARQOS(S04_AXI_arqos);
+    mp_S04_AXI_transactor->ARVALID(S04_AXI_arvalid);
+    mp_S04_AXI_transactor->ARREADY(S04_AXI_arready);
+    mp_S04_AXI_transactor->RDATA(S04_AXI_rdata);
+    mp_S04_AXI_transactor->RRESP(S04_AXI_rresp);
+    mp_S04_AXI_transactor->RLAST(S04_AXI_rlast);
+    mp_S04_AXI_transactor->RVALID(S04_AXI_rvalid);
+    mp_S04_AXI_transactor->RREADY(S04_AXI_rready);
+    mp_S04_AXI_transactor->CLK(aclk);
+    mp_S04_AXI_transactor->RST(aresetn);
+
+    // S04_AXI' transactor sockets
+
+    mp_impl->S04_AXI_tlm_aximm_read_socket->bind(*(mp_S04_AXI_transactor->rd_socket));
+    mp_impl->S04_AXI_tlm_aximm_write_socket->bind(mp_S04_AXI_wr_socket_stub->initiator_socket);
   }
   else
   {
@@ -426,7 +587,7 @@ void kv260_video_axi_smc_0::before_end_of_elaboration()
 
 
 #ifdef XM_SYSTEMC
-kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) : kv260_video_axi_smc_0_sc(nm), aclk("aclk"), aresetn("aresetn"), S00_AXI_araddr("S00_AXI_araddr"), S00_AXI_arlen("S00_AXI_arlen"), S00_AXI_arsize("S00_AXI_arsize"), S00_AXI_arburst("S00_AXI_arburst"), S00_AXI_arlock("S00_AXI_arlock"), S00_AXI_arcache("S00_AXI_arcache"), S00_AXI_arprot("S00_AXI_arprot"), S00_AXI_arqos("S00_AXI_arqos"), S00_AXI_arvalid("S00_AXI_arvalid"), S00_AXI_arready("S00_AXI_arready"), S00_AXI_rdata("S00_AXI_rdata"), S00_AXI_rresp("S00_AXI_rresp"), S00_AXI_rlast("S00_AXI_rlast"), S00_AXI_rvalid("S00_AXI_rvalid"), S00_AXI_rready("S00_AXI_rready"), S01_AXI_awaddr("S01_AXI_awaddr"), S01_AXI_awlen("S01_AXI_awlen"), S01_AXI_awsize("S01_AXI_awsize"), S01_AXI_awburst("S01_AXI_awburst"), S01_AXI_awlock("S01_AXI_awlock"), S01_AXI_awcache("S01_AXI_awcache"), S01_AXI_awprot("S01_AXI_awprot"), S01_AXI_awqos("S01_AXI_awqos"), S01_AXI_awvalid("S01_AXI_awvalid"), S01_AXI_awready("S01_AXI_awready"), S01_AXI_wdata("S01_AXI_wdata"), S01_AXI_wstrb("S01_AXI_wstrb"), S01_AXI_wlast("S01_AXI_wlast"), S01_AXI_wvalid("S01_AXI_wvalid"), S01_AXI_wready("S01_AXI_wready"), S01_AXI_bresp("S01_AXI_bresp"), S01_AXI_bvalid("S01_AXI_bvalid"), S01_AXI_bready("S01_AXI_bready"), S02_AXI_awaddr("S02_AXI_awaddr"), S02_AXI_awlen("S02_AXI_awlen"), S02_AXI_awsize("S02_AXI_awsize"), S02_AXI_awburst("S02_AXI_awburst"), S02_AXI_awlock("S02_AXI_awlock"), S02_AXI_awcache("S02_AXI_awcache"), S02_AXI_awprot("S02_AXI_awprot"), S02_AXI_awqos("S02_AXI_awqos"), S02_AXI_awvalid("S02_AXI_awvalid"), S02_AXI_awready("S02_AXI_awready"), S02_AXI_wdata("S02_AXI_wdata"), S02_AXI_wstrb("S02_AXI_wstrb"), S02_AXI_wlast("S02_AXI_wlast"), S02_AXI_wvalid("S02_AXI_wvalid"), S02_AXI_wready("S02_AXI_wready"), S02_AXI_bresp("S02_AXI_bresp"), S02_AXI_bvalid("S02_AXI_bvalid"), S02_AXI_bready("S02_AXI_bready"), M00_AXI_awaddr("M00_AXI_awaddr"), M00_AXI_awlen("M00_AXI_awlen"), M00_AXI_awsize("M00_AXI_awsize"), M00_AXI_awburst("M00_AXI_awburst"), M00_AXI_awlock("M00_AXI_awlock"), M00_AXI_awcache("M00_AXI_awcache"), M00_AXI_awprot("M00_AXI_awprot"), M00_AXI_awqos("M00_AXI_awqos"), M00_AXI_awvalid("M00_AXI_awvalid"), M00_AXI_awready("M00_AXI_awready"), M00_AXI_wdata("M00_AXI_wdata"), M00_AXI_wstrb("M00_AXI_wstrb"), M00_AXI_wlast("M00_AXI_wlast"), M00_AXI_wvalid("M00_AXI_wvalid"), M00_AXI_wready("M00_AXI_wready"), M00_AXI_bresp("M00_AXI_bresp"), M00_AXI_bvalid("M00_AXI_bvalid"), M00_AXI_bready("M00_AXI_bready"), M00_AXI_araddr("M00_AXI_araddr"), M00_AXI_arlen("M00_AXI_arlen"), M00_AXI_arsize("M00_AXI_arsize"), M00_AXI_arburst("M00_AXI_arburst"), M00_AXI_arlock("M00_AXI_arlock"), M00_AXI_arcache("M00_AXI_arcache"), M00_AXI_arprot("M00_AXI_arprot"), M00_AXI_arqos("M00_AXI_arqos"), M00_AXI_arvalid("M00_AXI_arvalid"), M00_AXI_arready("M00_AXI_arready"), M00_AXI_rdata("M00_AXI_rdata"), M00_AXI_rresp("M00_AXI_rresp"), M00_AXI_rlast("M00_AXI_rlast"), M00_AXI_rvalid("M00_AXI_rvalid"), M00_AXI_rready("M00_AXI_rready"),mp_S00_AXI_wr_socket_stub(nullptr),mp_S01_AXI_rd_socket_stub(nullptr),mp_S02_AXI_rd_socket_stub(nullptr)
+kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) : kv260_video_axi_smc_0_sc(nm), aclk("aclk"), aresetn("aresetn"), S00_AXI_araddr("S00_AXI_araddr"), S00_AXI_arlen("S00_AXI_arlen"), S00_AXI_arsize("S00_AXI_arsize"), S00_AXI_arburst("S00_AXI_arburst"), S00_AXI_arlock("S00_AXI_arlock"), S00_AXI_arcache("S00_AXI_arcache"), S00_AXI_arprot("S00_AXI_arprot"), S00_AXI_arqos("S00_AXI_arqos"), S00_AXI_arvalid("S00_AXI_arvalid"), S00_AXI_arready("S00_AXI_arready"), S00_AXI_rdata("S00_AXI_rdata"), S00_AXI_rresp("S00_AXI_rresp"), S00_AXI_rlast("S00_AXI_rlast"), S00_AXI_rvalid("S00_AXI_rvalid"), S00_AXI_rready("S00_AXI_rready"), S01_AXI_awaddr("S01_AXI_awaddr"), S01_AXI_awlen("S01_AXI_awlen"), S01_AXI_awsize("S01_AXI_awsize"), S01_AXI_awburst("S01_AXI_awburst"), S01_AXI_awlock("S01_AXI_awlock"), S01_AXI_awcache("S01_AXI_awcache"), S01_AXI_awprot("S01_AXI_awprot"), S01_AXI_awqos("S01_AXI_awqos"), S01_AXI_awvalid("S01_AXI_awvalid"), S01_AXI_awready("S01_AXI_awready"), S01_AXI_wdata("S01_AXI_wdata"), S01_AXI_wstrb("S01_AXI_wstrb"), S01_AXI_wlast("S01_AXI_wlast"), S01_AXI_wvalid("S01_AXI_wvalid"), S01_AXI_wready("S01_AXI_wready"), S01_AXI_bresp("S01_AXI_bresp"), S01_AXI_bvalid("S01_AXI_bvalid"), S01_AXI_bready("S01_AXI_bready"), S02_AXI_awaddr("S02_AXI_awaddr"), S02_AXI_awlen("S02_AXI_awlen"), S02_AXI_awsize("S02_AXI_awsize"), S02_AXI_awburst("S02_AXI_awburst"), S02_AXI_awlock("S02_AXI_awlock"), S02_AXI_awcache("S02_AXI_awcache"), S02_AXI_awprot("S02_AXI_awprot"), S02_AXI_awqos("S02_AXI_awqos"), S02_AXI_awvalid("S02_AXI_awvalid"), S02_AXI_awready("S02_AXI_awready"), S02_AXI_wdata("S02_AXI_wdata"), S02_AXI_wstrb("S02_AXI_wstrb"), S02_AXI_wlast("S02_AXI_wlast"), S02_AXI_wvalid("S02_AXI_wvalid"), S02_AXI_wready("S02_AXI_wready"), S02_AXI_bresp("S02_AXI_bresp"), S02_AXI_bvalid("S02_AXI_bvalid"), S02_AXI_bready("S02_AXI_bready"), S03_AXI_awaddr("S03_AXI_awaddr"), S03_AXI_awlen("S03_AXI_awlen"), S03_AXI_awsize("S03_AXI_awsize"), S03_AXI_awburst("S03_AXI_awburst"), S03_AXI_awlock("S03_AXI_awlock"), S03_AXI_awcache("S03_AXI_awcache"), S03_AXI_awprot("S03_AXI_awprot"), S03_AXI_awqos("S03_AXI_awqos"), S03_AXI_awvalid("S03_AXI_awvalid"), S03_AXI_awready("S03_AXI_awready"), S03_AXI_wdata("S03_AXI_wdata"), S03_AXI_wstrb("S03_AXI_wstrb"), S03_AXI_wlast("S03_AXI_wlast"), S03_AXI_wvalid("S03_AXI_wvalid"), S03_AXI_wready("S03_AXI_wready"), S03_AXI_bresp("S03_AXI_bresp"), S03_AXI_bvalid("S03_AXI_bvalid"), S03_AXI_bready("S03_AXI_bready"), S04_AXI_araddr("S04_AXI_araddr"), S04_AXI_arlen("S04_AXI_arlen"), S04_AXI_arsize("S04_AXI_arsize"), S04_AXI_arburst("S04_AXI_arburst"), S04_AXI_arlock("S04_AXI_arlock"), S04_AXI_arcache("S04_AXI_arcache"), S04_AXI_arprot("S04_AXI_arprot"), S04_AXI_arqos("S04_AXI_arqos"), S04_AXI_arvalid("S04_AXI_arvalid"), S04_AXI_arready("S04_AXI_arready"), S04_AXI_rdata("S04_AXI_rdata"), S04_AXI_rresp("S04_AXI_rresp"), S04_AXI_rlast("S04_AXI_rlast"), S04_AXI_rvalid("S04_AXI_rvalid"), S04_AXI_rready("S04_AXI_rready"), M00_AXI_awaddr("M00_AXI_awaddr"), M00_AXI_awlen("M00_AXI_awlen"), M00_AXI_awsize("M00_AXI_awsize"), M00_AXI_awburst("M00_AXI_awburst"), M00_AXI_awlock("M00_AXI_awlock"), M00_AXI_awcache("M00_AXI_awcache"), M00_AXI_awprot("M00_AXI_awprot"), M00_AXI_awqos("M00_AXI_awqos"), M00_AXI_awvalid("M00_AXI_awvalid"), M00_AXI_awready("M00_AXI_awready"), M00_AXI_wdata("M00_AXI_wdata"), M00_AXI_wstrb("M00_AXI_wstrb"), M00_AXI_wlast("M00_AXI_wlast"), M00_AXI_wvalid("M00_AXI_wvalid"), M00_AXI_wready("M00_AXI_wready"), M00_AXI_bresp("M00_AXI_bresp"), M00_AXI_bvalid("M00_AXI_bvalid"), M00_AXI_bready("M00_AXI_bready"), M00_AXI_araddr("M00_AXI_araddr"), M00_AXI_arlen("M00_AXI_arlen"), M00_AXI_arsize("M00_AXI_arsize"), M00_AXI_arburst("M00_AXI_arburst"), M00_AXI_arlock("M00_AXI_arlock"), M00_AXI_arcache("M00_AXI_arcache"), M00_AXI_arprot("M00_AXI_arprot"), M00_AXI_arqos("M00_AXI_arqos"), M00_AXI_arvalid("M00_AXI_arvalid"), M00_AXI_arready("M00_AXI_arready"), M00_AXI_rdata("M00_AXI_rdata"), M00_AXI_rresp("M00_AXI_rresp"), M00_AXI_rlast("M00_AXI_rlast"), M00_AXI_rvalid("M00_AXI_rvalid"), M00_AXI_rready("M00_AXI_rready"),mp_S00_AXI_wr_socket_stub(nullptr),mp_S01_AXI_rd_socket_stub(nullptr),mp_S02_AXI_rd_socket_stub(nullptr),mp_S03_AXI_rd_socket_stub(nullptr),mp_S04_AXI_wr_socket_stub(nullptr)
 {
 
   // initialize pins
@@ -440,6 +601,10 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   mp_S01_AXI_awlock_converter = NULL;
   mp_S02_AXI_transactor = NULL;
   mp_S02_AXI_awlock_converter = NULL;
+  mp_S03_AXI_transactor = NULL;
+  mp_S03_AXI_awlock_converter = NULL;
+  mp_S04_AXI_transactor = NULL;
+  mp_S04_AXI_arlock_converter = NULL;
   mp_M00_AXI_transactor = NULL;
   mp_M00_AXI_awlock_converter = NULL;
   mp_M00_AXI_arlock_converter = NULL;
@@ -448,6 +613,8 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   mp_S00_AXI_wr_socket_stub = NULL;
   mp_S01_AXI_rd_socket_stub = NULL;
   mp_S02_AXI_rd_socket_stub = NULL;
+  mp_S03_AXI_rd_socket_stub = NULL;
+  mp_S04_AXI_wr_socket_stub = NULL;
 
 }
 
@@ -682,6 +849,161 @@ void kv260_video_axi_smc_0::before_end_of_elaboration()
 
     mp_impl->S02_AXI_tlm_aximm_read_socket->bind(mp_S02_AXI_rd_socket_stub->initiator_socket);
     mp_impl->S02_AXI_tlm_aximm_write_socket->bind(*(mp_S02_AXI_transactor->wr_socket));
+  }
+  else
+  {
+  }
+
+  // configure 'S03_AXI' transactor
+
+  if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S03_AXI_TLM_MODE") != 1)
+  {
+    // Instantiate Socket Stubs
+    mp_S03_AXI_rd_socket_stub = new xtlm::xtlm_aximm_initiator_stub("rd_socket", 0);
+
+  // 'S03_AXI' transactor parameters
+    xsc::common_cpp::properties S03_AXI_transactor_param_props;
+    S03_AXI_transactor_param_props.addLong("DATA_WIDTH", "64");
+    S03_AXI_transactor_param_props.addLong("FREQ_HZ", "299997000");
+    S03_AXI_transactor_param_props.addLong("ID_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("ADDR_WIDTH", "32");
+    S03_AXI_transactor_param_props.addLong("AWUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("ARUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("WUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("RUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("BUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_BURST", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_LOCK", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_PROT", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_CACHE", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_QOS", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_REGION", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_WSTRB", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_BRESP", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_RRESP", "0");
+    S03_AXI_transactor_param_props.addLong("SUPPORTS_NARROW_BURST", "0");
+    S03_AXI_transactor_param_props.addLong("NUM_READ_OUTSTANDING", "2");
+    S03_AXI_transactor_param_props.addLong("NUM_WRITE_OUTSTANDING", "2");
+    S03_AXI_transactor_param_props.addLong("MAX_BURST_LENGTH", "8");
+    S03_AXI_transactor_param_props.addLong("NUM_READ_THREADS", "1");
+    S03_AXI_transactor_param_props.addLong("NUM_WRITE_THREADS", "1");
+    S03_AXI_transactor_param_props.addLong("RUSER_BITS_PER_BYTE", "0");
+    S03_AXI_transactor_param_props.addLong("WUSER_BITS_PER_BYTE", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_SIZE", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_RESET", "1");
+    S03_AXI_transactor_param_props.addFloat("PHASE", "0.0");
+    S03_AXI_transactor_param_props.addString("PROTOCOL", "AXI4");
+    S03_AXI_transactor_param_props.addString("READ_WRITE_MODE", "WRITE_ONLY");
+    S03_AXI_transactor_param_props.addString("CLK_DOMAIN", "kv260_video_clk_wiz_1_0_clk_out1");
+
+    mp_S03_AXI_transactor = new xtlm::xaximm_pin2xtlm_t<64,32,1,1,1,1,1,1>("S03_AXI_transactor", S03_AXI_transactor_param_props);
+
+    // S03_AXI' transactor ports
+
+    mp_S03_AXI_transactor->AWADDR(S03_AXI_awaddr);
+    mp_S03_AXI_transactor->AWLEN(S03_AXI_awlen);
+    mp_S03_AXI_transactor->AWSIZE(S03_AXI_awsize);
+    mp_S03_AXI_transactor->AWBURST(S03_AXI_awburst);
+    mp_S03_AXI_awlock_converter = new xsc::common::vectorN2scalar_converter<1>("S03_AXI_awlock_converter");
+    mp_S03_AXI_awlock_converter->vector_in(S03_AXI_awlock);
+    mp_S03_AXI_awlock_converter->scalar_out(m_S03_AXI_awlock_converter_signal);
+    mp_S03_AXI_transactor->AWLOCK(m_S03_AXI_awlock_converter_signal);
+    mp_S03_AXI_transactor->AWCACHE(S03_AXI_awcache);
+    mp_S03_AXI_transactor->AWPROT(S03_AXI_awprot);
+    mp_S03_AXI_transactor->AWQOS(S03_AXI_awqos);
+    mp_S03_AXI_transactor->AWVALID(S03_AXI_awvalid);
+    mp_S03_AXI_transactor->AWREADY(S03_AXI_awready);
+    mp_S03_AXI_transactor->WDATA(S03_AXI_wdata);
+    mp_S03_AXI_transactor->WSTRB(S03_AXI_wstrb);
+    mp_S03_AXI_transactor->WLAST(S03_AXI_wlast);
+    mp_S03_AXI_transactor->WVALID(S03_AXI_wvalid);
+    mp_S03_AXI_transactor->WREADY(S03_AXI_wready);
+    mp_S03_AXI_transactor->BRESP(S03_AXI_bresp);
+    mp_S03_AXI_transactor->BVALID(S03_AXI_bvalid);
+    mp_S03_AXI_transactor->BREADY(S03_AXI_bready);
+    mp_S03_AXI_transactor->CLK(aclk);
+    mp_S03_AXI_transactor->RST(aresetn);
+
+    // S03_AXI' transactor sockets
+
+    mp_impl->S03_AXI_tlm_aximm_read_socket->bind(mp_S03_AXI_rd_socket_stub->initiator_socket);
+    mp_impl->S03_AXI_tlm_aximm_write_socket->bind(*(mp_S03_AXI_transactor->wr_socket));
+  }
+  else
+  {
+  }
+
+  // configure 'S04_AXI' transactor
+
+  if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S04_AXI_TLM_MODE") != 1)
+  {
+    // Instantiate Socket Stubs
+    mp_S04_AXI_wr_socket_stub = new xtlm::xtlm_aximm_initiator_stub("wr_socket", 0);
+
+  // 'S04_AXI' transactor parameters
+    xsc::common_cpp::properties S04_AXI_transactor_param_props;
+    S04_AXI_transactor_param_props.addLong("DATA_WIDTH", "64");
+    S04_AXI_transactor_param_props.addLong("FREQ_HZ", "299997000");
+    S04_AXI_transactor_param_props.addLong("ID_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("ADDR_WIDTH", "32");
+    S04_AXI_transactor_param_props.addLong("AWUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("ARUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("WUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("RUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("BUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_BURST", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_LOCK", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_PROT", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_CACHE", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_QOS", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_REGION", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_WSTRB", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_BRESP", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_RRESP", "1");
+    S04_AXI_transactor_param_props.addLong("SUPPORTS_NARROW_BURST", "0");
+    S04_AXI_transactor_param_props.addLong("NUM_READ_OUTSTANDING", "2");
+    S04_AXI_transactor_param_props.addLong("NUM_WRITE_OUTSTANDING", "2");
+    S04_AXI_transactor_param_props.addLong("MAX_BURST_LENGTH", "8");
+    S04_AXI_transactor_param_props.addLong("NUM_READ_THREADS", "1");
+    S04_AXI_transactor_param_props.addLong("NUM_WRITE_THREADS", "1");
+    S04_AXI_transactor_param_props.addLong("RUSER_BITS_PER_BYTE", "0");
+    S04_AXI_transactor_param_props.addLong("WUSER_BITS_PER_BYTE", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_SIZE", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_RESET", "1");
+    S04_AXI_transactor_param_props.addFloat("PHASE", "0.0");
+    S04_AXI_transactor_param_props.addString("PROTOCOL", "AXI4");
+    S04_AXI_transactor_param_props.addString("READ_WRITE_MODE", "READ_ONLY");
+    S04_AXI_transactor_param_props.addString("CLK_DOMAIN", "kv260_video_clk_wiz_1_0_clk_out1");
+
+    mp_S04_AXI_transactor = new xtlm::xaximm_pin2xtlm_t<64,32,1,1,1,1,1,1>("S04_AXI_transactor", S04_AXI_transactor_param_props);
+
+    // S04_AXI' transactor ports
+
+    mp_S04_AXI_transactor->ARADDR(S04_AXI_araddr);
+    mp_S04_AXI_transactor->ARLEN(S04_AXI_arlen);
+    mp_S04_AXI_transactor->ARSIZE(S04_AXI_arsize);
+    mp_S04_AXI_transactor->ARBURST(S04_AXI_arburst);
+    mp_S04_AXI_arlock_converter = new xsc::common::vectorN2scalar_converter<1>("S04_AXI_arlock_converter");
+    mp_S04_AXI_arlock_converter->vector_in(S04_AXI_arlock);
+    mp_S04_AXI_arlock_converter->scalar_out(m_S04_AXI_arlock_converter_signal);
+    mp_S04_AXI_transactor->ARLOCK(m_S04_AXI_arlock_converter_signal);
+    mp_S04_AXI_transactor->ARCACHE(S04_AXI_arcache);
+    mp_S04_AXI_transactor->ARPROT(S04_AXI_arprot);
+    mp_S04_AXI_transactor->ARQOS(S04_AXI_arqos);
+    mp_S04_AXI_transactor->ARVALID(S04_AXI_arvalid);
+    mp_S04_AXI_transactor->ARREADY(S04_AXI_arready);
+    mp_S04_AXI_transactor->RDATA(S04_AXI_rdata);
+    mp_S04_AXI_transactor->RRESP(S04_AXI_rresp);
+    mp_S04_AXI_transactor->RLAST(S04_AXI_rlast);
+    mp_S04_AXI_transactor->RVALID(S04_AXI_rvalid);
+    mp_S04_AXI_transactor->RREADY(S04_AXI_rready);
+    mp_S04_AXI_transactor->CLK(aclk);
+    mp_S04_AXI_transactor->RST(aresetn);
+
+    // S04_AXI' transactor sockets
+
+    mp_impl->S04_AXI_tlm_aximm_read_socket->bind(*(mp_S04_AXI_transactor->rd_socket));
+    mp_impl->S04_AXI_tlm_aximm_write_socket->bind(mp_S04_AXI_wr_socket_stub->initiator_socket);
   }
   else
   {
@@ -791,7 +1113,7 @@ void kv260_video_axi_smc_0::before_end_of_elaboration()
 
 
 #ifdef RIVIERA
-kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) : kv260_video_axi_smc_0_sc(nm), aclk("aclk"), aresetn("aresetn"), S00_AXI_araddr("S00_AXI_araddr"), S00_AXI_arlen("S00_AXI_arlen"), S00_AXI_arsize("S00_AXI_arsize"), S00_AXI_arburst("S00_AXI_arburst"), S00_AXI_arlock("S00_AXI_arlock"), S00_AXI_arcache("S00_AXI_arcache"), S00_AXI_arprot("S00_AXI_arprot"), S00_AXI_arqos("S00_AXI_arqos"), S00_AXI_arvalid("S00_AXI_arvalid"), S00_AXI_arready("S00_AXI_arready"), S00_AXI_rdata("S00_AXI_rdata"), S00_AXI_rresp("S00_AXI_rresp"), S00_AXI_rlast("S00_AXI_rlast"), S00_AXI_rvalid("S00_AXI_rvalid"), S00_AXI_rready("S00_AXI_rready"), S01_AXI_awaddr("S01_AXI_awaddr"), S01_AXI_awlen("S01_AXI_awlen"), S01_AXI_awsize("S01_AXI_awsize"), S01_AXI_awburst("S01_AXI_awburst"), S01_AXI_awlock("S01_AXI_awlock"), S01_AXI_awcache("S01_AXI_awcache"), S01_AXI_awprot("S01_AXI_awprot"), S01_AXI_awqos("S01_AXI_awqos"), S01_AXI_awvalid("S01_AXI_awvalid"), S01_AXI_awready("S01_AXI_awready"), S01_AXI_wdata("S01_AXI_wdata"), S01_AXI_wstrb("S01_AXI_wstrb"), S01_AXI_wlast("S01_AXI_wlast"), S01_AXI_wvalid("S01_AXI_wvalid"), S01_AXI_wready("S01_AXI_wready"), S01_AXI_bresp("S01_AXI_bresp"), S01_AXI_bvalid("S01_AXI_bvalid"), S01_AXI_bready("S01_AXI_bready"), S02_AXI_awaddr("S02_AXI_awaddr"), S02_AXI_awlen("S02_AXI_awlen"), S02_AXI_awsize("S02_AXI_awsize"), S02_AXI_awburst("S02_AXI_awburst"), S02_AXI_awlock("S02_AXI_awlock"), S02_AXI_awcache("S02_AXI_awcache"), S02_AXI_awprot("S02_AXI_awprot"), S02_AXI_awqos("S02_AXI_awqos"), S02_AXI_awvalid("S02_AXI_awvalid"), S02_AXI_awready("S02_AXI_awready"), S02_AXI_wdata("S02_AXI_wdata"), S02_AXI_wstrb("S02_AXI_wstrb"), S02_AXI_wlast("S02_AXI_wlast"), S02_AXI_wvalid("S02_AXI_wvalid"), S02_AXI_wready("S02_AXI_wready"), S02_AXI_bresp("S02_AXI_bresp"), S02_AXI_bvalid("S02_AXI_bvalid"), S02_AXI_bready("S02_AXI_bready"), M00_AXI_awaddr("M00_AXI_awaddr"), M00_AXI_awlen("M00_AXI_awlen"), M00_AXI_awsize("M00_AXI_awsize"), M00_AXI_awburst("M00_AXI_awburst"), M00_AXI_awlock("M00_AXI_awlock"), M00_AXI_awcache("M00_AXI_awcache"), M00_AXI_awprot("M00_AXI_awprot"), M00_AXI_awqos("M00_AXI_awqos"), M00_AXI_awvalid("M00_AXI_awvalid"), M00_AXI_awready("M00_AXI_awready"), M00_AXI_wdata("M00_AXI_wdata"), M00_AXI_wstrb("M00_AXI_wstrb"), M00_AXI_wlast("M00_AXI_wlast"), M00_AXI_wvalid("M00_AXI_wvalid"), M00_AXI_wready("M00_AXI_wready"), M00_AXI_bresp("M00_AXI_bresp"), M00_AXI_bvalid("M00_AXI_bvalid"), M00_AXI_bready("M00_AXI_bready"), M00_AXI_araddr("M00_AXI_araddr"), M00_AXI_arlen("M00_AXI_arlen"), M00_AXI_arsize("M00_AXI_arsize"), M00_AXI_arburst("M00_AXI_arburst"), M00_AXI_arlock("M00_AXI_arlock"), M00_AXI_arcache("M00_AXI_arcache"), M00_AXI_arprot("M00_AXI_arprot"), M00_AXI_arqos("M00_AXI_arqos"), M00_AXI_arvalid("M00_AXI_arvalid"), M00_AXI_arready("M00_AXI_arready"), M00_AXI_rdata("M00_AXI_rdata"), M00_AXI_rresp("M00_AXI_rresp"), M00_AXI_rlast("M00_AXI_rlast"), M00_AXI_rvalid("M00_AXI_rvalid"), M00_AXI_rready("M00_AXI_rready"),mp_S00_AXI_wr_socket_stub(nullptr),mp_S01_AXI_rd_socket_stub(nullptr),mp_S02_AXI_rd_socket_stub(nullptr)
+kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) : kv260_video_axi_smc_0_sc(nm), aclk("aclk"), aresetn("aresetn"), S00_AXI_araddr("S00_AXI_araddr"), S00_AXI_arlen("S00_AXI_arlen"), S00_AXI_arsize("S00_AXI_arsize"), S00_AXI_arburst("S00_AXI_arburst"), S00_AXI_arlock("S00_AXI_arlock"), S00_AXI_arcache("S00_AXI_arcache"), S00_AXI_arprot("S00_AXI_arprot"), S00_AXI_arqos("S00_AXI_arqos"), S00_AXI_arvalid("S00_AXI_arvalid"), S00_AXI_arready("S00_AXI_arready"), S00_AXI_rdata("S00_AXI_rdata"), S00_AXI_rresp("S00_AXI_rresp"), S00_AXI_rlast("S00_AXI_rlast"), S00_AXI_rvalid("S00_AXI_rvalid"), S00_AXI_rready("S00_AXI_rready"), S01_AXI_awaddr("S01_AXI_awaddr"), S01_AXI_awlen("S01_AXI_awlen"), S01_AXI_awsize("S01_AXI_awsize"), S01_AXI_awburst("S01_AXI_awburst"), S01_AXI_awlock("S01_AXI_awlock"), S01_AXI_awcache("S01_AXI_awcache"), S01_AXI_awprot("S01_AXI_awprot"), S01_AXI_awqos("S01_AXI_awqos"), S01_AXI_awvalid("S01_AXI_awvalid"), S01_AXI_awready("S01_AXI_awready"), S01_AXI_wdata("S01_AXI_wdata"), S01_AXI_wstrb("S01_AXI_wstrb"), S01_AXI_wlast("S01_AXI_wlast"), S01_AXI_wvalid("S01_AXI_wvalid"), S01_AXI_wready("S01_AXI_wready"), S01_AXI_bresp("S01_AXI_bresp"), S01_AXI_bvalid("S01_AXI_bvalid"), S01_AXI_bready("S01_AXI_bready"), S02_AXI_awaddr("S02_AXI_awaddr"), S02_AXI_awlen("S02_AXI_awlen"), S02_AXI_awsize("S02_AXI_awsize"), S02_AXI_awburst("S02_AXI_awburst"), S02_AXI_awlock("S02_AXI_awlock"), S02_AXI_awcache("S02_AXI_awcache"), S02_AXI_awprot("S02_AXI_awprot"), S02_AXI_awqos("S02_AXI_awqos"), S02_AXI_awvalid("S02_AXI_awvalid"), S02_AXI_awready("S02_AXI_awready"), S02_AXI_wdata("S02_AXI_wdata"), S02_AXI_wstrb("S02_AXI_wstrb"), S02_AXI_wlast("S02_AXI_wlast"), S02_AXI_wvalid("S02_AXI_wvalid"), S02_AXI_wready("S02_AXI_wready"), S02_AXI_bresp("S02_AXI_bresp"), S02_AXI_bvalid("S02_AXI_bvalid"), S02_AXI_bready("S02_AXI_bready"), S03_AXI_awaddr("S03_AXI_awaddr"), S03_AXI_awlen("S03_AXI_awlen"), S03_AXI_awsize("S03_AXI_awsize"), S03_AXI_awburst("S03_AXI_awburst"), S03_AXI_awlock("S03_AXI_awlock"), S03_AXI_awcache("S03_AXI_awcache"), S03_AXI_awprot("S03_AXI_awprot"), S03_AXI_awqos("S03_AXI_awqos"), S03_AXI_awvalid("S03_AXI_awvalid"), S03_AXI_awready("S03_AXI_awready"), S03_AXI_wdata("S03_AXI_wdata"), S03_AXI_wstrb("S03_AXI_wstrb"), S03_AXI_wlast("S03_AXI_wlast"), S03_AXI_wvalid("S03_AXI_wvalid"), S03_AXI_wready("S03_AXI_wready"), S03_AXI_bresp("S03_AXI_bresp"), S03_AXI_bvalid("S03_AXI_bvalid"), S03_AXI_bready("S03_AXI_bready"), S04_AXI_araddr("S04_AXI_araddr"), S04_AXI_arlen("S04_AXI_arlen"), S04_AXI_arsize("S04_AXI_arsize"), S04_AXI_arburst("S04_AXI_arburst"), S04_AXI_arlock("S04_AXI_arlock"), S04_AXI_arcache("S04_AXI_arcache"), S04_AXI_arprot("S04_AXI_arprot"), S04_AXI_arqos("S04_AXI_arqos"), S04_AXI_arvalid("S04_AXI_arvalid"), S04_AXI_arready("S04_AXI_arready"), S04_AXI_rdata("S04_AXI_rdata"), S04_AXI_rresp("S04_AXI_rresp"), S04_AXI_rlast("S04_AXI_rlast"), S04_AXI_rvalid("S04_AXI_rvalid"), S04_AXI_rready("S04_AXI_rready"), M00_AXI_awaddr("M00_AXI_awaddr"), M00_AXI_awlen("M00_AXI_awlen"), M00_AXI_awsize("M00_AXI_awsize"), M00_AXI_awburst("M00_AXI_awburst"), M00_AXI_awlock("M00_AXI_awlock"), M00_AXI_awcache("M00_AXI_awcache"), M00_AXI_awprot("M00_AXI_awprot"), M00_AXI_awqos("M00_AXI_awqos"), M00_AXI_awvalid("M00_AXI_awvalid"), M00_AXI_awready("M00_AXI_awready"), M00_AXI_wdata("M00_AXI_wdata"), M00_AXI_wstrb("M00_AXI_wstrb"), M00_AXI_wlast("M00_AXI_wlast"), M00_AXI_wvalid("M00_AXI_wvalid"), M00_AXI_wready("M00_AXI_wready"), M00_AXI_bresp("M00_AXI_bresp"), M00_AXI_bvalid("M00_AXI_bvalid"), M00_AXI_bready("M00_AXI_bready"), M00_AXI_araddr("M00_AXI_araddr"), M00_AXI_arlen("M00_AXI_arlen"), M00_AXI_arsize("M00_AXI_arsize"), M00_AXI_arburst("M00_AXI_arburst"), M00_AXI_arlock("M00_AXI_arlock"), M00_AXI_arcache("M00_AXI_arcache"), M00_AXI_arprot("M00_AXI_arprot"), M00_AXI_arqos("M00_AXI_arqos"), M00_AXI_arvalid("M00_AXI_arvalid"), M00_AXI_arready("M00_AXI_arready"), M00_AXI_rdata("M00_AXI_rdata"), M00_AXI_rresp("M00_AXI_rresp"), M00_AXI_rlast("M00_AXI_rlast"), M00_AXI_rvalid("M00_AXI_rvalid"), M00_AXI_rready("M00_AXI_rready"),mp_S00_AXI_wr_socket_stub(nullptr),mp_S01_AXI_rd_socket_stub(nullptr),mp_S02_AXI_rd_socket_stub(nullptr),mp_S03_AXI_rd_socket_stub(nullptr),mp_S04_AXI_wr_socket_stub(nullptr)
 {
 
   // initialize pins
@@ -805,6 +1127,10 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   mp_S01_AXI_awlock_converter = NULL;
   mp_S02_AXI_transactor = NULL;
   mp_S02_AXI_awlock_converter = NULL;
+  mp_S03_AXI_transactor = NULL;
+  mp_S03_AXI_awlock_converter = NULL;
+  mp_S04_AXI_transactor = NULL;
+  mp_S04_AXI_arlock_converter = NULL;
   mp_M00_AXI_transactor = NULL;
   mp_M00_AXI_awlock_converter = NULL;
   mp_M00_AXI_arlock_converter = NULL;
@@ -813,6 +1139,8 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   mp_S00_AXI_wr_socket_stub = NULL;
   mp_S01_AXI_rd_socket_stub = NULL;
   mp_S02_AXI_rd_socket_stub = NULL;
+  mp_S03_AXI_rd_socket_stub = NULL;
+  mp_S04_AXI_wr_socket_stub = NULL;
 
 }
 
@@ -1052,6 +1380,161 @@ void kv260_video_axi_smc_0::before_end_of_elaboration()
   {
   }
 
+  // configure 'S03_AXI' transactor
+
+  if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S03_AXI_TLM_MODE") != 1)
+  {
+    // Instantiate Socket Stubs
+    mp_S03_AXI_rd_socket_stub = new xtlm::xtlm_aximm_initiator_stub("rd_socket", 0);
+
+  // 'S03_AXI' transactor parameters
+    xsc::common_cpp::properties S03_AXI_transactor_param_props;
+    S03_AXI_transactor_param_props.addLong("DATA_WIDTH", "64");
+    S03_AXI_transactor_param_props.addLong("FREQ_HZ", "299997000");
+    S03_AXI_transactor_param_props.addLong("ID_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("ADDR_WIDTH", "32");
+    S03_AXI_transactor_param_props.addLong("AWUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("ARUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("WUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("RUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("BUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_BURST", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_LOCK", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_PROT", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_CACHE", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_QOS", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_REGION", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_WSTRB", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_BRESP", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_RRESP", "0");
+    S03_AXI_transactor_param_props.addLong("SUPPORTS_NARROW_BURST", "0");
+    S03_AXI_transactor_param_props.addLong("NUM_READ_OUTSTANDING", "2");
+    S03_AXI_transactor_param_props.addLong("NUM_WRITE_OUTSTANDING", "2");
+    S03_AXI_transactor_param_props.addLong("MAX_BURST_LENGTH", "8");
+    S03_AXI_transactor_param_props.addLong("NUM_READ_THREADS", "1");
+    S03_AXI_transactor_param_props.addLong("NUM_WRITE_THREADS", "1");
+    S03_AXI_transactor_param_props.addLong("RUSER_BITS_PER_BYTE", "0");
+    S03_AXI_transactor_param_props.addLong("WUSER_BITS_PER_BYTE", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_SIZE", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_RESET", "1");
+    S03_AXI_transactor_param_props.addFloat("PHASE", "0.0");
+    S03_AXI_transactor_param_props.addString("PROTOCOL", "AXI4");
+    S03_AXI_transactor_param_props.addString("READ_WRITE_MODE", "WRITE_ONLY");
+    S03_AXI_transactor_param_props.addString("CLK_DOMAIN", "kv260_video_clk_wiz_1_0_clk_out1");
+
+    mp_S03_AXI_transactor = new xtlm::xaximm_pin2xtlm_t<64,32,1,1,1,1,1,1>("S03_AXI_transactor", S03_AXI_transactor_param_props);
+
+    // S03_AXI' transactor ports
+
+    mp_S03_AXI_transactor->AWADDR(S03_AXI_awaddr);
+    mp_S03_AXI_transactor->AWLEN(S03_AXI_awlen);
+    mp_S03_AXI_transactor->AWSIZE(S03_AXI_awsize);
+    mp_S03_AXI_transactor->AWBURST(S03_AXI_awburst);
+    mp_S03_AXI_awlock_converter = new xsc::common::vectorN2scalar_converter<1>("S03_AXI_awlock_converter");
+    mp_S03_AXI_awlock_converter->vector_in(S03_AXI_awlock);
+    mp_S03_AXI_awlock_converter->scalar_out(m_S03_AXI_awlock_converter_signal);
+    mp_S03_AXI_transactor->AWLOCK(m_S03_AXI_awlock_converter_signal);
+    mp_S03_AXI_transactor->AWCACHE(S03_AXI_awcache);
+    mp_S03_AXI_transactor->AWPROT(S03_AXI_awprot);
+    mp_S03_AXI_transactor->AWQOS(S03_AXI_awqos);
+    mp_S03_AXI_transactor->AWVALID(S03_AXI_awvalid);
+    mp_S03_AXI_transactor->AWREADY(S03_AXI_awready);
+    mp_S03_AXI_transactor->WDATA(S03_AXI_wdata);
+    mp_S03_AXI_transactor->WSTRB(S03_AXI_wstrb);
+    mp_S03_AXI_transactor->WLAST(S03_AXI_wlast);
+    mp_S03_AXI_transactor->WVALID(S03_AXI_wvalid);
+    mp_S03_AXI_transactor->WREADY(S03_AXI_wready);
+    mp_S03_AXI_transactor->BRESP(S03_AXI_bresp);
+    mp_S03_AXI_transactor->BVALID(S03_AXI_bvalid);
+    mp_S03_AXI_transactor->BREADY(S03_AXI_bready);
+    mp_S03_AXI_transactor->CLK(aclk);
+    mp_S03_AXI_transactor->RST(aresetn);
+
+    // S03_AXI' transactor sockets
+
+    mp_impl->S03_AXI_tlm_aximm_read_socket->bind(mp_S03_AXI_rd_socket_stub->initiator_socket);
+    mp_impl->S03_AXI_tlm_aximm_write_socket->bind(*(mp_S03_AXI_transactor->wr_socket));
+  }
+  else
+  {
+  }
+
+  // configure 'S04_AXI' transactor
+
+  if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S04_AXI_TLM_MODE") != 1)
+  {
+    // Instantiate Socket Stubs
+    mp_S04_AXI_wr_socket_stub = new xtlm::xtlm_aximm_initiator_stub("wr_socket", 0);
+
+  // 'S04_AXI' transactor parameters
+    xsc::common_cpp::properties S04_AXI_transactor_param_props;
+    S04_AXI_transactor_param_props.addLong("DATA_WIDTH", "64");
+    S04_AXI_transactor_param_props.addLong("FREQ_HZ", "299997000");
+    S04_AXI_transactor_param_props.addLong("ID_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("ADDR_WIDTH", "32");
+    S04_AXI_transactor_param_props.addLong("AWUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("ARUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("WUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("RUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("BUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_BURST", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_LOCK", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_PROT", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_CACHE", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_QOS", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_REGION", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_WSTRB", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_BRESP", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_RRESP", "1");
+    S04_AXI_transactor_param_props.addLong("SUPPORTS_NARROW_BURST", "0");
+    S04_AXI_transactor_param_props.addLong("NUM_READ_OUTSTANDING", "2");
+    S04_AXI_transactor_param_props.addLong("NUM_WRITE_OUTSTANDING", "2");
+    S04_AXI_transactor_param_props.addLong("MAX_BURST_LENGTH", "8");
+    S04_AXI_transactor_param_props.addLong("NUM_READ_THREADS", "1");
+    S04_AXI_transactor_param_props.addLong("NUM_WRITE_THREADS", "1");
+    S04_AXI_transactor_param_props.addLong("RUSER_BITS_PER_BYTE", "0");
+    S04_AXI_transactor_param_props.addLong("WUSER_BITS_PER_BYTE", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_SIZE", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_RESET", "1");
+    S04_AXI_transactor_param_props.addFloat("PHASE", "0.0");
+    S04_AXI_transactor_param_props.addString("PROTOCOL", "AXI4");
+    S04_AXI_transactor_param_props.addString("READ_WRITE_MODE", "READ_ONLY");
+    S04_AXI_transactor_param_props.addString("CLK_DOMAIN", "kv260_video_clk_wiz_1_0_clk_out1");
+
+    mp_S04_AXI_transactor = new xtlm::xaximm_pin2xtlm_t<64,32,1,1,1,1,1,1>("S04_AXI_transactor", S04_AXI_transactor_param_props);
+
+    // S04_AXI' transactor ports
+
+    mp_S04_AXI_transactor->ARADDR(S04_AXI_araddr);
+    mp_S04_AXI_transactor->ARLEN(S04_AXI_arlen);
+    mp_S04_AXI_transactor->ARSIZE(S04_AXI_arsize);
+    mp_S04_AXI_transactor->ARBURST(S04_AXI_arburst);
+    mp_S04_AXI_arlock_converter = new xsc::common::vectorN2scalar_converter<1>("S04_AXI_arlock_converter");
+    mp_S04_AXI_arlock_converter->vector_in(S04_AXI_arlock);
+    mp_S04_AXI_arlock_converter->scalar_out(m_S04_AXI_arlock_converter_signal);
+    mp_S04_AXI_transactor->ARLOCK(m_S04_AXI_arlock_converter_signal);
+    mp_S04_AXI_transactor->ARCACHE(S04_AXI_arcache);
+    mp_S04_AXI_transactor->ARPROT(S04_AXI_arprot);
+    mp_S04_AXI_transactor->ARQOS(S04_AXI_arqos);
+    mp_S04_AXI_transactor->ARVALID(S04_AXI_arvalid);
+    mp_S04_AXI_transactor->ARREADY(S04_AXI_arready);
+    mp_S04_AXI_transactor->RDATA(S04_AXI_rdata);
+    mp_S04_AXI_transactor->RRESP(S04_AXI_rresp);
+    mp_S04_AXI_transactor->RLAST(S04_AXI_rlast);
+    mp_S04_AXI_transactor->RVALID(S04_AXI_rvalid);
+    mp_S04_AXI_transactor->RREADY(S04_AXI_rready);
+    mp_S04_AXI_transactor->CLK(aclk);
+    mp_S04_AXI_transactor->RST(aresetn);
+
+    // S04_AXI' transactor sockets
+
+    mp_impl->S04_AXI_tlm_aximm_read_socket->bind(*(mp_S04_AXI_transactor->rd_socket));
+    mp_impl->S04_AXI_tlm_aximm_write_socket->bind(mp_S04_AXI_wr_socket_stub->initiator_socket);
+  }
+  else
+  {
+  }
+
   // configure 'M00_AXI' transactor
 
   if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "M00_AXI_TLM_MODE") != 1)
@@ -1156,7 +1639,7 @@ void kv260_video_axi_smc_0::before_end_of_elaboration()
 
 
 #ifdef VCSSYSTEMC
-kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) : kv260_video_axi_smc_0_sc(nm),  aclk("aclk"), aresetn("aresetn"), S00_AXI_araddr("S00_AXI_araddr"), S00_AXI_arlen("S00_AXI_arlen"), S00_AXI_arsize("S00_AXI_arsize"), S00_AXI_arburst("S00_AXI_arburst"), S00_AXI_arlock("S00_AXI_arlock"), S00_AXI_arcache("S00_AXI_arcache"), S00_AXI_arprot("S00_AXI_arprot"), S00_AXI_arqos("S00_AXI_arqos"), S00_AXI_arvalid("S00_AXI_arvalid"), S00_AXI_arready("S00_AXI_arready"), S00_AXI_rdata("S00_AXI_rdata"), S00_AXI_rresp("S00_AXI_rresp"), S00_AXI_rlast("S00_AXI_rlast"), S00_AXI_rvalid("S00_AXI_rvalid"), S00_AXI_rready("S00_AXI_rready"), S01_AXI_awaddr("S01_AXI_awaddr"), S01_AXI_awlen("S01_AXI_awlen"), S01_AXI_awsize("S01_AXI_awsize"), S01_AXI_awburst("S01_AXI_awburst"), S01_AXI_awlock("S01_AXI_awlock"), S01_AXI_awcache("S01_AXI_awcache"), S01_AXI_awprot("S01_AXI_awprot"), S01_AXI_awqos("S01_AXI_awqos"), S01_AXI_awvalid("S01_AXI_awvalid"), S01_AXI_awready("S01_AXI_awready"), S01_AXI_wdata("S01_AXI_wdata"), S01_AXI_wstrb("S01_AXI_wstrb"), S01_AXI_wlast("S01_AXI_wlast"), S01_AXI_wvalid("S01_AXI_wvalid"), S01_AXI_wready("S01_AXI_wready"), S01_AXI_bresp("S01_AXI_bresp"), S01_AXI_bvalid("S01_AXI_bvalid"), S01_AXI_bready("S01_AXI_bready"), S02_AXI_awaddr("S02_AXI_awaddr"), S02_AXI_awlen("S02_AXI_awlen"), S02_AXI_awsize("S02_AXI_awsize"), S02_AXI_awburst("S02_AXI_awburst"), S02_AXI_awlock("S02_AXI_awlock"), S02_AXI_awcache("S02_AXI_awcache"), S02_AXI_awprot("S02_AXI_awprot"), S02_AXI_awqos("S02_AXI_awqos"), S02_AXI_awvalid("S02_AXI_awvalid"), S02_AXI_awready("S02_AXI_awready"), S02_AXI_wdata("S02_AXI_wdata"), S02_AXI_wstrb("S02_AXI_wstrb"), S02_AXI_wlast("S02_AXI_wlast"), S02_AXI_wvalid("S02_AXI_wvalid"), S02_AXI_wready("S02_AXI_wready"), S02_AXI_bresp("S02_AXI_bresp"), S02_AXI_bvalid("S02_AXI_bvalid"), S02_AXI_bready("S02_AXI_bready"), M00_AXI_awaddr("M00_AXI_awaddr"), M00_AXI_awlen("M00_AXI_awlen"), M00_AXI_awsize("M00_AXI_awsize"), M00_AXI_awburst("M00_AXI_awburst"), M00_AXI_awlock("M00_AXI_awlock"), M00_AXI_awcache("M00_AXI_awcache"), M00_AXI_awprot("M00_AXI_awprot"), M00_AXI_awqos("M00_AXI_awqos"), M00_AXI_awvalid("M00_AXI_awvalid"), M00_AXI_awready("M00_AXI_awready"), M00_AXI_wdata("M00_AXI_wdata"), M00_AXI_wstrb("M00_AXI_wstrb"), M00_AXI_wlast("M00_AXI_wlast"), M00_AXI_wvalid("M00_AXI_wvalid"), M00_AXI_wready("M00_AXI_wready"), M00_AXI_bresp("M00_AXI_bresp"), M00_AXI_bvalid("M00_AXI_bvalid"), M00_AXI_bready("M00_AXI_bready"), M00_AXI_araddr("M00_AXI_araddr"), M00_AXI_arlen("M00_AXI_arlen"), M00_AXI_arsize("M00_AXI_arsize"), M00_AXI_arburst("M00_AXI_arburst"), M00_AXI_arlock("M00_AXI_arlock"), M00_AXI_arcache("M00_AXI_arcache"), M00_AXI_arprot("M00_AXI_arprot"), M00_AXI_arqos("M00_AXI_arqos"), M00_AXI_arvalid("M00_AXI_arvalid"), M00_AXI_arready("M00_AXI_arready"), M00_AXI_rdata("M00_AXI_rdata"), M00_AXI_rresp("M00_AXI_rresp"), M00_AXI_rlast("M00_AXI_rlast"), M00_AXI_rvalid("M00_AXI_rvalid"), M00_AXI_rready("M00_AXI_rready"),mp_S00_AXI_wr_socket_stub(nullptr),mp_S01_AXI_rd_socket_stub(nullptr),mp_S02_AXI_rd_socket_stub(nullptr)
+kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) : kv260_video_axi_smc_0_sc(nm),  aclk("aclk"), aresetn("aresetn"), S00_AXI_araddr("S00_AXI_araddr"), S00_AXI_arlen("S00_AXI_arlen"), S00_AXI_arsize("S00_AXI_arsize"), S00_AXI_arburst("S00_AXI_arburst"), S00_AXI_arlock("S00_AXI_arlock"), S00_AXI_arcache("S00_AXI_arcache"), S00_AXI_arprot("S00_AXI_arprot"), S00_AXI_arqos("S00_AXI_arqos"), S00_AXI_arvalid("S00_AXI_arvalid"), S00_AXI_arready("S00_AXI_arready"), S00_AXI_rdata("S00_AXI_rdata"), S00_AXI_rresp("S00_AXI_rresp"), S00_AXI_rlast("S00_AXI_rlast"), S00_AXI_rvalid("S00_AXI_rvalid"), S00_AXI_rready("S00_AXI_rready"), S01_AXI_awaddr("S01_AXI_awaddr"), S01_AXI_awlen("S01_AXI_awlen"), S01_AXI_awsize("S01_AXI_awsize"), S01_AXI_awburst("S01_AXI_awburst"), S01_AXI_awlock("S01_AXI_awlock"), S01_AXI_awcache("S01_AXI_awcache"), S01_AXI_awprot("S01_AXI_awprot"), S01_AXI_awqos("S01_AXI_awqos"), S01_AXI_awvalid("S01_AXI_awvalid"), S01_AXI_awready("S01_AXI_awready"), S01_AXI_wdata("S01_AXI_wdata"), S01_AXI_wstrb("S01_AXI_wstrb"), S01_AXI_wlast("S01_AXI_wlast"), S01_AXI_wvalid("S01_AXI_wvalid"), S01_AXI_wready("S01_AXI_wready"), S01_AXI_bresp("S01_AXI_bresp"), S01_AXI_bvalid("S01_AXI_bvalid"), S01_AXI_bready("S01_AXI_bready"), S02_AXI_awaddr("S02_AXI_awaddr"), S02_AXI_awlen("S02_AXI_awlen"), S02_AXI_awsize("S02_AXI_awsize"), S02_AXI_awburst("S02_AXI_awburst"), S02_AXI_awlock("S02_AXI_awlock"), S02_AXI_awcache("S02_AXI_awcache"), S02_AXI_awprot("S02_AXI_awprot"), S02_AXI_awqos("S02_AXI_awqos"), S02_AXI_awvalid("S02_AXI_awvalid"), S02_AXI_awready("S02_AXI_awready"), S02_AXI_wdata("S02_AXI_wdata"), S02_AXI_wstrb("S02_AXI_wstrb"), S02_AXI_wlast("S02_AXI_wlast"), S02_AXI_wvalid("S02_AXI_wvalid"), S02_AXI_wready("S02_AXI_wready"), S02_AXI_bresp("S02_AXI_bresp"), S02_AXI_bvalid("S02_AXI_bvalid"), S02_AXI_bready("S02_AXI_bready"), S03_AXI_awaddr("S03_AXI_awaddr"), S03_AXI_awlen("S03_AXI_awlen"), S03_AXI_awsize("S03_AXI_awsize"), S03_AXI_awburst("S03_AXI_awburst"), S03_AXI_awlock("S03_AXI_awlock"), S03_AXI_awcache("S03_AXI_awcache"), S03_AXI_awprot("S03_AXI_awprot"), S03_AXI_awqos("S03_AXI_awqos"), S03_AXI_awvalid("S03_AXI_awvalid"), S03_AXI_awready("S03_AXI_awready"), S03_AXI_wdata("S03_AXI_wdata"), S03_AXI_wstrb("S03_AXI_wstrb"), S03_AXI_wlast("S03_AXI_wlast"), S03_AXI_wvalid("S03_AXI_wvalid"), S03_AXI_wready("S03_AXI_wready"), S03_AXI_bresp("S03_AXI_bresp"), S03_AXI_bvalid("S03_AXI_bvalid"), S03_AXI_bready("S03_AXI_bready"), S04_AXI_araddr("S04_AXI_araddr"), S04_AXI_arlen("S04_AXI_arlen"), S04_AXI_arsize("S04_AXI_arsize"), S04_AXI_arburst("S04_AXI_arburst"), S04_AXI_arlock("S04_AXI_arlock"), S04_AXI_arcache("S04_AXI_arcache"), S04_AXI_arprot("S04_AXI_arprot"), S04_AXI_arqos("S04_AXI_arqos"), S04_AXI_arvalid("S04_AXI_arvalid"), S04_AXI_arready("S04_AXI_arready"), S04_AXI_rdata("S04_AXI_rdata"), S04_AXI_rresp("S04_AXI_rresp"), S04_AXI_rlast("S04_AXI_rlast"), S04_AXI_rvalid("S04_AXI_rvalid"), S04_AXI_rready("S04_AXI_rready"), M00_AXI_awaddr("M00_AXI_awaddr"), M00_AXI_awlen("M00_AXI_awlen"), M00_AXI_awsize("M00_AXI_awsize"), M00_AXI_awburst("M00_AXI_awburst"), M00_AXI_awlock("M00_AXI_awlock"), M00_AXI_awcache("M00_AXI_awcache"), M00_AXI_awprot("M00_AXI_awprot"), M00_AXI_awqos("M00_AXI_awqos"), M00_AXI_awvalid("M00_AXI_awvalid"), M00_AXI_awready("M00_AXI_awready"), M00_AXI_wdata("M00_AXI_wdata"), M00_AXI_wstrb("M00_AXI_wstrb"), M00_AXI_wlast("M00_AXI_wlast"), M00_AXI_wvalid("M00_AXI_wvalid"), M00_AXI_wready("M00_AXI_wready"), M00_AXI_bresp("M00_AXI_bresp"), M00_AXI_bvalid("M00_AXI_bvalid"), M00_AXI_bready("M00_AXI_bready"), M00_AXI_araddr("M00_AXI_araddr"), M00_AXI_arlen("M00_AXI_arlen"), M00_AXI_arsize("M00_AXI_arsize"), M00_AXI_arburst("M00_AXI_arburst"), M00_AXI_arlock("M00_AXI_arlock"), M00_AXI_arcache("M00_AXI_arcache"), M00_AXI_arprot("M00_AXI_arprot"), M00_AXI_arqos("M00_AXI_arqos"), M00_AXI_arvalid("M00_AXI_arvalid"), M00_AXI_arready("M00_AXI_arready"), M00_AXI_rdata("M00_AXI_rdata"), M00_AXI_rresp("M00_AXI_rresp"), M00_AXI_rlast("M00_AXI_rlast"), M00_AXI_rvalid("M00_AXI_rvalid"), M00_AXI_rready("M00_AXI_rready"),mp_S00_AXI_wr_socket_stub(nullptr),mp_S01_AXI_rd_socket_stub(nullptr),mp_S02_AXI_rd_socket_stub(nullptr),mp_S03_AXI_rd_socket_stub(nullptr),mp_S04_AXI_wr_socket_stub(nullptr)
 {
   // initialize pins
   mp_impl->aclk(aclk);
@@ -1169,6 +1652,10 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   mp_S01_AXI_awlock_converter = NULL;
   mp_S02_AXI_transactor = NULL;
   mp_S02_AXI_awlock_converter = NULL;
+  mp_S03_AXI_transactor = NULL;
+  mp_S03_AXI_awlock_converter = NULL;
+  mp_S04_AXI_transactor = NULL;
+  mp_S04_AXI_arlock_converter = NULL;
   mp_M00_AXI_transactor = NULL;
   mp_M00_AXI_awlock_converter = NULL;
   mp_M00_AXI_arlock_converter = NULL;
@@ -1177,6 +1664,8 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   mp_S00_AXI_wr_socket_stub = NULL;
   mp_S01_AXI_rd_socket_stub = NULL;
   mp_S02_AXI_rd_socket_stub = NULL;
+  mp_S03_AXI_rd_socket_stub = NULL;
+  mp_S04_AXI_wr_socket_stub = NULL;
 
   // configure S00_AXI_transactor
     xsc::common_cpp::properties S00_AXI_transactor_param_props;
@@ -1352,6 +1841,121 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   mp_S02_AXI_transactor->BREADY(S02_AXI_bready);
   mp_S02_AXI_transactor->CLK(aclk);
   mp_S02_AXI_transactor->RST(aresetn);
+  // configure S03_AXI_transactor
+    xsc::common_cpp::properties S03_AXI_transactor_param_props;
+    S03_AXI_transactor_param_props.addLong("DATA_WIDTH", "64");
+    S03_AXI_transactor_param_props.addLong("FREQ_HZ", "299997000");
+    S03_AXI_transactor_param_props.addLong("ID_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("ADDR_WIDTH", "32");
+    S03_AXI_transactor_param_props.addLong("AWUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("ARUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("WUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("RUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("BUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_BURST", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_LOCK", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_PROT", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_CACHE", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_QOS", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_REGION", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_WSTRB", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_BRESP", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_RRESP", "0");
+    S03_AXI_transactor_param_props.addLong("SUPPORTS_NARROW_BURST", "0");
+    S03_AXI_transactor_param_props.addLong("NUM_READ_OUTSTANDING", "2");
+    S03_AXI_transactor_param_props.addLong("NUM_WRITE_OUTSTANDING", "2");
+    S03_AXI_transactor_param_props.addLong("MAX_BURST_LENGTH", "8");
+    S03_AXI_transactor_param_props.addLong("NUM_READ_THREADS", "1");
+    S03_AXI_transactor_param_props.addLong("NUM_WRITE_THREADS", "1");
+    S03_AXI_transactor_param_props.addLong("RUSER_BITS_PER_BYTE", "0");
+    S03_AXI_transactor_param_props.addLong("WUSER_BITS_PER_BYTE", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_SIZE", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_RESET", "1");
+    S03_AXI_transactor_param_props.addFloat("PHASE", "0.0");
+    S03_AXI_transactor_param_props.addString("PROTOCOL", "AXI4");
+    S03_AXI_transactor_param_props.addString("READ_WRITE_MODE", "WRITE_ONLY");
+    S03_AXI_transactor_param_props.addString("CLK_DOMAIN", "kv260_video_clk_wiz_1_0_clk_out1");
+
+    mp_S03_AXI_transactor = new xtlm::xaximm_pin2xtlm_t<64,32,1,1,1,1,1,1>("S03_AXI_transactor", S03_AXI_transactor_param_props);
+  mp_S03_AXI_transactor->AWADDR(S03_AXI_awaddr);
+  mp_S03_AXI_transactor->AWLEN(S03_AXI_awlen);
+  mp_S03_AXI_transactor->AWSIZE(S03_AXI_awsize);
+  mp_S03_AXI_transactor->AWBURST(S03_AXI_awburst);
+  mp_S03_AXI_awlock_converter = new xsc::common::vectorN2scalar_converter<1>("S03_AXI_awlock_converter");
+  mp_S03_AXI_awlock_converter->vector_in(S03_AXI_awlock);
+  mp_S03_AXI_awlock_converter->scalar_out(m_S03_AXI_awlock_converter_signal);
+  mp_S03_AXI_transactor->AWLOCK(m_S03_AXI_awlock_converter_signal);
+  mp_S03_AXI_transactor->AWCACHE(S03_AXI_awcache);
+  mp_S03_AXI_transactor->AWPROT(S03_AXI_awprot);
+  mp_S03_AXI_transactor->AWQOS(S03_AXI_awqos);
+  mp_S03_AXI_transactor->AWVALID(S03_AXI_awvalid);
+  mp_S03_AXI_transactor->AWREADY(S03_AXI_awready);
+  mp_S03_AXI_transactor->WDATA(S03_AXI_wdata);
+  mp_S03_AXI_transactor->WSTRB(S03_AXI_wstrb);
+  mp_S03_AXI_transactor->WLAST(S03_AXI_wlast);
+  mp_S03_AXI_transactor->WVALID(S03_AXI_wvalid);
+  mp_S03_AXI_transactor->WREADY(S03_AXI_wready);
+  mp_S03_AXI_transactor->BRESP(S03_AXI_bresp);
+  mp_S03_AXI_transactor->BVALID(S03_AXI_bvalid);
+  mp_S03_AXI_transactor->BREADY(S03_AXI_bready);
+  mp_S03_AXI_transactor->CLK(aclk);
+  mp_S03_AXI_transactor->RST(aresetn);
+  // configure S04_AXI_transactor
+    xsc::common_cpp::properties S04_AXI_transactor_param_props;
+    S04_AXI_transactor_param_props.addLong("DATA_WIDTH", "64");
+    S04_AXI_transactor_param_props.addLong("FREQ_HZ", "299997000");
+    S04_AXI_transactor_param_props.addLong("ID_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("ADDR_WIDTH", "32");
+    S04_AXI_transactor_param_props.addLong("AWUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("ARUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("WUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("RUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("BUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_BURST", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_LOCK", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_PROT", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_CACHE", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_QOS", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_REGION", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_WSTRB", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_BRESP", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_RRESP", "1");
+    S04_AXI_transactor_param_props.addLong("SUPPORTS_NARROW_BURST", "0");
+    S04_AXI_transactor_param_props.addLong("NUM_READ_OUTSTANDING", "2");
+    S04_AXI_transactor_param_props.addLong("NUM_WRITE_OUTSTANDING", "2");
+    S04_AXI_transactor_param_props.addLong("MAX_BURST_LENGTH", "8");
+    S04_AXI_transactor_param_props.addLong("NUM_READ_THREADS", "1");
+    S04_AXI_transactor_param_props.addLong("NUM_WRITE_THREADS", "1");
+    S04_AXI_transactor_param_props.addLong("RUSER_BITS_PER_BYTE", "0");
+    S04_AXI_transactor_param_props.addLong("WUSER_BITS_PER_BYTE", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_SIZE", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_RESET", "1");
+    S04_AXI_transactor_param_props.addFloat("PHASE", "0.0");
+    S04_AXI_transactor_param_props.addString("PROTOCOL", "AXI4");
+    S04_AXI_transactor_param_props.addString("READ_WRITE_MODE", "READ_ONLY");
+    S04_AXI_transactor_param_props.addString("CLK_DOMAIN", "kv260_video_clk_wiz_1_0_clk_out1");
+
+    mp_S04_AXI_transactor = new xtlm::xaximm_pin2xtlm_t<64,32,1,1,1,1,1,1>("S04_AXI_transactor", S04_AXI_transactor_param_props);
+  mp_S04_AXI_transactor->ARADDR(S04_AXI_araddr);
+  mp_S04_AXI_transactor->ARLEN(S04_AXI_arlen);
+  mp_S04_AXI_transactor->ARSIZE(S04_AXI_arsize);
+  mp_S04_AXI_transactor->ARBURST(S04_AXI_arburst);
+  mp_S04_AXI_arlock_converter = new xsc::common::vectorN2scalar_converter<1>("S04_AXI_arlock_converter");
+  mp_S04_AXI_arlock_converter->vector_in(S04_AXI_arlock);
+  mp_S04_AXI_arlock_converter->scalar_out(m_S04_AXI_arlock_converter_signal);
+  mp_S04_AXI_transactor->ARLOCK(m_S04_AXI_arlock_converter_signal);
+  mp_S04_AXI_transactor->ARCACHE(S04_AXI_arcache);
+  mp_S04_AXI_transactor->ARPROT(S04_AXI_arprot);
+  mp_S04_AXI_transactor->ARQOS(S04_AXI_arqos);
+  mp_S04_AXI_transactor->ARVALID(S04_AXI_arvalid);
+  mp_S04_AXI_transactor->ARREADY(S04_AXI_arready);
+  mp_S04_AXI_transactor->RDATA(S04_AXI_rdata);
+  mp_S04_AXI_transactor->RRESP(S04_AXI_rresp);
+  mp_S04_AXI_transactor->RLAST(S04_AXI_rlast);
+  mp_S04_AXI_transactor->RVALID(S04_AXI_rvalid);
+  mp_S04_AXI_transactor->RREADY(S04_AXI_rready);
+  mp_S04_AXI_transactor->CLK(aclk);
+  mp_S04_AXI_transactor->RST(aresetn);
   // configure M00_AXI_transactor
     xsc::common_cpp::properties M00_AXI_transactor_param_props;
     M00_AXI_transactor_param_props.addLong("DATA_WIDTH", "128");
@@ -1434,6 +2038,8 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   S00_AXI_transactor_target_rd_socket_stub = nullptr;
   S01_AXI_transactor_target_wr_socket_stub = nullptr;
   S02_AXI_transactor_target_wr_socket_stub = nullptr;
+  S03_AXI_transactor_target_wr_socket_stub = nullptr;
+  S04_AXI_transactor_target_rd_socket_stub = nullptr;
   M00_AXI_transactor_initiator_wr_socket_stub = nullptr;
   M00_AXI_transactor_initiator_rd_socket_stub = nullptr;
 
@@ -1484,6 +2090,36 @@ void kv260_video_axi_smc_0::before_end_of_elaboration()
     S02_AXI_transactor_target_wr_socket_stub = new xtlm::xtlm_aximm_target_stub("wr_socket",0);
     S02_AXI_transactor_target_wr_socket_stub->bind(*(mp_S02_AXI_transactor->wr_socket));
     mp_S02_AXI_transactor->disable_transactor();
+  }
+
+  // configure 'S03_AXI' transactor
+  if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S03_AXI_TLM_MODE") != 1)
+  {
+    mp_S03_AXI_rd_socket_stub = new xtlm::xtlm_aximm_initiator_stub("rd_socket", 0);
+    mp_impl->S03_AXI_tlm_aximm_read_socket->bind(mp_S03_AXI_rd_socket_stub->initiator_socket);
+    mp_impl->S03_AXI_tlm_aximm_write_socket->bind(*(mp_S03_AXI_transactor->wr_socket));
+  
+  }
+  else
+  {
+    S03_AXI_transactor_target_wr_socket_stub = new xtlm::xtlm_aximm_target_stub("wr_socket",0);
+    S03_AXI_transactor_target_wr_socket_stub->bind(*(mp_S03_AXI_transactor->wr_socket));
+    mp_S03_AXI_transactor->disable_transactor();
+  }
+
+  // configure 'S04_AXI' transactor
+  if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S04_AXI_TLM_MODE") != 1)
+  {
+    mp_impl->S04_AXI_tlm_aximm_read_socket->bind(*(mp_S04_AXI_transactor->rd_socket));
+    mp_S04_AXI_wr_socket_stub = new xtlm::xtlm_aximm_initiator_stub("wr_socket", 0);
+    mp_impl->S04_AXI_tlm_aximm_write_socket->bind(mp_S04_AXI_wr_socket_stub->initiator_socket);
+  
+  }
+  else
+  {
+    S04_AXI_transactor_target_rd_socket_stub = new xtlm::xtlm_aximm_target_stub("rd_socket",0);
+    S04_AXI_transactor_target_rd_socket_stub->bind(*(mp_S04_AXI_transactor->rd_socket));
+    mp_S04_AXI_transactor->disable_transactor();
   }
 
   // configure 'M00_AXI' transactor
@@ -1510,7 +2146,7 @@ void kv260_video_axi_smc_0::before_end_of_elaboration()
 
 
 #ifdef MTI_SYSTEMC
-kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) : kv260_video_axi_smc_0_sc(nm),  aclk("aclk"), aresetn("aresetn"), S00_AXI_araddr("S00_AXI_araddr"), S00_AXI_arlen("S00_AXI_arlen"), S00_AXI_arsize("S00_AXI_arsize"), S00_AXI_arburst("S00_AXI_arburst"), S00_AXI_arlock("S00_AXI_arlock"), S00_AXI_arcache("S00_AXI_arcache"), S00_AXI_arprot("S00_AXI_arprot"), S00_AXI_arqos("S00_AXI_arqos"), S00_AXI_arvalid("S00_AXI_arvalid"), S00_AXI_arready("S00_AXI_arready"), S00_AXI_rdata("S00_AXI_rdata"), S00_AXI_rresp("S00_AXI_rresp"), S00_AXI_rlast("S00_AXI_rlast"), S00_AXI_rvalid("S00_AXI_rvalid"), S00_AXI_rready("S00_AXI_rready"), S01_AXI_awaddr("S01_AXI_awaddr"), S01_AXI_awlen("S01_AXI_awlen"), S01_AXI_awsize("S01_AXI_awsize"), S01_AXI_awburst("S01_AXI_awburst"), S01_AXI_awlock("S01_AXI_awlock"), S01_AXI_awcache("S01_AXI_awcache"), S01_AXI_awprot("S01_AXI_awprot"), S01_AXI_awqos("S01_AXI_awqos"), S01_AXI_awvalid("S01_AXI_awvalid"), S01_AXI_awready("S01_AXI_awready"), S01_AXI_wdata("S01_AXI_wdata"), S01_AXI_wstrb("S01_AXI_wstrb"), S01_AXI_wlast("S01_AXI_wlast"), S01_AXI_wvalid("S01_AXI_wvalid"), S01_AXI_wready("S01_AXI_wready"), S01_AXI_bresp("S01_AXI_bresp"), S01_AXI_bvalid("S01_AXI_bvalid"), S01_AXI_bready("S01_AXI_bready"), S02_AXI_awaddr("S02_AXI_awaddr"), S02_AXI_awlen("S02_AXI_awlen"), S02_AXI_awsize("S02_AXI_awsize"), S02_AXI_awburst("S02_AXI_awburst"), S02_AXI_awlock("S02_AXI_awlock"), S02_AXI_awcache("S02_AXI_awcache"), S02_AXI_awprot("S02_AXI_awprot"), S02_AXI_awqos("S02_AXI_awqos"), S02_AXI_awvalid("S02_AXI_awvalid"), S02_AXI_awready("S02_AXI_awready"), S02_AXI_wdata("S02_AXI_wdata"), S02_AXI_wstrb("S02_AXI_wstrb"), S02_AXI_wlast("S02_AXI_wlast"), S02_AXI_wvalid("S02_AXI_wvalid"), S02_AXI_wready("S02_AXI_wready"), S02_AXI_bresp("S02_AXI_bresp"), S02_AXI_bvalid("S02_AXI_bvalid"), S02_AXI_bready("S02_AXI_bready"), M00_AXI_awaddr("M00_AXI_awaddr"), M00_AXI_awlen("M00_AXI_awlen"), M00_AXI_awsize("M00_AXI_awsize"), M00_AXI_awburst("M00_AXI_awburst"), M00_AXI_awlock("M00_AXI_awlock"), M00_AXI_awcache("M00_AXI_awcache"), M00_AXI_awprot("M00_AXI_awprot"), M00_AXI_awqos("M00_AXI_awqos"), M00_AXI_awvalid("M00_AXI_awvalid"), M00_AXI_awready("M00_AXI_awready"), M00_AXI_wdata("M00_AXI_wdata"), M00_AXI_wstrb("M00_AXI_wstrb"), M00_AXI_wlast("M00_AXI_wlast"), M00_AXI_wvalid("M00_AXI_wvalid"), M00_AXI_wready("M00_AXI_wready"), M00_AXI_bresp("M00_AXI_bresp"), M00_AXI_bvalid("M00_AXI_bvalid"), M00_AXI_bready("M00_AXI_bready"), M00_AXI_araddr("M00_AXI_araddr"), M00_AXI_arlen("M00_AXI_arlen"), M00_AXI_arsize("M00_AXI_arsize"), M00_AXI_arburst("M00_AXI_arburst"), M00_AXI_arlock("M00_AXI_arlock"), M00_AXI_arcache("M00_AXI_arcache"), M00_AXI_arprot("M00_AXI_arprot"), M00_AXI_arqos("M00_AXI_arqos"), M00_AXI_arvalid("M00_AXI_arvalid"), M00_AXI_arready("M00_AXI_arready"), M00_AXI_rdata("M00_AXI_rdata"), M00_AXI_rresp("M00_AXI_rresp"), M00_AXI_rlast("M00_AXI_rlast"), M00_AXI_rvalid("M00_AXI_rvalid"), M00_AXI_rready("M00_AXI_rready"),mp_S00_AXI_wr_socket_stub(nullptr),mp_S01_AXI_rd_socket_stub(nullptr),mp_S02_AXI_rd_socket_stub(nullptr)
+kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) : kv260_video_axi_smc_0_sc(nm),  aclk("aclk"), aresetn("aresetn"), S00_AXI_araddr("S00_AXI_araddr"), S00_AXI_arlen("S00_AXI_arlen"), S00_AXI_arsize("S00_AXI_arsize"), S00_AXI_arburst("S00_AXI_arburst"), S00_AXI_arlock("S00_AXI_arlock"), S00_AXI_arcache("S00_AXI_arcache"), S00_AXI_arprot("S00_AXI_arprot"), S00_AXI_arqos("S00_AXI_arqos"), S00_AXI_arvalid("S00_AXI_arvalid"), S00_AXI_arready("S00_AXI_arready"), S00_AXI_rdata("S00_AXI_rdata"), S00_AXI_rresp("S00_AXI_rresp"), S00_AXI_rlast("S00_AXI_rlast"), S00_AXI_rvalid("S00_AXI_rvalid"), S00_AXI_rready("S00_AXI_rready"), S01_AXI_awaddr("S01_AXI_awaddr"), S01_AXI_awlen("S01_AXI_awlen"), S01_AXI_awsize("S01_AXI_awsize"), S01_AXI_awburst("S01_AXI_awburst"), S01_AXI_awlock("S01_AXI_awlock"), S01_AXI_awcache("S01_AXI_awcache"), S01_AXI_awprot("S01_AXI_awprot"), S01_AXI_awqos("S01_AXI_awqos"), S01_AXI_awvalid("S01_AXI_awvalid"), S01_AXI_awready("S01_AXI_awready"), S01_AXI_wdata("S01_AXI_wdata"), S01_AXI_wstrb("S01_AXI_wstrb"), S01_AXI_wlast("S01_AXI_wlast"), S01_AXI_wvalid("S01_AXI_wvalid"), S01_AXI_wready("S01_AXI_wready"), S01_AXI_bresp("S01_AXI_bresp"), S01_AXI_bvalid("S01_AXI_bvalid"), S01_AXI_bready("S01_AXI_bready"), S02_AXI_awaddr("S02_AXI_awaddr"), S02_AXI_awlen("S02_AXI_awlen"), S02_AXI_awsize("S02_AXI_awsize"), S02_AXI_awburst("S02_AXI_awburst"), S02_AXI_awlock("S02_AXI_awlock"), S02_AXI_awcache("S02_AXI_awcache"), S02_AXI_awprot("S02_AXI_awprot"), S02_AXI_awqos("S02_AXI_awqos"), S02_AXI_awvalid("S02_AXI_awvalid"), S02_AXI_awready("S02_AXI_awready"), S02_AXI_wdata("S02_AXI_wdata"), S02_AXI_wstrb("S02_AXI_wstrb"), S02_AXI_wlast("S02_AXI_wlast"), S02_AXI_wvalid("S02_AXI_wvalid"), S02_AXI_wready("S02_AXI_wready"), S02_AXI_bresp("S02_AXI_bresp"), S02_AXI_bvalid("S02_AXI_bvalid"), S02_AXI_bready("S02_AXI_bready"), S03_AXI_awaddr("S03_AXI_awaddr"), S03_AXI_awlen("S03_AXI_awlen"), S03_AXI_awsize("S03_AXI_awsize"), S03_AXI_awburst("S03_AXI_awburst"), S03_AXI_awlock("S03_AXI_awlock"), S03_AXI_awcache("S03_AXI_awcache"), S03_AXI_awprot("S03_AXI_awprot"), S03_AXI_awqos("S03_AXI_awqos"), S03_AXI_awvalid("S03_AXI_awvalid"), S03_AXI_awready("S03_AXI_awready"), S03_AXI_wdata("S03_AXI_wdata"), S03_AXI_wstrb("S03_AXI_wstrb"), S03_AXI_wlast("S03_AXI_wlast"), S03_AXI_wvalid("S03_AXI_wvalid"), S03_AXI_wready("S03_AXI_wready"), S03_AXI_bresp("S03_AXI_bresp"), S03_AXI_bvalid("S03_AXI_bvalid"), S03_AXI_bready("S03_AXI_bready"), S04_AXI_araddr("S04_AXI_araddr"), S04_AXI_arlen("S04_AXI_arlen"), S04_AXI_arsize("S04_AXI_arsize"), S04_AXI_arburst("S04_AXI_arburst"), S04_AXI_arlock("S04_AXI_arlock"), S04_AXI_arcache("S04_AXI_arcache"), S04_AXI_arprot("S04_AXI_arprot"), S04_AXI_arqos("S04_AXI_arqos"), S04_AXI_arvalid("S04_AXI_arvalid"), S04_AXI_arready("S04_AXI_arready"), S04_AXI_rdata("S04_AXI_rdata"), S04_AXI_rresp("S04_AXI_rresp"), S04_AXI_rlast("S04_AXI_rlast"), S04_AXI_rvalid("S04_AXI_rvalid"), S04_AXI_rready("S04_AXI_rready"), M00_AXI_awaddr("M00_AXI_awaddr"), M00_AXI_awlen("M00_AXI_awlen"), M00_AXI_awsize("M00_AXI_awsize"), M00_AXI_awburst("M00_AXI_awburst"), M00_AXI_awlock("M00_AXI_awlock"), M00_AXI_awcache("M00_AXI_awcache"), M00_AXI_awprot("M00_AXI_awprot"), M00_AXI_awqos("M00_AXI_awqos"), M00_AXI_awvalid("M00_AXI_awvalid"), M00_AXI_awready("M00_AXI_awready"), M00_AXI_wdata("M00_AXI_wdata"), M00_AXI_wstrb("M00_AXI_wstrb"), M00_AXI_wlast("M00_AXI_wlast"), M00_AXI_wvalid("M00_AXI_wvalid"), M00_AXI_wready("M00_AXI_wready"), M00_AXI_bresp("M00_AXI_bresp"), M00_AXI_bvalid("M00_AXI_bvalid"), M00_AXI_bready("M00_AXI_bready"), M00_AXI_araddr("M00_AXI_araddr"), M00_AXI_arlen("M00_AXI_arlen"), M00_AXI_arsize("M00_AXI_arsize"), M00_AXI_arburst("M00_AXI_arburst"), M00_AXI_arlock("M00_AXI_arlock"), M00_AXI_arcache("M00_AXI_arcache"), M00_AXI_arprot("M00_AXI_arprot"), M00_AXI_arqos("M00_AXI_arqos"), M00_AXI_arvalid("M00_AXI_arvalid"), M00_AXI_arready("M00_AXI_arready"), M00_AXI_rdata("M00_AXI_rdata"), M00_AXI_rresp("M00_AXI_rresp"), M00_AXI_rlast("M00_AXI_rlast"), M00_AXI_rvalid("M00_AXI_rvalid"), M00_AXI_rready("M00_AXI_rready"),mp_S00_AXI_wr_socket_stub(nullptr),mp_S01_AXI_rd_socket_stub(nullptr),mp_S02_AXI_rd_socket_stub(nullptr),mp_S03_AXI_rd_socket_stub(nullptr),mp_S04_AXI_wr_socket_stub(nullptr)
 {
   // initialize pins
   mp_impl->aclk(aclk);
@@ -1523,6 +2159,10 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   mp_S01_AXI_awlock_converter = NULL;
   mp_S02_AXI_transactor = NULL;
   mp_S02_AXI_awlock_converter = NULL;
+  mp_S03_AXI_transactor = NULL;
+  mp_S03_AXI_awlock_converter = NULL;
+  mp_S04_AXI_transactor = NULL;
+  mp_S04_AXI_arlock_converter = NULL;
   mp_M00_AXI_transactor = NULL;
   mp_M00_AXI_awlock_converter = NULL;
   mp_M00_AXI_arlock_converter = NULL;
@@ -1531,6 +2171,8 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   mp_S00_AXI_wr_socket_stub = NULL;
   mp_S01_AXI_rd_socket_stub = NULL;
   mp_S02_AXI_rd_socket_stub = NULL;
+  mp_S03_AXI_rd_socket_stub = NULL;
+  mp_S04_AXI_wr_socket_stub = NULL;
 
   // configure S00_AXI_transactor
     xsc::common_cpp::properties S00_AXI_transactor_param_props;
@@ -1706,6 +2348,121 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   mp_S02_AXI_transactor->BREADY(S02_AXI_bready);
   mp_S02_AXI_transactor->CLK(aclk);
   mp_S02_AXI_transactor->RST(aresetn);
+  // configure S03_AXI_transactor
+    xsc::common_cpp::properties S03_AXI_transactor_param_props;
+    S03_AXI_transactor_param_props.addLong("DATA_WIDTH", "64");
+    S03_AXI_transactor_param_props.addLong("FREQ_HZ", "299997000");
+    S03_AXI_transactor_param_props.addLong("ID_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("ADDR_WIDTH", "32");
+    S03_AXI_transactor_param_props.addLong("AWUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("ARUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("WUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("RUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("BUSER_WIDTH", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_BURST", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_LOCK", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_PROT", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_CACHE", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_QOS", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_REGION", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_WSTRB", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_BRESP", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_RRESP", "0");
+    S03_AXI_transactor_param_props.addLong("SUPPORTS_NARROW_BURST", "0");
+    S03_AXI_transactor_param_props.addLong("NUM_READ_OUTSTANDING", "2");
+    S03_AXI_transactor_param_props.addLong("NUM_WRITE_OUTSTANDING", "2");
+    S03_AXI_transactor_param_props.addLong("MAX_BURST_LENGTH", "8");
+    S03_AXI_transactor_param_props.addLong("NUM_READ_THREADS", "1");
+    S03_AXI_transactor_param_props.addLong("NUM_WRITE_THREADS", "1");
+    S03_AXI_transactor_param_props.addLong("RUSER_BITS_PER_BYTE", "0");
+    S03_AXI_transactor_param_props.addLong("WUSER_BITS_PER_BYTE", "0");
+    S03_AXI_transactor_param_props.addLong("HAS_SIZE", "1");
+    S03_AXI_transactor_param_props.addLong("HAS_RESET", "1");
+    S03_AXI_transactor_param_props.addFloat("PHASE", "0.0");
+    S03_AXI_transactor_param_props.addString("PROTOCOL", "AXI4");
+    S03_AXI_transactor_param_props.addString("READ_WRITE_MODE", "WRITE_ONLY");
+    S03_AXI_transactor_param_props.addString("CLK_DOMAIN", "kv260_video_clk_wiz_1_0_clk_out1");
+
+    mp_S03_AXI_transactor = new xtlm::xaximm_pin2xtlm_t<64,32,1,1,1,1,1,1>("S03_AXI_transactor", S03_AXI_transactor_param_props);
+  mp_S03_AXI_transactor->AWADDR(S03_AXI_awaddr);
+  mp_S03_AXI_transactor->AWLEN(S03_AXI_awlen);
+  mp_S03_AXI_transactor->AWSIZE(S03_AXI_awsize);
+  mp_S03_AXI_transactor->AWBURST(S03_AXI_awburst);
+  mp_S03_AXI_awlock_converter = new xsc::common::vectorN2scalar_converter<1>("S03_AXI_awlock_converter");
+  mp_S03_AXI_awlock_converter->vector_in(S03_AXI_awlock);
+  mp_S03_AXI_awlock_converter->scalar_out(m_S03_AXI_awlock_converter_signal);
+  mp_S03_AXI_transactor->AWLOCK(m_S03_AXI_awlock_converter_signal);
+  mp_S03_AXI_transactor->AWCACHE(S03_AXI_awcache);
+  mp_S03_AXI_transactor->AWPROT(S03_AXI_awprot);
+  mp_S03_AXI_transactor->AWQOS(S03_AXI_awqos);
+  mp_S03_AXI_transactor->AWVALID(S03_AXI_awvalid);
+  mp_S03_AXI_transactor->AWREADY(S03_AXI_awready);
+  mp_S03_AXI_transactor->WDATA(S03_AXI_wdata);
+  mp_S03_AXI_transactor->WSTRB(S03_AXI_wstrb);
+  mp_S03_AXI_transactor->WLAST(S03_AXI_wlast);
+  mp_S03_AXI_transactor->WVALID(S03_AXI_wvalid);
+  mp_S03_AXI_transactor->WREADY(S03_AXI_wready);
+  mp_S03_AXI_transactor->BRESP(S03_AXI_bresp);
+  mp_S03_AXI_transactor->BVALID(S03_AXI_bvalid);
+  mp_S03_AXI_transactor->BREADY(S03_AXI_bready);
+  mp_S03_AXI_transactor->CLK(aclk);
+  mp_S03_AXI_transactor->RST(aresetn);
+  // configure S04_AXI_transactor
+    xsc::common_cpp::properties S04_AXI_transactor_param_props;
+    S04_AXI_transactor_param_props.addLong("DATA_WIDTH", "64");
+    S04_AXI_transactor_param_props.addLong("FREQ_HZ", "299997000");
+    S04_AXI_transactor_param_props.addLong("ID_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("ADDR_WIDTH", "32");
+    S04_AXI_transactor_param_props.addLong("AWUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("ARUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("WUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("RUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("BUSER_WIDTH", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_BURST", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_LOCK", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_PROT", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_CACHE", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_QOS", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_REGION", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_WSTRB", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_BRESP", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_RRESP", "1");
+    S04_AXI_transactor_param_props.addLong("SUPPORTS_NARROW_BURST", "0");
+    S04_AXI_transactor_param_props.addLong("NUM_READ_OUTSTANDING", "2");
+    S04_AXI_transactor_param_props.addLong("NUM_WRITE_OUTSTANDING", "2");
+    S04_AXI_transactor_param_props.addLong("MAX_BURST_LENGTH", "8");
+    S04_AXI_transactor_param_props.addLong("NUM_READ_THREADS", "1");
+    S04_AXI_transactor_param_props.addLong("NUM_WRITE_THREADS", "1");
+    S04_AXI_transactor_param_props.addLong("RUSER_BITS_PER_BYTE", "0");
+    S04_AXI_transactor_param_props.addLong("WUSER_BITS_PER_BYTE", "0");
+    S04_AXI_transactor_param_props.addLong("HAS_SIZE", "1");
+    S04_AXI_transactor_param_props.addLong("HAS_RESET", "1");
+    S04_AXI_transactor_param_props.addFloat("PHASE", "0.0");
+    S04_AXI_transactor_param_props.addString("PROTOCOL", "AXI4");
+    S04_AXI_transactor_param_props.addString("READ_WRITE_MODE", "READ_ONLY");
+    S04_AXI_transactor_param_props.addString("CLK_DOMAIN", "kv260_video_clk_wiz_1_0_clk_out1");
+
+    mp_S04_AXI_transactor = new xtlm::xaximm_pin2xtlm_t<64,32,1,1,1,1,1,1>("S04_AXI_transactor", S04_AXI_transactor_param_props);
+  mp_S04_AXI_transactor->ARADDR(S04_AXI_araddr);
+  mp_S04_AXI_transactor->ARLEN(S04_AXI_arlen);
+  mp_S04_AXI_transactor->ARSIZE(S04_AXI_arsize);
+  mp_S04_AXI_transactor->ARBURST(S04_AXI_arburst);
+  mp_S04_AXI_arlock_converter = new xsc::common::vectorN2scalar_converter<1>("S04_AXI_arlock_converter");
+  mp_S04_AXI_arlock_converter->vector_in(S04_AXI_arlock);
+  mp_S04_AXI_arlock_converter->scalar_out(m_S04_AXI_arlock_converter_signal);
+  mp_S04_AXI_transactor->ARLOCK(m_S04_AXI_arlock_converter_signal);
+  mp_S04_AXI_transactor->ARCACHE(S04_AXI_arcache);
+  mp_S04_AXI_transactor->ARPROT(S04_AXI_arprot);
+  mp_S04_AXI_transactor->ARQOS(S04_AXI_arqos);
+  mp_S04_AXI_transactor->ARVALID(S04_AXI_arvalid);
+  mp_S04_AXI_transactor->ARREADY(S04_AXI_arready);
+  mp_S04_AXI_transactor->RDATA(S04_AXI_rdata);
+  mp_S04_AXI_transactor->RRESP(S04_AXI_rresp);
+  mp_S04_AXI_transactor->RLAST(S04_AXI_rlast);
+  mp_S04_AXI_transactor->RVALID(S04_AXI_rvalid);
+  mp_S04_AXI_transactor->RREADY(S04_AXI_rready);
+  mp_S04_AXI_transactor->CLK(aclk);
+  mp_S04_AXI_transactor->RST(aresetn);
   // configure M00_AXI_transactor
     xsc::common_cpp::properties M00_AXI_transactor_param_props;
     M00_AXI_transactor_param_props.addLong("DATA_WIDTH", "128");
@@ -1788,6 +2545,8 @@ kv260_video_axi_smc_0::kv260_video_axi_smc_0(const sc_core::sc_module_name& nm) 
   S00_AXI_transactor_target_rd_socket_stub = nullptr;
   S01_AXI_transactor_target_wr_socket_stub = nullptr;
   S02_AXI_transactor_target_wr_socket_stub = nullptr;
+  S03_AXI_transactor_target_wr_socket_stub = nullptr;
+  S04_AXI_transactor_target_rd_socket_stub = nullptr;
   M00_AXI_transactor_initiator_wr_socket_stub = nullptr;
   M00_AXI_transactor_initiator_rd_socket_stub = nullptr;
 
@@ -1838,6 +2597,36 @@ void kv260_video_axi_smc_0::before_end_of_elaboration()
     S02_AXI_transactor_target_wr_socket_stub = new xtlm::xtlm_aximm_target_stub("wr_socket",0);
     S02_AXI_transactor_target_wr_socket_stub->bind(*(mp_S02_AXI_transactor->wr_socket));
     mp_S02_AXI_transactor->disable_transactor();
+  }
+
+  // configure 'S03_AXI' transactor
+  if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S03_AXI_TLM_MODE") != 1)
+  {
+    mp_S03_AXI_rd_socket_stub = new xtlm::xtlm_aximm_initiator_stub("rd_socket", 0);
+    mp_impl->S03_AXI_tlm_aximm_read_socket->bind(mp_S03_AXI_rd_socket_stub->initiator_socket);
+    mp_impl->S03_AXI_tlm_aximm_write_socket->bind(*(mp_S03_AXI_transactor->wr_socket));
+  
+  }
+  else
+  {
+    S03_AXI_transactor_target_wr_socket_stub = new xtlm::xtlm_aximm_target_stub("wr_socket",0);
+    S03_AXI_transactor_target_wr_socket_stub->bind(*(mp_S03_AXI_transactor->wr_socket));
+    mp_S03_AXI_transactor->disable_transactor();
+  }
+
+  // configure 'S04_AXI' transactor
+  if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S04_AXI_TLM_MODE") != 1)
+  {
+    mp_impl->S04_AXI_tlm_aximm_read_socket->bind(*(mp_S04_AXI_transactor->rd_socket));
+    mp_S04_AXI_wr_socket_stub = new xtlm::xtlm_aximm_initiator_stub("wr_socket", 0);
+    mp_impl->S04_AXI_tlm_aximm_write_socket->bind(mp_S04_AXI_wr_socket_stub->initiator_socket);
+  
+  }
+  else
+  {
+    S04_AXI_transactor_target_rd_socket_stub = new xtlm::xtlm_aximm_target_stub("rd_socket",0);
+    S04_AXI_transactor_target_rd_socket_stub->bind(*(mp_S04_AXI_transactor->rd_socket));
+    mp_S04_AXI_transactor->disable_transactor();
   }
 
   // configure 'M00_AXI' transactor
@@ -1884,6 +2673,20 @@ kv260_video_axi_smc_0::~kv260_video_axi_smc_0()
   if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S02_AXI_TLM_MODE") != 1)
   {
     delete mp_S02_AXI_rd_socket_stub;
+  }
+
+  delete mp_S03_AXI_transactor;
+  delete mp_S03_AXI_awlock_converter;
+  if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S03_AXI_TLM_MODE") != 1)
+  {
+    delete mp_S03_AXI_rd_socket_stub;
+  }
+
+  delete mp_S04_AXI_transactor;
+  delete mp_S04_AXI_arlock_converter;
+  if (xsc::utils::xsc_sim_manager::getInstanceParameterInt("kv260_video_axi_smc_0", "S04_AXI_TLM_MODE") != 1)
+  {
+    delete mp_S04_AXI_wr_socket_stub;
   }
 
   delete mp_M00_AXI_transactor;

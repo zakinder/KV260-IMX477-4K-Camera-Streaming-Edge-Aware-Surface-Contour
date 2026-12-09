@@ -2,8 +2,8 @@
 # Vivado v2022.1 (64-bit)
 # SW Build 3526262 on Mon Apr 18 15:48:16 MDT 2022
 # IP Build 3524634 on Mon Apr 18 20:55:01 MDT 2022
-# Start of session at: Mon Dec  7 03:37:07 2026
-# Process ID: 37616
+# Start of session at: Mon Dec  7 21:50:09 2026
+# Process ID: 62704
 # Current directory: R:/KV260/vivado/KV260.runs/kv260_video_auto_ds_0_synth_1
 # Command line: vivado.exe -log kv260_video_auto_ds_0.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source kv260_video_auto_ds_0.tcl
 # Log file: R:/KV260/vivado/KV260.runs/kv260_video_auto_ds_0_synth_1/kv260_video_auto_ds_0.vds
@@ -11,7 +11,7 @@
 # Running On: LAPTOP-I3ECBFK4, OS: Windows, CPU Frequency: 2795 MHz, CPU Physical cores: 8, Host memory: 16363 MB
 #-----------------------------------------------------------
 source kv260_video_auto_ds_0.tcl -notrace
-create_project: Time (s): cpu = 00:00:04 ; elapsed = 00:00:05 . Memory (MB): peak = 1370.750 ; gain = 0.000
+create_project: Time (s): cpu = 00:00:06 ; elapsed = 00:00:14 . Memory (MB): peak = 1367.582 ; gain = 0.000
 INFO: [IP_Flow 19-234] Refreshing IP repositories
 INFO: [IP_Flow 19-1700] Loaded user IP repository 'r:/KV260/ip_lib'.
 INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'C:/Xilinx/Vivado/2022.1/data/ip'.
@@ -23,10 +23,10 @@ INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xck26'
 INFO: [Device 21-403] Loading part xck26-sfvc784-2LV-c
 INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 2 processes.
 INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
-INFO: [Synth 8-7075] Helper process launched with PID 31080
+INFO: [Synth 8-7075] Helper process launched with PID 63364
 WARNING: [Synth 8-9501] generate block is allowed only inside loop and conditional generate in SystemVerilog mode [C:/Xilinx/Vivado/2022.1/data/ip/xpm/xpm_fifo/hdl/xpm_fifo.sv:4023]
 ---------------------------------------------------------------------------------
-Starting RTL Elaboration : Time (s): cpu = 00:00:15 ; elapsed = 00:00:24 . Memory (MB): peak = 1842.406 ; gain = 319.289
+Starting RTL Elaboration : Time (s): cpu = 00:00:15 ; elapsed = 00:00:25 . Memory (MB): peak = 1842.672 ; gain = 319.695
 ---------------------------------------------------------------------------------
 INFO: [Synth 8-6157] synthesizing module 'kv260_video_auto_ds_0' [r:/KV260/vivado/KV260.gen/sources_1/bd/kv260_video/ip/kv260_video_auto_ds_0/synth/kv260_video_auto_ds_0.v:53]
 INFO: [Synth 8-6157] synthesizing module 'axi_dwidth_converter_v2_1_26_top' [r:/KV260/vivado/KV260.gen/sources_1/bd/kv260_video/ipshared/b3c7/hdl/axi_dwidth_converter_v2_1_vlsyn_rfs.v:14461]
@@ -159,38 +159,38 @@ WARNING: [Synth 8-7129] Port PROG_EMPTY_THRESH_NEGATE[2] in module rd_logic is e
 WARNING: [Synth 8-7129] Port PROG_EMPTY_THRESH_NEGATE[1] in module rd_logic is either unconnected or has no load
 INFO: [Common 17-14] Message 'Synth 8-7129' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
 ---------------------------------------------------------------------------------
-Finished RTL Elaboration : Time (s): cpu = 00:00:27 ; elapsed = 00:00:40 . Memory (MB): peak = 2070.645 ; gain = 547.527
+Finished RTL Elaboration : Time (s): cpu = 00:00:28 ; elapsed = 00:00:51 . Memory (MB): peak = 2071.371 ; gain = 548.395
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:00:27 ; elapsed = 00:00:41 . Memory (MB): peak = 2070.645 ; gain = 547.527
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:29 ; elapsed = 00:00:51 . Memory (MB): peak = 2071.371 ; gain = 548.395
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:27 ; elapsed = 00:00:41 . Memory (MB): peak = 2070.645 ; gain = 547.527
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:29 ; elapsed = 00:00:51 . Memory (MB): peak = 2071.371 ; gain = 548.395
 ---------------------------------------------------------------------------------
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.121 . Memory (MB): peak = 2070.645 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.124 . Memory (MB): peak = 2071.371 ; gain = 0.000
 INFO: [Project 1-570] Preparing netlist for logic optimization
 
 Processing XDC Constraints
 Initializing timing engine
 Parsing XDC File [r:/KV260/vivado/KV260.gen/sources_1/bd/kv260_video/ip/kv260_video_auto_ds_0/kv260_video_auto_ds_0_ooc.xdc] for cell 'inst'
-create_clock: Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 2115.133 ; gain = 0.461
+create_clock: Time (s): cpu = 00:00:07 ; elapsed = 00:00:09 . Memory (MB): peak = 2132.133 ; gain = 1.703
 Finished Parsing XDC File [r:/KV260/vivado/KV260.gen/sources_1/bd/kv260_video/ip/kv260_video_auto_ds_0/kv260_video_auto_ds_0_ooc.xdc] for cell 'inst'
 Parsing XDC File [R:/KV260/vivado/KV260.runs/kv260_video_auto_ds_0_synth_1/dont_touch.xdc]
 Finished Parsing XDC File [R:/KV260/vivado/KV260.runs/kv260_video_auto_ds_0_synth_1/dont_touch.xdc]
 INFO: [Project 1-1714] 3 XPM XDC files have been applied to the design.
 Completed Processing XDC Constraints
 
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 2115.133 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 2132.133 ; gain = 0.000
 INFO: [Project 1-111] Unisim Transformation Summary:
 No Unisim elements were transformed.
 
-Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.147 . Memory (MB): peak = 2115.133 ; gain = 0.000
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.173 . Memory (MB): peak = 2132.133 ; gain = 0.000
 INFO: [Designutils 20-5008] Incremental synthesis strategy off
 ---------------------------------------------------------------------------------
-Finished Constraint Validation : Time (s): cpu = 00:00:48 ; elapsed = 00:01:06 . Memory (MB): peak = 2115.133 ; gain = 592.016
+Finished Constraint Validation : Time (s): cpu = 00:00:53 ; elapsed = 00:01:21 . Memory (MB): peak = 2132.133 ; gain = 609.156
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Loading Part and Timing Information
@@ -198,7 +198,7 @@ Start Loading Part and Timing Information
 Loading part: xck26-sfvc784-2LV-c
 INFO: [Synth 8-6742] Reading net delay rules and data
 ---------------------------------------------------------------------------------
-Finished Loading Part and Timing Information : Time (s): cpu = 00:00:49 ; elapsed = 00:01:06 . Memory (MB): peak = 2115.133 ; gain = 592.016
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:53 ; elapsed = 00:01:21 . Memory (MB): peak = 2132.133 ; gain = 609.156
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Applying 'set_property' XDC Constraints
@@ -208,7 +208,7 @@ Applied set_property KEEP_HIERARCHY = SOFT for inst/\gen_downsizer.gen_simple_do
 Applied set_property KEEP_HIERARCHY = SOFT for inst/\gen_downsizer.gen_simple_downsizer.axi_downsizer_inst /\USE_WRITE.write_addr_inst /cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/\gconvfifo.rf /\grf.rf /rstblk/\ngwrdrst.grst.g7serrst.gnsckt_wrst.rst_wr_reg2_inst . (constraint file  auto generated constraint).
 Applied set_property KEEP_HIERARCHY = SOFT for inst/\gen_downsizer.gen_simple_downsizer.axi_downsizer_inst /\USE_READ.read_addr_inst /cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/\gconvfifo.rf /\grf.rf /rstblk/\ngwrdrst.grst.g7serrst.gnsckt_wrst.rst_wr_reg2_inst . (constraint file  auto generated constraint).
 ---------------------------------------------------------------------------------
-Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:49 ; elapsed = 00:01:06 . Memory (MB): peak = 2115.133 ; gain = 592.016
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:54 ; elapsed = 00:01:21 . Memory (MB): peak = 2132.133 ; gain = 609.156
 ---------------------------------------------------------------------------------
 INFO: [Synth 8-802] inferred FSM for state register 'gpregsm1.curr_fwft_state_reg' in module 'rd_fwft'
 INFO: [Synth 8-6159] Found Keep on FSM register 'gpregsm1.curr_fwft_state_reg' in module 'rd_fwft', re-encoding will not be performed
@@ -221,7 +221,7 @@ INFO: [Synth 8-6159] Found Keep on FSM register 'gpregsm1.curr_fwft_state_reg' i
             stage2_valid |                               01 |                               01
 ---------------------------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:50 ; elapsed = 00:01:08 . Memory (MB): peak = 2115.133 ; gain = 592.016
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:56 ; elapsed = 00:01:25 . Memory (MB): peak = 2132.133 ; gain = 609.156
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start RTL Component Statistics 
@@ -286,7 +286,7 @@ Start Cross Boundary and Area Optimization
 ---------------------------------------------------------------------------------
 WARNING: [Synth 8-7080] Parallel synthesis criteria is not met
 ---------------------------------------------------------------------------------
-Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:01:03 ; elapsed = 00:01:23 . Memory (MB): peak = 2115.133 ; gain = 592.016
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:01:11 ; elapsed = 00:01:45 . Memory (MB): peak = 2132.133 ; gain = 609.156
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start ROM, RAM, DSP, Shift Register and Retiming Reporting
@@ -309,13 +309,13 @@ Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
 Start Applying XDC Timing Constraints
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Applying XDC Timing Constraints : Time (s): cpu = 00:01:21 ; elapsed = 00:01:46 . Memory (MB): peak = 2523.082 ; gain = 999.965
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:01:33 ; elapsed = 00:02:22 . Memory (MB): peak = 2537.871 ; gain = 1014.895
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Timing Optimization
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Timing Optimization : Time (s): cpu = 00:01:35 ; elapsed = 00:02:05 . Memory (MB): peak = 2647.328 ; gain = 1124.211
+Finished Timing Optimization : Time (s): cpu = 00:01:53 ; elapsed = 00:02:45 . Memory (MB): peak = 2652.867 ; gain = 1129.891
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start ROM, RAM, DSP, Shift Register and Retiming Reporting
@@ -337,7 +337,7 @@ Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
 Start Technology Mapping
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Technology Mapping : Time (s): cpu = 00:01:36 ; elapsed = 00:02:06 . Memory (MB): peak = 2648.391 ; gain = 1125.273
+Finished Technology Mapping : Time (s): cpu = 00:01:54 ; elapsed = 00:02:47 . Memory (MB): peak = 2653.930 ; gain = 1130.953
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start IO Insertion
@@ -355,37 +355,37 @@ Start Final Netlist Cleanup
 Finished Final Netlist Cleanup
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished IO Insertion : Time (s): cpu = 00:01:48 ; elapsed = 00:02:20 . Memory (MB): peak = 2648.391 ; gain = 1125.273
+Finished IO Insertion : Time (s): cpu = 00:02:18 ; elapsed = 00:03:18 . Memory (MB): peak = 2653.930 ; gain = 1130.953
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Instances
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Instances : Time (s): cpu = 00:01:48 ; elapsed = 00:02:20 . Memory (MB): peak = 2648.391 ; gain = 1125.273
+Finished Renaming Generated Instances : Time (s): cpu = 00:02:18 ; elapsed = 00:03:18 . Memory (MB): peak = 2653.930 ; gain = 1130.953
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Rebuilding User Hierarchy
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Rebuilding User Hierarchy : Time (s): cpu = 00:01:49 ; elapsed = 00:02:20 . Memory (MB): peak = 2648.391 ; gain = 1125.273
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:02:19 ; elapsed = 00:03:18 . Memory (MB): peak = 2653.930 ; gain = 1130.953
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Ports
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Ports : Time (s): cpu = 00:01:49 ; elapsed = 00:02:20 . Memory (MB): peak = 2648.391 ; gain = 1125.273
+Finished Renaming Generated Ports : Time (s): cpu = 00:02:19 ; elapsed = 00:03:18 . Memory (MB): peak = 2653.930 ; gain = 1130.953
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Handling Custom Attributes
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Handling Custom Attributes : Time (s): cpu = 00:01:49 ; elapsed = 00:02:20 . Memory (MB): peak = 2648.391 ; gain = 1125.273
+Finished Handling Custom Attributes : Time (s): cpu = 00:02:19 ; elapsed = 00:03:19 . Memory (MB): peak = 2653.930 ; gain = 1130.953
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Renaming Generated Nets
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
-Finished Renaming Generated Nets : Time (s): cpu = 00:01:49 ; elapsed = 00:02:20 . Memory (MB): peak = 2648.391 ; gain = 1125.273
+Finished Renaming Generated Nets : Time (s): cpu = 00:02:19 ; elapsed = 00:03:19 . Memory (MB): peak = 2653.930 ; gain = 1130.953
 ---------------------------------------------------------------------------------
 ---------------------------------------------------------------------------------
 Start Writing Synthesis Report
@@ -416,18 +416,18 @@ Report Cell Usage:
 |13    |FDSE     |     5|
 +------+---------+------+
 ---------------------------------------------------------------------------------
-Finished Writing Synthesis Report : Time (s): cpu = 00:01:49 ; elapsed = 00:02:20 . Memory (MB): peak = 2648.391 ; gain = 1125.273
+Finished Writing Synthesis Report : Time (s): cpu = 00:02:19 ; elapsed = 00:03:19 . Memory (MB): peak = 2653.930 ; gain = 1130.953
 ---------------------------------------------------------------------------------
 Synthesis finished with 0 errors, 0 critical warnings and 1607 warnings.
-Synthesis Optimization Runtime : Time (s): cpu = 00:01:10 ; elapsed = 00:02:07 . Memory (MB): peak = 2648.391 ; gain = 1080.785
-Synthesis Optimization Complete : Time (s): cpu = 00:01:49 ; elapsed = 00:02:21 . Memory (MB): peak = 2648.391 ; gain = 1125.273
+Synthesis Optimization Runtime : Time (s): cpu = 00:01:38 ; elapsed = 00:03:05 . Memory (MB): peak = 2653.930 ; gain = 1070.191
+Synthesis Optimization Complete : Time (s): cpu = 00:02:19 ; elapsed = 00:03:19 . Memory (MB): peak = 2653.930 ; gain = 1130.953
 INFO: [Project 1-571] Translating synthesized netlist
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.094 . Memory (MB): peak = 2656.195 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.130 . Memory (MB): peak = 2661.852 ; gain = 0.000
 INFO: [Netlist 29-17] Analyzing 15 Unisim elements for replacement
 INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
 INFO: [Project 1-570] Preparing netlist for logic optimization
 INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
-Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 2674.121 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 2680.754 ; gain = 0.000
 INFO: [Project 1-111] Unisim Transformation Summary:
   A total of 7 instances were transformed.
   RAM32M16 => RAM32M16 (RAMD32(x14), RAMS32(x2)): 5 instances
@@ -437,9 +437,9 @@ Synth Design complete, checksum: 7d940e5e
 INFO: [Common 17-83] Releasing license: Synthesis
 49 Infos, 106 Warnings, 0 Critical Warnings and 0 Errors encountered.
 synth_design completed successfully
-synth_design: Time (s): cpu = 00:02:02 ; elapsed = 00:02:50 . Memory (MB): peak = 2674.121 ; gain = 1303.371
+synth_design: Time (s): cpu = 00:02:34 ; elapsed = 00:04:07 . Memory (MB): peak = 2680.754 ; gain = 1313.172
 INFO: [Common 17-1381] The checkpoint 'R:/KV260/vivado/KV260.runs/kv260_video_auto_ds_0_synth_1/kv260_video_auto_ds_0.dcp' has been generated.
 INFO: [Coretcl 2-1174] Renamed 58 cell refs.
 INFO: [Common 17-1381] The checkpoint 'R:/KV260/vivado/KV260.runs/kv260_video_auto_ds_0_synth_1/kv260_video_auto_ds_0.dcp' has been generated.
 INFO: [runtcl-4] Executing : report_utilization -file kv260_video_auto_ds_0_utilization_synth.rpt -pb kv260_video_auto_ds_0_utilization_synth.pb
-INFO: [Common 17-206] Exiting Vivado at Mon Dec  7 03:40:37 2026...
+INFO: [Common 17-206] Exiting Vivado at Mon Dec  7 21:55:23 2026...

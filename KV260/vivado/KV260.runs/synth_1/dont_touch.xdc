@@ -69,6 +69,12 @@ set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video
 # IP: bd/kv260_video/ip/kv260_video_axi_vdma_1_0/kv260_video_axi_vdma_1_0.xci
 set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video_axi_vdma_1_0 || ORIG_REF_NAME==kv260_video_axi_vdma_1_0} -quiet] -quiet
 
+# IP: bd/kv260_video/ip/kv260_video_rev3_pair_split_0_0/kv260_video_rev3_pair_split_0_0.xci
+set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video_rev3_pair_split_0_0 || ORIG_REF_NAME==kv260_video_rev3_pair_split_0_0} -quiet] -quiet
+
+# IP: bd/kv260_video/ip/kv260_video_zz_rev3_dma_0/kv260_video_zz_rev3_dma_0.xci
+set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video_zz_rev3_dma_0 || ORIG_REF_NAME==kv260_video_zz_rev3_dma_0} -quiet] -quiet
+
 # IP: bd/kv260_video/ip/kv260_video_auto_ds_0/kv260_video_auto_ds_0.xci
 set_property KEEP_HIERARCHY SOFT [get_cells -hier -filter {REF_NAME==kv260_video_auto_ds_0 || ORIG_REF_NAME==kv260_video_auto_ds_0} -quiet] -quiet
 

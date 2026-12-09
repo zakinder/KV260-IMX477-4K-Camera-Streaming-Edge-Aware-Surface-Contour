@@ -405,23 +405,36 @@ vlog -work xil_defaultlib  -incr -mfcu -sv -L axi_vip_v1_1_12 -L smartconnect_v1
 "../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_24/sim/bd_da43_sawn_1.sv" \
 "../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_25/sim/bd_da43_swn_1.sv" \
 "../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_26/sim/bd_da43_sbn_1.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_27/sim/bd_da43_s03mmu_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_28/sim/bd_da43_s03tr_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_29/sim/bd_da43_s03sic_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_30/sim/bd_da43_s03a2s_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_31/sim/bd_da43_sawn_2.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_32/sim/bd_da43_swn_2.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_33/sim/bd_da43_sbn_2.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_34/sim/bd_da43_s04mmu_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_35/sim/bd_da43_s04tr_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_36/sim/bd_da43_s04sic_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_37/sim/bd_da43_s04a2s_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_38/sim/bd_da43_sarn_1.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_39/sim/bd_da43_srn_1.sv" \
 
 vlog -work smartconnect_v1_0  -incr -mfcu -sv -L axi_vip_v1_1_12 -L smartconnect_v1_0 -L zynq_ultra_ps_e_vip_v1_0_12 -L mipi_dphy_v4_3_4 -L xilinx_vip "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/9758/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/8713/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/4e49" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/ec67/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/8cdf/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/f0b6/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/66be/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/fc4b/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/1b7e/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/122e/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/b205/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/fd26/hdl/verilog" "+incdir+C:/Xilinx/Vivado/2022.1/data/xilinx_vip/include" \
 "../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/9cc5/hdl/sc_sc2axi_v1_0_vl_rfs.sv" \
 
 vlog -work xil_defaultlib  -incr -mfcu -sv -L axi_vip_v1_1_12 -L smartconnect_v1_0 -L zynq_ultra_ps_e_vip_v1_0_12 -L mipi_dphy_v4_3_4 -L xilinx_vip "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/9758/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/8713/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/4e49" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/ec67/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/8cdf/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/f0b6/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/66be/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/fc4b/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/1b7e/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/122e/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/b205/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/fd26/hdl/verilog" "+incdir+C:/Xilinx/Vivado/2022.1/data/xilinx_vip/include" \
-"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_27/sim/bd_da43_m00s2a_0.sv" \
-"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_28/sim/bd_da43_m00arn_0.sv" \
-"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_29/sim/bd_da43_m00rn_0.sv" \
-"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_30/sim/bd_da43_m00awn_0.sv" \
-"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_31/sim/bd_da43_m00wn_0.sv" \
-"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_32/sim/bd_da43_m00bn_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_40/sim/bd_da43_m00s2a_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_41/sim/bd_da43_m00arn_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_42/sim/bd_da43_m00rn_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_43/sim/bd_da43_m00awn_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_44/sim/bd_da43_m00wn_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_45/sim/bd_da43_m00bn_0.sv" \
 
 vlog -work smartconnect_v1_0  -incr -mfcu -sv -L axi_vip_v1_1_12 -L smartconnect_v1_0 -L zynq_ultra_ps_e_vip_v1_0_12 -L mipi_dphy_v4_3_4 -L xilinx_vip "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/9758/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/8713/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/4e49" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/ec67/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/8cdf/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/f0b6/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/66be/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/fc4b/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/1b7e/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/122e/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/b205/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/fd26/hdl/verilog" "+incdir+C:/Xilinx/Vivado/2022.1/data/xilinx_vip/include" \
 "../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/6bba/hdl/sc_exit_v1_0_vl_rfs.sv" \
 
 vlog -work xil_defaultlib  -incr -mfcu -sv -L axi_vip_v1_1_12 -L smartconnect_v1_0 -L zynq_ultra_ps_e_vip_v1_0_12 -L mipi_dphy_v4_3_4 -L xilinx_vip "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/9758/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/8713/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/4e49" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/ec67/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/8cdf/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/f0b6/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/66be/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/fc4b/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/1b7e/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/122e/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/b205/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/fd26/hdl/verilog" "+incdir+C:/Xilinx/Vivado/2022.1/data/xilinx_vip/include" \
-"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_33/sim/bd_da43_m00e_0.sv" \
+"../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_46/sim/bd_da43_m00e_0.sv" \
 
 vlog -work xil_defaultlib  -incr -mfcu "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/9758/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/8713/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/4e49" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/ec67/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/8cdf/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/f0b6/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/66be/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/fc4b/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/1b7e/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/122e/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/b205/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/fd26/hdl/verilog" "+incdir+C:/Xilinx/Vivado/2022.1/data/xilinx_vip/include" \
 "../../../bd/kv260_video/ip/kv260_video_axi_smc_0/sim/kv260_video_axi_smc_0.v" \
@@ -453,6 +466,8 @@ vcom -work axi_vdma_v6_3_14  -93 \
 vcom -work xil_defaultlib  -93 \
 "../../../bd/kv260_video/ip/kv260_video_axi_vdma_0_0/sim/kv260_video_axi_vdma_0_0.vhd" \
 "../../../bd/kv260_video/ip/kv260_video_axi_vdma_1_0/sim/kv260_video_axi_vdma_1_0.vhd" \
+"../../../bd/kv260_video/ip/kv260_video_rev3_pair_split_0_0/sim/kv260_video_rev3_pair_split_0_0.vhd" \
+"../../../bd/kv260_video/ip/kv260_video_zz_rev3_dma_0/sim/kv260_video_zz_rev3_dma_0.vhd" \
 
 vlog -work axi_protocol_converter_v2_1_26  -incr -mfcu "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/9758/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/8713/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/4e49" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/ec67/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/8cdf/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/f0b6/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/66be/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/fc4b/hdl" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/1b7e/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/122e/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/b205/hdl/verilog" "+incdir+../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/fd26/hdl/verilog" "+incdir+C:/Xilinx/Vivado/2022.1/data/xilinx_vip/include" \
 "../../../../KV260.gen/sources_1/bd/kv260_video/ipshared/90c8/hdl/axi_protocol_converter_v2_1_vl_rfs.v" \

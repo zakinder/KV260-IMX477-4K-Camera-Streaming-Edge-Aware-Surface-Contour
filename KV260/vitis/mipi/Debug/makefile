@@ -10,7 +10,6 @@ RM := rm -rf
 -include sources.mk
 -include src/VTC/subdir.mk
 -include src/VDMA/subdir.mk
--include src/REV3/subdir.mk
 -include src/UART/subdir.mk
 -include src/SENSORS_CONFIG/OV5647/subdir.mk
 -include src/SENSORS_CONFIG/OV5640/subdir.mk
@@ -22,6 +21,7 @@ RM := rm -rf
 -include src/SENSORS_CONFIG/AP1302/subdir.mk
 -include src/SENSORS_CONFIG/subdir.mk
 -include src/SDCARD/subdir.mk
+-include src/REV3/subdir.mk
 -include src/PLATFORM/subdir.mk
 -include src/MIPI/subdir.mk
 -include src/MENU/subdir.mk

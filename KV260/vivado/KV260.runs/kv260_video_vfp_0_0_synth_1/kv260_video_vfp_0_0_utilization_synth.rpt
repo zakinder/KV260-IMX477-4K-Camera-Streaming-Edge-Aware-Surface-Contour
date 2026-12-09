@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2022.1 (win64) Build 3526262 Mon Apr 18 15:48:16 MDT 2022
-| Date         : Mon Dec  7 04:38:20 2026
+| Date         : Mon Dec  7 22:28:09 2026
 | Host         : LAPTOP-I3ECBFK4 running 64-bit major release  (build 9200)
 | Command      : report_utilization -file kv260_video_vfp_0_0_utilization_synth.rpt -pb kv260_video_vfp_0_0_utilization_synth.pb
 | Design       : kv260_video_vfp_0_0
@@ -29,56 +29,56 @@ Table of Contents
 1. CLB Logic
 ------------
 
-+----------------------------+--------+-------+------------+-----------+-------+
-|          Site Type         |  Used  | Fixed | Prohibited | Available | Util% |
-+----------------------------+--------+-------+------------+-----------+-------+
-| CLB LUTs*                  |  60968 |     0 |          0 |    117120 | 52.06 |
-|   LUT as Logic             |  59029 |     0 |          0 |    117120 | 50.40 |
-|   LUT as Memory            |   1939 |     0 |          0 |     57600 |  3.37 |
-|     LUT as Distributed RAM |   1937 |     0 |            |           |       |
-|     LUT as Shift Register  |      2 |     0 |            |           |       |
-| CLB Registers              | 110713 |     0 |          0 |    234240 | 47.26 |
-|   Register as Flip Flop    | 110713 |     0 |          0 |    234240 | 47.26 |
-|   Register as Latch        |      0 |     0 |          0 |    234240 |  0.00 |
-| CARRY8                     |    307 |     0 |          0 |     14640 |  2.10 |
-| F7 Muxes                   |  23556 |     0 |          0 |     58560 | 40.23 |
-| F8 Muxes                   |   9178 |     0 |          0 |     29280 | 31.35 |
-| F9 Muxes                   |      0 |     0 |          0 |     14640 |  0.00 |
-+----------------------------+--------+-------+------------+-----------+-------+
++----------------------------+-------+-------+------------+-----------+-------+
+|          Site Type         |  Used | Fixed | Prohibited | Available | Util% |
++----------------------------+-------+-------+------------+-----------+-------+
+| CLB LUTs*                  | 38052 |     0 |          0 |    117120 | 32.49 |
+|   LUT as Logic             | 37905 |     0 |          0 |    117120 | 32.36 |
+|   LUT as Memory            |   147 |     0 |          0 |     57600 |  0.26 |
+|     LUT as Distributed RAM |   145 |     0 |            |           |       |
+|     LUT as Shift Register  |     2 |     0 |            |           |       |
+| CLB Registers              | 55708 |     0 |          0 |    234240 | 23.78 |
+|   Register as Flip Flop    | 55708 |     0 |          0 |    234240 | 23.78 |
+|   Register as Latch        |     0 |     0 |          0 |    234240 |  0.00 |
+| CARRY8                     |   302 |     0 |          0 |     14640 |  2.06 |
+| F7 Muxes                   | 15687 |     0 |          0 |     58560 | 26.79 |
+| F8 Muxes                   |  4279 |     0 |          0 |     29280 | 14.61 |
+| F9 Muxes                   |     0 |     0 |          0 |     14640 |  0.00 |
++----------------------------+-------+-------+------------+-----------+-------+
 * Warning! The Final LUT count, after physical optimizations and full implementation, is typically lower. Run opt_design after synthesis, if not already completed, for a more realistic count.
 
 
 1.1 Summary of Registers by Type
 --------------------------------
 
-+--------+--------------+-------------+--------------+
-|  Total | Clock Enable | Synchronous | Asynchronous |
-+--------+--------------+-------------+--------------+
-| 0      |            _ |           - |            - |
-| 0      |            _ |           - |          Set |
-| 0      |            _ |           - |        Reset |
-| 0      |            _ |         Set |            - |
-| 0      |            _ |       Reset |            - |
-| 0      |          Yes |           - |            - |
-| 0      |          Yes |           - |          Set |
-| 0      |          Yes |           - |        Reset |
-| 20     |          Yes |         Set |            - |
-| 110693 |          Yes |       Reset |            - |
-+--------+--------------+-------------+--------------+
++-------+--------------+-------------+--------------+
+| Total | Clock Enable | Synchronous | Asynchronous |
++-------+--------------+-------------+--------------+
+| 0     |            _ |           - |            - |
+| 0     |            _ |           - |          Set |
+| 0     |            _ |           - |        Reset |
+| 0     |            _ |         Set |            - |
+| 0     |            _ |       Reset |            - |
+| 0     |          Yes |           - |            - |
+| 0     |          Yes |           - |          Set |
+| 0     |          Yes |           - |        Reset |
+| 12    |          Yes |         Set |            - |
+| 55696 |          Yes |       Reset |            - |
++-------+--------------+-------------+--------------+
 
 
 2. BLOCKRAM
 -----------
 
-+-------------------+------+-------+------------+-----------+--------+
-|     Site Type     | Used | Fixed | Prohibited | Available |  Util% |
-+-------------------+------+-------+------------+-----------+--------+
-| Block RAM Tile    |  541 |     0 |          0 |       144 | 375.69 |
-|   RAMB36/FIFO*    |  541 |     0 |          0 |       144 | 375.69 |
-|     RAMB36E2 only |  541 |       |            |           |        |
-|   RAMB18          |    0 |     0 |          0 |       288 |   0.00 |
-| URAM              |    0 |     0 |          0 |        64 |   0.00 |
-+-------------------+------+-------+------------+-----------+--------+
++-------------------+------+-------+------------+-----------+-------+
+|     Site Type     | Used | Fixed | Prohibited | Available | Util% |
++-------------------+------+-------+------------+-----------+-------+
+| Block RAM Tile    |   81 |     0 |          0 |       144 | 56.25 |
+|   RAMB36/FIFO*    |   81 |     0 |          0 |       144 | 56.25 |
+|     RAMB36E2 only |   81 |       |            |           |       |
+|   RAMB18          |    0 |     0 |          0 |       288 |  0.00 |
+| URAM              |   38 |     0 |          0 |        64 | 59.38 |
++-------------------+------+-------+------------+-----------+-------+
 * Note: Each Block RAM Tile only has one FIFO logic available and therefore can accommodate only one FIFO36E2 or one FIFO18E2. However, if a FIFO18E2 occupies a Block RAM Tile, that tile can still accommodate a RAMB18E2
 
 
@@ -157,27 +157,28 @@ Table of Contents
 8. Primitives
 -------------
 
-+----------+--------+---------------------+
-| Ref Name |  Used  | Functional Category |
-+----------+--------+---------------------+
-| FDRE     | 110693 |            Register |
-| LUT6     |  53254 |                 CLB |
-| MUXF7    |  23556 |                 CLB |
-| MUXF8    |   9178 |                 CLB |
-| LUT5     |   3224 |                 CLB |
-| RAMD64E  |   1872 |                 CLB |
-| LUT4     |   1412 |                 CLB |
-| LUT3     |   1313 |                 CLB |
-| LUT2     |    917 |                 CLB |
-| RAMB36E2 |    541 |            BLOCKRAM |
-| CARRY8   |    307 |                 CLB |
-| LUT1     |    207 |                 CLB |
-| RAMS64E  |     52 |                 CLB |
-| DSP48E2  |     24 |          Arithmetic |
-| FDSE     |     20 |            Register |
-| RAMS32   |     13 |                 CLB |
-| SRL16E   |      2 |                 CLB |
-+----------+--------+---------------------+
++----------+-------+---------------------+
+| Ref Name |  Used | Functional Category |
++----------+-------+---------------------+
+| FDRE     | 55696 |            Register |
+| LUT6     | 34391 |                 CLB |
+| MUXF7    | 15687 |                 CLB |
+| MUXF8    |  4279 |                 CLB |
+| LUT5     |  1644 |                 CLB |
+| LUT4     |  1117 |                 CLB |
+| LUT3     |   854 |                 CLB |
+| LUT2     |   730 |                 CLB |
+| CARRY8   |   302 |                 CLB |
+| LUT1     |   199 |                 CLB |
+| RAMB36E2 |    81 |            BLOCKRAM |
+| RAMD64E  |    80 |                 CLB |
+| RAMS64E  |    52 |                 CLB |
+| URAM288  |    38 |            BLOCKRAM |
+| DSP48E2  |    24 |          Arithmetic |
+| RAMS32   |    13 |                 CLB |
+| FDSE     |    12 |            Register |
+| SRL16E   |     2 |                 CLB |
++----------+-------+---------------------+
 
 
 9. Black Boxes

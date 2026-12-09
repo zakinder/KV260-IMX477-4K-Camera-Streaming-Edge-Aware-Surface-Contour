@@ -1,12 +1,12 @@
-# do sim/run_questa.do {images\PIC4.JPG} {}
+# do sim/run_questa.do {images\PIC4.bmp} {}
 # R:/KV260/simulation_filters/rgb_kmeans_cluster/build/questa
 # QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
 # vmap work R:/KV260/simulation_filters/rgb_kmeans_cluster/build/questa 
 # Modifying modelsim.ini
-# fileec6a850
+# fileec8be10
 # rtl/rgb_cluster_pkg.vhd rtl/rgb_k_range_lut_pkg.vhd rtl/square_root.vhd rtl/dynamic_lut_remap.vhd rtl/rgb_cluster_core.vhd rtl/rgb_kmeans_cluster_engine.vhd rtl/pic2_types.vhd rtl/axis_window5.vhd rtl/axis_surface_pass.vhd rtl/axis_tone_contour.vhd rtl/axis_contour_finish.vhd rtl/surface_palette.vhd rtl/axis_surface_cluster.vhd rtl/pic2_filter_axis.vhd rtl/surface_contour_select.vhd tb/jpeg_reader_pkg.vhd tb/bmp_writer_pkg.vhd tb/tb_image.vhd tb/tb_surface_image.vhd tb/tb_surface_cluster.vhd
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:14 on Dec 07,2026
+# Start time: 21:08:39 on Dec 07,2026
 # vcom -2008 -work work rtl/rgb_cluster_pkg.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -15,10 +15,10 @@
 # -- Compiling package rgb_cluster_pkg
 # -- Compiling package body rgb_cluster_pkg
 # -- Loading package rgb_cluster_pkg
-# End time: 03:50:14 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:39 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:14 on Dec 07,2026
+# Start time: 21:08:39 on Dec 07,2026
 # vcom -2008 -work work rtl/rgb_k_range_lut_pkg.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -26,10 +26,10 @@
 # -- Loading package NUMERIC_STD
 # -- Loading package rgb_cluster_pkg
 # -- Compiling package rgb_k_range_lut_pkg
-# End time: 03:50:14 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:40 on Dec 07,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:14 on Dec 07,2026
+# Start time: 21:08:40 on Dec 07,2026
 # vcom -2008 -work work rtl/square_root.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -37,10 +37,10 @@
 # -- Loading package NUMERIC_STD
 # -- Compiling entity square_root
 # -- Compiling architecture square_root_pipe_rtl of square_root
-# End time: 03:50:14 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:40 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:14 on Dec 07,2026
+# Start time: 21:08:40 on Dec 07,2026
 # vcom -2008 -work work rtl/dynamic_lut_remap.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -50,10 +50,10 @@
 # -- Loading package rgb_k_range_lut_pkg
 # -- Compiling entity dynamic_lut_remap
 # -- Compiling architecture rtl of dynamic_lut_remap
-# End time: 03:50:14 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:40 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:14 on Dec 07,2026
+# Start time: 21:08:40 on Dec 07,2026
 # vcom -2008 -work work rtl/rgb_cluster_core.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -63,10 +63,10 @@
 # -- Compiling entity rgb_cluster_core
 # -- Compiling architecture arch of rgb_cluster_core
 # -- Loading entity square_root
-# End time: 03:50:14 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:40 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:14 on Dec 07,2026
+# Start time: 21:08:40 on Dec 07,2026
 # vcom -2008 -work work rtl/rgb_kmeans_cluster_engine.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -78,10 +78,10 @@
 # -- Compiling architecture arch of rgb_kmeans_cluster_engine
 # -- Loading entity dynamic_lut_remap
 # -- Loading entity rgb_cluster_core
-# End time: 03:50:15 on Dec 07,2026, Elapsed time: 0:00:01
+# End time: 21:08:41 on Dec 07,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:15 on Dec 07,2026
+# Start time: 21:08:41 on Dec 07,2026
 # vcom -2008 -work work rtl/pic2_types.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -90,10 +90,10 @@
 # -- Compiling package pic2_types
 # -- Compiling package body pic2_types
 # -- Loading package pic2_types
-# End time: 03:50:15 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:41 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:15 on Dec 07,2026
+# Start time: 21:08:41 on Dec 07,2026
 # vcom -2008 -work work rtl/axis_window5.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -102,10 +102,10 @@
 # -- Loading package pic2_types
 # -- Compiling entity axis_window5
 # -- Compiling architecture rtl of axis_window5
-# End time: 03:50:15 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:41 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:15 on Dec 07,2026
+# Start time: 21:08:41 on Dec 07,2026
 # vcom -2008 -work work rtl/axis_surface_pass.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -115,10 +115,10 @@
 # -- Compiling architecture rtl of axis_surface_pass
 # -- Loading package pic2_types
 # -- Loading entity axis_window5
-# End time: 03:50:15 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:41 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:15 on Dec 07,2026
+# Start time: 21:08:41 on Dec 07,2026
 # vcom -2008 -work work rtl/axis_tone_contour.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -128,10 +128,10 @@
 # -- Compiling architecture rtl of axis_tone_contour
 # -- Loading package pic2_types
 # -- Loading entity axis_window5
-# End time: 03:50:15 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:41 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:15 on Dec 07,2026
+# Start time: 21:08:42 on Dec 07,2026
 # vcom -2008 -work work rtl/axis_contour_finish.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -141,10 +141,10 @@
 # -- Compiling architecture rtl of axis_contour_finish
 # -- Loading package pic2_types
 # -- Loading entity axis_window5
-# End time: 03:50:15 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:42 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:16 on Dec 07,2026
+# Start time: 21:08:42 on Dec 07,2026
 # vcom -2008 -work work rtl/surface_palette.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -152,10 +152,10 @@
 # -- Loading package NUMERIC_STD
 # -- Compiling entity surface_palette
 # -- Compiling architecture rtl of surface_palette
-# End time: 03:50:16 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:42 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:16 on Dec 07,2026
+# Start time: 21:08:42 on Dec 07,2026
 # vcom -2008 -work work rtl/axis_surface_cluster.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -167,10 +167,10 @@
 # -- Loading entity surface_palette
 # -- Loading package rgb_k_range_lut_pkg
 # -- Loading entity rgb_kmeans_cluster_engine
-# End time: 03:50:16 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:42 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:16 on Dec 07,2026
+# Start time: 21:08:42 on Dec 07,2026
 # vcom -2008 -work work rtl/pic2_filter_axis.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -178,15 +178,17 @@
 # -- Loading package NUMERIC_STD
 # -- Compiling entity pic2_filter_axis
 # -- Compiling architecture rtl of pic2_filter_axis
+# -- Loading package pic2_types
+# -- Loading entity axis_window5
 # -- Loading entity axis_surface_pass
 # -- Loading package rgb_cluster_pkg
 # -- Loading entity axis_surface_cluster
 # -- Loading entity axis_tone_contour
 # -- Loading entity axis_contour_finish
-# End time: 03:50:16 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:42 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:16 on Dec 07,2026
+# Start time: 21:08:43 on Dec 07,2026
 # vcom -2008 -work work rtl/surface_contour_select.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -195,10 +197,10 @@
 # -- Compiling entity surface_contour_select
 # -- Compiling architecture rtl of surface_contour_select
 # -- Loading entity pic2_filter_axis
-# End time: 03:50:16 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:43 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:16 on Dec 07,2026
+# Start time: 21:08:43 on Dec 07,2026
 # vcom -2008 -work work tb/jpeg_reader_pkg.vhd 
 # -- Loading package STANDARD
 # -- Loading package MATH_REAL
@@ -209,10 +211,10 @@
 # -- Compiling package jpeg_reader_pkg
 # -- Compiling package body jpeg_reader_pkg
 # -- Loading package jpeg_reader_pkg
-# End time: 03:50:16 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:43 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:16 on Dec 07,2026
+# Start time: 21:08:43 on Dec 07,2026
 # vcom -2008 -work work tb/bmp_writer_pkg.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -224,10 +226,10 @@
 # -- Compiling package bmp_writer_pkg
 # -- Compiling package body bmp_writer_pkg
 # -- Loading package bmp_writer_pkg
-# End time: 03:50:16 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:43 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:16 on Dec 07,2026
+# Start time: 21:08:43 on Dec 07,2026
 # vcom -2008 -work work tb/tb_image.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -243,10 +245,10 @@
 # -- Loading package rgb_k_range_lut_pkg
 # -- Loading entity rgb_kmeans_cluster_engine
 # -- Loading package ENV
-# End time: 03:50:17 on Dec 07,2026, Elapsed time: 0:00:01
+# End time: 21:08:44 on Dec 07,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:17 on Dec 07,2026
+# Start time: 21:08:44 on Dec 07,2026
 # vcom -2008 -work work tb/tb_surface_image.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -260,10 +262,10 @@
 # -- Compiling architecture bench of tb_surface_image
 # -- Loading entity surface_contour_select
 # -- Loading package ENV
-# End time: 03:50:17 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:44 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
-# Start time: 03:50:17 on Dec 07,2026
+# Start time: 21:08:44 on Dec 07,2026
 # vcom -2008 -work work tb/tb_surface_cluster.vhd 
 # -- Loading package STANDARD
 # -- Loading package TEXTIO
@@ -274,14 +276,15 @@
 # -- Loading package rgb_cluster_pkg
 # -- Loading entity axis_surface_cluster
 # -- Loading package ENV
-# End time: 03:50:17 on Dec 07,2026, Elapsed time: 0:00:00
+# End time: 21:08:44 on Dec 07,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # images/PIC1.JPG
-# images\PIC4.JPG
+# images\PIC4.bmp
+# 1
 # results/PIC4_filtered.bmp
 # tb_surface_image
-# vsim -onfinish stop -voptargs="+acc" work.tb_surface_image -gG_GAPS=false -gG_WIDTH=2048 -gG_INPUT=images\PIC4.JPG -gG_HEIGHT=1152 -gG_OUTPUT=results/PIC4_filtered.bmp 
-# Start time: 03:50:17 on Dec 07,2026
+# vsim -onfinish stop -voptargs="+acc" work.tb_surface_image -gG_EXACT_FILL=true -gG_GAPS=false -gG_WIDTH=2048 -gG_INPUT=images\PIC4.bmp -gG_HEIGHT=1152 -gG_OUTPUT=results/PIC4_filtered.bmp 
+# Start time: 21:08:44 on Dec 07,2026
 # ** Note: (vsim-3812) Design is being optimized...
 # ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility.
 # Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
@@ -316,12 +319,12 @@
 # Loading work.surface_contour_select(rtl)#1
 # Loading work.rgb_cluster_pkg(body)
 # Loading work.pic2_filter_axis(rtl)#1
+# Loading work.axis_window5(rtl)#1
 # Loading work.axis_surface_pass(rtl)#1
-# Loading work.axis_window5(rtl)#2
 # Loading work.axis_surface_pass(rtl)#2
 # Loading work.axis_window5(rtl)#3
 # Loading work.axis_surface_pass(rtl)#3
-# Loading work.axis_window5(rtl)#1
+# Loading work.axis_window5(rtl)#2
 # Loading work.rgb_k_range_lut_pkg
 # Loading work.axis_surface_cluster(rtl)#1
 # Loading work.surface_palette(rtl)#1
@@ -338,8 +341,7 @@
 # Therefore, simulation behavior may occur that is not in compliance with
 # the VHDL standard as the initial values come from the base signal /tb_surface_image/dut/core/cluster/dst.ycnt.
 # 2
-# ** Note: JPEG decoded: images\PIC4.JPG (2048 x 1152)
-#    Time: 0 ns  Iteration: 0  Instance: /tb_surface_image
+# 1796695727775
 # ** Warning: NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0
 #    Time: 0 ns  Iteration: 0  Region: /tb_surface_image/dut/core/antialias/gen_unpack(24)
 # ** Warning: NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0
@@ -640,6 +642,12 @@
 #    Time: 0 ns  Iteration: 0  Region: /tb_surface_image/dut/core/finish_pixel/gen_unpack(0)
 # ** Warning: NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0
 #    Time: 0 ns  Iteration: 0  Region: /tb_surface_image/dut/core/finish_pixel/gen_unpack(0)
+# ** Warning: NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0
+#    Time: 0 ns  Iteration: 0  Instance: /tb_surface_image/dut/core/cluster/builder
+# ** Warning: NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0
+#    Time: 0 ns  Iteration: 0  Instance: /tb_surface_image/dut/core/cluster/builder
+# ** Warning: NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0
+#    Time: 0 ns  Iteration: 0  Instance: /tb_surface_image/dut/core/cluster/builder
 # ** Warning: NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0
 #    Time: 0 ns  Iteration: 0  Region: /tb_surface_image/dut/core/gen_surfaces(2)/surfaces/gen_unpack(24)
 # ** Warning: NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0
@@ -1092,8 +1100,13 @@
 #    Time: 0 ns  Iteration: 0  Region: /tb_surface_image/dut/core/gen_surfaces(0)/surfaces/gen_unpack(0)
 # ** Warning: NUMERIC_STD.">": metavalue detected, returning FALSE
 #    Time: 0 ns  Iteration: 0  Instance: /tb_surface_image/dut
+# 1796695728960
 # Break in Process line__51 at tb/tb_surface_image.vhd line 74
 # Stopped at tb/tb_surface_image.vhd line 74
+# Image loading (including fixture write on JPEG runs): 1185 ms
+# RTL simulation and output: 6040398 ms
 # PASS: results/PIC4_filtered.bmp
-# End time: 04:21:46 on Dec 07,2026, Elapsed time: 0:31:29
-# Errors: 0, Warnings: 379
+# End time: 22:49:29 on Dec 07,2026, Elapsed time: 1:40:45
+# Errors: 0, Warnings: 382
+ Errors: 0, Warnings: 382
+ 382

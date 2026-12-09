@@ -312,8 +312,8 @@ BEGIN
       C_oVideo_TDATA_WIDTH => 32,
       C_oVideo_START_COUNT => 32,
       C_iVideo_TDATA_WIDTH => 32,
-      FRAME_WIDTH => 4096,
-      FRAME_HEIGHT => 3040,
+      FRAME_WIDTH => 2048,
+      FRAME_HEIGHT => 1152,
       FRAME_PIXEL_DEPTH => 10
     )
     PORT MAP (

@@ -1,7 +1,7 @@
 --Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------
 --Tool Version: Vivado v.2022.1 (win64) Build 3526262 Mon Apr 18 15:48:16 MDT 2022
---Date        : Mon Dec  7 03:36:34 2026
+--Date        : Mon Dec  7 21:48:27 2026
 --Host        : LAPTOP-I3ECBFK4 running 64-bit major release  (build 9200)
 --Command     : generate_target kv260_video.bd
 --Design      : kv260_video
@@ -70,6 +70,17 @@ entity RX_VIDEO_imp_QQ232Y is
     o1video_tready : in STD_LOGIC;
     o1video_tuser : out STD_LOGIC_VECTOR ( 0 to 0 );
     o1video_tvalid : out STD_LOGIC;
+    pairs_tdata : in STD_LOGIC_VECTOR ( 63 downto 0 );
+    pairs_tlast : in STD_LOGIC;
+    pairs_tready : out STD_LOGIC;
+    pairs_tuser : in STD_LOGIC_VECTOR ( 0 to 0 );
+    pairs_tvalid : in STD_LOGIC;
+    raw_tdata : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    raw_tkeep : out STD_LOGIC_VECTOR ( 3 downto 0 );
+    raw_tlast : out STD_LOGIC;
+    raw_tready : in STD_LOGIC;
+    raw_tuser : out STD_LOGIC_VECTOR ( 0 to 0 );
+    raw_tvalid : out STD_LOGIC;
     s_axi_CTRL1_araddr : in STD_LOGIC_VECTOR ( 39 downto 0 );
     s_axi_CTRL1_arready : out STD_LOGIC_VECTOR ( 0 to 0 );
     s_axi_CTRL1_arvalid : in STD_LOGIC_VECTOR ( 0 to 0 );
@@ -310,6 +321,29 @@ architecture STRUCTURE of RX_VIDEO_imp_QQ232Y is
     m_axis_video_TDEST : out STD_LOGIC_VECTOR ( 0 to 0 )
   );
   end component kv260_video_v_demosaic_1_0;
+  component kv260_video_rev3_pair_split_0_0 is
+  port (
+    aclk : in STD_LOGIC;
+    aresetn : in STD_LOGIC;
+    s_axis_tdata : in STD_LOGIC_VECTOR ( 63 downto 0 );
+    s_axis_tuser : in STD_LOGIC;
+    s_axis_tlast : in STD_LOGIC;
+    s_axis_tvalid : in STD_LOGIC;
+    s_axis_tready : out STD_LOGIC;
+    camera_tdata : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    camera_tkeep : out STD_LOGIC_VECTOR ( 3 downto 0 );
+    camera_tstrb : out STD_LOGIC_VECTOR ( 3 downto 0 );
+    camera_tuser : out STD_LOGIC;
+    camera_tlast : out STD_LOGIC;
+    camera_tvalid : out STD_LOGIC;
+    camera_tready : in STD_LOGIC;
+    baseline_tdata : out STD_LOGIC_VECTOR ( 23 downto 0 );
+    baseline_tuser : out STD_LOGIC;
+    baseline_tlast : out STD_LOGIC;
+    baseline_tvalid : out STD_LOGIC;
+    baseline_tready : in STD_LOGIC
+  );
+  end component kv260_video_rev3_pair_split_0_0;
   component kv260_video_vfp_0_0 is
   port (
     vfpconfig_aclk : in STD_LOGIC;
@@ -459,6 +493,11 @@ architecture STRUCTURE of RX_VIDEO_imp_QQ232Y is
   signal mipi_phy_if_1_CLK_P : STD_LOGIC;
   signal mipi_phy_if_1_DATA_N : STD_LOGIC_VECTOR ( 1 downto 0 );
   signal mipi_phy_if_1_DATA_P : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal pairs_1_TDATA : STD_LOGIC_VECTOR ( 63 downto 0 );
+  signal pairs_1_TLAST : STD_LOGIC;
+  signal pairs_1_TREADY : STD_LOGIC;
+  signal pairs_1_TUSER : STD_LOGIC_VECTOR ( 0 to 0 );
+  signal pairs_1_TVALID : STD_LOGIC;
   signal ps8_0_axi_periph_M03_AXI_ARADDR : STD_LOGIC_VECTOR ( 39 downto 0 );
   signal ps8_0_axi_periph_M03_AXI_ARREADY : STD_LOGIC;
   signal ps8_0_axi_periph_M03_AXI_ARVALID : STD_LOGIC_VECTOR ( 0 to 0 );
@@ -495,12 +534,23 @@ architecture STRUCTURE of RX_VIDEO_imp_QQ232Y is
   signal ps8_0_axi_periph_M06_AXI_WREADY : STD_LOGIC;
   signal ps8_0_axi_periph_M06_AXI_WSTRB : STD_LOGIC_VECTOR ( 3 downto 0 );
   signal ps8_0_axi_periph_M06_AXI_WVALID : STD_LOGIC_VECTOR ( 0 to 0 );
+  signal rev3_pair_split_0_baseline_TDATA : STD_LOGIC_VECTOR ( 23 downto 0 );
+  signal rev3_pair_split_0_baseline_TLAST : STD_LOGIC;
+  signal rev3_pair_split_0_baseline_TREADY : STD_LOGIC;
+  signal rev3_pair_split_0_baseline_TUSER : STD_LOGIC;
+  signal rev3_pair_split_0_baseline_TVALID : STD_LOGIC;
+  signal rev3_pair_split_0_camera_TDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal rev3_pair_split_0_camera_TKEEP : STD_LOGIC_VECTOR ( 3 downto 0 );
+  signal rev3_pair_split_0_camera_TLAST : STD_LOGIC;
+  signal rev3_pair_split_0_camera_TREADY : STD_LOGIC;
+  signal rev3_pair_split_0_camera_TSTRB : STD_LOGIC_VECTOR ( 3 downto 0 );
+  signal rev3_pair_split_0_camera_TUSER : STD_LOGIC;
+  signal rev3_pair_split_0_camera_TVALID : STD_LOGIC;
   signal rst_ps8_0_249M_peripheral_aresetn : STD_LOGIC;
   signal v_demosaic_0_m_axis_video_TDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
   signal v_demosaic_0_m_axis_video_TKEEP : STD_LOGIC_VECTOR ( 3 downto 0 );
   signal v_demosaic_0_m_axis_video_TLAST : STD_LOGIC_VECTOR ( 0 to 0 );
   signal v_demosaic_0_m_axis_video_TREADY : STD_LOGIC;
-  signal v_demosaic_0_m_axis_video_TSTRB : STD_LOGIC_VECTOR ( 3 downto 0 );
   signal v_demosaic_0_m_axis_video_TUSER : STD_LOGIC_VECTOR ( 0 to 0 );
   signal v_demosaic_0_m_axis_video_TVALID : STD_LOGIC;
   signal v_demosaic_1_m_axis_video_TDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
@@ -548,10 +598,10 @@ architecture STRUCTURE of RX_VIDEO_imp_QQ232Y is
   signal NLW_v_demosaic_0_interrupt_UNCONNECTED : STD_LOGIC;
   signal NLW_v_demosaic_0_m_axis_video_TDEST_UNCONNECTED : STD_LOGIC_VECTOR ( 0 to 0 );
   signal NLW_v_demosaic_0_m_axis_video_TID_UNCONNECTED : STD_LOGIC_VECTOR ( 0 to 0 );
+  signal NLW_v_demosaic_0_m_axis_video_TSTRB_UNCONNECTED : STD_LOGIC_VECTOR ( 3 downto 0 );
   signal NLW_v_demosaic_1_interrupt_UNCONNECTED : STD_LOGIC;
   signal NLW_v_demosaic_1_m_axis_video_TDEST_UNCONNECTED : STD_LOGIC_VECTOR ( 0 to 0 );
   signal NLW_v_demosaic_1_m_axis_video_TID_UNCONNECTED : STD_LOGIC_VECTOR ( 0 to 0 );
-  signal NLW_vfp_0_baseline_tready_UNCONNECTED : STD_LOGIC;
   signal NLW_vfp_0_o1video_tstrb_UNCONNECTED : STD_LOGIC_VECTOR ( 2 downto 0 );
   signal NLW_vfp_0_ovideo_tstrb_UNCONNECTED : STD_LOGIC_VECTOR ( 2 downto 0 );
 begin
@@ -617,6 +667,11 @@ begin
   o1video_tlast <= vfp_0_o1video_TLAST;
   o1video_tuser(0) <= vfp_0_o1video_TUSER;
   o1video_tvalid <= vfp_0_o1video_TVALID;
+  pairs_1_TDATA(63 downto 0) <= pairs_tdata(63 downto 0);
+  pairs_1_TLAST <= pairs_tlast;
+  pairs_1_TUSER(0) <= pairs_tuser(0);
+  pairs_1_TVALID <= pairs_tvalid;
+  pairs_tready <= pairs_1_TREADY;
   ps8_0_axi_periph_M03_AXI_ARADDR(39 downto 0) <= s_axi_CTRL_araddr(39 downto 0);
   ps8_0_axi_periph_M03_AXI_ARVALID(0) <= s_axi_CTRL_arvalid(0);
   ps8_0_axi_periph_M03_AXI_AWADDR(39 downto 0) <= s_axi_CTRL_awaddr(39 downto 0);
@@ -637,6 +692,11 @@ begin
   ps8_0_axi_periph_M06_AXI_WDATA(31 downto 0) <= vfpconfig_wdata(31 downto 0);
   ps8_0_axi_periph_M06_AXI_WSTRB(3 downto 0) <= vfpconfig_wstrb(3 downto 0);
   ps8_0_axi_periph_M06_AXI_WVALID(0) <= vfpconfig_wvalid(0);
+  raw_tdata(31 downto 0) <= v_demosaic_0_m_axis_video_TDATA(31 downto 0);
+  raw_tkeep(3 downto 0) <= v_demosaic_0_m_axis_video_TKEEP(3 downto 0);
+  raw_tlast <= v_demosaic_0_m_axis_video_TLAST(0);
+  raw_tuser(0) <= v_demosaic_0_m_axis_video_TUSER(0);
+  raw_tvalid <= v_demosaic_0_m_axis_video_TVALID;
   rst_ps8_0_249M_peripheral_aresetn <= aresetn;
   s_axi_CTRL1_arready(0) <= Conn4_ARREADY;
   s_axi_CTRL1_awready(0) <= Conn4_AWREADY;
@@ -654,6 +714,7 @@ begin
   s_axi_CTRL_rresp(1 downto 0) <= ps8_0_axi_periph_M03_AXI_RRESP(1 downto 0);
   s_axi_CTRL_rvalid(0) <= ps8_0_axi_periph_M03_AXI_RVALID;
   s_axi_CTRL_wready(0) <= ps8_0_axi_periph_M03_AXI_WREADY;
+  v_demosaic_0_m_axis_video_TREADY <= raw_tready;
   vfp_0_o1video_TREADY <= o1video_tready;
   vfp_0_ovideo_TREADY <= m_axis_video_tready;
   vfpconfig_arready(0) <= ps8_0_axi_periph_M06_AXI_ARREADY;
@@ -761,6 +822,28 @@ mipi_csi2_rx_subsyst_1: component kv260_video_mipi_csi2_rx_subsyst_1_0
       video_out_tuser(0) => mipi_csi2_rx_subsyst_1_video_out_TUSER(0),
       video_out_tvalid => mipi_csi2_rx_subsyst_1_video_out_TVALID
     );
+rev3_pair_split_0: component kv260_video_rev3_pair_split_0_0
+     port map (
+      aclk => zynq_ultra_ps_e_0_pl_clk0,
+      aresetn => rst_ps8_0_249M_peripheral_aresetn,
+      baseline_tdata(23 downto 0) => rev3_pair_split_0_baseline_TDATA(23 downto 0),
+      baseline_tlast => rev3_pair_split_0_baseline_TLAST,
+      baseline_tready => rev3_pair_split_0_baseline_TREADY,
+      baseline_tuser => rev3_pair_split_0_baseline_TUSER,
+      baseline_tvalid => rev3_pair_split_0_baseline_TVALID,
+      camera_tdata(31 downto 0) => rev3_pair_split_0_camera_TDATA(31 downto 0),
+      camera_tkeep(3 downto 0) => rev3_pair_split_0_camera_TKEEP(3 downto 0),
+      camera_tlast => rev3_pair_split_0_camera_TLAST,
+      camera_tready => rev3_pair_split_0_camera_TREADY,
+      camera_tstrb(3 downto 0) => rev3_pair_split_0_camera_TSTRB(3 downto 0),
+      camera_tuser => rev3_pair_split_0_camera_TUSER,
+      camera_tvalid => rev3_pair_split_0_camera_TVALID,
+      s_axis_tdata(63 downto 0) => pairs_1_TDATA(63 downto 0),
+      s_axis_tlast => pairs_1_TLAST,
+      s_axis_tready => pairs_1_TREADY,
+      s_axis_tuser => pairs_1_TUSER(0),
+      s_axis_tvalid => pairs_1_TVALID
+    );
 v_demosaic_0: component kv260_video_v_demosaic_0_0
      port map (
       ap_clk => zynq_ultra_ps_e_0_pl_clk0,
@@ -772,7 +855,7 @@ v_demosaic_0: component kv260_video_v_demosaic_0_0
       m_axis_video_TKEEP(3 downto 0) => v_demosaic_0_m_axis_video_TKEEP(3 downto 0),
       m_axis_video_TLAST(0) => v_demosaic_0_m_axis_video_TLAST(0),
       m_axis_video_TREADY => v_demosaic_0_m_axis_video_TREADY,
-      m_axis_video_TSTRB(3 downto 0) => v_demosaic_0_m_axis_video_TSTRB(3 downto 0),
+      m_axis_video_TSTRB(3 downto 0) => NLW_v_demosaic_0_m_axis_video_TSTRB_UNCONNECTED(3 downto 0),
       m_axis_video_TUSER(0) => v_demosaic_0_m_axis_video_TUSER(0),
       m_axis_video_TVALID => v_demosaic_0_m_axis_video_TVALID,
       s_axi_CTRL_ARADDR(5 downto 0) => ps8_0_axi_periph_M03_AXI_ARADDR(5 downto 0),
@@ -845,22 +928,22 @@ v_demosaic_1: component kv260_video_v_demosaic_1_0
     );
 vfp_0: component kv260_video_vfp_0_0
      port map (
-      baseline_tdata(23 downto 0) => B"000000000000000000000000",
-      baseline_tlast => '0',
-      baseline_tready => NLW_vfp_0_baseline_tready_UNCONNECTED,
-      baseline_tuser => '0',
-      baseline_tvalid => '0',
+      baseline_tdata(23 downto 0) => rev3_pair_split_0_baseline_TDATA(23 downto 0),
+      baseline_tlast => rev3_pair_split_0_baseline_TLAST,
+      baseline_tready => rev3_pair_split_0_baseline_TREADY,
+      baseline_tuser => rev3_pair_split_0_baseline_TUSER,
+      baseline_tvalid => rev3_pair_split_0_baseline_TVALID,
       crd_x(15 downto 0) => vfp_0_cord_x(15 downto 0),
       crd_y(15 downto 0) => vfp_0_cord_y(15 downto 0),
       ivideo_aclk => zynq_ultra_ps_e_0_pl_clk0,
       ivideo_aresetn => rst_ps8_0_249M_peripheral_aresetn,
-      ivideo_tdata(31 downto 0) => v_demosaic_0_m_axis_video_TDATA(31 downto 0),
-      ivideo_tkeep(3 downto 0) => v_demosaic_0_m_axis_video_TKEEP(3 downto 0),
-      ivideo_tlast => v_demosaic_0_m_axis_video_TLAST(0),
-      ivideo_tready => v_demosaic_0_m_axis_video_TREADY,
-      ivideo_tstrb(3 downto 0) => v_demosaic_0_m_axis_video_TSTRB(3 downto 0),
-      ivideo_tuser => v_demosaic_0_m_axis_video_TUSER(0),
-      ivideo_tvalid => v_demosaic_0_m_axis_video_TVALID,
+      ivideo_tdata(31 downto 0) => rev3_pair_split_0_camera_TDATA(31 downto 0),
+      ivideo_tkeep(3 downto 0) => rev3_pair_split_0_camera_TKEEP(3 downto 0),
+      ivideo_tlast => rev3_pair_split_0_camera_TLAST,
+      ivideo_tready => rev3_pair_split_0_camera_TREADY,
+      ivideo_tstrb(3 downto 0) => rev3_pair_split_0_camera_TSTRB(3 downto 0),
+      ivideo_tuser => rev3_pair_split_0_camera_TUSER,
+      ivideo_tvalid => rev3_pair_split_0_camera_TVALID,
       o1video_aclk => zynq_ultra_ps_e_0_pl_clk0,
       o1video_aresetn => rst_ps8_0_249M_peripheral_aresetn,
       o1video_tdata(23 downto 0) => vfp_0_o1video_TDATA(23 downto 0),
@@ -1280,6 +1363,33 @@ entity V_DMA_imp_18YRF98 is
     S_AXI_LITE_wvalid : in STD_LOGIC;
     aclk : in STD_LOGIC;
     aresetn : in STD_LOGIC;
+    pairs_tdata : out STD_LOGIC_VECTOR ( 63 downto 0 );
+    pairs_tlast : out STD_LOGIC;
+    pairs_tready : in STD_LOGIC;
+    pairs_tuser : out STD_LOGIC_VECTOR ( 0 to 0 );
+    pairs_tvalid : out STD_LOGIC;
+    raw_tdata : in STD_LOGIC_VECTOR ( 31 downto 0 );
+    raw_tkeep : in STD_LOGIC_VECTOR ( 3 downto 0 );
+    raw_tlast : in STD_LOGIC;
+    raw_tready : out STD_LOGIC;
+    raw_tuser : in STD_LOGIC_VECTOR ( 0 to 0 );
+    raw_tvalid : in STD_LOGIC;
+    rev3_ctrl_araddr : in STD_LOGIC_VECTOR ( 39 downto 0 );
+    rev3_ctrl_arready : out STD_LOGIC;
+    rev3_ctrl_arvalid : in STD_LOGIC;
+    rev3_ctrl_awaddr : in STD_LOGIC_VECTOR ( 39 downto 0 );
+    rev3_ctrl_awready : out STD_LOGIC;
+    rev3_ctrl_awvalid : in STD_LOGIC;
+    rev3_ctrl_bready : in STD_LOGIC;
+    rev3_ctrl_bresp : out STD_LOGIC_VECTOR ( 1 downto 0 );
+    rev3_ctrl_bvalid : out STD_LOGIC;
+    rev3_ctrl_rdata : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    rev3_ctrl_rready : in STD_LOGIC;
+    rev3_ctrl_rresp : out STD_LOGIC_VECTOR ( 1 downto 0 );
+    rev3_ctrl_rvalid : out STD_LOGIC;
+    rev3_ctrl_wdata : in STD_LOGIC_VECTOR ( 31 downto 0 );
+    rev3_ctrl_wready : out STD_LOGIC;
+    rev3_ctrl_wvalid : in STD_LOGIC;
     s2mm_introut : out STD_LOGIC
   );
 end V_DMA_imp_18YRF98;
@@ -1340,6 +1450,39 @@ architecture STRUCTURE of V_DMA_imp_18YRF98 is
     S02_AXI_bresp : out STD_LOGIC_VECTOR ( 1 downto 0 );
     S02_AXI_bvalid : out STD_LOGIC;
     S02_AXI_bready : in STD_LOGIC;
+    S03_AXI_awaddr : in STD_LOGIC_VECTOR ( 31 downto 0 );
+    S03_AXI_awlen : in STD_LOGIC_VECTOR ( 7 downto 0 );
+    S03_AXI_awsize : in STD_LOGIC_VECTOR ( 2 downto 0 );
+    S03_AXI_awburst : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    S03_AXI_awlock : in STD_LOGIC_VECTOR ( 0 to 0 );
+    S03_AXI_awcache : in STD_LOGIC_VECTOR ( 3 downto 0 );
+    S03_AXI_awprot : in STD_LOGIC_VECTOR ( 2 downto 0 );
+    S03_AXI_awqos : in STD_LOGIC_VECTOR ( 3 downto 0 );
+    S03_AXI_awvalid : in STD_LOGIC;
+    S03_AXI_awready : out STD_LOGIC;
+    S03_AXI_wdata : in STD_LOGIC_VECTOR ( 63 downto 0 );
+    S03_AXI_wstrb : in STD_LOGIC_VECTOR ( 7 downto 0 );
+    S03_AXI_wlast : in STD_LOGIC;
+    S03_AXI_wvalid : in STD_LOGIC;
+    S03_AXI_wready : out STD_LOGIC;
+    S03_AXI_bresp : out STD_LOGIC_VECTOR ( 1 downto 0 );
+    S03_AXI_bvalid : out STD_LOGIC;
+    S03_AXI_bready : in STD_LOGIC;
+    S04_AXI_araddr : in STD_LOGIC_VECTOR ( 31 downto 0 );
+    S04_AXI_arlen : in STD_LOGIC_VECTOR ( 7 downto 0 );
+    S04_AXI_arsize : in STD_LOGIC_VECTOR ( 2 downto 0 );
+    S04_AXI_arburst : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    S04_AXI_arlock : in STD_LOGIC_VECTOR ( 0 to 0 );
+    S04_AXI_arcache : in STD_LOGIC_VECTOR ( 3 downto 0 );
+    S04_AXI_arprot : in STD_LOGIC_VECTOR ( 2 downto 0 );
+    S04_AXI_arqos : in STD_LOGIC_VECTOR ( 3 downto 0 );
+    S04_AXI_arvalid : in STD_LOGIC;
+    S04_AXI_arready : out STD_LOGIC;
+    S04_AXI_rdata : out STD_LOGIC_VECTOR ( 63 downto 0 );
+    S04_AXI_rresp : out STD_LOGIC_VECTOR ( 1 downto 0 );
+    S04_AXI_rlast : out STD_LOGIC;
+    S04_AXI_rvalid : out STD_LOGIC;
+    S04_AXI_rready : in STD_LOGIC;
     M00_AXI_awaddr : out STD_LOGIC_VECTOR ( 48 downto 0 );
     M00_AXI_awlen : out STD_LOGIC_VECTOR ( 7 downto 0 );
     M00_AXI_awsize : out STD_LOGIC_VECTOR ( 2 downto 0 );
@@ -1494,6 +1637,77 @@ architecture STRUCTURE of V_DMA_imp_18YRF98 is
     s2mm_introut : out STD_LOGIC
   );
   end component kv260_video_axi_vdma_1_0;
+  component kv260_video_zz_rev3_dma_0 is
+  port (
+    s_axi_lite_aclk : in STD_LOGIC;
+    m_axi_mm2s_aclk : in STD_LOGIC;
+    m_axis_mm2s_aclk : in STD_LOGIC;
+    m_axi_s2mm_aclk : in STD_LOGIC;
+    s_axis_s2mm_aclk : in STD_LOGIC;
+    axi_resetn : in STD_LOGIC;
+    s_axi_lite_awvalid : in STD_LOGIC;
+    s_axi_lite_awready : out STD_LOGIC;
+    s_axi_lite_awaddr : in STD_LOGIC_VECTOR ( 8 downto 0 );
+    s_axi_lite_wvalid : in STD_LOGIC;
+    s_axi_lite_wready : out STD_LOGIC;
+    s_axi_lite_wdata : in STD_LOGIC_VECTOR ( 31 downto 0 );
+    s_axi_lite_bresp : out STD_LOGIC_VECTOR ( 1 downto 0 );
+    s_axi_lite_bvalid : out STD_LOGIC;
+    s_axi_lite_bready : in STD_LOGIC;
+    s_axi_lite_arvalid : in STD_LOGIC;
+    s_axi_lite_arready : out STD_LOGIC;
+    s_axi_lite_araddr : in STD_LOGIC_VECTOR ( 8 downto 0 );
+    s_axi_lite_rvalid : out STD_LOGIC;
+    s_axi_lite_rready : in STD_LOGIC;
+    s_axi_lite_rdata : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    s_axi_lite_rresp : out STD_LOGIC_VECTOR ( 1 downto 0 );
+    mm2s_frame_ptr_out : out STD_LOGIC_VECTOR ( 5 downto 0 );
+    s2mm_frame_ptr_out : out STD_LOGIC_VECTOR ( 5 downto 0 );
+    m_axi_mm2s_araddr : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    m_axi_mm2s_arlen : out STD_LOGIC_VECTOR ( 7 downto 0 );
+    m_axi_mm2s_arsize : out STD_LOGIC_VECTOR ( 2 downto 0 );
+    m_axi_mm2s_arburst : out STD_LOGIC_VECTOR ( 1 downto 0 );
+    m_axi_mm2s_arprot : out STD_LOGIC_VECTOR ( 2 downto 0 );
+    m_axi_mm2s_arcache : out STD_LOGIC_VECTOR ( 3 downto 0 );
+    m_axi_mm2s_arvalid : out STD_LOGIC;
+    m_axi_mm2s_arready : in STD_LOGIC;
+    m_axi_mm2s_rdata : in STD_LOGIC_VECTOR ( 63 downto 0 );
+    m_axi_mm2s_rresp : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    m_axi_mm2s_rlast : in STD_LOGIC;
+    m_axi_mm2s_rvalid : in STD_LOGIC;
+    m_axi_mm2s_rready : out STD_LOGIC;
+    m_axis_mm2s_tdata : out STD_LOGIC_VECTOR ( 63 downto 0 );
+    m_axis_mm2s_tkeep : out STD_LOGIC_VECTOR ( 7 downto 0 );
+    m_axis_mm2s_tuser : out STD_LOGIC_VECTOR ( 0 to 0 );
+    m_axis_mm2s_tvalid : out STD_LOGIC;
+    m_axis_mm2s_tready : in STD_LOGIC;
+    m_axis_mm2s_tlast : out STD_LOGIC;
+    m_axi_s2mm_awaddr : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    m_axi_s2mm_awlen : out STD_LOGIC_VECTOR ( 7 downto 0 );
+    m_axi_s2mm_awsize : out STD_LOGIC_VECTOR ( 2 downto 0 );
+    m_axi_s2mm_awburst : out STD_LOGIC_VECTOR ( 1 downto 0 );
+    m_axi_s2mm_awprot : out STD_LOGIC_VECTOR ( 2 downto 0 );
+    m_axi_s2mm_awcache : out STD_LOGIC_VECTOR ( 3 downto 0 );
+    m_axi_s2mm_awvalid : out STD_LOGIC;
+    m_axi_s2mm_awready : in STD_LOGIC;
+    m_axi_s2mm_wdata : out STD_LOGIC_VECTOR ( 63 downto 0 );
+    m_axi_s2mm_wstrb : out STD_LOGIC_VECTOR ( 7 downto 0 );
+    m_axi_s2mm_wlast : out STD_LOGIC;
+    m_axi_s2mm_wvalid : out STD_LOGIC;
+    m_axi_s2mm_wready : in STD_LOGIC;
+    m_axi_s2mm_bresp : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    m_axi_s2mm_bvalid : in STD_LOGIC;
+    m_axi_s2mm_bready : out STD_LOGIC;
+    s_axis_s2mm_tdata : in STD_LOGIC_VECTOR ( 31 downto 0 );
+    s_axis_s2mm_tkeep : in STD_LOGIC_VECTOR ( 3 downto 0 );
+    s_axis_s2mm_tuser : in STD_LOGIC_VECTOR ( 0 to 0 );
+    s_axis_s2mm_tvalid : in STD_LOGIC;
+    s_axis_s2mm_tready : out STD_LOGIC;
+    s_axis_s2mm_tlast : in STD_LOGIC;
+    mm2s_introut : out STD_LOGIC;
+    s2mm_introut : out STD_LOGIC
+  );
+  end component kv260_video_zz_rev3_dma_0;
   signal S_AXIS_S2MM1_1_TDATA : STD_LOGIC_VECTOR ( 23 downto 0 );
   signal S_AXIS_S2MM1_1_TKEEP : STD_LOGIC_VECTOR ( 2 downto 0 );
   signal S_AXIS_S2MM1_1_TLAST : STD_LOGIC;
@@ -1622,14 +1836,75 @@ architecture STRUCTURE of V_DMA_imp_18YRF98 is
   signal ps8_0_axi_periph_M01_AXI_WDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
   signal ps8_0_axi_periph_M01_AXI_WREADY : STD_LOGIC;
   signal ps8_0_axi_periph_M01_AXI_WVALID : STD_LOGIC;
+  signal raw_1_TDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal raw_1_TKEEP : STD_LOGIC_VECTOR ( 3 downto 0 );
+  signal raw_1_TLAST : STD_LOGIC;
+  signal raw_1_TREADY : STD_LOGIC;
+  signal raw_1_TUSER : STD_LOGIC_VECTOR ( 0 to 0 );
+  signal raw_1_TVALID : STD_LOGIC;
+  signal rev3_ctrl_1_ARADDR : STD_LOGIC_VECTOR ( 39 downto 0 );
+  signal rev3_ctrl_1_ARREADY : STD_LOGIC;
+  signal rev3_ctrl_1_ARVALID : STD_LOGIC;
+  signal rev3_ctrl_1_AWADDR : STD_LOGIC_VECTOR ( 39 downto 0 );
+  signal rev3_ctrl_1_AWREADY : STD_LOGIC;
+  signal rev3_ctrl_1_AWVALID : STD_LOGIC;
+  signal rev3_ctrl_1_BREADY : STD_LOGIC;
+  signal rev3_ctrl_1_BRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal rev3_ctrl_1_BVALID : STD_LOGIC;
+  signal rev3_ctrl_1_RDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal rev3_ctrl_1_RREADY : STD_LOGIC;
+  signal rev3_ctrl_1_RRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal rev3_ctrl_1_RVALID : STD_LOGIC;
+  signal rev3_ctrl_1_WDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal rev3_ctrl_1_WREADY : STD_LOGIC;
+  signal rev3_ctrl_1_WVALID : STD_LOGIC;
   signal rst_ps8_0_249M_peripheral_aresetn : STD_LOGIC;
   signal zynq_ultra_ps_e_0_pl_clk0 : STD_LOGIC;
+  signal zz_rev3_dma_M_AXIS_MM2S_TDATA : STD_LOGIC_VECTOR ( 63 downto 0 );
+  signal zz_rev3_dma_M_AXIS_MM2S_TLAST : STD_LOGIC;
+  signal zz_rev3_dma_M_AXIS_MM2S_TREADY : STD_LOGIC;
+  signal zz_rev3_dma_M_AXIS_MM2S_TUSER : STD_LOGIC_VECTOR ( 0 to 0 );
+  signal zz_rev3_dma_M_AXIS_MM2S_TVALID : STD_LOGIC;
+  signal zz_rev3_dma_M_AXI_MM2S_ARADDR : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal zz_rev3_dma_M_AXI_MM2S_ARBURST : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal zz_rev3_dma_M_AXI_MM2S_ARCACHE : STD_LOGIC_VECTOR ( 3 downto 0 );
+  signal zz_rev3_dma_M_AXI_MM2S_ARLEN : STD_LOGIC_VECTOR ( 7 downto 0 );
+  signal zz_rev3_dma_M_AXI_MM2S_ARPROT : STD_LOGIC_VECTOR ( 2 downto 0 );
+  signal zz_rev3_dma_M_AXI_MM2S_ARREADY : STD_LOGIC;
+  signal zz_rev3_dma_M_AXI_MM2S_ARSIZE : STD_LOGIC_VECTOR ( 2 downto 0 );
+  signal zz_rev3_dma_M_AXI_MM2S_ARVALID : STD_LOGIC;
+  signal zz_rev3_dma_M_AXI_MM2S_RDATA : STD_LOGIC_VECTOR ( 63 downto 0 );
+  signal zz_rev3_dma_M_AXI_MM2S_RLAST : STD_LOGIC;
+  signal zz_rev3_dma_M_AXI_MM2S_RREADY : STD_LOGIC;
+  signal zz_rev3_dma_M_AXI_MM2S_RRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal zz_rev3_dma_M_AXI_MM2S_RVALID : STD_LOGIC;
+  signal zz_rev3_dma_M_AXI_S2MM_AWADDR : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal zz_rev3_dma_M_AXI_S2MM_AWBURST : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal zz_rev3_dma_M_AXI_S2MM_AWCACHE : STD_LOGIC_VECTOR ( 3 downto 0 );
+  signal zz_rev3_dma_M_AXI_S2MM_AWLEN : STD_LOGIC_VECTOR ( 7 downto 0 );
+  signal zz_rev3_dma_M_AXI_S2MM_AWPROT : STD_LOGIC_VECTOR ( 2 downto 0 );
+  signal zz_rev3_dma_M_AXI_S2MM_AWREADY : STD_LOGIC;
+  signal zz_rev3_dma_M_AXI_S2MM_AWSIZE : STD_LOGIC_VECTOR ( 2 downto 0 );
+  signal zz_rev3_dma_M_AXI_S2MM_AWVALID : STD_LOGIC;
+  signal zz_rev3_dma_M_AXI_S2MM_BREADY : STD_LOGIC;
+  signal zz_rev3_dma_M_AXI_S2MM_BRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal zz_rev3_dma_M_AXI_S2MM_BVALID : STD_LOGIC;
+  signal zz_rev3_dma_M_AXI_S2MM_WDATA : STD_LOGIC_VECTOR ( 63 downto 0 );
+  signal zz_rev3_dma_M_AXI_S2MM_WLAST : STD_LOGIC;
+  signal zz_rev3_dma_M_AXI_S2MM_WREADY : STD_LOGIC;
+  signal zz_rev3_dma_M_AXI_S2MM_WSTRB : STD_LOGIC_VECTOR ( 7 downto 0 );
+  signal zz_rev3_dma_M_AXI_S2MM_WVALID : STD_LOGIC;
   signal NLW_axi_vdma_0_mm2s_introut_UNCONNECTED : STD_LOGIC;
   signal NLW_axi_vdma_0_s2mm_introut_UNCONNECTED : STD_LOGIC;
   signal NLW_axi_vdma_0_m_axis_mm2s_tkeep_UNCONNECTED : STD_LOGIC_VECTOR ( 2 downto 0 );
   signal NLW_axi_vdma_0_mm2s_frame_ptr_out_UNCONNECTED : STD_LOGIC_VECTOR ( 5 downto 0 );
   signal NLW_axi_vdma_0_s2mm_frame_ptr_out_UNCONNECTED : STD_LOGIC_VECTOR ( 5 downto 0 );
   signal NLW_axi_vdma_1_s2mm_frame_ptr_out_UNCONNECTED : STD_LOGIC_VECTOR ( 5 downto 0 );
+  signal NLW_zz_rev3_dma_mm2s_introut_UNCONNECTED : STD_LOGIC;
+  signal NLW_zz_rev3_dma_s2mm_introut_UNCONNECTED : STD_LOGIC;
+  signal NLW_zz_rev3_dma_m_axis_mm2s_tkeep_UNCONNECTED : STD_LOGIC_VECTOR ( 7 downto 0 );
+  signal NLW_zz_rev3_dma_mm2s_frame_ptr_out_UNCONNECTED : STD_LOGIC_VECTOR ( 5 downto 0 );
+  signal NLW_zz_rev3_dma_s2mm_frame_ptr_out_UNCONNECTED : STD_LOGIC_VECTOR ( 5 downto 0 );
 begin
   M00_AXI_araddr(48 downto 0) <= axi_smc_M00_AXI_ARADDR(48 downto 0);
   M00_AXI_arburst(1 downto 0) <= axi_smc_M00_AXI_ARBURST(1 downto 0);
@@ -1705,6 +1980,10 @@ begin
   axi_smc_M00_AXI_RVALID <= M00_AXI_rvalid;
   axi_smc_M00_AXI_WREADY <= M00_AXI_wready;
   axi_vdma_0_M_AXIS_MM2S_TREADY <= M_AXIS_MM2S_tready;
+  pairs_tdata(63 downto 0) <= zz_rev3_dma_M_AXIS_MM2S_TDATA(63 downto 0);
+  pairs_tlast <= zz_rev3_dma_M_AXIS_MM2S_TLAST;
+  pairs_tuser(0) <= zz_rev3_dma_M_AXIS_MM2S_TUSER(0);
+  pairs_tvalid <= zz_rev3_dma_M_AXIS_MM2S_TVALID;
   ps8_0_axi_periph_M01_AXI_ARADDR(39 downto 0) <= S_AXI_LITE_araddr(39 downto 0);
   ps8_0_axi_periph_M01_AXI_ARVALID <= S_AXI_LITE_arvalid;
   ps8_0_axi_periph_M01_AXI_AWADDR(39 downto 0) <= S_AXI_LITE_awaddr(39 downto 0);
@@ -1713,9 +1992,32 @@ begin
   ps8_0_axi_periph_M01_AXI_RREADY <= S_AXI_LITE_rready;
   ps8_0_axi_periph_M01_AXI_WDATA(31 downto 0) <= S_AXI_LITE_wdata(31 downto 0);
   ps8_0_axi_periph_M01_AXI_WVALID <= S_AXI_LITE_wvalid;
+  raw_1_TDATA(31 downto 0) <= raw_tdata(31 downto 0);
+  raw_1_TKEEP(3 downto 0) <= raw_tkeep(3 downto 0);
+  raw_1_TLAST <= raw_tlast;
+  raw_1_TUSER(0) <= raw_tuser(0);
+  raw_1_TVALID <= raw_tvalid;
+  raw_tready <= raw_1_TREADY;
+  rev3_ctrl_1_ARADDR(39 downto 0) <= rev3_ctrl_araddr(39 downto 0);
+  rev3_ctrl_1_ARVALID <= rev3_ctrl_arvalid;
+  rev3_ctrl_1_AWADDR(39 downto 0) <= rev3_ctrl_awaddr(39 downto 0);
+  rev3_ctrl_1_AWVALID <= rev3_ctrl_awvalid;
+  rev3_ctrl_1_BREADY <= rev3_ctrl_bready;
+  rev3_ctrl_1_RREADY <= rev3_ctrl_rready;
+  rev3_ctrl_1_WDATA(31 downto 0) <= rev3_ctrl_wdata(31 downto 0);
+  rev3_ctrl_1_WVALID <= rev3_ctrl_wvalid;
+  rev3_ctrl_arready <= rev3_ctrl_1_ARREADY;
+  rev3_ctrl_awready <= rev3_ctrl_1_AWREADY;
+  rev3_ctrl_bresp(1 downto 0) <= rev3_ctrl_1_BRESP(1 downto 0);
+  rev3_ctrl_bvalid <= rev3_ctrl_1_BVALID;
+  rev3_ctrl_rdata(31 downto 0) <= rev3_ctrl_1_RDATA(31 downto 0);
+  rev3_ctrl_rresp(1 downto 0) <= rev3_ctrl_1_RRESP(1 downto 0);
+  rev3_ctrl_rvalid <= rev3_ctrl_1_RVALID;
+  rev3_ctrl_wready <= rev3_ctrl_1_WREADY;
   rst_ps8_0_249M_peripheral_aresetn <= aresetn;
   s2mm_introut <= axi_vdma_1_s2mm_introut;
   zynq_ultra_ps_e_0_pl_clk0 <= aclk;
+  zz_rev3_dma_M_AXIS_MM2S_TREADY <= pairs_tready;
 axi_smc: component kv260_video_axi_smc_0
      port map (
       M00_AXI_araddr(48 downto 0) => axi_smc_M00_AXI_ARADDR(48 downto 0),
@@ -1802,6 +2104,39 @@ axi_smc: component kv260_video_axi_smc_0
       S02_AXI_wready => axi_vdma_1_M_AXI_S2MM_WREADY,
       S02_AXI_wstrb(7 downto 0) => axi_vdma_1_M_AXI_S2MM_WSTRB(7 downto 0),
       S02_AXI_wvalid => axi_vdma_1_M_AXI_S2MM_WVALID,
+      S03_AXI_awaddr(31 downto 0) => zz_rev3_dma_M_AXI_S2MM_AWADDR(31 downto 0),
+      S03_AXI_awburst(1 downto 0) => zz_rev3_dma_M_AXI_S2MM_AWBURST(1 downto 0),
+      S03_AXI_awcache(3 downto 0) => zz_rev3_dma_M_AXI_S2MM_AWCACHE(3 downto 0),
+      S03_AXI_awlen(7 downto 0) => zz_rev3_dma_M_AXI_S2MM_AWLEN(7 downto 0),
+      S03_AXI_awlock(0) => '0',
+      S03_AXI_awprot(2 downto 0) => zz_rev3_dma_M_AXI_S2MM_AWPROT(2 downto 0),
+      S03_AXI_awqos(3 downto 0) => B"0000",
+      S03_AXI_awready => zz_rev3_dma_M_AXI_S2MM_AWREADY,
+      S03_AXI_awsize(2 downto 0) => zz_rev3_dma_M_AXI_S2MM_AWSIZE(2 downto 0),
+      S03_AXI_awvalid => zz_rev3_dma_M_AXI_S2MM_AWVALID,
+      S03_AXI_bready => zz_rev3_dma_M_AXI_S2MM_BREADY,
+      S03_AXI_bresp(1 downto 0) => zz_rev3_dma_M_AXI_S2MM_BRESP(1 downto 0),
+      S03_AXI_bvalid => zz_rev3_dma_M_AXI_S2MM_BVALID,
+      S03_AXI_wdata(63 downto 0) => zz_rev3_dma_M_AXI_S2MM_WDATA(63 downto 0),
+      S03_AXI_wlast => zz_rev3_dma_M_AXI_S2MM_WLAST,
+      S03_AXI_wready => zz_rev3_dma_M_AXI_S2MM_WREADY,
+      S03_AXI_wstrb(7 downto 0) => zz_rev3_dma_M_AXI_S2MM_WSTRB(7 downto 0),
+      S03_AXI_wvalid => zz_rev3_dma_M_AXI_S2MM_WVALID,
+      S04_AXI_araddr(31 downto 0) => zz_rev3_dma_M_AXI_MM2S_ARADDR(31 downto 0),
+      S04_AXI_arburst(1 downto 0) => zz_rev3_dma_M_AXI_MM2S_ARBURST(1 downto 0),
+      S04_AXI_arcache(3 downto 0) => zz_rev3_dma_M_AXI_MM2S_ARCACHE(3 downto 0),
+      S04_AXI_arlen(7 downto 0) => zz_rev3_dma_M_AXI_MM2S_ARLEN(7 downto 0),
+      S04_AXI_arlock(0) => '0',
+      S04_AXI_arprot(2 downto 0) => zz_rev3_dma_M_AXI_MM2S_ARPROT(2 downto 0),
+      S04_AXI_arqos(3 downto 0) => B"0000",
+      S04_AXI_arready => zz_rev3_dma_M_AXI_MM2S_ARREADY,
+      S04_AXI_arsize(2 downto 0) => zz_rev3_dma_M_AXI_MM2S_ARSIZE(2 downto 0),
+      S04_AXI_arvalid => zz_rev3_dma_M_AXI_MM2S_ARVALID,
+      S04_AXI_rdata(63 downto 0) => zz_rev3_dma_M_AXI_MM2S_RDATA(63 downto 0),
+      S04_AXI_rlast => zz_rev3_dma_M_AXI_MM2S_RLAST,
+      S04_AXI_rready => zz_rev3_dma_M_AXI_MM2S_RREADY,
+      S04_AXI_rresp(1 downto 0) => zz_rev3_dma_M_AXI_MM2S_RRESP(1 downto 0),
+      S04_AXI_rvalid => zz_rev3_dma_M_AXI_MM2S_RVALID,
       aclk => zynq_ultra_ps_e_0_pl_clk0,
       aresetn => rst_ps8_0_249M_peripheral_aresetn
     );
@@ -1921,6 +2256,76 @@ axi_vdma_1: component kv260_video_axi_vdma_1_0
       s_axis_s2mm_tready => S_AXIS_S2MM1_1_TREADY,
       s_axis_s2mm_tuser(0) => S_AXIS_S2MM1_1_TUSER(0),
       s_axis_s2mm_tvalid => S_AXIS_S2MM1_1_TVALID
+    );
+zz_rev3_dma: component kv260_video_zz_rev3_dma_0
+     port map (
+      axi_resetn => rst_ps8_0_249M_peripheral_aresetn,
+      m_axi_mm2s_aclk => zynq_ultra_ps_e_0_pl_clk0,
+      m_axi_mm2s_araddr(31 downto 0) => zz_rev3_dma_M_AXI_MM2S_ARADDR(31 downto 0),
+      m_axi_mm2s_arburst(1 downto 0) => zz_rev3_dma_M_AXI_MM2S_ARBURST(1 downto 0),
+      m_axi_mm2s_arcache(3 downto 0) => zz_rev3_dma_M_AXI_MM2S_ARCACHE(3 downto 0),
+      m_axi_mm2s_arlen(7 downto 0) => zz_rev3_dma_M_AXI_MM2S_ARLEN(7 downto 0),
+      m_axi_mm2s_arprot(2 downto 0) => zz_rev3_dma_M_AXI_MM2S_ARPROT(2 downto 0),
+      m_axi_mm2s_arready => zz_rev3_dma_M_AXI_MM2S_ARREADY,
+      m_axi_mm2s_arsize(2 downto 0) => zz_rev3_dma_M_AXI_MM2S_ARSIZE(2 downto 0),
+      m_axi_mm2s_arvalid => zz_rev3_dma_M_AXI_MM2S_ARVALID,
+      m_axi_mm2s_rdata(63 downto 0) => zz_rev3_dma_M_AXI_MM2S_RDATA(63 downto 0),
+      m_axi_mm2s_rlast => zz_rev3_dma_M_AXI_MM2S_RLAST,
+      m_axi_mm2s_rready => zz_rev3_dma_M_AXI_MM2S_RREADY,
+      m_axi_mm2s_rresp(1 downto 0) => zz_rev3_dma_M_AXI_MM2S_RRESP(1 downto 0),
+      m_axi_mm2s_rvalid => zz_rev3_dma_M_AXI_MM2S_RVALID,
+      m_axi_s2mm_aclk => zynq_ultra_ps_e_0_pl_clk0,
+      m_axi_s2mm_awaddr(31 downto 0) => zz_rev3_dma_M_AXI_S2MM_AWADDR(31 downto 0),
+      m_axi_s2mm_awburst(1 downto 0) => zz_rev3_dma_M_AXI_S2MM_AWBURST(1 downto 0),
+      m_axi_s2mm_awcache(3 downto 0) => zz_rev3_dma_M_AXI_S2MM_AWCACHE(3 downto 0),
+      m_axi_s2mm_awlen(7 downto 0) => zz_rev3_dma_M_AXI_S2MM_AWLEN(7 downto 0),
+      m_axi_s2mm_awprot(2 downto 0) => zz_rev3_dma_M_AXI_S2MM_AWPROT(2 downto 0),
+      m_axi_s2mm_awready => zz_rev3_dma_M_AXI_S2MM_AWREADY,
+      m_axi_s2mm_awsize(2 downto 0) => zz_rev3_dma_M_AXI_S2MM_AWSIZE(2 downto 0),
+      m_axi_s2mm_awvalid => zz_rev3_dma_M_AXI_S2MM_AWVALID,
+      m_axi_s2mm_bready => zz_rev3_dma_M_AXI_S2MM_BREADY,
+      m_axi_s2mm_bresp(1 downto 0) => zz_rev3_dma_M_AXI_S2MM_BRESP(1 downto 0),
+      m_axi_s2mm_bvalid => zz_rev3_dma_M_AXI_S2MM_BVALID,
+      m_axi_s2mm_wdata(63 downto 0) => zz_rev3_dma_M_AXI_S2MM_WDATA(63 downto 0),
+      m_axi_s2mm_wlast => zz_rev3_dma_M_AXI_S2MM_WLAST,
+      m_axi_s2mm_wready => zz_rev3_dma_M_AXI_S2MM_WREADY,
+      m_axi_s2mm_wstrb(7 downto 0) => zz_rev3_dma_M_AXI_S2MM_WSTRB(7 downto 0),
+      m_axi_s2mm_wvalid => zz_rev3_dma_M_AXI_S2MM_WVALID,
+      m_axis_mm2s_aclk => zynq_ultra_ps_e_0_pl_clk0,
+      m_axis_mm2s_tdata(63 downto 0) => zz_rev3_dma_M_AXIS_MM2S_TDATA(63 downto 0),
+      m_axis_mm2s_tkeep(7 downto 0) => NLW_zz_rev3_dma_m_axis_mm2s_tkeep_UNCONNECTED(7 downto 0),
+      m_axis_mm2s_tlast => zz_rev3_dma_M_AXIS_MM2S_TLAST,
+      m_axis_mm2s_tready => zz_rev3_dma_M_AXIS_MM2S_TREADY,
+      m_axis_mm2s_tuser(0) => zz_rev3_dma_M_AXIS_MM2S_TUSER(0),
+      m_axis_mm2s_tvalid => zz_rev3_dma_M_AXIS_MM2S_TVALID,
+      mm2s_frame_ptr_out(5 downto 0) => NLW_zz_rev3_dma_mm2s_frame_ptr_out_UNCONNECTED(5 downto 0),
+      mm2s_introut => NLW_zz_rev3_dma_mm2s_introut_UNCONNECTED,
+      s2mm_frame_ptr_out(5 downto 0) => NLW_zz_rev3_dma_s2mm_frame_ptr_out_UNCONNECTED(5 downto 0),
+      s2mm_introut => NLW_zz_rev3_dma_s2mm_introut_UNCONNECTED,
+      s_axi_lite_aclk => zynq_ultra_ps_e_0_pl_clk0,
+      s_axi_lite_araddr(8 downto 0) => rev3_ctrl_1_ARADDR(8 downto 0),
+      s_axi_lite_arready => rev3_ctrl_1_ARREADY,
+      s_axi_lite_arvalid => rev3_ctrl_1_ARVALID,
+      s_axi_lite_awaddr(8 downto 0) => rev3_ctrl_1_AWADDR(8 downto 0),
+      s_axi_lite_awready => rev3_ctrl_1_AWREADY,
+      s_axi_lite_awvalid => rev3_ctrl_1_AWVALID,
+      s_axi_lite_bready => rev3_ctrl_1_BREADY,
+      s_axi_lite_bresp(1 downto 0) => rev3_ctrl_1_BRESP(1 downto 0),
+      s_axi_lite_bvalid => rev3_ctrl_1_BVALID,
+      s_axi_lite_rdata(31 downto 0) => rev3_ctrl_1_RDATA(31 downto 0),
+      s_axi_lite_rready => rev3_ctrl_1_RREADY,
+      s_axi_lite_rresp(1 downto 0) => rev3_ctrl_1_RRESP(1 downto 0),
+      s_axi_lite_rvalid => rev3_ctrl_1_RVALID,
+      s_axi_lite_wdata(31 downto 0) => rev3_ctrl_1_WDATA(31 downto 0),
+      s_axi_lite_wready => rev3_ctrl_1_WREADY,
+      s_axi_lite_wvalid => rev3_ctrl_1_WVALID,
+      s_axis_s2mm_aclk => zynq_ultra_ps_e_0_pl_clk0,
+      s_axis_s2mm_tdata(31 downto 0) => raw_1_TDATA(31 downto 0),
+      s_axis_s2mm_tkeep(3 downto 0) => raw_1_TKEEP(3 downto 0),
+      s_axis_s2mm_tlast => raw_1_TLAST,
+      s_axis_s2mm_tready => raw_1_TREADY,
+      s_axis_s2mm_tuser(0) => raw_1_TUSER(0),
+      s_axis_s2mm_tvalid => raw_1_TVALID
     );
 end STRUCTURE;
 library IEEE;
@@ -3181,6 +3586,102 @@ library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 library UNISIM;
 use UNISIM.VCOMPONENTS.ALL;
+entity m10_couplers_imp_VIZXF6 is
+  port (
+    M_ACLK : in STD_LOGIC;
+    M_ARESETN : in STD_LOGIC;
+    M_AXI_araddr : out STD_LOGIC_VECTOR ( 39 downto 0 );
+    M_AXI_arready : in STD_LOGIC;
+    M_AXI_arvalid : out STD_LOGIC;
+    M_AXI_awaddr : out STD_LOGIC_VECTOR ( 39 downto 0 );
+    M_AXI_awready : in STD_LOGIC;
+    M_AXI_awvalid : out STD_LOGIC;
+    M_AXI_bready : out STD_LOGIC;
+    M_AXI_bresp : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    M_AXI_bvalid : in STD_LOGIC;
+    M_AXI_rdata : in STD_LOGIC_VECTOR ( 31 downto 0 );
+    M_AXI_rready : out STD_LOGIC;
+    M_AXI_rresp : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    M_AXI_rvalid : in STD_LOGIC;
+    M_AXI_wdata : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    M_AXI_wready : in STD_LOGIC;
+    M_AXI_wvalid : out STD_LOGIC;
+    S_ACLK : in STD_LOGIC;
+    S_ARESETN : in STD_LOGIC;
+    S_AXI_araddr : in STD_LOGIC_VECTOR ( 39 downto 0 );
+    S_AXI_arready : out STD_LOGIC;
+    S_AXI_arvalid : in STD_LOGIC;
+    S_AXI_awaddr : in STD_LOGIC_VECTOR ( 39 downto 0 );
+    S_AXI_awready : out STD_LOGIC;
+    S_AXI_awvalid : in STD_LOGIC;
+    S_AXI_bready : in STD_LOGIC;
+    S_AXI_bresp : out STD_LOGIC_VECTOR ( 1 downto 0 );
+    S_AXI_bvalid : out STD_LOGIC;
+    S_AXI_rdata : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    S_AXI_rready : in STD_LOGIC;
+    S_AXI_rresp : out STD_LOGIC_VECTOR ( 1 downto 0 );
+    S_AXI_rvalid : out STD_LOGIC;
+    S_AXI_wdata : in STD_LOGIC_VECTOR ( 31 downto 0 );
+    S_AXI_wready : out STD_LOGIC;
+    S_AXI_wvalid : in STD_LOGIC
+  );
+end m10_couplers_imp_VIZXF6;
+
+architecture STRUCTURE of m10_couplers_imp_VIZXF6 is
+  signal m10_couplers_to_m10_couplers_ARADDR : STD_LOGIC_VECTOR ( 39 downto 0 );
+  signal m10_couplers_to_m10_couplers_ARREADY : STD_LOGIC;
+  signal m10_couplers_to_m10_couplers_ARVALID : STD_LOGIC;
+  signal m10_couplers_to_m10_couplers_AWADDR : STD_LOGIC_VECTOR ( 39 downto 0 );
+  signal m10_couplers_to_m10_couplers_AWREADY : STD_LOGIC;
+  signal m10_couplers_to_m10_couplers_AWVALID : STD_LOGIC;
+  signal m10_couplers_to_m10_couplers_BREADY : STD_LOGIC;
+  signal m10_couplers_to_m10_couplers_BRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal m10_couplers_to_m10_couplers_BVALID : STD_LOGIC;
+  signal m10_couplers_to_m10_couplers_RDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal m10_couplers_to_m10_couplers_RREADY : STD_LOGIC;
+  signal m10_couplers_to_m10_couplers_RRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal m10_couplers_to_m10_couplers_RVALID : STD_LOGIC;
+  signal m10_couplers_to_m10_couplers_WDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal m10_couplers_to_m10_couplers_WREADY : STD_LOGIC;
+  signal m10_couplers_to_m10_couplers_WVALID : STD_LOGIC;
+begin
+  M_AXI_araddr(39 downto 0) <= m10_couplers_to_m10_couplers_ARADDR(39 downto 0);
+  M_AXI_arvalid <= m10_couplers_to_m10_couplers_ARVALID;
+  M_AXI_awaddr(39 downto 0) <= m10_couplers_to_m10_couplers_AWADDR(39 downto 0);
+  M_AXI_awvalid <= m10_couplers_to_m10_couplers_AWVALID;
+  M_AXI_bready <= m10_couplers_to_m10_couplers_BREADY;
+  M_AXI_rready <= m10_couplers_to_m10_couplers_RREADY;
+  M_AXI_wdata(31 downto 0) <= m10_couplers_to_m10_couplers_WDATA(31 downto 0);
+  M_AXI_wvalid <= m10_couplers_to_m10_couplers_WVALID;
+  S_AXI_arready <= m10_couplers_to_m10_couplers_ARREADY;
+  S_AXI_awready <= m10_couplers_to_m10_couplers_AWREADY;
+  S_AXI_bresp(1 downto 0) <= m10_couplers_to_m10_couplers_BRESP(1 downto 0);
+  S_AXI_bvalid <= m10_couplers_to_m10_couplers_BVALID;
+  S_AXI_rdata(31 downto 0) <= m10_couplers_to_m10_couplers_RDATA(31 downto 0);
+  S_AXI_rresp(1 downto 0) <= m10_couplers_to_m10_couplers_RRESP(1 downto 0);
+  S_AXI_rvalid <= m10_couplers_to_m10_couplers_RVALID;
+  S_AXI_wready <= m10_couplers_to_m10_couplers_WREADY;
+  m10_couplers_to_m10_couplers_ARADDR(39 downto 0) <= S_AXI_araddr(39 downto 0);
+  m10_couplers_to_m10_couplers_ARREADY <= M_AXI_arready;
+  m10_couplers_to_m10_couplers_ARVALID <= S_AXI_arvalid;
+  m10_couplers_to_m10_couplers_AWADDR(39 downto 0) <= S_AXI_awaddr(39 downto 0);
+  m10_couplers_to_m10_couplers_AWREADY <= M_AXI_awready;
+  m10_couplers_to_m10_couplers_AWVALID <= S_AXI_awvalid;
+  m10_couplers_to_m10_couplers_BREADY <= S_AXI_bready;
+  m10_couplers_to_m10_couplers_BRESP(1 downto 0) <= M_AXI_bresp(1 downto 0);
+  m10_couplers_to_m10_couplers_BVALID <= M_AXI_bvalid;
+  m10_couplers_to_m10_couplers_RDATA(31 downto 0) <= M_AXI_rdata(31 downto 0);
+  m10_couplers_to_m10_couplers_RREADY <= S_AXI_rready;
+  m10_couplers_to_m10_couplers_RRESP(1 downto 0) <= M_AXI_rresp(1 downto 0);
+  m10_couplers_to_m10_couplers_RVALID <= M_AXI_rvalid;
+  m10_couplers_to_m10_couplers_WDATA(31 downto 0) <= S_AXI_wdata(31 downto 0);
+  m10_couplers_to_m10_couplers_WREADY <= M_AXI_wready;
+  m10_couplers_to_m10_couplers_WVALID <= S_AXI_wvalid;
+end STRUCTURE;
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+library UNISIM;
+use UNISIM.VCOMPONENTS.ALL;
 entity s00_couplers_imp_12FSI76 is
   port (
     M_ACLK : in STD_LOGIC;
@@ -4379,6 +4880,24 @@ entity kv260_video_ps8_0_axi_periph_0 is
     M09_AXI_wready : in STD_LOGIC;
     M09_AXI_wstrb : out STD_LOGIC_VECTOR ( 3 downto 0 );
     M09_AXI_wvalid : out STD_LOGIC;
+    M10_ACLK : in STD_LOGIC;
+    M10_ARESETN : in STD_LOGIC;
+    M10_AXI_araddr : out STD_LOGIC_VECTOR ( 39 downto 0 );
+    M10_AXI_arready : in STD_LOGIC;
+    M10_AXI_arvalid : out STD_LOGIC;
+    M10_AXI_awaddr : out STD_LOGIC_VECTOR ( 39 downto 0 );
+    M10_AXI_awready : in STD_LOGIC;
+    M10_AXI_awvalid : out STD_LOGIC;
+    M10_AXI_bready : out STD_LOGIC;
+    M10_AXI_bresp : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    M10_AXI_bvalid : in STD_LOGIC;
+    M10_AXI_rdata : in STD_LOGIC_VECTOR ( 31 downto 0 );
+    M10_AXI_rready : out STD_LOGIC;
+    M10_AXI_rresp : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    M10_AXI_rvalid : in STD_LOGIC;
+    M10_AXI_wdata : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    M10_AXI_wready : in STD_LOGIC;
+    M10_AXI_wvalid : out STD_LOGIC;
     S00_ACLK : in STD_LOGIC;
     S00_ARESETN : in STD_LOGIC;
     S00_AXI_araddr : in STD_LOGIC_VECTOR ( 39 downto 0 );
@@ -4484,25 +5003,25 @@ architecture STRUCTURE of kv260_video_ps8_0_axi_periph_0 is
     s_axi_rresp : out STD_LOGIC_VECTOR ( 3 downto 0 );
     s_axi_rvalid : out STD_LOGIC_VECTOR ( 1 downto 0 );
     s_axi_rready : in STD_LOGIC_VECTOR ( 1 downto 0 );
-    m_axi_awaddr : out STD_LOGIC_VECTOR ( 399 downto 0 );
-    m_axi_awprot : out STD_LOGIC_VECTOR ( 29 downto 0 );
-    m_axi_awvalid : out STD_LOGIC_VECTOR ( 9 downto 0 );
-    m_axi_awready : in STD_LOGIC_VECTOR ( 9 downto 0 );
-    m_axi_wdata : out STD_LOGIC_VECTOR ( 319 downto 0 );
-    m_axi_wstrb : out STD_LOGIC_VECTOR ( 39 downto 0 );
-    m_axi_wvalid : out STD_LOGIC_VECTOR ( 9 downto 0 );
-    m_axi_wready : in STD_LOGIC_VECTOR ( 9 downto 0 );
-    m_axi_bresp : in STD_LOGIC_VECTOR ( 19 downto 0 );
-    m_axi_bvalid : in STD_LOGIC_VECTOR ( 9 downto 0 );
-    m_axi_bready : out STD_LOGIC_VECTOR ( 9 downto 0 );
-    m_axi_araddr : out STD_LOGIC_VECTOR ( 399 downto 0 );
-    m_axi_arprot : out STD_LOGIC_VECTOR ( 29 downto 0 );
-    m_axi_arvalid : out STD_LOGIC_VECTOR ( 9 downto 0 );
-    m_axi_arready : in STD_LOGIC_VECTOR ( 9 downto 0 );
-    m_axi_rdata : in STD_LOGIC_VECTOR ( 319 downto 0 );
-    m_axi_rresp : in STD_LOGIC_VECTOR ( 19 downto 0 );
-    m_axi_rvalid : in STD_LOGIC_VECTOR ( 9 downto 0 );
-    m_axi_rready : out STD_LOGIC_VECTOR ( 9 downto 0 )
+    m_axi_awaddr : out STD_LOGIC_VECTOR ( 439 downto 0 );
+    m_axi_awprot : out STD_LOGIC_VECTOR ( 32 downto 0 );
+    m_axi_awvalid : out STD_LOGIC_VECTOR ( 10 downto 0 );
+    m_axi_awready : in STD_LOGIC_VECTOR ( 10 downto 0 );
+    m_axi_wdata : out STD_LOGIC_VECTOR ( 351 downto 0 );
+    m_axi_wstrb : out STD_LOGIC_VECTOR ( 43 downto 0 );
+    m_axi_wvalid : out STD_LOGIC_VECTOR ( 10 downto 0 );
+    m_axi_wready : in STD_LOGIC_VECTOR ( 10 downto 0 );
+    m_axi_bresp : in STD_LOGIC_VECTOR ( 21 downto 0 );
+    m_axi_bvalid : in STD_LOGIC_VECTOR ( 10 downto 0 );
+    m_axi_bready : out STD_LOGIC_VECTOR ( 10 downto 0 );
+    m_axi_araddr : out STD_LOGIC_VECTOR ( 439 downto 0 );
+    m_axi_arprot : out STD_LOGIC_VECTOR ( 32 downto 0 );
+    m_axi_arvalid : out STD_LOGIC_VECTOR ( 10 downto 0 );
+    m_axi_arready : in STD_LOGIC_VECTOR ( 10 downto 0 );
+    m_axi_rdata : in STD_LOGIC_VECTOR ( 351 downto 0 );
+    m_axi_rresp : in STD_LOGIC_VECTOR ( 21 downto 0 );
+    m_axi_rvalid : in STD_LOGIC_VECTOR ( 10 downto 0 );
+    m_axi_rready : out STD_LOGIC_VECTOR ( 10 downto 0 )
   );
   end component kv260_video_xbar_0;
   signal M00_ACLK_1 : STD_LOGIC;
@@ -4525,6 +5044,8 @@ architecture STRUCTURE of kv260_video_ps8_0_axi_periph_0 is
   signal M08_ARESETN_1 : STD_LOGIC;
   signal M09_ACLK_1 : STD_LOGIC;
   signal M09_ARESETN_1 : STD_LOGIC;
+  signal M10_ACLK_1 : STD_LOGIC;
+  signal M10_ARESETN_1 : STD_LOGIC;
   signal S00_ACLK_1 : STD_LOGIC;
   signal S00_ARESETN_1 : STD_LOGIC;
   signal S01_ACLK_1 : STD_LOGIC;
@@ -4701,6 +5222,22 @@ architecture STRUCTURE of kv260_video_ps8_0_axi_periph_0 is
   signal m09_couplers_to_ps8_0_axi_periph_WREADY : STD_LOGIC;
   signal m09_couplers_to_ps8_0_axi_periph_WSTRB : STD_LOGIC_VECTOR ( 3 downto 0 );
   signal m09_couplers_to_ps8_0_axi_periph_WVALID : STD_LOGIC;
+  signal m10_couplers_to_ps8_0_axi_periph_ARADDR : STD_LOGIC_VECTOR ( 39 downto 0 );
+  signal m10_couplers_to_ps8_0_axi_periph_ARREADY : STD_LOGIC;
+  signal m10_couplers_to_ps8_0_axi_periph_ARVALID : STD_LOGIC;
+  signal m10_couplers_to_ps8_0_axi_periph_AWADDR : STD_LOGIC_VECTOR ( 39 downto 0 );
+  signal m10_couplers_to_ps8_0_axi_periph_AWREADY : STD_LOGIC;
+  signal m10_couplers_to_ps8_0_axi_periph_AWVALID : STD_LOGIC;
+  signal m10_couplers_to_ps8_0_axi_periph_BREADY : STD_LOGIC;
+  signal m10_couplers_to_ps8_0_axi_periph_BRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal m10_couplers_to_ps8_0_axi_periph_BVALID : STD_LOGIC;
+  signal m10_couplers_to_ps8_0_axi_periph_RDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal m10_couplers_to_ps8_0_axi_periph_RREADY : STD_LOGIC;
+  signal m10_couplers_to_ps8_0_axi_periph_RRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal m10_couplers_to_ps8_0_axi_periph_RVALID : STD_LOGIC;
+  signal m10_couplers_to_ps8_0_axi_periph_WDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal m10_couplers_to_ps8_0_axi_periph_WREADY : STD_LOGIC;
+  signal m10_couplers_to_ps8_0_axi_periph_WVALID : STD_LOGIC;
   signal ps8_0_axi_periph_ACLK_net : STD_LOGIC;
   signal ps8_0_axi_periph_ARESETN_net : STD_LOGIC;
   signal ps8_0_axi_periph_to_s00_couplers_ARADDR : STD_LOGIC_VECTOR ( 39 downto 0 );
@@ -4989,9 +5526,25 @@ architecture STRUCTURE of kv260_video_ps8_0_axi_periph_0 is
   signal xbar_to_m09_couplers_WREADY : STD_LOGIC;
   signal xbar_to_m09_couplers_WSTRB : STD_LOGIC_VECTOR ( 39 downto 36 );
   signal xbar_to_m09_couplers_WVALID : STD_LOGIC_VECTOR ( 9 to 9 );
-  signal NLW_xbar_m_axi_arprot_UNCONNECTED : STD_LOGIC_VECTOR ( 26 downto 0 );
-  signal NLW_xbar_m_axi_awprot_UNCONNECTED : STD_LOGIC_VECTOR ( 26 downto 0 );
-  signal NLW_xbar_m_axi_wstrb_UNCONNECTED : STD_LOGIC_VECTOR ( 23 downto 0 );
+  signal xbar_to_m10_couplers_ARADDR : STD_LOGIC_VECTOR ( 439 downto 400 );
+  signal xbar_to_m10_couplers_ARREADY : STD_LOGIC;
+  signal xbar_to_m10_couplers_ARVALID : STD_LOGIC_VECTOR ( 10 to 10 );
+  signal xbar_to_m10_couplers_AWADDR : STD_LOGIC_VECTOR ( 439 downto 400 );
+  signal xbar_to_m10_couplers_AWREADY : STD_LOGIC;
+  signal xbar_to_m10_couplers_AWVALID : STD_LOGIC_VECTOR ( 10 to 10 );
+  signal xbar_to_m10_couplers_BREADY : STD_LOGIC_VECTOR ( 10 to 10 );
+  signal xbar_to_m10_couplers_BRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal xbar_to_m10_couplers_BVALID : STD_LOGIC;
+  signal xbar_to_m10_couplers_RDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal xbar_to_m10_couplers_RREADY : STD_LOGIC_VECTOR ( 10 to 10 );
+  signal xbar_to_m10_couplers_RRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal xbar_to_m10_couplers_RVALID : STD_LOGIC;
+  signal xbar_to_m10_couplers_WDATA : STD_LOGIC_VECTOR ( 351 downto 320 );
+  signal xbar_to_m10_couplers_WREADY : STD_LOGIC;
+  signal xbar_to_m10_couplers_WVALID : STD_LOGIC_VECTOR ( 10 to 10 );
+  signal NLW_xbar_m_axi_arprot_UNCONNECTED : STD_LOGIC_VECTOR ( 32 downto 0 );
+  signal NLW_xbar_m_axi_awprot_UNCONNECTED : STD_LOGIC_VECTOR ( 32 downto 0 );
+  signal NLW_xbar_m_axi_wstrb_UNCONNECTED : STD_LOGIC_VECTOR ( 43 downto 0 );
 begin
   M00_ACLK_1 <= M00_ACLK;
   M00_ARESETN_1 <= M00_ARESETN;
@@ -5105,6 +5658,16 @@ begin
   M09_AXI_wdata(31 downto 0) <= m09_couplers_to_ps8_0_axi_periph_WDATA(31 downto 0);
   M09_AXI_wstrb(3 downto 0) <= m09_couplers_to_ps8_0_axi_periph_WSTRB(3 downto 0);
   M09_AXI_wvalid <= m09_couplers_to_ps8_0_axi_periph_WVALID;
+  M10_ACLK_1 <= M10_ACLK;
+  M10_ARESETN_1 <= M10_ARESETN;
+  M10_AXI_araddr(39 downto 0) <= m10_couplers_to_ps8_0_axi_periph_ARADDR(39 downto 0);
+  M10_AXI_arvalid <= m10_couplers_to_ps8_0_axi_periph_ARVALID;
+  M10_AXI_awaddr(39 downto 0) <= m10_couplers_to_ps8_0_axi_periph_AWADDR(39 downto 0);
+  M10_AXI_awvalid <= m10_couplers_to_ps8_0_axi_periph_AWVALID;
+  M10_AXI_bready <= m10_couplers_to_ps8_0_axi_periph_BREADY;
+  M10_AXI_rready <= m10_couplers_to_ps8_0_axi_periph_RREADY;
+  M10_AXI_wdata(31 downto 0) <= m10_couplers_to_ps8_0_axi_periph_WDATA(31 downto 0);
+  M10_AXI_wvalid <= m10_couplers_to_ps8_0_axi_periph_WVALID;
   S00_ACLK_1 <= S00_ACLK;
   S00_ARESETN_1 <= S00_ARESETN;
   S00_AXI_arready <= ps8_0_axi_periph_to_s00_couplers_ARREADY;
@@ -5211,6 +5774,14 @@ begin
   m09_couplers_to_ps8_0_axi_periph_RRESP(1 downto 0) <= M09_AXI_rresp(1 downto 0);
   m09_couplers_to_ps8_0_axi_periph_RVALID <= M09_AXI_rvalid;
   m09_couplers_to_ps8_0_axi_periph_WREADY <= M09_AXI_wready;
+  m10_couplers_to_ps8_0_axi_periph_ARREADY <= M10_AXI_arready;
+  m10_couplers_to_ps8_0_axi_periph_AWREADY <= M10_AXI_awready;
+  m10_couplers_to_ps8_0_axi_periph_BRESP(1 downto 0) <= M10_AXI_bresp(1 downto 0);
+  m10_couplers_to_ps8_0_axi_periph_BVALID <= M10_AXI_bvalid;
+  m10_couplers_to_ps8_0_axi_periph_RDATA(31 downto 0) <= M10_AXI_rdata(31 downto 0);
+  m10_couplers_to_ps8_0_axi_periph_RRESP(1 downto 0) <= M10_AXI_rresp(1 downto 0);
+  m10_couplers_to_ps8_0_axi_periph_RVALID <= M10_AXI_rvalid;
+  m10_couplers_to_ps8_0_axi_periph_WREADY <= M10_AXI_wready;
   ps8_0_axi_periph_ACLK_net <= ACLK;
   ps8_0_axi_periph_ARESETN_net <= ARESETN;
   ps8_0_axi_periph_to_s00_couplers_ARADDR(39 downto 0) <= S00_AXI_araddr(39 downto 0);
@@ -5681,6 +6252,45 @@ m09_couplers: entity work.m09_couplers_imp_1P7ROII
       S_AXI_wstrb(3 downto 0) => xbar_to_m09_couplers_WSTRB(39 downto 36),
       S_AXI_wvalid => xbar_to_m09_couplers_WVALID(9)
     );
+m10_couplers: entity work.m10_couplers_imp_VIZXF6
+     port map (
+      M_ACLK => M10_ACLK_1,
+      M_ARESETN => M10_ARESETN_1,
+      M_AXI_araddr(39 downto 0) => m10_couplers_to_ps8_0_axi_periph_ARADDR(39 downto 0),
+      M_AXI_arready => m10_couplers_to_ps8_0_axi_periph_ARREADY,
+      M_AXI_arvalid => m10_couplers_to_ps8_0_axi_periph_ARVALID,
+      M_AXI_awaddr(39 downto 0) => m10_couplers_to_ps8_0_axi_periph_AWADDR(39 downto 0),
+      M_AXI_awready => m10_couplers_to_ps8_0_axi_periph_AWREADY,
+      M_AXI_awvalid => m10_couplers_to_ps8_0_axi_periph_AWVALID,
+      M_AXI_bready => m10_couplers_to_ps8_0_axi_periph_BREADY,
+      M_AXI_bresp(1 downto 0) => m10_couplers_to_ps8_0_axi_periph_BRESP(1 downto 0),
+      M_AXI_bvalid => m10_couplers_to_ps8_0_axi_periph_BVALID,
+      M_AXI_rdata(31 downto 0) => m10_couplers_to_ps8_0_axi_periph_RDATA(31 downto 0),
+      M_AXI_rready => m10_couplers_to_ps8_0_axi_periph_RREADY,
+      M_AXI_rresp(1 downto 0) => m10_couplers_to_ps8_0_axi_periph_RRESP(1 downto 0),
+      M_AXI_rvalid => m10_couplers_to_ps8_0_axi_periph_RVALID,
+      M_AXI_wdata(31 downto 0) => m10_couplers_to_ps8_0_axi_periph_WDATA(31 downto 0),
+      M_AXI_wready => m10_couplers_to_ps8_0_axi_periph_WREADY,
+      M_AXI_wvalid => m10_couplers_to_ps8_0_axi_periph_WVALID,
+      S_ACLK => ps8_0_axi_periph_ACLK_net,
+      S_ARESETN => ps8_0_axi_periph_ARESETN_net,
+      S_AXI_araddr(39 downto 0) => xbar_to_m10_couplers_ARADDR(439 downto 400),
+      S_AXI_arready => xbar_to_m10_couplers_ARREADY,
+      S_AXI_arvalid => xbar_to_m10_couplers_ARVALID(10),
+      S_AXI_awaddr(39 downto 0) => xbar_to_m10_couplers_AWADDR(439 downto 400),
+      S_AXI_awready => xbar_to_m10_couplers_AWREADY,
+      S_AXI_awvalid => xbar_to_m10_couplers_AWVALID(10),
+      S_AXI_bready => xbar_to_m10_couplers_BREADY(10),
+      S_AXI_bresp(1 downto 0) => xbar_to_m10_couplers_BRESP(1 downto 0),
+      S_AXI_bvalid => xbar_to_m10_couplers_BVALID,
+      S_AXI_rdata(31 downto 0) => xbar_to_m10_couplers_RDATA(31 downto 0),
+      S_AXI_rready => xbar_to_m10_couplers_RREADY(10),
+      S_AXI_rresp(1 downto 0) => xbar_to_m10_couplers_RRESP(1 downto 0),
+      S_AXI_rvalid => xbar_to_m10_couplers_RVALID,
+      S_AXI_wdata(31 downto 0) => xbar_to_m10_couplers_WDATA(351 downto 320),
+      S_AXI_wready => xbar_to_m10_couplers_WREADY,
+      S_AXI_wvalid => xbar_to_m10_couplers_WVALID(10)
+    );
 s00_couplers: entity work.s00_couplers_imp_12FSI76
      port map (
       M_ACLK => ps8_0_axi_periph_ACLK_net,
@@ -5811,6 +6421,7 @@ xbar: component kv260_video_xbar_0
      port map (
       aclk => ps8_0_axi_periph_ACLK_net,
       aresetn => ps8_0_axi_periph_ARESETN_net,
+      m_axi_araddr(439 downto 400) => xbar_to_m10_couplers_ARADDR(439 downto 400),
       m_axi_araddr(399 downto 360) => xbar_to_m09_couplers_ARADDR(399 downto 360),
       m_axi_araddr(359 downto 320) => xbar_to_m08_couplers_ARADDR(359 downto 320),
       m_axi_araddr(319 downto 280) => xbar_to_m07_couplers_ARADDR(319 downto 280),
@@ -5821,11 +6432,13 @@ xbar: component kv260_video_xbar_0
       m_axi_araddr(119 downto 80) => xbar_to_m02_couplers_ARADDR(119 downto 80),
       m_axi_araddr(79 downto 40) => xbar_to_m01_couplers_ARADDR(79 downto 40),
       m_axi_araddr(39 downto 0) => xbar_to_m00_couplers_ARADDR(39 downto 0),
+      m_axi_arprot(32 downto 30) => NLW_xbar_m_axi_arprot_UNCONNECTED(32 downto 30),
       m_axi_arprot(29 downto 27) => xbar_to_m09_couplers_ARPROT(29 downto 27),
       m_axi_arprot(26 downto 15) => NLW_xbar_m_axi_arprot_UNCONNECTED(26 downto 15),
       m_axi_arprot(14 downto 12) => xbar_to_m04_couplers_ARPROT(14 downto 12),
       m_axi_arprot(11 downto 9) => xbar_to_m03_couplers_ARPROT(11 downto 9),
       m_axi_arprot(8 downto 0) => NLW_xbar_m_axi_arprot_UNCONNECTED(8 downto 0),
+      m_axi_arready(10) => xbar_to_m10_couplers_ARREADY,
       m_axi_arready(9) => xbar_to_m09_couplers_ARREADY,
       m_axi_arready(8) => xbar_to_m08_couplers_ARREADY(0),
       m_axi_arready(7) => xbar_to_m07_couplers_ARREADY(0),
@@ -5836,6 +6449,7 @@ xbar: component kv260_video_xbar_0
       m_axi_arready(2) => xbar_to_m02_couplers_ARREADY(0),
       m_axi_arready(1) => xbar_to_m01_couplers_ARREADY(0),
       m_axi_arready(0) => xbar_to_m00_couplers_ARREADY,
+      m_axi_arvalid(10) => xbar_to_m10_couplers_ARVALID(10),
       m_axi_arvalid(9) => xbar_to_m09_couplers_ARVALID(9),
       m_axi_arvalid(8) => xbar_to_m08_couplers_ARVALID(8),
       m_axi_arvalid(7) => xbar_to_m07_couplers_ARVALID(7),
@@ -5846,6 +6460,7 @@ xbar: component kv260_video_xbar_0
       m_axi_arvalid(2) => xbar_to_m02_couplers_ARVALID(2),
       m_axi_arvalid(1) => xbar_to_m01_couplers_ARVALID(1),
       m_axi_arvalid(0) => xbar_to_m00_couplers_ARVALID(0),
+      m_axi_awaddr(439 downto 400) => xbar_to_m10_couplers_AWADDR(439 downto 400),
       m_axi_awaddr(399 downto 360) => xbar_to_m09_couplers_AWADDR(399 downto 360),
       m_axi_awaddr(359 downto 320) => xbar_to_m08_couplers_AWADDR(359 downto 320),
       m_axi_awaddr(319 downto 280) => xbar_to_m07_couplers_AWADDR(319 downto 280),
@@ -5856,11 +6471,13 @@ xbar: component kv260_video_xbar_0
       m_axi_awaddr(119 downto 80) => xbar_to_m02_couplers_AWADDR(119 downto 80),
       m_axi_awaddr(79 downto 40) => xbar_to_m01_couplers_AWADDR(79 downto 40),
       m_axi_awaddr(39 downto 0) => xbar_to_m00_couplers_AWADDR(39 downto 0),
+      m_axi_awprot(32 downto 30) => NLW_xbar_m_axi_awprot_UNCONNECTED(32 downto 30),
       m_axi_awprot(29 downto 27) => xbar_to_m09_couplers_AWPROT(29 downto 27),
       m_axi_awprot(26 downto 15) => NLW_xbar_m_axi_awprot_UNCONNECTED(26 downto 15),
       m_axi_awprot(14 downto 12) => xbar_to_m04_couplers_AWPROT(14 downto 12),
       m_axi_awprot(11 downto 9) => xbar_to_m03_couplers_AWPROT(11 downto 9),
       m_axi_awprot(8 downto 0) => NLW_xbar_m_axi_awprot_UNCONNECTED(8 downto 0),
+      m_axi_awready(10) => xbar_to_m10_couplers_AWREADY,
       m_axi_awready(9) => xbar_to_m09_couplers_AWREADY,
       m_axi_awready(8) => xbar_to_m08_couplers_AWREADY(0),
       m_axi_awready(7) => xbar_to_m07_couplers_AWREADY(0),
@@ -5871,6 +6488,7 @@ xbar: component kv260_video_xbar_0
       m_axi_awready(2) => xbar_to_m02_couplers_AWREADY(0),
       m_axi_awready(1) => xbar_to_m01_couplers_AWREADY(0),
       m_axi_awready(0) => xbar_to_m00_couplers_AWREADY,
+      m_axi_awvalid(10) => xbar_to_m10_couplers_AWVALID(10),
       m_axi_awvalid(9) => xbar_to_m09_couplers_AWVALID(9),
       m_axi_awvalid(8) => xbar_to_m08_couplers_AWVALID(8),
       m_axi_awvalid(7) => xbar_to_m07_couplers_AWVALID(7),
@@ -5881,6 +6499,7 @@ xbar: component kv260_video_xbar_0
       m_axi_awvalid(2) => xbar_to_m02_couplers_AWVALID(2),
       m_axi_awvalid(1) => xbar_to_m01_couplers_AWVALID(1),
       m_axi_awvalid(0) => xbar_to_m00_couplers_AWVALID(0),
+      m_axi_bready(10) => xbar_to_m10_couplers_BREADY(10),
       m_axi_bready(9) => xbar_to_m09_couplers_BREADY(9),
       m_axi_bready(8) => xbar_to_m08_couplers_BREADY(8),
       m_axi_bready(7) => xbar_to_m07_couplers_BREADY(7),
@@ -5891,6 +6510,7 @@ xbar: component kv260_video_xbar_0
       m_axi_bready(2) => xbar_to_m02_couplers_BREADY(2),
       m_axi_bready(1) => xbar_to_m01_couplers_BREADY(1),
       m_axi_bready(0) => xbar_to_m00_couplers_BREADY(0),
+      m_axi_bresp(21 downto 20) => xbar_to_m10_couplers_BRESP(1 downto 0),
       m_axi_bresp(19 downto 18) => xbar_to_m09_couplers_BRESP(1 downto 0),
       m_axi_bresp(17 downto 16) => xbar_to_m08_couplers_BRESP(1 downto 0),
       m_axi_bresp(15 downto 14) => xbar_to_m07_couplers_BRESP(1 downto 0),
@@ -5901,6 +6521,7 @@ xbar: component kv260_video_xbar_0
       m_axi_bresp(5 downto 4) => xbar_to_m02_couplers_BRESP(1 downto 0),
       m_axi_bresp(3 downto 2) => xbar_to_m01_couplers_BRESP(1 downto 0),
       m_axi_bresp(1 downto 0) => xbar_to_m00_couplers_BRESP(1 downto 0),
+      m_axi_bvalid(10) => xbar_to_m10_couplers_BVALID,
       m_axi_bvalid(9) => xbar_to_m09_couplers_BVALID,
       m_axi_bvalid(8) => xbar_to_m08_couplers_BVALID(0),
       m_axi_bvalid(7) => xbar_to_m07_couplers_BVALID(0),
@@ -5911,6 +6532,7 @@ xbar: component kv260_video_xbar_0
       m_axi_bvalid(2) => xbar_to_m02_couplers_BVALID(0),
       m_axi_bvalid(1) => xbar_to_m01_couplers_BVALID(0),
       m_axi_bvalid(0) => xbar_to_m00_couplers_BVALID,
+      m_axi_rdata(351 downto 320) => xbar_to_m10_couplers_RDATA(31 downto 0),
       m_axi_rdata(319 downto 288) => xbar_to_m09_couplers_RDATA(31 downto 0),
       m_axi_rdata(287 downto 256) => xbar_to_m08_couplers_RDATA(31 downto 0),
       m_axi_rdata(255 downto 224) => xbar_to_m07_couplers_RDATA(31 downto 0),
@@ -5921,6 +6543,7 @@ xbar: component kv260_video_xbar_0
       m_axi_rdata(95 downto 64) => xbar_to_m02_couplers_RDATA(31 downto 0),
       m_axi_rdata(63 downto 32) => xbar_to_m01_couplers_RDATA(31 downto 0),
       m_axi_rdata(31 downto 0) => xbar_to_m00_couplers_RDATA(31 downto 0),
+      m_axi_rready(10) => xbar_to_m10_couplers_RREADY(10),
       m_axi_rready(9) => xbar_to_m09_couplers_RREADY(9),
       m_axi_rready(8) => xbar_to_m08_couplers_RREADY(8),
       m_axi_rready(7) => xbar_to_m07_couplers_RREADY(7),
@@ -5931,6 +6554,7 @@ xbar: component kv260_video_xbar_0
       m_axi_rready(2) => xbar_to_m02_couplers_RREADY(2),
       m_axi_rready(1) => xbar_to_m01_couplers_RREADY(1),
       m_axi_rready(0) => xbar_to_m00_couplers_RREADY(0),
+      m_axi_rresp(21 downto 20) => xbar_to_m10_couplers_RRESP(1 downto 0),
       m_axi_rresp(19 downto 18) => xbar_to_m09_couplers_RRESP(1 downto 0),
       m_axi_rresp(17 downto 16) => xbar_to_m08_couplers_RRESP(1 downto 0),
       m_axi_rresp(15 downto 14) => xbar_to_m07_couplers_RRESP(1 downto 0),
@@ -5941,6 +6565,7 @@ xbar: component kv260_video_xbar_0
       m_axi_rresp(5 downto 4) => xbar_to_m02_couplers_RRESP(1 downto 0),
       m_axi_rresp(3 downto 2) => xbar_to_m01_couplers_RRESP(1 downto 0),
       m_axi_rresp(1 downto 0) => xbar_to_m00_couplers_RRESP(1 downto 0),
+      m_axi_rvalid(10) => xbar_to_m10_couplers_RVALID,
       m_axi_rvalid(9) => xbar_to_m09_couplers_RVALID,
       m_axi_rvalid(8) => xbar_to_m08_couplers_RVALID(0),
       m_axi_rvalid(7) => xbar_to_m07_couplers_RVALID(0),
@@ -5951,6 +6576,7 @@ xbar: component kv260_video_xbar_0
       m_axi_rvalid(2) => xbar_to_m02_couplers_RVALID(0),
       m_axi_rvalid(1) => xbar_to_m01_couplers_RVALID(0),
       m_axi_rvalid(0) => xbar_to_m00_couplers_RVALID,
+      m_axi_wdata(351 downto 320) => xbar_to_m10_couplers_WDATA(351 downto 320),
       m_axi_wdata(319 downto 288) => xbar_to_m09_couplers_WDATA(319 downto 288),
       m_axi_wdata(287 downto 256) => xbar_to_m08_couplers_WDATA(287 downto 256),
       m_axi_wdata(255 downto 224) => xbar_to_m07_couplers_WDATA(255 downto 224),
@@ -5961,6 +6587,7 @@ xbar: component kv260_video_xbar_0
       m_axi_wdata(95 downto 64) => xbar_to_m02_couplers_WDATA(95 downto 64),
       m_axi_wdata(63 downto 32) => xbar_to_m01_couplers_WDATA(63 downto 32),
       m_axi_wdata(31 downto 0) => xbar_to_m00_couplers_WDATA(31 downto 0),
+      m_axi_wready(10) => xbar_to_m10_couplers_WREADY,
       m_axi_wready(9) => xbar_to_m09_couplers_WREADY,
       m_axi_wready(8) => xbar_to_m08_couplers_WREADY(0),
       m_axi_wready(7) => xbar_to_m07_couplers_WREADY(0),
@@ -5971,6 +6598,7 @@ xbar: component kv260_video_xbar_0
       m_axi_wready(2) => xbar_to_m02_couplers_WREADY(0),
       m_axi_wready(1) => xbar_to_m01_couplers_WREADY(0),
       m_axi_wready(0) => xbar_to_m00_couplers_WREADY,
+      m_axi_wstrb(43 downto 40) => NLW_xbar_m_axi_wstrb_UNCONNECTED(43 downto 40),
       m_axi_wstrb(39 downto 36) => xbar_to_m09_couplers_WSTRB(39 downto 36),
       m_axi_wstrb(35 downto 32) => xbar_to_m08_couplers_WSTRB(35 downto 32),
       m_axi_wstrb(31 downto 28) => xbar_to_m07_couplers_WSTRB(31 downto 28),
@@ -5981,6 +6609,7 @@ xbar: component kv260_video_xbar_0
       m_axi_wstrb(11 downto 8) => xbar_to_m02_couplers_WSTRB(11 downto 8),
       m_axi_wstrb(7 downto 4) => xbar_to_m01_couplers_WSTRB(7 downto 4),
       m_axi_wstrb(3 downto 0) => NLW_xbar_m_axi_wstrb_UNCONNECTED(3 downto 0),
+      m_axi_wvalid(10) => xbar_to_m10_couplers_WVALID(10),
       m_axi_wvalid(9) => xbar_to_m09_couplers_WVALID(9),
       m_axi_wvalid(8) => xbar_to_m08_couplers_WVALID(8),
       m_axi_wvalid(7) => xbar_to_m07_couplers_WVALID(7),
@@ -6221,7 +6850,23 @@ entity TO_PS_imp_PC26XI is
     iic_sda_t : out STD_LOGIC;
     peripheral_aresetn : out STD_LOGIC_VECTOR ( 0 to 0 );
     pl_clk0 : out STD_LOGIC;
-    pl_ps_irq0 : in STD_LOGIC
+    pl_ps_irq0 : in STD_LOGIC;
+    rev3_ctrl_araddr : out STD_LOGIC_VECTOR ( 39 downto 0 );
+    rev3_ctrl_arready : in STD_LOGIC;
+    rev3_ctrl_arvalid : out STD_LOGIC;
+    rev3_ctrl_awaddr : out STD_LOGIC_VECTOR ( 39 downto 0 );
+    rev3_ctrl_awready : in STD_LOGIC;
+    rev3_ctrl_awvalid : out STD_LOGIC;
+    rev3_ctrl_bready : out STD_LOGIC;
+    rev3_ctrl_bresp : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    rev3_ctrl_bvalid : in STD_LOGIC;
+    rev3_ctrl_rdata : in STD_LOGIC_VECTOR ( 31 downto 0 );
+    rev3_ctrl_rready : out STD_LOGIC;
+    rev3_ctrl_rresp : in STD_LOGIC_VECTOR ( 1 downto 0 );
+    rev3_ctrl_rvalid : in STD_LOGIC;
+    rev3_ctrl_wdata : out STD_LOGIC_VECTOR ( 31 downto 0 );
+    rev3_ctrl_wready : in STD_LOGIC;
+    rev3_ctrl_wvalid : out STD_LOGIC
   );
 end TO_PS_imp_PC26XI;
 
@@ -6692,6 +7337,22 @@ architecture STRUCTURE of TO_PS_imp_PC26XI is
   signal ps8_0_axi_periph_M09_AXI_WREADY : STD_LOGIC;
   signal ps8_0_axi_periph_M09_AXI_WSTRB : STD_LOGIC_VECTOR ( 3 downto 0 );
   signal ps8_0_axi_periph_M09_AXI_WVALID : STD_LOGIC;
+  signal ps8_0_axi_periph_M10_AXI_ARADDR : STD_LOGIC_VECTOR ( 39 downto 0 );
+  signal ps8_0_axi_periph_M10_AXI_ARREADY : STD_LOGIC;
+  signal ps8_0_axi_periph_M10_AXI_ARVALID : STD_LOGIC;
+  signal ps8_0_axi_periph_M10_AXI_AWADDR : STD_LOGIC_VECTOR ( 39 downto 0 );
+  signal ps8_0_axi_periph_M10_AXI_AWREADY : STD_LOGIC;
+  signal ps8_0_axi_periph_M10_AXI_AWVALID : STD_LOGIC;
+  signal ps8_0_axi_periph_M10_AXI_BREADY : STD_LOGIC;
+  signal ps8_0_axi_periph_M10_AXI_BRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal ps8_0_axi_periph_M10_AXI_BVALID : STD_LOGIC;
+  signal ps8_0_axi_periph_M10_AXI_RDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal ps8_0_axi_periph_M10_AXI_RREADY : STD_LOGIC;
+  signal ps8_0_axi_periph_M10_AXI_RRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal ps8_0_axi_periph_M10_AXI_RVALID : STD_LOGIC;
+  signal ps8_0_axi_periph_M10_AXI_WDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal ps8_0_axi_periph_M10_AXI_WREADY : STD_LOGIC;
+  signal ps8_0_axi_periph_M10_AXI_WVALID : STD_LOGIC;
   signal rst_clk_wiz_ctrl_peripheral_aresetn : STD_LOGIC_VECTOR ( 0 to 0 );
   signal rst_ps8_0_249M_peripheral_aresetn : STD_LOGIC_VECTOR ( 0 to 0 );
   signal v_axi4s_vid_out_0_vid_active_video : STD_LOGIC;
@@ -6981,6 +7642,22 @@ begin
   ps8_0_axi_periph_M05_AXI_RRESP(1 downto 0) <= M05_AXI1_rresp(1 downto 0);
   ps8_0_axi_periph_M05_AXI_RVALID <= M05_AXI1_rvalid;
   ps8_0_axi_periph_M05_AXI_WREADY <= M05_AXI1_wready;
+  ps8_0_axi_periph_M10_AXI_ARREADY <= rev3_ctrl_arready;
+  ps8_0_axi_periph_M10_AXI_AWREADY <= rev3_ctrl_awready;
+  ps8_0_axi_periph_M10_AXI_BRESP(1 downto 0) <= rev3_ctrl_bresp(1 downto 0);
+  ps8_0_axi_periph_M10_AXI_BVALID <= rev3_ctrl_bvalid;
+  ps8_0_axi_periph_M10_AXI_RDATA(31 downto 0) <= rev3_ctrl_rdata(31 downto 0);
+  ps8_0_axi_periph_M10_AXI_RRESP(1 downto 0) <= rev3_ctrl_rresp(1 downto 0);
+  ps8_0_axi_periph_M10_AXI_RVALID <= rev3_ctrl_rvalid;
+  ps8_0_axi_periph_M10_AXI_WREADY <= rev3_ctrl_wready;
+  rev3_ctrl_araddr(39 downto 0) <= ps8_0_axi_periph_M10_AXI_ARADDR(39 downto 0);
+  rev3_ctrl_arvalid <= ps8_0_axi_periph_M10_AXI_ARVALID;
+  rev3_ctrl_awaddr(39 downto 0) <= ps8_0_axi_periph_M10_AXI_AWADDR(39 downto 0);
+  rev3_ctrl_awvalid <= ps8_0_axi_periph_M10_AXI_AWVALID;
+  rev3_ctrl_bready <= ps8_0_axi_periph_M10_AXI_BREADY;
+  rev3_ctrl_rready <= ps8_0_axi_periph_M10_AXI_RREADY;
+  rev3_ctrl_wdata(31 downto 0) <= ps8_0_axi_periph_M10_AXI_WDATA(31 downto 0);
+  rev3_ctrl_wvalid <= ps8_0_axi_periph_M10_AXI_WVALID;
   v_axi4s_vid_out_0_vid_active_video <= dp_live_video_in_de;
   v_axi4s_vid_out_0_vid_data(35 downto 0) <= dp_live_video_in_pixel1(35 downto 0);
   v_axi4s_vid_out_0_vid_hsync <= dp_live_video_in_hsync;
@@ -7260,6 +7937,24 @@ ps8_0_axi_periph: entity work.kv260_video_ps8_0_axi_periph_0
       M09_AXI_wready => ps8_0_axi_periph_M09_AXI_WREADY,
       M09_AXI_wstrb(3 downto 0) => ps8_0_axi_periph_M09_AXI_WSTRB(3 downto 0),
       M09_AXI_wvalid => ps8_0_axi_periph_M09_AXI_WVALID,
+      M10_ACLK => zynq_ultra_ps_e_0_pl_clk0,
+      M10_ARESETN => rst_ps8_0_249M_peripheral_aresetn(0),
+      M10_AXI_araddr(39 downto 0) => ps8_0_axi_periph_M10_AXI_ARADDR(39 downto 0),
+      M10_AXI_arready => ps8_0_axi_periph_M10_AXI_ARREADY,
+      M10_AXI_arvalid => ps8_0_axi_periph_M10_AXI_ARVALID,
+      M10_AXI_awaddr(39 downto 0) => ps8_0_axi_periph_M10_AXI_AWADDR(39 downto 0),
+      M10_AXI_awready => ps8_0_axi_periph_M10_AXI_AWREADY,
+      M10_AXI_awvalid => ps8_0_axi_periph_M10_AXI_AWVALID,
+      M10_AXI_bready => ps8_0_axi_periph_M10_AXI_BREADY,
+      M10_AXI_bresp(1 downto 0) => ps8_0_axi_periph_M10_AXI_BRESP(1 downto 0),
+      M10_AXI_bvalid => ps8_0_axi_periph_M10_AXI_BVALID,
+      M10_AXI_rdata(31 downto 0) => ps8_0_axi_periph_M10_AXI_RDATA(31 downto 0),
+      M10_AXI_rready => ps8_0_axi_periph_M10_AXI_RREADY,
+      M10_AXI_rresp(1 downto 0) => ps8_0_axi_periph_M10_AXI_RRESP(1 downto 0),
+      M10_AXI_rvalid => ps8_0_axi_periph_M10_AXI_RVALID,
+      M10_AXI_wdata(31 downto 0) => ps8_0_axi_periph_M10_AXI_WDATA(31 downto 0),
+      M10_AXI_wready => ps8_0_axi_periph_M10_AXI_WREADY,
+      M10_AXI_wvalid => ps8_0_axi_periph_M10_AXI_WVALID,
       S00_ACLK => zynq_ultra_ps_e_0_pl_clk0,
       S00_ARESETN => rst_ps8_0_249M_peripheral_aresetn(0),
       S00_AXI_araddr(39 downto 0) => zynq_ultra_ps_e_0_M_AXI_HPM0_FPD_ARADDR(39 downto 0),
@@ -7539,6 +8234,12 @@ end PS_VIDEO_imp_YI3F7Y;
 
 architecture STRUCTURE of PS_VIDEO_imp_YI3F7Y is
   signal Conn1_TRI_O : STD_LOGIC_VECTOR ( 2 downto 0 );
+  signal RX_VIDEO_raw_TDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal RX_VIDEO_raw_TKEEP : STD_LOGIC_VECTOR ( 3 downto 0 );
+  signal RX_VIDEO_raw_TLAST : STD_LOGIC;
+  signal RX_VIDEO_raw_TREADY : STD_LOGIC;
+  signal RX_VIDEO_raw_TUSER : STD_LOGIC_VECTOR ( 0 to 0 );
+  signal RX_VIDEO_raw_TVALID : STD_LOGIC;
   signal S_AXIS_S2MM1_1_TDATA : STD_LOGIC_VECTOR ( 23 downto 0 );
   signal S_AXIS_S2MM1_1_TKEEP : STD_LOGIC_VECTOR ( 2 downto 0 );
   signal S_AXIS_S2MM1_1_TLAST : STD_LOGIC;
@@ -7601,6 +8302,27 @@ architecture STRUCTURE of PS_VIDEO_imp_YI3F7Y is
   signal TO_PS_M08_AXI_WREADY : STD_LOGIC_VECTOR ( 0 to 0 );
   signal TO_PS_M08_AXI_WSTRB : STD_LOGIC_VECTOR ( 3 downto 0 );
   signal TO_PS_M08_AXI_WVALID : STD_LOGIC_VECTOR ( 0 to 0 );
+  signal TO_PS_rev3_ctrl_ARADDR : STD_LOGIC_VECTOR ( 39 downto 0 );
+  signal TO_PS_rev3_ctrl_ARREADY : STD_LOGIC;
+  signal TO_PS_rev3_ctrl_ARVALID : STD_LOGIC;
+  signal TO_PS_rev3_ctrl_AWADDR : STD_LOGIC_VECTOR ( 39 downto 0 );
+  signal TO_PS_rev3_ctrl_AWREADY : STD_LOGIC;
+  signal TO_PS_rev3_ctrl_AWVALID : STD_LOGIC;
+  signal TO_PS_rev3_ctrl_BREADY : STD_LOGIC;
+  signal TO_PS_rev3_ctrl_BRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal TO_PS_rev3_ctrl_BVALID : STD_LOGIC;
+  signal TO_PS_rev3_ctrl_RDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal TO_PS_rev3_ctrl_RREADY : STD_LOGIC;
+  signal TO_PS_rev3_ctrl_RRESP : STD_LOGIC_VECTOR ( 1 downto 0 );
+  signal TO_PS_rev3_ctrl_RVALID : STD_LOGIC;
+  signal TO_PS_rev3_ctrl_WDATA : STD_LOGIC_VECTOR ( 31 downto 0 );
+  signal TO_PS_rev3_ctrl_WREADY : STD_LOGIC;
+  signal TO_PS_rev3_ctrl_WVALID : STD_LOGIC;
+  signal V_DMA_pairs_TDATA : STD_LOGIC_VECTOR ( 63 downto 0 );
+  signal V_DMA_pairs_TLAST : STD_LOGIC;
+  signal V_DMA_pairs_TREADY : STD_LOGIC;
+  signal V_DMA_pairs_TUSER : STD_LOGIC_VECTOR ( 0 to 0 );
+  signal V_DMA_pairs_TVALID : STD_LOGIC;
   signal V_DMA_s2mm_introut : STD_LOGIC;
   signal axi_smc_M00_AXI_ARADDR : STD_LOGIC_VECTOR ( 48 downto 0 );
   signal axi_smc_M00_AXI_ARBURST : STD_LOGIC_VECTOR ( 1 downto 0 );
@@ -7823,6 +8545,17 @@ RX_VIDEO: entity work.RX_VIDEO_imp_QQ232Y
       o1video_tready => S_AXIS_S2MM1_1_TREADY,
       o1video_tuser(0) => S_AXIS_S2MM1_1_TUSER(0),
       o1video_tvalid => S_AXIS_S2MM1_1_TVALID,
+      pairs_tdata(63 downto 0) => V_DMA_pairs_TDATA(63 downto 0),
+      pairs_tlast => V_DMA_pairs_TLAST,
+      pairs_tready => V_DMA_pairs_TREADY,
+      pairs_tuser(0) => V_DMA_pairs_TUSER(0),
+      pairs_tvalid => V_DMA_pairs_TVALID,
+      raw_tdata(31 downto 0) => RX_VIDEO_raw_TDATA(31 downto 0),
+      raw_tkeep(3 downto 0) => RX_VIDEO_raw_TKEEP(3 downto 0),
+      raw_tlast => RX_VIDEO_raw_TLAST,
+      raw_tready => RX_VIDEO_raw_TREADY,
+      raw_tuser(0) => RX_VIDEO_raw_TUSER(0),
+      raw_tvalid => RX_VIDEO_raw_TVALID,
       s_axi_CTRL1_araddr(39 downto 0) => TO_PS_M08_AXI_ARADDR(39 downto 0),
       s_axi_CTRL1_arready(0) => TO_PS_M08_AXI_ARREADY(0),
       s_axi_CTRL1_arvalid(0) => TO_PS_M08_AXI_ARVALID(0),
@@ -8063,7 +8796,23 @@ TO_PS: entity work.TO_PS_imp_PC26XI
       iic_sda_t => zynq_ultra_ps_e_0_IIC_0_SDA_T,
       peripheral_aresetn(0) => rst_ps8_0_249M_peripheral_aresetn(0),
       pl_clk0 => zynq_ultra_ps_e_0_pl_clk0,
-      pl_ps_irq0 => V_DMA_s2mm_introut
+      pl_ps_irq0 => V_DMA_s2mm_introut,
+      rev3_ctrl_araddr(39 downto 0) => TO_PS_rev3_ctrl_ARADDR(39 downto 0),
+      rev3_ctrl_arready => TO_PS_rev3_ctrl_ARREADY,
+      rev3_ctrl_arvalid => TO_PS_rev3_ctrl_ARVALID,
+      rev3_ctrl_awaddr(39 downto 0) => TO_PS_rev3_ctrl_AWADDR(39 downto 0),
+      rev3_ctrl_awready => TO_PS_rev3_ctrl_AWREADY,
+      rev3_ctrl_awvalid => TO_PS_rev3_ctrl_AWVALID,
+      rev3_ctrl_bready => TO_PS_rev3_ctrl_BREADY,
+      rev3_ctrl_bresp(1 downto 0) => TO_PS_rev3_ctrl_BRESP(1 downto 0),
+      rev3_ctrl_bvalid => TO_PS_rev3_ctrl_BVALID,
+      rev3_ctrl_rdata(31 downto 0) => TO_PS_rev3_ctrl_RDATA(31 downto 0),
+      rev3_ctrl_rready => TO_PS_rev3_ctrl_RREADY,
+      rev3_ctrl_rresp(1 downto 0) => TO_PS_rev3_ctrl_RRESP(1 downto 0),
+      rev3_ctrl_rvalid => TO_PS_rev3_ctrl_RVALID,
+      rev3_ctrl_wdata(31 downto 0) => TO_PS_rev3_ctrl_WDATA(31 downto 0),
+      rev3_ctrl_wready => TO_PS_rev3_ctrl_WREADY,
+      rev3_ctrl_wvalid => TO_PS_rev3_ctrl_WVALID
     );
 VIDEO_PIPELINE: entity work.VIDEO_PIPELINE_imp_U9ZAJD
      port map (
@@ -8183,6 +8932,33 @@ V_DMA: entity work.V_DMA_imp_18YRF98
       S_AXI_LITE_wvalid => ps8_0_axi_periph_M01_AXI_WVALID,
       aclk => zynq_ultra_ps_e_0_pl_clk0,
       aresetn => rst_ps8_0_249M_peripheral_aresetn(0),
+      pairs_tdata(63 downto 0) => V_DMA_pairs_TDATA(63 downto 0),
+      pairs_tlast => V_DMA_pairs_TLAST,
+      pairs_tready => V_DMA_pairs_TREADY,
+      pairs_tuser(0) => V_DMA_pairs_TUSER(0),
+      pairs_tvalid => V_DMA_pairs_TVALID,
+      raw_tdata(31 downto 0) => RX_VIDEO_raw_TDATA(31 downto 0),
+      raw_tkeep(3 downto 0) => RX_VIDEO_raw_TKEEP(3 downto 0),
+      raw_tlast => RX_VIDEO_raw_TLAST,
+      raw_tready => RX_VIDEO_raw_TREADY,
+      raw_tuser(0) => RX_VIDEO_raw_TUSER(0),
+      raw_tvalid => RX_VIDEO_raw_TVALID,
+      rev3_ctrl_araddr(39 downto 0) => TO_PS_rev3_ctrl_ARADDR(39 downto 0),
+      rev3_ctrl_arready => TO_PS_rev3_ctrl_ARREADY,
+      rev3_ctrl_arvalid => TO_PS_rev3_ctrl_ARVALID,
+      rev3_ctrl_awaddr(39 downto 0) => TO_PS_rev3_ctrl_AWADDR(39 downto 0),
+      rev3_ctrl_awready => TO_PS_rev3_ctrl_AWREADY,
+      rev3_ctrl_awvalid => TO_PS_rev3_ctrl_AWVALID,
+      rev3_ctrl_bready => TO_PS_rev3_ctrl_BREADY,
+      rev3_ctrl_bresp(1 downto 0) => TO_PS_rev3_ctrl_BRESP(1 downto 0),
+      rev3_ctrl_bvalid => TO_PS_rev3_ctrl_BVALID,
+      rev3_ctrl_rdata(31 downto 0) => TO_PS_rev3_ctrl_RDATA(31 downto 0),
+      rev3_ctrl_rready => TO_PS_rev3_ctrl_RREADY,
+      rev3_ctrl_rresp(1 downto 0) => TO_PS_rev3_ctrl_RRESP(1 downto 0),
+      rev3_ctrl_rvalid => TO_PS_rev3_ctrl_RVALID,
+      rev3_ctrl_wdata(31 downto 0) => TO_PS_rev3_ctrl_WDATA(31 downto 0),
+      rev3_ctrl_wready => TO_PS_rev3_ctrl_WREADY,
+      rev3_ctrl_wvalid => TO_PS_rev3_ctrl_WVALID,
       s2mm_introut => V_DMA_s2mm_introut
     );
 end STRUCTURE;
@@ -8209,7 +8985,7 @@ entity kv260_video is
     mipi_rx_ias_data_p : in STD_LOGIC_VECTOR ( 3 downto 0 )
   );
   attribute CORE_GENERATION_INFO : string;
-  attribute CORE_GENERATION_INFO of kv260_video : entity is "kv260_video,IP_Integrator,{x_ipVendor=xilinx.com,x_ipLibrary=BlockDiagram,x_ipName=kv260_video,x_ipVersion=1.00.a,x_ipLanguage=VHDL,numBlks=44,numReposBlks=26,numNonXlnxBlks=0,numHierBlks=18,maxHierDepth=2,numSysgenBlks=0,numHlsBlks=0,numHdlrefBlks=0,numPkgbdBlks=0,bdsource=USER,synth_mode=OOC_per_IP}";
+  attribute CORE_GENERATION_INFO of kv260_video : entity is "kv260_video,IP_Integrator,{x_ipVendor=xilinx.com,x_ipLibrary=BlockDiagram,x_ipName=kv260_video,x_ipVersion=1.00.a,x_ipLanguage=VHDL,numBlks=47,numReposBlks=28,numNonXlnxBlks=0,numHierBlks=19,maxHierDepth=2,numSysgenBlks=0,numHlsBlks=0,numHdlrefBlks=1,numPkgbdBlks=0,bdsource=USER,synth_mode=OOC_per_IP}";
   attribute HW_HANDOFF : string;
   attribute HW_HANDOFF of kv260_video : entity is "kv260_video.hwdef";
 end kv260_video;

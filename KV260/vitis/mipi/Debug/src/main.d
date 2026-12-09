@@ -16,8 +16,9 @@ src/main.o src/main.o: ../src/main.c \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xil_printf.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xil_types.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xparameters.h \
- ../src/config.h ../src/DEMOSAIC/demosaic.h ../src/DP_VIDEO/video_modes.h \
- ../src/DP_VIDEO/xdpdma_video.h ../src/DP_VIDEO/xdpdma.h \
+ ../src/config.h ../src/REV3/camera_service.h ../src/DEMOSAIC/demosaic.h \
+ ../src/DP_VIDEO/video_modes.h ../src/DP_VIDEO/xdpdma_video.h \
+ ../src/DP_VIDEO/xdpdma.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xdpdma_hw.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xvidc.h \
  R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xil_assert.h \
@@ -73,6 +74,7 @@ R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wra
 R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xil_types.h:
 R:/KV260/vitis/kv260_video_wrapper/export/kv260_video_wrapper/sw/kv260_video_wrapper/standalone_domain/bspinclude/include/xparameters.h:
 ../src/config.h:
+../src/REV3/camera_service.h:
 ../src/DEMOSAIC/demosaic.h:
 ../src/DP_VIDEO/video_modes.h:
 ../src/DP_VIDEO/xdpdma_video.h:

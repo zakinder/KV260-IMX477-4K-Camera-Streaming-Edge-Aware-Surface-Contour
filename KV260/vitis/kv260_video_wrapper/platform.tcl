@@ -74,3 +74,9 @@ platform generate -domains
 platform active {kv260_video_wrapper}
 platform config -updatehw {R:/KV260/vitis/kv260_video_wrapper.xsa}
 platform generate -domains 
+platform config -updatehw {R:/KV260/vitis/kv260_video_wrapper.xsa}
+platform generate -domains 
+platform clean
+platform generate
+platform config -updatehw {R:/KV260/vitis/kv260_video_wrapper.xsa}
+platform generate -domains 

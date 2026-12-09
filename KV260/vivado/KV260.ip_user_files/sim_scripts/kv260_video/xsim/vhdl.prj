@@ -37,6 +37,8 @@ vhdl xil_defaultlib  \
 "../../../bd/kv260_video/ip/kv260_video_axi_smc_0/bd_0/ip/ip_1/sim/bd_da43_psr_aclk_0.vhd" \
 "../../../bd/kv260_video/ip/kv260_video_axi_vdma_0_0/sim/kv260_video_axi_vdma_0_0.vhd" \
 "../../../bd/kv260_video/ip/kv260_video_axi_vdma_1_0/sim/kv260_video_axi_vdma_1_0.vhd" \
+"../../../bd/kv260_video/ip/kv260_video_rev3_pair_split_0_0/sim/kv260_video_rev3_pair_split_0_0.vhd" \
+"../../../bd/kv260_video/ip/kv260_video_zz_rev3_dma_0/sim/kv260_video_zz_rev3_dma_0.vhd" \
 "../../../bd/kv260_video/sim/kv260_video.vhd" \
 
 nosort
