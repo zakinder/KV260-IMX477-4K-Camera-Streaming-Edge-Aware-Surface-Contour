@@ -9,7 +9,8 @@ module matte_window5 #(
     parameter integer FRAME_WIDTH = 2048,
     parameter integer FRAME_HEIGHT = 1152,
     parameter integer TAP_SPACING = 1,
-    parameter integer CONTEXT_SPACING = 0
+    parameter integer CONTEXT_SPACING = 0,
+    parameter bit RUNTIME_SIZE = 0
 ) (
     input  wire         aclk,
     input  wire         aresetn,
@@ -25,8 +26,11 @@ module matte_window5 #(
     output reg  [1:0]   m_profile,
     output reg          m_user,
     output reg          m_last,
-    output wire [599:0] m_context_taps
+    output wire [599:0] m_context_taps,
+    input wire [15:0] active_width, active_height
 );
+    wire [31:0] width_now = RUNTIME_SIZE ? {16'b0,active_width} : FRAME_WIDTH;
+    wire [31:0] height_now = RUNTIME_SIZE ? {16'b0,active_height} : FRAME_HEIGHT;
     localparam integer MAX_SPACING = TAP_SPACING > CONTEXT_SPACING ? TAP_SPACING : CONTEXT_SPACING;
     localparam integer RADIUS = 2*MAX_SPACING;
     localparam integer HISTORY = 2*RADIUS;
@@ -42,8 +46,8 @@ module matte_window5 #(
     reg [1:0] frame_profile, pipe_profile;
     reg [23:0] pipe_rgb;
     wire advance = !m_valid || m_ready;
-    wire req_real_x = req_x < X_BITS'(FRAME_WIDTH);
-    wire req_real_y = req_y < Y_BITS'(FRAME_HEIGHT);
+    wire req_real_x = req_x < X_BITS'(width_now);
+    wire req_real_y = req_y < Y_BITS'(height_now);
     wire need_pixel = req_real_x && req_real_y;
     assign s_axis_tready = aresetn && need_pixel && advance;
     wire issue = aresetn && advance && (!need_pixel || s_axis_tvalid);
@@ -55,8 +59,8 @@ module matte_window5 #(
     (* ram_style = (FRAME_WIDTH >= 2048 && CONTEXT_SPACING >= 8) ? "ultra" : "auto" *)
     reg [ROW_BITS-1:0] line_ram [0:FRAME_WIDTH-1];
     reg [ROW_BITS-1:0] ram_q;
-    wire pipe_real_x = pipe_x < X_BITS'(FRAME_WIDTH);
-    wire [23:0] row_pixel = pipe_y < Y_BITS'(FRAME_HEIGHT) ? pipe_rgb : ram_q[23:0];
+    wire pipe_real_x = pipe_x < X_BITS'(width_now);
+    wire [23:0] row_pixel = pipe_y < Y_BITS'(height_now) ? pipe_rgb : ram_q[23:0];
     // Seed the complete column on its first row. This replicates the top
     // edge for either lattice without a chain of age-dependent tap muxes.
     wire [ROW_BITS+23:0] column_rows = {ram_q, row_pixel};
@@ -138,9 +142,9 @@ module matte_window5 #(
                 pipe_x <= req_x;
                 pipe_y <= req_y;
                 pipe_rgb <= {s_axis_tdata[29:22],s_axis_tdata[19:12],s_axis_tdata[9:2]};
-                if (req_x == X_BITS'(FRAME_WIDTH + RADIUS - 1)) begin
+                if (req_x == X_BITS'(width_now + RADIUS - 1)) begin
                     req_x <= 0;
-                    req_y <= req_y == Y_BITS'(FRAME_HEIGHT + RADIUS - 1) ? 0 : req_y + 1'b1;
+                    req_y <= req_y == Y_BITS'(height_now + RADIUS - 1) ? 0 : req_y + 1'b1;
                 end else begin
                     req_x <= req_x + 1'b1;
                 end
@@ -150,7 +154,7 @@ module matte_window5 #(
             if (pipe_valid) begin
                 m_profile <= pipe_profile;
                 m_user <= pipe_x == X_BITS'(RADIUS) && pipe_y == Y_BITS'(RADIUS);
-                m_last <= pipe_x == X_BITS'(FRAME_WIDTH + RADIUS - 1);
+                m_last <= pipe_x == X_BITS'(width_now + RADIUS - 1);
             end
         end
     end
@@ -161,7 +165,7 @@ module matte_window5 #(
         if (s_axis_tvalid && s_axis_tready) begin
             if (s_axis_tuser !== (req_x == 0 && req_y == 0))
                 $error("matte_window5 received an unexpected SOF marker");
-            if (s_axis_tlast !== (req_x == X_BITS'(FRAME_WIDTH - 1)))
+            if (s_axis_tlast !== (req_x == X_BITS'(width_now - 1)))
                 $error("matte_window5 received an unexpected EOL marker");
         end
     // synthesis translate_on

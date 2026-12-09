@@ -41,3 +41,24 @@ The default top-level parameter PORTRAIT_RECONSTRUCT enables a second 3×3 vote 
 The added window and five enabled vote cycles share backpressure with the outgoing stream. Chart pixels pass through the aligned center tap into the existing final chart JPEG stage. At width 2048 the extra line memory in this implementation is 4 × 2048 × 24 bits, or 24 KiB, plus tap and pipeline registers. FPGA timing and utilization require synthesis for the target.
 
 The classifier tables are the original trained tables. This revision addresses local cleanup and adds simulation-only visibility into the classifier's registered palette address, median and vote. Every frame uses the same rule for its portrait profile. Reference data is used by the Python scoreboards after capture. The validation scores describe the supplied images, which were used during algorithm evaluation.
+
+## Runtime-resolution chart RTL
+
+Use `axis_chart_runtime` for the PIC11/PIC12 chart grade. It accepts the same
+RGB10 AXI4-Stream packing as `axis_vector_matte`. Set the 16-bit
+`active_width` and `active_height` alongside the first pixel and hold them
+until its SOF handshake. The default maximum is 3840 × 2160. The core
+backpressures the next SOF until the previous frame's final output transfer.
+Zero or oversized dimensions hold the input SOF pending.
+
+The chart path uses the original integer pregrade, both quality-100 block
+transforms, range filter, chart quantizer and guided vote. It has no portrait
+classifier or initialization-file dependencies. Line and stripe RAM store
+incoming pixels. The shared window, codec and chart cleanup modules default
+to fixed geometry for existing callers.
+
+From this folder on Linux with Verilator 5, Make, a C++ compiler and Pillow,
+run `python sim/run_runtime_charts.py`. It builds one DUT, streams PIC11 and
+PIC12 with randomized downstream stalls, checks frame markers and compares
+RGB bytes against both committed BMPs. The original Questa simulation
+continues to instantiate `axis_vector_matte`.

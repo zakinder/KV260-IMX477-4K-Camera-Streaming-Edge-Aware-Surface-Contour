@@ -4,7 +4,8 @@
 // One shared 1-D butterfly processes 3 components x 4 passes x 8 vectors.
 module matte_jpeg_q100 #(
     parameter integer FRAME_WIDTH = 2048,
-    parameter integer FRAME_HEIGHT = 1152
+    parameter integer FRAME_HEIGHT = 1152,
+    parameter bit RUNTIME_SIZE = 0
 ) (
     input  wire aclk, aresetn,
     input  wire [23:0] s_rgb,
@@ -14,8 +15,11 @@ module matte_jpeg_q100 #(
     output wire [23:0] m_rgb,
     output wire [1:0] m_profile,
     output wire m_valid, m_user, m_last,
-    input  wire m_ready
+    input  wire m_ready,
+    input wire [15:0] active_width, active_height
 );
+    wire [31:0] width_now = RUNTIME_SIZE ? {16'b0,active_width} : FRAME_WIDTH;
+    wire [31:0] height_now = RUNTIME_SIZE ? {16'b0,active_height} : FRAME_HEIGHT;
     localparam integer X_BITS = FRAME_WIDTH > 1 ? $clog2(FRAME_WIDTH) : 1;
     localparam integer Y_BITS = FRAME_HEIGHT > 1 ? $clog2(FRAME_HEIGHT) : 1;
     localparam integer STRIPE_ROWS = FRAME_HEIGHT < 8 ? FRAME_HEIGHT : 8;
@@ -26,14 +30,14 @@ module matte_jpeg_q100 #(
     reg [X_BITS-1:0] x, tile_x;
     reg [Y_BITS-1:0] stripe_y;
     reg [2:0] row;
-    wire [2:0] last_row = (FRAME_HEIGHT-32'(stripe_y) > 8) ? 3'd7 : 3'(FRAME_HEIGHT-1-32'(stripe_y));
+    wire [2:0] last_row = (height_now-32'(stripe_y) > 8) ? 3'd7 : 3'(height_now-1-32'(stripe_y));
     reg [5:0] pixel;
     wire [2:0] tile_row = pixel[5:3], tile_col = pixel[2:0];
     wire [X_BITS+2:0] tile_sample_x = {{3{1'b0}},tile_x} + (X_BITS+3)'(tile_col);
-    wire [X_BITS-1:0] sample_x = tile_sample_x >= (X_BITS+3)'(FRAME_WIDTH) ?
-                                 X_BITS'(FRAME_WIDTH-1) : tile_sample_x[X_BITS-1:0];
+    wire [X_BITS-1:0] sample_x = tile_sample_x >= (X_BITS+3)'(width_now) ?
+                                 X_BITS'(width_now-1) : tile_sample_x[X_BITS-1:0];
     wire [2:0] sample_row = tile_row > last_row ? last_row : tile_row;
-    wire sample_in_bounds = (tile_row <= last_row) && (tile_sample_x < (X_BITS+3)'(FRAME_WIDTH));
+    wire sample_in_bounds = (tile_row <= last_row) && (tile_sample_x < (X_BITS+3)'(width_now));
     wire [ADDR_BITS-1:0] raster_address = ADDR_BITS'(row*FRAME_WIDTH+x);
     wire [ADDR_BITS-1:0] sample_address = ADDR_BITS'(sample_row*FRAME_WIDTH+sample_x);
     (* ram_style = "block" *) reg [23:0] stripe [0:WORDS-1];
@@ -156,7 +160,7 @@ module matte_jpeg_q100 #(
             gather_pixel <= pixel;
             case (state)
             FILL: if (fill_write) begin
-                if (x == X_BITS'(FRAME_WIDTH-1)) begin
+                if (x == X_BITS'(width_now-1)) begin
                     x <= 0;
                     if (row == last_row) begin
                         row <= 0;
@@ -170,7 +174,7 @@ module matte_jpeg_q100 #(
                 // A constant YCbCr block has only a DC coefficient; its
                 // reconstructed component equals the stored sample exactly.
                 if (!flat_tile[next_tile]) state <= GATHER;
-                else if (32'(tile_x)+8 >= FRAME_WIDTH) begin
+                else if (32'(tile_x)+8 >= width_now) begin
                     drain_finished <= 0;
                     state <= DRAIN;
                 end else tile_x <= tile_x + X_BITS'(8);
@@ -201,7 +205,7 @@ module matte_jpeg_q100 #(
             SCATTER: begin
                 pixel <= pixel+1'b1;
                 if (pixel==63) begin
-                    if (32'(tile_x)+8 >= FRAME_WIDTH) begin
+                    if (32'(tile_x)+8 >= width_now) begin
                         drain_finished <= 0;
                         state <= DRAIN;
                     end else begin
@@ -214,8 +218,8 @@ module matte_jpeg_q100 #(
                 if (issue_drain) begin
                     out_valid <= 1;
                     out_user <= (x==0 && row==0 && stripe_y==0);
-                    out_last <= (x==X_BITS'(FRAME_WIDTH-1));
-                    if (x==X_BITS'(FRAME_WIDTH-1)) begin
+                    out_last <= (x==X_BITS'(width_now-1));
+                    if (x==X_BITS'(width_now-1)) begin
                         x <= 0;
                         if (row==last_row) begin
                             row <= 0;
@@ -223,7 +227,7 @@ module matte_jpeg_q100 #(
                         end else row <= row+1'b1;
                     end else x <= x+1'b1;
                 end else if (drain_finished && m_ready) begin
-                    if (FRAME_HEIGHT-32'(stripe_y) <= 8) stripe_y <= 0;
+                    if (height_now-32'(stripe_y) <= 8) stripe_y <= 0;
                     else stripe_y <= stripe_y + Y_BITS'(8);
                     out_valid <= 0;
                     state <= FILL;

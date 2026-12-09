@@ -3,7 +3,8 @@
 module matte_chart_clean #(
     parameter integer FRAME_WIDTH = 2048,
     parameter integer FRAME_HEIGHT = 1152,
-    parameter bit CHART_VOTING = 1
+    parameter bit CHART_VOTING = 1,
+    parameter bit RUNTIME_SIZE = 0
 ) (
     input  wire aclk, aresetn,
     input  wire [23:0] s_rgb, s_guide,
@@ -11,7 +12,8 @@ module matte_chart_clean #(
     output wire s_ready,
     output wire [23:0] m_rgb,
     output wire m_chart, m_valid, m_user, m_last,
-    input  wire m_ready
+    input  wire m_ready,
+    input wire [15:0] active_width, active_height
 );
     wire [599:0] taps;
     wire [1:0] profile;
@@ -19,7 +21,8 @@ module matte_chart_clean #(
     reg [4:0] valid_pipe, chart_pipe, sof_pipe, eol_pipe;
     wire advance = !valid_pipe[4] || m_ready;
     wire [31:0] data = {2'b0,s_rgb[23:16],2'b0,s_rgb[15:8],2'b0,s_rgb[7:0],2'b0};
-    matte_window5 #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) window (
+    matte_window5 #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT), .RUNTIME_SIZE(RUNTIME_SIZE)) window (
+        .active_width(active_width), .active_height(active_height),
         .aclk(aclk), .aresetn(aresetn), .profile({1'b0,s_chart}),
         .s_axis_tdata(data), .s_axis_tvalid(s_valid), .s_axis_tready(s_ready),
         .s_axis_tuser(s_user), .s_axis_tlast(s_last), .m_taps(taps), .m_context_taps(),
@@ -34,8 +37,9 @@ module matte_chart_clean #(
         wire [599:0] guides;
         wire [31:0] guide_data = {2'b0,s_guide[23:16],2'b0,s_guide[15:8],
                                   2'b0,s_guide[7:0],2'b0};
-        matte_window5 #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT)) guide_window (
-            .aclk(aclk), .aresetn(aresetn), .profile({1'b0,s_chart}),
+        matte_window5 #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT), .RUNTIME_SIZE(RUNTIME_SIZE)) guide_window (
+            .active_width(active_width), .active_height(active_height),
+        .aclk(aclk), .aresetn(aresetn), .profile({1'b0,s_chart}),
             .s_axis_tdata(guide_data), .s_axis_tvalid(s_valid), .s_axis_tready(),
             .s_axis_tuser(s_user), .s_axis_tlast(s_last), .m_taps(guides), .m_context_taps(),
             .m_valid(), .m_ready(advance), .m_profile(), .m_user(), .m_last()
