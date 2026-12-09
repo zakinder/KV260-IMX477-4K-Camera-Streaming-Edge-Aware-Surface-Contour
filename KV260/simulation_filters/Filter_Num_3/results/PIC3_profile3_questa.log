@@ -952,3 +952,22 @@
 #    Time: 40 ns  Iteration: 0  Instance: /tb_pic2
 # ** Note: Meter mean RGB 69,70,47  gray samples 27955  AWB ratio Q8 266,362  Q8 gain 266,256,362  shadow lift 0
 #    Time: 26542015 ns  Iteration: 0  Instance: /tb_pic2/portrait_view/dut/input_exposure
+# ** Note: Input frame 1 accepted: 2359296 pixels
+#    Time: 59894725 ns  Iteration: 0  Instance: /tb_pic2
+# ** Note: Meter mean RGB 69,70,47  gray samples 27955  AWB ratio Q8 266,362  Q8 gain 266,256,362  shadow lift 0
+#    Time: 59894965 ns  Iteration: 0  Instance: /tb_pic2/portrait_view/dut/input_exposure
+# ** Note: Output frame 1: 2359296 pixels, 1152 EOL, 1 SOF; first/last cycles 2788574/6158904
+#    Time: 61589075 ns  Iteration: 0  Instance: /tb_pic2
+# ** Note: AXI capture PASS: 1 frame(s), 2359296 accepted output pixels, 996745 stalled output cycles
+#    Time: 61589465 ns  Iteration: 0  Instance: /tb_pic2
+# Break in Process capture at tb/tb_pic2.vhd line 181
+# Stopped at tb/tb_pic2.vhd line 181
+# python tools/check_designer.py --profile 3 --decoded build/PIC3_decoded_3.bmp --actual results/PIC3_filtered.bmp
+# 0
+# 1
+# Meter RGB [69, 70, 47], Q8 gains [256, 256, 256], shadow lift 0
+# Profile 3: 2,357,687 mismatched pixels / 2,359,296
+# At (0, 0) expected [44 58 61] and captured [41 50 53]
+# child process exited abnormally
+# End time: 04:02:29 on Dec 09,2026, Elapsed time: 0:07:43
+# Errors: 0, Warnings: 451
