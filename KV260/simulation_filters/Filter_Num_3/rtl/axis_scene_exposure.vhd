@@ -208,6 +208,7 @@ begin
   scale : process(aclk)
     variable c : rgb_t;
     variable wy, g : integer;  -- rev F
+    variable sp, rc, kf : integer;  -- COLOR UPDATE (rev M)
   begin
     if rising_edge(aclk) then
       if aresetn='0' then
@@ -220,6 +221,15 @@ begin
           c := unpack(to_integer(unsigned(s_axis_tdata)));
           -- rev F: WB strength 50% at Y<=32 .. 100% at Y>=128
           wy := 48 + clamp(luma(c)-32,0,96)/2;  -- 48..96 (/96)
+          -- rev M: olive/green objects (G >= R-4, G > B) with clear colour
+          -- keep their own colour: WB 100% at chroma/luma <= 16/128,
+          -- falling to 25% at >= 28/128. Greys, walls and skin unchanged.
+          sp := largest(c(0),largest(c(1),c(2))) - smallest(c(0),smallest(c(1),c(2)));
+          rc := (sp*128)/largest(luma(c),32);
+          if c(1) >= c(0)-4 and c(1) > c(2) then
+            kf := clamp(32-rc,4,16);
+            wy := (wy*kf)/16;
+          end if;
           for ch in c'range loop
             g := base_q8 + ((gain_q8(ch)-base_q8)*wy)/96;
             products(ch) <= c(ch)*g;

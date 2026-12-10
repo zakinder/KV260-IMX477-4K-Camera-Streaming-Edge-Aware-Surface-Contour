@@ -1,5 +1,5 @@
-# vsim -onfinish stop -voptargs="+acc" work.tb_pic2 -gG_DECODED_BMP=build/PIC9_decoded_3.bmp -gG_DESIGNER_VIEW=true -gG_STALLS=true -gG_INPUT=images/PIC9.jpg -gG_WIDTH=2048 -gG_OUTPUT=results/PIC9_filtered.bmp -gG_HEIGHT=1152 -gG_PROFILE=3 
-# Start time: 04:43:45 on Dec 09,2026
+# vsim -onfinish stop -voptargs="+acc" work.tb_pic2 -gG_DECODED_BMP=build/PIC9_decoded_3.bmp -gG_DESIGNER_VIEW=true -gG_STALLS=true -gG_INPUT=images/PIC9.JPG -gG_WIDTH=2048 -gG_OUTPUT=results/PIC9_filtered.bmp -gG_HEIGHT=1152 -gG_PROFILE=3 
+# Start time: 14:17:06 on Dec 09,2026
 # ** Note: (vsim-3812) Design is being optimized...
 # ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility.
 # Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
@@ -948,7 +948,7 @@
 #    Time: 0 ns  Iteration: 0  Region: /tb_pic2/portrait_view/dut/camera_filter/gen_surfaces(0)/surfaces/gen_unpack(0)
 # ** Warning: NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0
 #    Time: 0 ns  Iteration: 0  Region: /tb_pic2/portrait_view/dut/camera_filter/gen_surfaces(0)/surfaces/gen_unpack(0)
-# ** Note: JPEG decoded: images/PIC9.jpg (2048 x 1152)
+# ** Note: JPEG decoded: images/PIC9.JPG (2048 x 1152)
 #    Time: 40 ns  Iteration: 0  Instance: /tb_pic2
 # ** Note: Meter mean RGB 140,126,114  gray samples 27736  AWB ratio Q8 236,277  Q8 gain 85,92,100  shadow lift 16
 #    Time: 26542015 ns  Iteration: 0  Instance: /tb_pic2/portrait_view/dut/input_exposure
@@ -966,8 +966,8 @@
 # 0
 # 1
 # Meter RGB [140, 126, 114], Q8 gains [92, 92, 92], shadow lift 16
-# Profile 3: 2,358,106 mismatched pixels / 2,359,296
-# At (0, 0) expected [60 59 59] and captured [48 50 47]
+# Profile 3: 2,358,095 mismatched pixels / 2,359,296
+# At (0, 0) expected [60 59 59] and captured [49 50 48]
 # child process exited abnormally
-# End time: 04:51:49 on Dec 09,2026, Elapsed time: 0:08:04
+# End time: 14:21:48 on Dec 09,2026, Elapsed time: 0:04:42
 # Errors: 0, Warnings: 451

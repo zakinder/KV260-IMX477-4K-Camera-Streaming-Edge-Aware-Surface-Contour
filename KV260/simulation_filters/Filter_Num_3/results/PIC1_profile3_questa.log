@@ -1,5 +1,5 @@
 # vsim -onfinish stop -voptargs="+acc" work.tb_pic2 -gG_DECODED_BMP=build/PIC1_decoded_3.bmp -gG_DESIGNER_VIEW=true -gG_STALLS=true -gG_INPUT=images/PIC1.JPG -gG_WIDTH=2048 -gG_OUTPUT=results/PIC1_filtered.bmp -gG_HEIGHT=1152 -gG_PROFILE=3 
-# Start time: 03:38:49 on Dec 09,2026
+# Start time: 13:26:24 on Dec 09,2026
 # ** Note: (vsim-3812) Design is being optimized...
 # ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility.
 # Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
@@ -967,8 +967,8 @@
 # python tools/check_designer.py --profile 3 --decoded build/PIC1_decoded_3.bmp --actual results/PIC1_filtered.bmp --golden reference/PIC1_filtered.bmp
 # 1
 # Meter RGB [68, 67, 54], Q8 gains [256, 256, 256], shadow lift 0
-# Profile 3: 2,357,007 mismatched pixels / 2,359,296
-# At (0, 0) expected [39 44 47] and captured [48 49 48]
+# Profile 3: 2,356,918 mismatched pixels / 2,359,296
+# At (0, 0) expected [39 44 47] and captured [48 48 48]
 # child process exited abnormally
-# End time: 03:46:27 on Dec 09,2026, Elapsed time: 0:07:38
+# End time: 13:33:40 on Dec 09,2026, Elapsed time: 0:07:16
 # Errors: 0, Warnings: 451

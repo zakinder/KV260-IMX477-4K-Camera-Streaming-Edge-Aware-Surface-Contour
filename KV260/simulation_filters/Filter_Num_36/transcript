@@ -1,0 +1,242 @@
+# do sim/run_questa.do
+# 3
+# PIC1
+# 3
+# PIC7
+# images/PIC7.JPG
+# PIC7
+# python
+# R:/KV260/simulation_filters/Filter_Num_3/build/questa
+# QuestaSim-64 vmap 2024.1 Lib Mapping Utility 2024.02 Feb  1 2024
+# vmap work R:/KV260/simulation_filters/Filter_Num_3/build/questa 
+# Modifying modelsim.ini
+# fileed19a10
+# rtl/pic2_types.vhd rtl/axis_window5.vhd rtl/axis_surface_pass.vhd rtl/axis_tone_contour.vhd rtl/axis_contour_finish.vhd rtl/pic2_filter_axis.vhd rtl/axis_designer_view.vhd rtl/axis_designer_grade.vhd rtl/axis_designer_ink.vhd rtl/axis_scene_exposure.vhd rtl/designer_filter_axis.vhd tb/jpeg_reader_pkg.vhd tb/bmp_writer_pkg.vhd tb/tb_pic2.vhd tb/tb_designer_view.vhd tb/tb_scene_exposure.vhd
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:29 on Dec 09,2026
+# vcom -2008 -work work rtl/pic2_types.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling package pic2_types
+# -- Compiling package body pic2_types
+# -- Loading package pic2_types
+# End time: 15:57:29 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:29 on Dec 09,2026
+# vcom -2008 -work work rtl/axis_window5.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package pic2_types
+# -- Compiling entity axis_window5
+# -- Compiling architecture rtl of axis_window5
+# End time: 15:57:29 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:29 on Dec 09,2026
+# vcom -2008 -work work rtl/axis_surface_pass.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling entity axis_surface_pass
+# -- Compiling architecture rtl of axis_surface_pass
+# -- Loading package pic2_types
+# -- Loading entity axis_window5
+# End time: 15:57:30 on Dec 09,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:30 on Dec 09,2026
+# vcom -2008 -work work rtl/axis_tone_contour.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling entity axis_tone_contour
+# -- Compiling architecture rtl of axis_tone_contour
+# -- Loading package pic2_types
+# -- Loading entity axis_window5
+# End time: 15:57:30 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:30 on Dec 09,2026
+# vcom -2008 -work work rtl/axis_contour_finish.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling entity axis_contour_finish
+# -- Compiling architecture rtl of axis_contour_finish
+# -- Loading package pic2_types
+# -- Loading entity axis_window5
+# End time: 15:57:30 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:30 on Dec 09,2026
+# vcom -2008 -work work rtl/pic2_filter_axis.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Compiling entity pic2_filter_axis
+# -- Compiling architecture rtl of pic2_filter_axis
+# -- Loading entity axis_surface_pass
+# -- Loading entity axis_tone_contour
+# -- Loading entity axis_contour_finish
+# End time: 15:57:30 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:30 on Dec 09,2026
+# vcom -2008 -work work rtl/axis_designer_view.vhd 
+# -- Loading package STANDARD
+# -- Compiling package designer_geometry
+# -- Compiling package body designer_geometry
+# -- Loading package designer_geometry
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package designer_geometry
+# -- Compiling entity axis_designer_view
+# -- Compiling architecture rtl of axis_designer_view
+# End time: 15:57:30 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:30 on Dec 09,2026
+# vcom -2008 -work work rtl/axis_designer_grade.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package pic2_types
+# -- Loading package designer_geometry
+# -- Compiling entity axis_designer_grade
+# -- Compiling architecture rtl of axis_designer_grade
+# -- Loading entity axis_window5
+# End time: 15:57:30 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:30 on Dec 09,2026
+# vcom -2008 -work work rtl/axis_designer_ink.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package pic2_types
+# -- Loading package designer_geometry
+# -- Compiling entity axis_designer_ink
+# -- Compiling architecture rtl of axis_designer_ink
+# -- Loading entity axis_window5
+# End time: 15:57:30 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:30 on Dec 09,2026
+# vcom -2008 -work work rtl/axis_scene_exposure.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package pic2_types
+# -- Compiling entity axis_scene_exposure
+# -- Compiling architecture rtl of axis_scene_exposure
+# End time: 15:57:31 on Dec 09,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:31 on Dec 09,2026
+# vcom -2008 -work work rtl/designer_filter_axis.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package designer_geometry
+# -- Compiling entity designer_filter_axis
+# -- Compiling architecture rtl of designer_filter_axis
+# -- Loading package pic2_types
+# -- Loading entity axis_scene_exposure
+# -- Loading entity pic2_filter_axis
+# -- Loading entity axis_surface_pass
+# -- Loading entity axis_designer_grade
+# -- Loading entity axis_designer_view
+# -- Loading entity axis_designer_ink
+# End time: 15:57:31 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:31 on Dec 09,2026
+# vcom -2008 -work work tb/jpeg_reader_pkg.vhd 
+# -- Loading package STANDARD
+# -- Loading package MATH_REAL
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package pic2_types
+# -- Compiling package jpeg_reader_pkg
+# -- Compiling package body jpeg_reader_pkg
+# -- Loading package jpeg_reader_pkg
+# End time: 15:57:31 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:31 on Dec 09,2026
+# vcom -2008 -work work tb/bmp_writer_pkg.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package pic2_types
+# -- Loading package MATH_REAL
+# -- Loading package jpeg_reader_pkg
+# -- Compiling package bmp_writer_pkg
+# -- Compiling package body bmp_writer_pkg
+# -- Loading package bmp_writer_pkg
+# End time: 15:57:31 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:31 on Dec 09,2026
+# vcom -2008 -work work tb/tb_pic2.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package ENV
+# -- Loading package pic2_types
+# -- Loading package designer_geometry
+# -- Loading package MATH_REAL
+# -- Loading package jpeg_reader_pkg
+# -- Loading package bmp_writer_pkg
+# -- Compiling entity tb_pic2
+# -- Compiling architecture bench of tb_pic2
+# -- Loading entity pic2_filter_axis
+# -- Loading entity designer_filter_axis
+# End time: 15:57:31 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:31 on Dec 09,2026
+# vcom -2008 -work work tb/tb_designer_view.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package designer_geometry
+# -- Compiling entity tb_designer_view
+# -- Compiling architecture bench of tb_designer_view
+# -- Loading entity axis_designer_view
+# -- Loading package ENV
+# End time: 15:57:31 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# QuestaSim-64 vcom 2024.1 Compiler 2024.02 Feb  1 2024
+# Start time: 15:57:31 on Dec 09,2026
+# vcom -2008 -work work tb/tb_scene_exposure.vhd 
+# -- Loading package STANDARD
+# -- Loading package TEXTIO
+# -- Loading package std_logic_1164
+# -- Loading package NUMERIC_STD
+# -- Loading package pic2_types
+# -- Compiling entity tb_scene_exposure
+# -- Compiling architecture bench of tb_scene_exposure
+# -- Loading entity axis_scene_exposure
+# -- Loading package ENV
+# End time: 15:57:31 on Dec 09,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+# results/PIC7_filtered.bmp
+# build/PIC7_decoded_3.bmp

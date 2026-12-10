@@ -62,11 +62,17 @@ architecture rtl of axis_designer_grade is
   -- COLOR UPDATE (rev J) cartoon / cel-shading controls
   constant CARTOON  : boolean := true;
   constant CEL_STEP : positive := 32;  -- luma band width (8 tones)
-  constant CEL_MIX  : natural  := 13;  -- /16 strength of band snap
+  constant CEL_MIX  : natural  := 16;  -- /16 band snap (rev L, was 13)
   constant CEL_SAT  : natural  := 20;  -- /16 chroma gain on colour
   constant INK_EDGE : natural  := 36;  -- edge span threshold
   constant INK_SIDE : natural  := 14;  -- darker-side threshold
   constant INK_KEEP : natural  := 4;   -- /16 brightness kept on ink
+  -- COLOR UPDATE (rev K) soft cel bands + eye-white lift
+  constant CEL_SOFT : boolean  := true; -- ramped band edges (no hard steps)
+  constant EYE_LIFT : natural  := 10;  -- /16 lift of small bright neutral spots
+  -- COLOR UPDATE (rev L) shadow-skin warmth
+  constant WARM_GAIN : natural := 24;  -- /16 chroma gain on dark warm skin
+  constant WARM_TOP  : natural := 120; -- luma where the boost has faded out
 
   constant N_TERMS : positive := 21;
   type weights_t is array(0 to 2,0 to N_TERMS-1) of integer range -1023 to 1023;
@@ -144,6 +150,8 @@ begin
     variable u7, v7, yb, fv, fu, kk : integer;  -- COLOR UPDATE (rev D)
     variable us, vs : integer;  -- COLOR UPDATE (rev E) luma-normalised chroma
     variable yc, lq : integer;  -- rev J
+    variable fq, eye : integer;  -- COLOR UPDATE (rev K)
+    variable wk, yw : integer;  -- COLOR UPDATE (rev L)
     variable c7 : rgb_t;
   begin
     if rising_edge(aclk) then
@@ -256,7 +264,7 @@ begin
           -- COLOR UPDATE (rev D) palette correction on the graded colour.
           u7 := c7(0)-c7(1); v7 := c7(1)-c7(2);
           yb := clamp(y-64,0,64);
-          if magnitude(u7) <= 20 and v7 > 6 then
+          if magnitude(u7) <= 20 and v7 > 6 and not (u7 < 2 and v7 > 14) then  -- COLOR UPDATE (rev M) keep olive
             -- highlight / mid-tone yellow cast removal
             fv := clamp((96-v7)/2,0,16);
             fu := clamp(2*(20-magnitude(u7)),0,16);
@@ -265,13 +273,22 @@ begin
             if u7 < 0 then
               c7(0) := clamp(c7(0) + ((-u7)*yb*kk)/2048,0,255);
             end if;
-          elsif u7 > 20 and v7 > (3*u7)/5 then
+          elsif u7 > 20 and v7 > (3*u7)/5 and v7 < 2*u7 and c7(2) > 24 then  -- rev K: skin only
             -- skin / orange: bring G-B down toward 0.6*(R-G)
             c7(2) := clamp(c7(2) + (v7-(3*u7)/5)/2,0,255);
           end if;
           -- COLOR UPDATE (rev G): cancel the grade matrix's constant blue
           -- bias (+12/64ths of B) in deep shadows: -10 at Y=0 .. 0 at Y>=96.
           c7(2) := clamp(c7(2) - (clamp(96-y,0,96)*10)/96,0,255);
+          -- rev L: input is warm (R>G>B) but dark -> restore chroma, fading
+          -- out from Y=60 to WARM_TOP so lit skin is unchanged.
+          if u > 1 and v > 0 and y < WARM_TOP and gp >= 2 then
+            yw := luma(c7);
+            wk := 16 + ((WARM_GAIN-16)*clamp(WARM_TOP-y,0,60))/60;
+            for ch in 0 to 2 loop
+              c7(ch) := clamp(yw + ((c7(ch)-yw)*wk)/16 + ((ch-1)*(-1)*clamp(WARM_TOP-y,0,60))/30,0,255);
+            end loop;
+          end if;
           -- COLOR UPDATE (rev J) cartoon: flat colour, cel bands, ink lines
           if CARTOON then
             yc := luma(c7);
@@ -281,11 +298,37 @@ begin
               end loop;
               yc := luma(c7);
             end if;
-            lq := clamp((yc/CEL_STEP)*CEL_STEP + CEL_STEP/2,0,255);
+            -- rev K: soft staircase. Inside each 32-level band the tone is
+            -- flattened (slope 0.4) but the band edges ramp (slope 2) so
+            -- gradients no longer jump between tones.
+            fq := yc mod CEL_STEP;
+            if not CEL_SOFT then
+              lq := (yc/CEL_STEP)*CEL_STEP + CEL_STEP/2;
+            elsif fq < 6 then
+              lq := (yc/CEL_STEP)*CEL_STEP + 2*fq;
+            elsif fq < 26 then
+              lq := (yc/CEL_STEP)*CEL_STEP + 12 + ((fq-6)*2)/5;
+            else
+              lq := (yc/CEL_STEP)*CEL_STEP + 20 + 2*(fq-26);
+            end if;
+            lq := clamp(lq,0,255);
+            -- rev K: eye whites / catch-lights: small spot brighter than its
+            -- ring, near neutral -> keep it out of the band and lift it.
+            eye := 0;
+            if ctx(7).light > 2 and ctx(7).detail > 3 and gp >= 2 and yc > 40 then  -- rev L (was 4/6/4/60)
+              eye := clamp(ctx(7).detail,0,48);
+              lq := yc;
+            end if;
+            -- hue-preserving: scale RGB by lq/yc instead of adding a constant
             for ch in 0 to 2 loop
-              c7(ch) := clamp(c7(ch) + ((lq-yc)*CEL_MIX)/16,0,255);
+              c7(ch) := clamp(c7(ch) + (c7(ch)*(lq-yc)*CEL_MIX)/(16*largest(yc,16)),0,255);
             end loop;
-            if ctx(7).span > INK_EDGE and ctx(7).detail < -integer(INK_SIDE) then
+            if eye > 0 then
+              for ch in 0 to 2 loop
+                c7(ch) := clamp(c7(ch) + (yc-c7(ch))/2 + (eye*EYE_LIFT)/16,0,255);
+              end loop;
+            end if;
+            if eye = 0 and ctx(7).span > INK_EDGE and ctx(7).detail < -integer(INK_SIDE) then
               for ch in 0 to 2 loop
                 c7(ch) := (c7(ch)*INK_KEEP)/16;
               end loop;
