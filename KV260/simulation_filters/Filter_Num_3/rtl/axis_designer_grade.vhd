@@ -152,6 +152,7 @@ begin
     variable yc, lq : integer;  -- rev J
     variable fq, eye : integer;  -- COLOR UPDATE (rev K)
     variable wk, yw : integer;  -- COLOR UPDATE (rev L)
+    variable gq, om : integer;  -- COLOR UPDATE (rev N)
     variable c7 : rgb_t;
   begin
     if rising_edge(aclk) then
@@ -280,6 +281,17 @@ begin
           -- COLOR UPDATE (rev G): cancel the grade matrix's constant blue
           -- bias (+12/64ths of B) in deep shadows: -10 at Y=0 .. 0 at Y>=96.
           c7(2) := clamp(c7(2) - (clamp(96-y,0,96)*10)/96,0,255);
+          -- rev N: olive input (R ~ G, G clearly above B, not bright) -> put
+          -- the input's own hue back (75%) at the graded brightness, with
+          -- 5/4 chroma. Walls/greys (low relative chroma) are not touched.
+          if u >= -8 and u <= 6 and v >= 8 and vs >= 14 and y < 170 then
+            yw := luma(c7);
+            gq := yw - (77*u - 29*((5*v)/4))/256;
+            om := 12;  -- /16 strength
+            c7(0) := clamp(c7(0) + ((gq+u-c7(0))*om)/16,0,255);
+            c7(1) := clamp(c7(1) + ((gq-c7(1))*om)/16,0,255);
+            c7(2) := clamp(c7(2) + ((gq-(5*v)/4-c7(2))*om)/16,0,255);
+          end if;
           -- rev L: input is warm (R>G>B) but dark -> restore chroma, fading
           -- out from Y=60 to WARM_TOP so lit skin is unchanged.
           if u > 1 and v > 0 and y < WARM_TOP and gp >= 2 then
