@@ -1,5 +1,5 @@
 # vsim -onfinish stop -voptargs="+acc" work.tb_pic2 -gG_DECODED_BMP=build/PIC7_decoded_3.bmp -gG_DESIGNER_VIEW=true -gG_STALLS=true -gG_INPUT=images/PIC7.JPG -gG_WIDTH=2048 -gG_OUTPUT=results/PIC7_filtered.bmp -gG_HEIGHT=1152 -gG_PROFILE=3 
-# Start time: 20:49:53 on Dec 09,2026
+# Start time: 21:34:57 on Dec 09,2026
 # ** Note: (vsim-3813) Design is being optimized due to module recompilation...
 # ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility.
 # Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
@@ -968,5 +968,5 @@
 # Profile 3: 2,358,387 mismatched pixels / 2,359,296
 # At (0, 0) expected [29 30 39] and captured [35 37 37]
 # child process exited abnormally
-# End time: 20:55:53 on Dec 09,2026, Elapsed time: 0:06:00
+# End time: 21:41:12 on Dec 09,2026, Elapsed time: 0:06:15
 # Errors: 0, Warnings: 451

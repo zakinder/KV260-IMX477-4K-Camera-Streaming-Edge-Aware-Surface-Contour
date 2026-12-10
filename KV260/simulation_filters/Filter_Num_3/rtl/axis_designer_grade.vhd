@@ -284,7 +284,7 @@ begin
           -- rev N: olive input (R ~ G, G clearly above B, not bright) -> put
           -- the input's own hue back (75%) at the graded brightness, with
           -- 5/4 chroma. Walls/greys (low relative chroma) are not touched.
-          if u >= -8 and u <= 6 and v >= 8 and vs >= 14 and y < 170 then
+          if u >= -8 and u <= 12 and v >= 8 and vs >= 14 and y < 170 then
             yw := luma(c7);
             gq := yw - (77*u - 29*((5*v)/4))/256;
             om := 12;  -- /16 strength
